@@ -56,6 +56,8 @@ class StatementTrading212(Statement):
                          "Exchange rate")
     DividendColumns = InstrumentColumns + ("Withholding tax", "Currency (Withholding tax)")
     CardColumns = ("Merchant name", "Merchant category")
+    InfoColumns = ("Result", "Currency (Result)")   # the broker's own P&L of a sale; ignored, the ledger computes its own
+    FeeColumns = ("Currency conversion fee", "Currency (Currency conversion fee)")   # accepted only while it is zero
     # Trading212 names the export by the period it covers and adds a nonce; the period is what MULTIPLE_LOAD sorts on.
     FilenamePattern = re.compile(r'from_(?P<start>\d{4}-\d{2}-\d{2})_to_(?P<end>\d{4}-\d{2}-\d{2})', re.IGNORECASE)
     DateTimeFormat = "%Y-%m-%d %H:%M:%S%z"
@@ -145,7 +147,7 @@ class StatementTrading212(Statement):
         return rows, columns
 
     # Trading212 adds a column only when the month had an event that needs it - a stamp duty, a conversion fee, the
-    # result of a sale. Such a column is money that belongs to an operation, so a file carrying one is refused
+    # result of a sale. An unknown one is money that belongs to an operation, so a file carrying one is refused
     # instead of being read as if the money weren't there. An empty extra column is harmless and is let through.
     def _check_columns(self, rows: list, columns: list) -> None:
         actions = {row.get("Action", '').strip() for row in rows}
@@ -159,9 +161,13 @@ class StatementTrading212(Statement):
         missing = [x for x in dict.fromkeys(mandatory) if x not in columns]
         if missing:
             raise Statement_ImportError(self.tr("Statement misses mandatory column(s): ") + f"{missing}")
-        for column in [x for x in columns if x not in self.Columns + self.DividendColumns + self.CardColumns]:
+        known = self.Columns + self.DividendColumns + self.CardColumns + self.InfoColumns + self.FeeColumns
+        for column in [x for x in columns if x not in known]:
             if any(row.get(column) for row in rows):
                 raise Statement_ImportError(self.tr("Statement has a column this module doesn't know: ") + column)
+        for row in rows:
+            if row.get("Currency conversion fee") and self._amount(row, "Currency conversion fee"):
+                raise Statement_ImportError(self.tr("Currency conversion fee isn't supported yet: ") + f"{row}")
 
     # The single currency the file is denominated in - it is the currency of the account it belongs to.
     def _statement_currency(self, rows: list) -> str:

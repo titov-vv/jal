@@ -365,6 +365,28 @@ def test_statement_t212_refusals(tmp_path, prepare_db_t212):
                                 'Card debit,2026-03-02 10:00:00+00:00,,,,,ID1,,,,,-10.00,"EUR",,,"SHOP","RETAIL_STORES",'])
     StatementTrading212().load(empty_extra)
 
+    # The broker's own P&L of a sale is ignored: the price still comes from 'Total'
+    result_header = header.replace(',Total,', ',Result,Currency (Result),Total,')
+    with_result = statement_of([result_header,
+                                'Market sell,2026-03-02 10:00:00+00:00,IE00TEST0001,ACME,"Acme",,EOF1,2.0000000000,'
+                                '67.8900000000,EUR,1.00000000,-11.74,"EUR",135.78,"EUR",,,,'])
+    statement = StatementTrading212()
+    statement.load(with_result)
+    assert statement._data[JSF.TRADES][0]['quantity'] == Decimal('-2')
+    assert statement._data[JSF.TRADES][0]['price'] == Decimal('67.89')
+
+    # A conversion fee passes while it is zero and stops the import once it isn't
+    fee_header = header + ',Currency conversion fee,Currency (Currency conversion fee)'
+    zero_fee = statement_of([fee_header, 'Card debit,2026-03-02 10:00:00+00:00,,,,,ID1,,,,,-45.41,"EUR",,,'
+                                         '"VPN","MISCELLANEOUS",0.00,"USD"'])
+    statement = StatementTrading212()
+    statement.load(zero_fee)
+    assert statement._data[JSF.INCOME_SPENDING][0]['lines'][0]['amount'] == Decimal('-45.41')
+    nonzero_fee = statement_of([fee_header, 'Card debit,2026-03-02 10:00:00+00:00,,,,,ID1,,,,,-45.41,"EUR",,,'
+                                            '"VPN","MISCELLANEOUS",0.27,"USD"'])
+    with pytest.raises(Statement_ImportError, match="Currency conversion fee"):
+        StatementTrading212().load(nonzero_fee)
+
     # Withholding tax columns come only with a dividend - a month without one lacks them, and a dividend can't
     no_dividend_header = header.replace(',Withholding tax,Currency (Withholding tax)', '')
     no_dividend = statement_of([no_dividend_header,

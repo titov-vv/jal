@@ -5028,87 +5028,87 @@ do you want to save them?</source>
 <context>
     <name>Ledger</name>
     <message>
-        <location filename="../db/ledger.py" line="220"/>
+        <location filename="../db/ledger.py" line="258"/>
         <source>No asset defined for: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="225"/>
+        <location filename="../db/ledger.py" line="263"/>
         <source>No category set for: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="227"/>
+        <location filename="../db/ledger.py" line="265"/>
         <source>No peer set for: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="300"/>
+        <location filename="../db/ledger.py" line="338"/>
         <source>Processing order can&apos;t be built, ledger is left untouched</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="311"/>
+        <location filename="../db/ledger.py" line="349"/>
         <source>Confirmation</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="312"/>
+        <location filename="../db/ledger.py" line="350"/>
         <source> operations require rebuild. Do you want to do it right now?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="343"/>
+        <location filename="../db/ledger.py" line="381"/>
         <source>Interrupted by user</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="377"/>
+        <location filename="../db/ledger.py" line="415"/>
         <source>Exception happened. Ledger is incomplete. Please correct errors listed in log</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="381"/>
+        <location filename="../db/ledger.py" line="419"/>
         <source>Ledger is incomplete, it stopped at </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="384"/>
+        <location filename="../db/ledger.py" line="422"/>
         <source>Ledger is complete. Elapsed time: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="385"/>
+        <location filename="../db/ledger.py" line="423"/>
         <source>, new frontier: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="411"/>
+        <location filename="../db/ledger.py" line="449"/>
         <source>Open lots don&apos;t add up to the position, check the account precision: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="432"/>
+        <location filename="../db/ledger.py" line="470"/>
         <source>Rebase residue could not be checked: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="435"/>
+        <location filename="../db/ledger.py" line="473"/>
         <source>Absorption of rebase residues was interrupted by user</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="442"/>
+        <location filename="../db/ledger.py" line="480"/>
         <source>Too many rebase residues in a row - the ledger was left incomplete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="317"/>
+        <location filename="../db/ledger.py" line="355"/>
         <source>Leger is empty</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="320"/>
+        <location filename="../db/ledger.py" line="358"/>
         <source>Re-building ledger since: </source>
         <translation></translation>
     </message>
@@ -6556,12 +6556,12 @@ This looks like the quantity a rebasing position gained without reporting it, wh
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="111"/>
+        <location filename="../db/operations_model.py" line="113"/>
         <source>Tax treatment:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="113"/>
+        <location filename="../db/operations_model.py" line="115"/>
         <source>Portfolio: </source>
         <translation type="unfinished"></translation>
     </message>
@@ -6569,127 +6569,127 @@ This looks like the quantity a rebasing position gained without reporting it, wh
 <context>
     <name>OperationsWidget</name>
     <message>
-        <location filename="../widgets/operations_widget.py" line="299"/>
+        <location filename="../widgets/operations_widget.py" line="313"/>
         <source>Reconcile</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="301"/>
+        <location filename="../widgets/operations_widget.py" line="315"/>
         <source>Assign tag</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="305"/>
+        <location filename="../widgets/operations_widget.py" line="319"/>
         <source>Copy</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="307"/>
+        <location filename="../widgets/operations_widget.py" line="321"/>
         <source>Delete</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="258"/>
+        <location filename="../widgets/operations_widget.py" line="263"/>
         <source>Confirmation</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="159"/>
+        <location filename="../widgets/operations_widget.py" line="164"/>
         <source>Balances on {}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="191"/>
+        <location filename="../widgets/operations_widget.py" line="196"/>
         <source>Show operations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="193"/>
+        <location filename="../widgets/operations_widget.py" line="198"/>
         <source>Show positions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="259"/>
+        <location filename="../widgets/operations_widget.py" line="264"/>
         <source>Are you sure to delete selected transaction(s)?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="303"/>
+        <location filename="../widgets/operations_widget.py" line="317"/>
         <source>Tax treatment…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="309"/>
+        <location filename="../widgets/operations_widget.py" line="323"/>
         <source>Match cross-chain legs…</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="342"/>
+        <location filename="../widgets/operations_widget.py" line="356"/>
         <source>Assign an account…</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="343"/>
+        <location filename="../widgets/operations_widget.py" line="357"/>
         <source>Match with another leg…</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="344"/>
+        <location filename="../widgets/operations_widget.py" line="358"/>
         <source>Convert into a swap…</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="345"/>
+        <location filename="../widgets/operations_widget.py" line="359"/>
         <source>Convert into a bridge…</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="347"/>
+        <location filename="../widgets/operations_widget.py" line="361"/>
         <source>Record as a spending or an income…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="427"/>
+        <location filename="../widgets/operations_widget.py" line="441"/>
         <source>Choose account...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="432"/>
+        <location filename="../widgets/operations_widget.py" line="446"/>
         <source>Show accounts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="442"/>
+        <location filename="../widgets/operations_widget.py" line="456"/>
         <source>Use credit limits</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="447"/>
+        <location filename="../widgets/operations_widget.py" line="461"/>
         <source>Group by tag</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="453"/>
+        <location filename="../widgets/operations_widget.py" line="467"/>
         <source>Balance history chart</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="461"/>
+        <location filename="../widgets/operations_widget.py" line="475"/>
         <source>Expand all</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="464"/>
+        <location filename="../widgets/operations_widget.py" line="478"/>
         <source>Collapse all</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="490"/>
+        <location filename="../widgets/operations_widget.py" line="504"/>
         <source>Please select tag</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="491"/>
+        <location filename="../widgets/operations_widget.py" line="505"/>
         <source>Choose tag to be assigned to selected operations:</source>
         <translation></translation>
     </message>
@@ -6715,7 +6715,7 @@ This looks like the quantity a rebasing position gained without reporting it, wh
     </message>
     <message>
         <location filename="../ui/operations_widget.ui" line="243"/>
-        <location filename="../widgets/operations_widget.py" line="192"/>
+        <location filename="../widgets/operations_widget.py" line="197"/>
         <source>Hide positions</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6731,7 +6731,7 @@ This looks like the quantity a rebasing position gained without reporting it, wh
     </message>
     <message>
         <location filename="../ui/operations_widget.ui" line="338"/>
-        <location filename="../widgets/operations_widget.py" line="194"/>
+        <location filename="../widgets/operations_widget.py" line="199"/>
         <source>Hide operations</source>
         <translation type="unfinished"></translation>
     </message>
@@ -11166,163 +11166,168 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>StatementTrading212</name>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="71"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="73"/>
         <source>T&amp;rading 212</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="73"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="75"/>
         <source>Trading 212 statement (*.csv)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="126"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="128"/>
         <source>Unsupported Trading 212 operation: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="128"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="130"/>
         <source>Statement loaded successfully: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="135"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="137"/>
         <source>Statement file is empty: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="140"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="142"/>
         <source>Failed to read file: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="142"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="144"/>
         <source>Failed to parse CSV file: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="144"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="146"/>
         <source>Statement has no operations: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="161"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="163"/>
         <source>Statement misses mandatory column(s): </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="164"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="167"/>
         <source>Statement has a column this module doesn&apos;t know: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../data_import/broker_statements/trading212.py" line="170"/>
+        <source>Currency conversion fee isn&apos;t supported yet: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../data_import/broker_statements/trading212.py" line="176"/>
         <source>Statement must have exactly one currency, found: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="188"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="194"/>
         <source>Can&apos;t read operation timestamp: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="190"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="196"/>
         <source>Operation timestamp isn&apos;t in UTC: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="197"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="203"/>
         <source>Mandatory value is empty: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="202"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="208"/>
         <source>Can&apos;t read a number: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="208"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="214"/>
         <source>Operation in a currency other than the account&apos;s: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="212"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="218"/>
         <source>Operation with a non-unity exchange rate: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="217"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="223"/>
         <source>Instrument operation without a ticker: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="219"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="225"/>
         <source>Instrument operation without an ISIN: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="236"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="242"/>
         <source>Trade has zero quantity: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="263"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="269"/>
         <source>Dividend with a withholding tax - check the gross amount: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="265"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="271"/>
         <source>Withholding tax in another currency: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="362"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="368"/>
         <source>No account is set for Trading 212 import - choose one in Settings, Preferences, Import</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="365"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="371"/>
         <source>The account set for Trading 212 import doesn&apos;t exist: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="369"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="375"/>
         <source>The account set for Trading 212 import is in another currency: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="394"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="400"/>
         <source>Statement period is invalid</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="400"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="406"/>
         <source>Confirmation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="401"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="407"/>
         <source>This statement is older than what is recorded for the account </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="403"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="409"/>
         <source>Interest and cashback rows will be stored a second time. Continue?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="405"/>
-        <location filename="../data_import/broker_statements/trading212.py" line="420"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="411"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="426"/>
         <source>Statement import was cancelled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="434"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="440"/>
         <source>Card purchases to import: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/trading212.py" line="445"/>
+        <location filename="../data_import/broker_statements/trading212.py" line="451"/>
         <source>Trading 212 card purchases</source>
         <translation type="unfinished"></translation>
     </message>
