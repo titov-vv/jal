@@ -66,6 +66,7 @@ class Ui_OperationsWidget(object):
 
         self.SearchString = QLineEdit(self.PeriodBar)
         self.SearchString.setObjectName(u"SearchString")
+        self.SearchString.setClearButtonEnabled(True)
 
         self.periodBarLayout.addWidget(self.SearchString)
 

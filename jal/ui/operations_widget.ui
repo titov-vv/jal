@@ -78,7 +78,11 @@
        </widget>
       </item>
       <item>
-       <widget class="QLineEdit" name="SearchString"/>
+       <widget class="QLineEdit" name="SearchString">
+        <property name="clearButtonEnabled">
+         <bool>true</bool>
+        </property>
+       </widget>
       </item>
       <item>
        <spacer name="periodBarSpacer">

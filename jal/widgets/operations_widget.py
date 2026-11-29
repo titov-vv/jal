@@ -275,9 +275,11 @@ class OperationsWidget(MdiWidget):
     def create_operation(self, operation_type):
         self.ui.OperationsTabs.new_operation(operation_type, self.operations_model.getAccount())
 
-    @Slot()
-    def search_typed(self):
-        if self.operations_model.rowCount() <= self.LIVE_SEARCH_ROWS:
+    @Slot(str)
+    def search_typed(self, text):
+        if not text.strip():     # clearing is cheap at any length
+            self.update_operations_filter()
+        elif self.operations_model.rowCount() <= self.LIVE_SEARCH_ROWS:
             self._search_timer.start()
 
     @Slot()

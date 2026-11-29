@@ -101,6 +101,8 @@ def test_a_long_list_is_searched_on_enter_only(window, monkeypatch):
     assert len(_rows(window)) == 2
     window.ui.SearchString.returnPressed.emit()
     assert len(_rows(window)) == 1
+    window.ui.SearchString.clear()
+    assert len(_rows(window)) == 2
 
 
 # Currencies are left out of the hidden names: a currency code finds only what shows it
