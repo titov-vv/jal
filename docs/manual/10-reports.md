@@ -2,8 +2,10 @@
 
 # 10. Reports
 
-Everything JAL knows can be looked at from the **Reports** menu. Each report opens as a tab, and each
-has a **Save…** button that writes what you are looking at to an Excel file.
+Everything JAL knows can be looked at from the **Reports** menu: first what you hold at a date, then what
+happened over a period. The lists you work through until they are empty — transfers with one end
+missing, portfolio assignments to check — have a menu of their own, **Review**. Each report opens as a
+tab, and each has a **Save…** button that writes what you are looking at to an Excel file.
 
 ![The Reports menu](img/menu_reports.png)
 
@@ -116,21 +118,6 @@ the account earned in payments over the period, and what was withheld from it. W
 [portfolio](06-investments.md#portfolios) chosen in the **Portfolio** box, each payment shows that
 portfolio's share: the amount split by how many units it held before the ex-date.
 
-## Portfolio review
-
-The [portfolio](06-investments.md#portfolios) assignments that need a look:
-
-![The portfolio review](img/report_portfolio_review.png)
-
-* **Spill** — a sale assigned to a portfolio ran out of that portfolio's lots and took lots of the
-  portfolios named in *Other portfolios*.
-* **Unassigned** — lots without a portfolio in a position that holds assigned lots too: typically a
-  new purchase from a statement, or a reward.
-
-Pick a row to see its operation below. Right-click for **Set portfolio…** or **Remove from portfolio**,
-which apply to the operation of every selected row. **Refresh** reads the list again after you
-change operations elsewhere.
-
 ## Deposits
 
 Term deposits — described in full in [chapter 7](07-deposits.md). Right-click a deposit to rename it
@@ -150,7 +137,28 @@ you claim them, and the [receipt tokens you hold in a wallet](08-crypto.md#wrapp
 ![The staked positions report](img/report_staking.png) Right-click a position to rename it or to chart what it has accrued. See
 [chapter 8](08-crypto.md#staking).
 
-## Unsettled transfers
+## Operations by category, peer or tag
+
+Under **Reports → Operations** there are three reports with the same shape: pick a category, a peer
+or a tag, and see every operation that carries it.
+
+![Operations by tag](img/report_by_tag.png)
+
+The example above answers *"what did that holiday cost me?"* — five operations under different
+categories, brought together by their tag, totalled in one currency.
+
+![Operations by category](img/report_by_category.png)
+
+The *by category* one is also what opens when you right-click a figure in the *Income & spending*
+report and choose **Show operations** — that is how you get from a total to the payments that made it.
+
+## The Review menu
+
+Two lists to work through rather than to read: keep them empty and the rest of JAL stays right.
+
+![The Review menu](img/menu_review.png)
+
+### Unsettled transfers
 
 Movements that know only one of their ends — mostly from blockchain fetches and statement imports:
 
@@ -167,20 +175,20 @@ the transfer becomes the note of the operation, and a fee of the transfer become
 
 Keeping this list empty is what keeps your balances honest.
 
-## Operations by category, peer or tag
+### Portfolio review
 
-Under **Reports → Operations** there are three reports with the same shape: pick a category, a peer
-or a tag, and see every operation that carries it.
+The [portfolio](06-investments.md#portfolios) assignments that need a look:
 
-![Operations by tag](img/report_by_tag.png)
+![The portfolio review](img/report_portfolio_review.png)
 
-The example above answers *"what did that holiday cost me?"* — five operations under different
-categories, brought together by their tag, totalled in one currency.
+* **Spill** — a sale assigned to a portfolio ran out of that portfolio's lots and took lots of the
+  portfolios named in *Other portfolios*.
+* **Unassigned** — lots without a portfolio in a position that holds assigned lots too: typically a
+  new purchase from a statement, or a reward.
 
-![Operations by category](img/report_by_category.png)
-
-The *by category* one is also what opens when you right-click a figure in the *Income & spending*
-report and choose **Show operations** — that is how you get from a total to the payments that made it.
+Pick a row to see its operation below. Right-click for **Set portfolio…** or **Remove from portfolio**,
+which apply to the operation of every selected row. **Refresh** reads the list again after you
+change operations elsewhere.
 
 ## Saving a report
 

@@ -5,7 +5,8 @@ import xml.etree.ElementTree as ET
 from tests.fixtures import project_root, data_path, prepare_db
 from jal.widgets.helpers import menu_label, menu_mnemonic, sort_menu_items
 from jal.widgets.icons import JalIcon, AUX_PREFIX, CHAIN_PREFIX
-from jal.reports.reports import Reports
+from jal.reports.reports import Reports, ReportSection
+from jal.widgets.main_window import MainWindow
 from jal.data_import.statements import Statements
 from jal.net.chain_fetchers.fetchers import ChainFetchers
 
@@ -65,11 +66,13 @@ def test_every_static_menu_item_declares_a_mnemonic(project_root):
 # The same two guarantees for the menus that are built at run time from whatever modules are installed
 @pytest.fixture
 def module_menus(prepare_db):   # a blockchain fetcher reads an account from the database as it is constructed
-    reports = Reports(None, None).items
+    items = Reports(None, None).items
+    reports = [x for x in items if x['section'] != ReportSection.Review]
     groups = {x['group'] for x in reports if x['group']}
     menus = {'Import->Statement': [x['name'] for x in Statements(None).items],
              'Import->Blockchain': [x['name'] for x in ChainFetchers(None).items],
-             'Reports': [x['name'] for x in reports if not x['group']] + sorted(groups)}
+             'Reports': [x['name'] for x in reports if not x['group']] + sorted(groups),
+             'Review': [x['name'] for x in items if x['section'] == ReportSection.Review]}
     for group in groups:
         menus[f"Reports->{menu_label(group)}"] = [x['name'] for x in reports if x['group'] == group]
     yield menus
@@ -103,12 +106,27 @@ def test_module_menus_display_module_icons(prepare_db, prefix, modules):
         assert icon.availableSizes(), f"image file '{prefix}{module['icon']}' of '{menu_label(module['name'])}' is empty"
 
 
-# A grouped report must never sort in between the ungrouped ones: the group submenus are appended to the menu after
-# every plain entry, and a group that sorted earlier would drag its submenu into the middle of the list - at a
-# position that changes with the language, because the sort is on the translated name.
-def test_grouped_reports_sort_after_ungrouped_ones(project_root):
-    grouped = [bool(report['group']) for report in Reports(None, None).items]
-    assert grouped == sorted(grouped)
+# Reports run section by section, and inside a section a grouped report never sorts in between the ungrouped ones:
+# a group's submenu closes its section, and a group that sorted earlier would drag it into the middle of the list -
+# at a position that changes with the language, because the sort is on the translated name.
+def test_reports_sort_by_section_then_grouped_after_ungrouped(project_root):
+    order = [(report['section'], bool(report['group'])) for report in Reports(None, None).items]
+    assert order == sorted(order)
+
+
+# The Reports menu: what is held, a separator, what happened over a period with the Operations submenu last; the
+# lists to work through are in the Review menu.
+def test_reports_and_review_menus(prepare_db):
+    window = MainWindow(None)
+    entries = [menu_label(x.text()) if not x.isSeparator() else '-' for x in window.ui.menuReports.actions()]
+    assert entries == ['Asset portfolio', 'Deposits', 'Staked positions', '-', 'Account balance history',
+                       "Assets' payments", 'Deals by account', 'Income & spending', 'P&L by account', 'Operations']
+    assert [menu_label(x.text()) for x in window.ui.menuReview.actions()] == ['Portfolio review',
+                                                                             'Unsettled transfers']
+    window.ui.menuReview.actions()[1].trigger()
+    assert type(window.ui.windowArea.currentWidget()).__name__ == 'UnsettledTransfersReportWindow'
+    window.close()
+    window.deleteLater()
 
 
 # A mnemonic marker must not move an item. '&' sorts ahead of every letter, so ordering the raw labels would drop

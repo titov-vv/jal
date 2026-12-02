@@ -13,7 +13,7 @@ from jal.db.deposit import JalDepositBox
 from jal.db.helpers import localize_decimal
 from jal.db.operations import LedgerTransaction
 from jal.db.peer import JalPeer
-from jal.reports.reports import Reports
+from jal.reports.reports import Reports, ReportSection
 from jal.ui.reports.ui_deposits_report import Ui_DepositsReportWidget
 from jal.widgets.account_dialog import AccountDialog
 from jal.widgets.delegates import FloatDelegate, TimestampDelegate
@@ -212,6 +212,7 @@ class DepositsReport(QObject):
         super().__init__()
         self.name = self.tr("D&eposits")
         self.window_class = "DepositsReportWindow"
+        self.section = ReportSection.Holdings
 
 
 # ----------------------------------------------------------------------------------------------------------------------

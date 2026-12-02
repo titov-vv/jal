@@ -9,6 +9,13 @@ from jal.widgets.helpers import sort_menu_items
 from jal.data_export.xlsx import XLSX
 
 
+# Where a report is listed: the two sections of the Reports menu, or the Review menu (lists to work through)
+class ReportSection:
+    Holdings = 0     # what is held at a date
+    Period = 1       # what happened over a period
+    Review = 2
+
+
 class Reports(QObject):
     dbUpdated = Signal()   # an operation was saved from a report window; the ledger must be rebuilt
 
@@ -40,10 +47,12 @@ class Reports(QObject):
                 continue
             report = class_instance()
             group = report.group if hasattr(report, "group") else ''
-            self.items.append({'group': group, 'name': report.name,
+            section = report.section if hasattr(report, "section") else ReportSection.Period
+            self.items.append({'group': group, 'name': report.name, 'section': section,
                                'module': module, 'window_class': report.window_class})
             logging.debug(f"Report class '{report_class_name}' providing '{report.name}' report has been loaded")
         self.items = sort_menu_items(self.items, lambda item: item['name'], group_of=lambda item: item['group'])
+        self.items.sort(key=lambda item: item['section'])   # stable: the order above holds inside a section
 
     # method is called directly from menu, so it contains QAction that was triggered
     def show(self, action):

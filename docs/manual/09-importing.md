@@ -88,7 +88,7 @@ credited, with the tax it withheld beside it as a line of its own.
 **A movement the file doesn't place** — a top-up, a payment to a person, a transfer to a pocket other
 than the savings account you named — is imported as a transfer with one end missing. The file states
 the amount and nothing about where the money came from or went, and JAL will not invent the other end:
-the row waits in **Reports → Unsettled transfers**, where you name the account, or record it as a
+the row waits in **Review → Unsettled transfers**, where you name the account, or record it as a
 spending or an income when the other end was a person
 (see [chapter 10](10-reports.md#unsettled-transfers)).
 

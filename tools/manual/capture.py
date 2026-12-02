@@ -201,6 +201,7 @@ def capture_blank_editors(window, operations):
 def capture_menus(window):
     for menu, name in [(window.ui.menuLedger, "menu_ledger"), (window.ui.menu_Data, "menu_data"),
                        (window.ui.menuImport, "menu_import"), (window.ui.menuReports, "menu_reports"),
+                       (window.ui.menuReview, "menu_review"),
                        (window.ui.menuTax, "menu_tax"), (window.ui.menuSettings, "menu_settings"),
                        (window.ui.menuHelp, "menu_help"), (window.ui.menuStatement, "menu_statements"),
                        (window.ui.menuBlockchain, "menu_blockchain")]:

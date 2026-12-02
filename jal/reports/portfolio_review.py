@@ -4,7 +4,7 @@ from PySide6.QtCore import Qt, Slot, QObject, QAbstractTableModel
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QHeaderView, QMenu, QDialog, QStyle
 from jal.constants import Setup
-from jal.reports.reports import Reports
+from jal.reports.reports import Reports, ReportSection
 from jal.db.common_models import TagTreeModel
 from jal.db.operations import LedgerTransaction
 from jal.db.portfolio import JalPortfolio, PortfolioReview
@@ -110,6 +110,7 @@ class PortfolioReviewReport(QObject):
         super().__init__()
         self.name = self.tr("Portfolio re&view")
         self.window_class = "PortfolioReviewReportWindow"
+        self.section = ReportSection.Review
 
 
 # ----------------------------------------------------------------------------------------------------------------------

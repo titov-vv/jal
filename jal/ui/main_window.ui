@@ -101,6 +101,11 @@
      <string>&amp;Reports</string>
     </property>
    </widget>
+   <widget class="QMenu" name="menuReview">
+    <property name="title">
+     <string>Re&amp;view</string>
+    </property>
+   </widget>
    <widget class="QMenu" name="menuTax">
     <property name="title">
      <string>&amp;Tax</string>
@@ -139,6 +144,7 @@
    <addaction name="menu_Data"/>
    <addaction name="menuImport"/>
    <addaction name="menuReports"/>
+   <addaction name="menuReview"/>
    <addaction name="menuTax"/>
    <addaction name="menuSettings"/>
    <addaction name="menuHelp"/>

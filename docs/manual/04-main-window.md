@@ -249,6 +249,7 @@ Every editor is described in [chapter 5](05-everyday-money.md) and [chapter 6](0
 | **Data** | The lists JAL keeps: accounts, assets, peers, categories, tags, residence, quote history, token blacklist ([chapter 5](05-everyday-money.md), [chapter 6](06-investments.md)) |
 | **Import** | Broker statements, blockchain wallets, shop receipts, prices ([chapter 9](09-importing.md)) |
 | **Reports** | Everything JAL can show you ([chapter 10](10-reports.md)) |
+| **Review** | Lists to work through: unsettled transfers, portfolio assignments to check ([chapter 10](10-reports.md#the-review-menu)) |
 | **Tax** | Tax reports for Portugal and Russia ([chapter 11](11-taxes.md)) |
 | **Settings** | Preferences and the interface language ([chapter 12](12-settings-and-maintenance.md)) |
 | **Help** | This documentation, the FAQ, the list of messages, bug reports, and the *About* window with your database path |

@@ -3,7 +3,7 @@ from functools import partial
 from PySide6.QtCore import Qt, Slot, QObject, QModelIndex, QPoint
 from PySide6.QtWidgets import QDialog, QMenu, QMessageBox
 from jal.ui.reports.ui_unsettled_transfers_report import Ui_UnsettledTransfersWidget
-from jal.reports.reports import Reports
+from jal.reports.reports import Reports, ReportSection
 from jal.db.clock import now_dt
 from jal.db.asset import JalAsset
 from jal.db.pending_transfers_model import PendingTransfersModel
@@ -30,6 +30,7 @@ class UnsettledTransfersReport(QObject):
         super().__init__()
         self.name = self.tr("&Unsettled transfers")
         self.window_class = "UnsettledTransfersReportWindow"
+        self.section = ReportSection.Review
 
 
 # ----------------------------------------------------------------------------------------------------------------------

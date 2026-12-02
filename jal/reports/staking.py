@@ -18,7 +18,7 @@ from jal.db.operations import LedgerTransaction
 from jal.db.receivable import JalReceivable
 from jal.db.staking import JalStakingBox
 from jal.net.chain_fetchers.protocols import protocol_name
-from jal.reports.reports import Reports
+from jal.reports.reports import Reports, ReportSection
 from jal.ui.reports.ui_staking_report import Ui_StakingReportWidget
 from jal.widgets.delegates import FloatDelegate, TimestampDelegate
 from jal.widgets.icons import JalIcon, chain_icon
@@ -399,6 +399,7 @@ class StakingReport(QObject):
         super().__init__()
         self.name = self.tr("&Staked positions")
         self.window_class = "StakingReportWindow"
+        self.section = ReportSection.Holdings
 
 
 # ----------------------------------------------------------------------------------------------------------------------

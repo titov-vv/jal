@@ -207,7 +207,7 @@ call it made — `approve(Chainlink CCIP Router)`, `cooldown() @ Aave Safety Mod
 ## Transfers with one end missing
 
 The same applies to plain transfers: a fetch sees coins leaving your wallet and cannot know where
-they went. Such half-transfers are collected in **Reports → Unsettled transfers**:
+they went. Such half-transfers are collected in **Review → Unsettled transfers**:
 
 ![Unsettled transfers](img/report_unsettled.png)
 

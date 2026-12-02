@@ -36,7 +36,7 @@ from jal.net.token_lists import TokenListProvider
 from jal.db.ledger import Ledger
 from jal.data_import.statements import Statements
 from jal.net.chain_fetchers.fetchers import ChainFetchers
-from jal.reports.reports import Reports
+from jal.reports.reports import Reports, ReportSection
 from jal.data_import.shop_receipt import ImportReceiptDialog
 
 
@@ -287,24 +287,33 @@ class MainWindow(QMainWindow):
             self.addModuleAction(self.ui.menuBlockchain, self.blockchainGroup, fetcher['name'], i, icon_name=fetcher['icon'], icon_prefix=CHAIN_PREFIX, asks_input=True)
         self.checkMenuMnemonics("Import->Blockchain", [x['name'] for x in self.chain_fetchers.items])
 
-    # Create menu entry for all known reports based on self.reports.items values.
-    # Reports that declare a group get a submenu of their own.
+    # Create menu entries for all known reports based on self.reports.items values. The Reports menu shows its
+    # sections one after another with a separator between them, a group of a section as a submenu at its end;
+    # the review lists go to the Review menu.
     def createReportsMenu(self):
         groups = {}
+        section = None
         for i, report in enumerate(self.reports.items):
+            if report['section'] == ReportSection.Review:
+                self.addModuleAction(self.ui.menuReview, self.reportsGroup, report['name'], i)
+                continue
+            if section is not None and report['section'] != section:
+                self.ui.menuReports.addSeparator()
+            section = report['section']
             if report['group']:
                 if report['group'] not in groups:
                     groups[report['group']] = QMenu(report['group'], self.ui.menuReports)
+                    self.ui.menuReports.addAction(groups[report['group']].menuAction())
                 self.addModuleAction(groups[report['group']], self.reportsGroup, report['name'], i)
             else:
                 self.addModuleAction(self.ui.menuReports, self.reportsGroup, report['name'], i)
-        if groups:
-            self.ui.menuReports.addSeparator()
-        for group_name, submenu in groups.items():
-            self.ui.menuReports.addAction(submenu.menuAction())
+        reports = [x for x in self.reports.items if x['section'] != ReportSection.Review]
+        for group_name in groups:
             self.checkMenuMnemonics(f"Reports->{menu_label(group_name)}",
-                                    [x['name'] for x in self.reports.items if x['group'] == group_name])
-        self.checkMenuMnemonics("Reports", [x['name'] for x in self.reports.items if not x['group']] + list(groups))
+                                    [x['name'] for x in reports if x['group'] == group_name])
+        self.checkMenuMnemonics("Reports", [x['name'] for x in reports if not x['group']] + list(groups))
+        self.checkMenuMnemonics("Review", [x['name'] for x in self.reports.items
+                                           if x['section'] == ReportSection.Review])
 
     # The operations window is the main view of the application - there is no use for a second copy of it,
     # so an already open one is brought to the front instead of being added again.

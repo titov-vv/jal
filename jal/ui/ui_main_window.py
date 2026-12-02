@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'main_window.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.12.0
+## Created by: Qt User Interface Compiler version 6.12.1
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -118,6 +118,8 @@ class Ui_JAL_MainWindow(object):
         self.menuBlockchain.setObjectName(u"menuBlockchain")
         self.menuReports = QMenu(self.MainMenu)
         self.menuReports.setObjectName(u"menuReports")
+        self.menuReview = QMenu(self.MainMenu)
+        self.menuReview.setObjectName(u"menuReview")
         self.menuTax = QMenu(self.MainMenu)
         self.menuTax.setObjectName(u"menuTax")
         self.menuSettings = QMenu(self.MainMenu)
@@ -136,6 +138,7 @@ class Ui_JAL_MainWindow(object):
         self.MainMenu.addAction(self.menu_Data.menuAction())
         self.MainMenu.addAction(self.menuImport.menuAction())
         self.MainMenu.addAction(self.menuReports.menuAction())
+        self.MainMenu.addAction(self.menuReview.menuAction())
         self.MainMenu.addAction(self.menuTax.menuAction())
         self.MainMenu.addAction(self.menuSettings.menuAction())
         self.MainMenu.addAction(self.menuHelp.menuAction())
@@ -218,6 +221,7 @@ class Ui_JAL_MainWindow(object):
         self.menuStatement.setTitle(QCoreApplication.translate("JAL_MainWindow", u"&Statement", None))
         self.menuBlockchain.setTitle(QCoreApplication.translate("JAL_MainWindow", u"&Blockchain", None))
         self.menuReports.setTitle(QCoreApplication.translate("JAL_MainWindow", u"&Reports", None))
+        self.menuReview.setTitle(QCoreApplication.translate("JAL_MainWindow", u"Re&view", None))
         self.menuTax.setTitle(QCoreApplication.translate("JAL_MainWindow", u"&Tax", None))
         self.menuSettings.setTitle(QCoreApplication.translate("JAL_MainWindow", u"&Settings", None))
         self.menuLanguage.setTitle(QCoreApplication.translate("JAL_MainWindow", u"L&anguage", None))
