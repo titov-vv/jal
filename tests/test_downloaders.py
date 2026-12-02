@@ -243,9 +243,9 @@ def test_MOEX_downloader_USD(prepare_db_moex):
     bond_quotes = downloader.MOEX_DataReader(JalSymbol(symbol_id_for(9, 2)), 2, d2t(240213), d2t(240214))
     assert_frame_equal(bond_quotes, bond_usd_quotes)
 
-# NYSE, LSE, Frankfurt, Helsinki and Warsaw all go through the same Yahoo_Downloader-family code path
-# (YahooLSE_Downloader, YahooFRA_Downloader, YahooHEL_Downloader and YahooWSE_Downloader are thin suffix-adding
-# wrappers around Yahoo_Downloader itself) - only the ticker, currency and the downloader method used differ.
+# NYSE, LSE, Frankfurt, XETRA, Helsinki and Warsaw all go through the same Yahoo_Downloader-family code path
+# (YahooLSE_Downloader, YahooFRA_Downloader, YahooXETRA_Downloader, YahooHEL_Downloader and YahooWSE_Downloader are
+# thin suffix-adding wrappers around Yahoo_Downloader itself) - only the ticker, currency and the downloader method used differ.
 @pytest.mark.parametrize("ticker, currency_id, downloader_name, expected_closes, expected_dates", [
     ('AAPL', 2, 'Yahoo_Downloader',
      [Decimal('134.43'), Decimal('132.03')], [dt2dt(2104131330), dt2dt(2104141330)]),
@@ -253,6 +253,8 @@ def test_MOEX_downloader_USD(prepare_db_moex):
      [Decimal('792.6'), Decimal('800.8')], [dt2dt(2104130700), dt2dt(2104140700)]),
     ('VOW3', 3, 'YahooFRA_Downloader',
      [Decimal('233.4'), Decimal('234.25')], [dt2dt(2104130600), dt2dt(2104140600)]),
+    ('VOW3', 3, 'YahooXETRA_Downloader',
+     [Decimal('232.45'), Decimal('234.1')], [dt2dt(2104130700), dt2dt(2104140700)]),
     ('NOKIA', 3, 'YahooHEL_Downloader',
      [Decimal('3.4935'), Decimal('3.5025')], [dt2dt(2104130700), dt2dt(2104140700)]),
     ('CDR', 3, 'YahooWSE_Downloader',

@@ -377,6 +377,7 @@ class QuoteDownloader(QObject):
             AssetLocation.TMX_EXCHANGE: self.TMX_Downloader,
             AssetLocation.LSE_EXCHANGE: self.YahooLSE_Downloader,
             AssetLocation.FRA_EXCHANGE: self.YahooFRA_Downloader,
+            AssetLocation.XETRA_EXCHANGE: self.YahooXETRA_Downloader,
             AssetLocation.SMA_VICTORIA: self.Victoria_Downloader,
             AssetLocation.MILAN_EXCHANGE: self.EuronextMilan_DataReader,
             AssetLocation.WSE_EXCHANGE: self.YahooWSE_Downloader
@@ -464,8 +465,8 @@ class QuoteDownloader(QObject):
     # top one of the listings it has (a secondary venue such as Frankfurt after the home exchanges)
     SOURCE_PRIORITY = [AssetLocation.MOEX_EXCHANGE, AssetLocation.NYSE_EXCHANGE, AssetLocation.NASDAQ_EXCHANGE,
                        AssetLocation.TMX_EXCHANGE, AssetLocation.LSE_EXCHANGE, AssetLocation.HEL_EXCHANGE,
-                       AssetLocation.MILAN_EXCHANGE, AssetLocation.WSE_EXCHANGE, AssetLocation.FRA_EXCHANGE,
-                       AssetLocation.SMA_VICTORIA] + LLAMA_LOCATIONS
+                       AssetLocation.MILAN_EXCHANGE, AssetLocation.WSE_EXCHANGE, AssetLocation.XETRA_EXCHANGE,
+                       AssetLocation.FRA_EXCHANGE, AssetLocation.SMA_VICTORIA] + LLAMA_LOCATIONS
 
     # Quotes are stored per (asset, currency) while an asset may have several listings, so the listings of one series
     # are collapsed into one download from the top-priority source. Listings in different currencies are different
@@ -661,7 +662,11 @@ class QuoteDownloader(QObject):
     def YahooFRA_Downloader(self, symbol, currency_id, start_timestamp, end_timestamp):
         return self.Yahoo_Downloader(symbol, currency_id, start_timestamp, end_timestamp, suffix='.F')
 
-    # The same as Yahoo_Downloader but it adds ".F" suffix to asset_code and returns prices in EUR
+    # The same as Yahoo_Downloader but it adds ".DE" suffix to asset_code and returns prices in EUR
+    def YahooXETRA_Downloader(self, symbol, currency_id, start_timestamp, end_timestamp):
+        return self.Yahoo_Downloader(symbol, currency_id, start_timestamp, end_timestamp, suffix='.DE')
+
+    # The same as Yahoo_Downloader but it adds ".HE" suffix to asset_code and returns prices in EUR
     def YahooHEL_Downloader(self, symbol, currency_id, start_timestamp, end_timestamp):
         return self.Yahoo_Downloader(symbol, currency_id, start_timestamp, end_timestamp, suffix='.HE')
 

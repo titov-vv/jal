@@ -563,6 +563,7 @@ class AssetLocation(PredefinedList, QObject):
     EURONEXT_EXCHANGE = 209
     CEX = 210  # A crypto exchange that has no location of its own (see CEXES)
     HEL_EXCHANGE = 211
+    XETRA_EXCHANGE = 212
     ETH_BLOCKCHAIN = 301
     ARB_BLOCKCHAIN = 302
     BTC_BLOCKCHAIN = 303
@@ -690,6 +691,7 @@ class AssetLocation(PredefinedList, QObject):
             self.MOEX_EXCHANGE: self.tr("MOEX"),
             self.CEX: self.tr("Crypto exchange"),
             self.HEL_EXCHANGE: self.tr("Nasdaq Helsinki"),
+            self.XETRA_EXCHANGE: self.tr("XETRA"),
             self.ETH_BLOCKCHAIN: self.tr("Ethereum"),
             self.ARB_BLOCKCHAIN: self.tr("Arbitrum"),
             self.BTC_BLOCKCHAIN: self.tr("Bitcoin"),
