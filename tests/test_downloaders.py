@@ -580,6 +580,40 @@ def test_crypto_quotes_are_stored_as_usd(prepare_db, monkeypatch):
 
 # Yahoo's '/chart' close is adjusted for every later split, and it counts GE's spin-offs as splits; the reader stores
 # the price as traded. Answer recorded 2026-10-24; expected prices are GE's unadjusted closes stored in a real ledger.
+# An unknown ticker skips only its own asset: the price update goes on with the next one
+def test_Yahoo_unknown_ticker_is_skipped(prepare_db, monkeypatch):
+    answers = {'GE': '{"chart": {"error": null, "result": [{"meta": {"currency": "USD", "symbol": "GE"}, '
+                     '"timestamp": [1712064600], "indicators": {"quote": [{"close": [163.85]}]}}]}}',
+               'XXXX': '{"chart": {"result": null, "error": {"code": "Not Found", '
+                       '"description": "No data found, symbol may be delisted"}}}'}
+
+    class RecordedRequest:
+        GET = 1
+
+        def __init__(self, _operation, url, params=None):
+            self._answer = answers[url.rsplit('/', 1)[-1]]
+
+        def wait(self, _deadline=None):
+            return True
+
+        def data(self):
+            return self._answer
+
+    monkeypatch.setattr(jal.net.downloader, "WebRequest", RecordedRequest)
+    listings = []
+    for ticker in ('XXXX', 'GE'):
+        creator = JalAssetCreator(PredefinedAsset.Stock, ticker)
+        listings.append(JalSymbol(creator.add_symbol(ticker, 2, location_id=AssetLocation.NYSE_EXCHANGE)))
+        creator.commit()
+    monkeypatch.setattr(JalSymbol, 'get_active_symbols',   # the unknown ticker goes first
+                        classmethod(lambda cls, begin, end: [{"symbol": x, "currency": 2} for x in listings]))
+    downloader = QuoteDownloader()
+    monkeypatch.setattr(downloader, 'download_icons', lambda _listings: None)
+    assert downloader.Yahoo_Downloader(listings[0], 2, d2t(240401), d2t(240403)) is None
+    downloader.download_asset_prices(d2t(240401), d2t(240403), [AssetLocation.NYSE_EXCHANGE])
+    assert listings[1].asset().quotes(d2t(240401), d2t(240403), 2) == [(1712064600, Decimal('163.85'))]
+
+
 def test_Yahoo_restores_prices_as_traded(prepare_db, monkeypatch):
     days = [1547562600, 1554730200, 1655299800, 1686835800, 1712064600, 1725543000]
     closes = ["41.83797836303711", "47.2994384765625", "43.05046463012695", "84.1260986328125",

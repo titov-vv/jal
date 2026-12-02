@@ -637,11 +637,11 @@ class QuoteDownloader(QObject):
         web_data = json.loads(self._request.data(), parse_float=Decimal)
         web_data = web_data['chart']
         if web_data['error'] is not None:
-            logging.error(self.tr("Yahoo returned and error: ") + web_data['error'])
-            return []
+            logging.error(self.tr("Yahoo returned and error: ") + f"{symbol.symbol() + suffix}: {web_data['error']}")
+            return None
         if len(web_data['result']) != 1:
-            logging.error(self.tr("Yahoo returned more then one result: ") + web_data['result'])
-            return []
+            logging.error(self.tr("Yahoo returned more then one result: ") + f"{web_data['result']}")
+            return None
         result = web_data['result'][0]
         splits = list(result.get('events', {}).get('splits', {}).values())
         timestamps = [datetime.fromtimestamp(x, tz=timezone.utc) for x in result['timestamp']]
@@ -776,7 +776,7 @@ class QuoteDownloader(QObject):
             logging.error(self.tr("Can't parse server response as pdf: ") + str(pdf_data))
             return []
         if len(pdf.pages) != 1:
-            logging.warning(self.tr("Unexpected number of pages in Victoria Seguros document: ") + len(pdf.pages))
+            logging.warning(self.tr("Unexpected number of pages in Victoria Seguros document: ") + f"{len(pdf.pages)}")
             return []
         # Get text from downloaded PDF-file together with font type and font size of each text fragment
         parts = []
