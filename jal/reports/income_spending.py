@@ -414,6 +414,9 @@ class IncomeSpendingReportWindow(MdiWidget):
         self.actionDetails.triggered.connect(self.showDetailsReport)
         self.ui.SaveButton.pressed.connect(partial(self._parent.save_report, self.name, self.ui.ReportTreeView.model()))
 
+    def refresh(self):
+        self.refresh_when_shown(self.ui.ReportTreeView.model().prepareData)
+
     @Slot()
     def onCellContextMenu(self, position):
         self.current_index = self.ui.ReportTreeView.indexAt(position)

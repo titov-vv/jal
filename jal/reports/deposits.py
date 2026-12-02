@@ -256,6 +256,9 @@ class DepositsReportWindow(MdiWidget):
         self.ui.SaveButton.pressed.connect(
             partial(self._parent.save_report, self.name, self.ui.ReportTableView.model()))
 
+    def refresh(self):
+        self.refresh_when_shown(self.updateReport)
+
     def _timestamp(self) -> int:
         return day_finish(self.ui.DepositsDate.date())
 

@@ -180,6 +180,9 @@ class ProfitLossReportWindow(MdiWidget):
         self.ui.ReportAccountEdit.changed.connect(self.onAccountChange)
         self.ui.SaveButton.pressed.connect(partial(self._parent.save_report, self.name, self.ui.ReportTableView.model()))
 
+    def refresh(self):
+        self.refresh_when_shown(self.ui.ReportTableView.model().prepareData)
+
     @Slot()
     def onAccountChange(self):
         account_id = self.ui.ReportAccountEdit.selected_id

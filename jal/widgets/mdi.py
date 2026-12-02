@@ -13,6 +13,7 @@ class MdiWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._dates_localized = False
+        self._pending_update = None
 
     # The date layout is a user preference, while a .ui file can only carry one layout as its design-time value.
     # It is applied here, and not in __init__(), because a descendant builds its widgets from the .ui file after
@@ -22,6 +23,9 @@ class MdiWidget(QWidget):
             set_date_formats(self)
             self._dates_localized = True
         super().showEvent(event)
+        if self._pending_update is not None:
+            update, self._pending_update = self._pending_update, None
+            update()
 
     # Column widths a user has dragged are stored here, for every table the window holds, the same way the
     # operations window stores its splitters - the window is gone as a widget after this, but its layout isn't.
@@ -33,6 +37,13 @@ class MdiWidget(QWidget):
 
     def refresh(self):
         pass
+
+    # Runs 'update' now if the window is on view, otherwise when it is next shown: some reports take seconds
+    def refresh_when_shown(self, update):
+        if self.isVisible():
+            update()
+        else:
+            self._pending_update = update
 
 
 # ----------------------------------------------------------------------------------------------------------------------
