@@ -323,8 +323,14 @@ printed in the report next to the decision:
 
 A decision belongs to one country: the other country's report does not see it. An operation that has
 one shows the tax icon at the right end of its notes in the operations list, and the decisions in the
-tooltip of its first three columns. Each report lists every decision it applied at the end of its
-Summary sheet.
+tooltip of its first three columns; its editor shows them read-only next to the save buttons. Each
+report lists every decision it applied at the end of its Summary sheet.
+
+A decision lives and dies with its operation. Deleting an operation deletes its decisions, and the
+confirmation lists them; deleting an account deletes the decisions of all its operations without
+asking. An edit can leave a decision that no longer fits — a dividend turned into bond interest, a
+corporate action given a second result: JAL asks on saving whether to remove it, and if you keep it,
+the tax report asks again before it runs, as it can't apply it.
 
 ### The country options
 

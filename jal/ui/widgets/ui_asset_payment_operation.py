@@ -47,6 +47,27 @@ class Ui_AssetPaymentOperation(object):
 
         self.layout.addWidget(self.number_label, 1, 10, 1, 1)
 
+        self.tax_box = QHBoxLayout()
+        self.tax_box.setObjectName(u"tax_box")
+        self.tax_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.tax_box.addItem(self.tax_spacer)
+
+        self.tax_icon = QLabel(AssetPaymentOperation)
+        self.tax_icon.setObjectName(u"tax_icon")
+
+        self.tax_box.addWidget(self.tax_icon)
+
+        self.tax_decisions = QLineEdit(AssetPaymentOperation)
+        self.tax_decisions.setObjectName(u"tax_decisions")
+        self.tax_decisions.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.tax_decisions.setReadOnly(True)
+
+        self.tax_box.addWidget(self.tax_decisions)
+
+
+        self.layout.addLayout(self.tax_box, 0, 1, 1, 13)
+
         self.commit_button = QPushButton(AssetPaymentOperation)
         self.commit_button.setObjectName(u"commit_button")
         self.commit_button.setEnabled(False)
@@ -233,6 +254,9 @@ class Ui_AssetPaymentOperation(object):
         AssetPaymentOperation.setWindowTitle(QCoreApplication.translate("AssetPaymentOperation", u"Form", None))
         self.date_label.setText(QCoreApplication.translate("AssetPaymentOperation", u"D&ate/Time", None))
         self.number_label.setText(QCoreApplication.translate("AssetPaymentOperation", u"#", None))
+#if QT_CONFIG(tooltip)
+        self.tax_icon.setToolTip(QCoreApplication.translate("AssetPaymentOperation", u"Tax treatment", None))
+#endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
         self.commit_button.setToolTip(QCoreApplication.translate("AssetPaymentOperation", u"Commit changes", None))
 #endif // QT_CONFIG(tooltip)

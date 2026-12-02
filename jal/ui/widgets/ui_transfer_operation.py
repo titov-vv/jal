@@ -16,8 +16,9 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QComboBox, QDateTimeEdit, QGridLayout,
-    QLabel, QLineEdit, QPushButton, QSizePolicy,
-    QSpacerItem, QStackedWidget, QToolButton, QWidget)
+    QHBoxLayout, QLabel, QLineEdit, QPushButton,
+    QSizePolicy, QSpacerItem, QStackedWidget, QToolButton,
+    QWidget)
 
 from jal.widgets.account_select import AccountCurrencyLabel
 from jal.widgets.fee_widget import FeeWidget
@@ -60,6 +61,27 @@ class Ui_TransferOperation(object):
         self.horizontal_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         self.layout.addItem(self.horizontal_spacer, 2, 10, 1, 1)
+
+        self.tax_box = QHBoxLayout()
+        self.tax_box.setObjectName(u"tax_box")
+        self.tax_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.tax_box.addItem(self.tax_spacer)
+
+        self.tax_icon = QLabel(TransferOperation)
+        self.tax_icon.setObjectName(u"tax_icon")
+
+        self.tax_box.addWidget(self.tax_icon)
+
+        self.tax_decisions = QLineEdit(TransferOperation)
+        self.tax_decisions.setObjectName(u"tax_decisions")
+        self.tax_decisions.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.tax_decisions.setReadOnly(True)
+
+        self.tax_box.addWidget(self.tax_decisions)
+
+
+        self.layout.addLayout(self.tax_box, 0, 1, 1, 10)
 
         self.commit_button = QPushButton(TransferOperation)
         self.commit_button.setObjectName(u"commit_button")
@@ -291,6 +313,9 @@ class Ui_TransferOperation(object):
         self.TransferTypeCombo.setItemText(1, QCoreApplication.translate("TransferOperation", u"Asset transfer", None))
 
         self.account_label.setText(QCoreApplication.translate("TransferOperation", u"Account", None))
+#if QT_CONFIG(tooltip)
+        self.tax_icon.setToolTip(QCoreApplication.translate("TransferOperation", u"Tax treatment", None))
+#endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
         self.commit_button.setToolTip(QCoreApplication.translate("TransferOperation", u"Commit changes", None))
 #endif // QT_CONFIG(tooltip)

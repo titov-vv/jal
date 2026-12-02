@@ -36,6 +36,27 @@ class Ui_TradeOperation(object):
 
         self.layout.addWidget(self.account_label, 2, 0, 1, 1)
 
+        self.tax_box = QHBoxLayout()
+        self.tax_box.setObjectName(u"tax_box")
+        self.tax_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.tax_box.addItem(self.tax_spacer)
+
+        self.tax_icon = QLabel(TradeOperation)
+        self.tax_icon.setObjectName(u"tax_icon")
+
+        self.tax_box.addWidget(self.tax_icon)
+
+        self.tax_decisions = QLineEdit(TradeOperation)
+        self.tax_decisions.setObjectName(u"tax_decisions")
+        self.tax_decisions.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.tax_decisions.setReadOnly(True)
+
+        self.tax_box.addWidget(self.tax_decisions)
+
+
+        self.layout.addLayout(self.tax_box, 0, 1, 1, 12)
+
         self.commit_button = QPushButton(TradeOperation)
         self.commit_button.setObjectName(u"commit_button")
         self.commit_button.setEnabled(False)
@@ -161,10 +182,6 @@ class Ui_TradeOperation(object):
 
         self.layout.addWidget(self.qty_edit, 2, 10, 1, 1)
 
-        self.horizontalSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.layout.addItem(self.horizontalSpacer, 0, 11, 1, 1)
-
         self.note = QLineEdit(TradeOperation)
         self.note.setObjectName(u"note")
 
@@ -215,6 +232,9 @@ class Ui_TradeOperation(object):
     def retranslateUi(self, TradeOperation):
         TradeOperation.setWindowTitle(QCoreApplication.translate("TradeOperation", u"Form", None))
         self.account_label.setText(QCoreApplication.translate("TradeOperation", u"A&ccount", None))
+#if QT_CONFIG(tooltip)
+        self.tax_icon.setToolTip(QCoreApplication.translate("TradeOperation", u"Tax treatment", None))
+#endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
         self.commit_button.setToolTip(QCoreApplication.translate("TradeOperation", u"Commit changes", None))
 #endif // QT_CONFIG(tooltip)

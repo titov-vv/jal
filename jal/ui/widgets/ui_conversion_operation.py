@@ -37,9 +37,26 @@ class Ui_ConversionOperation(object):
 
         self.layout.addWidget(self.main_label, 0, 0, 1, 1)
 
-        self.horizontal_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        self.tax_box = QHBoxLayout()
+        self.tax_box.setObjectName(u"tax_box")
+        self.tax_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
-        self.layout.addItem(self.horizontal_spacer, 0, 7, 1, 1)
+        self.tax_box.addItem(self.tax_spacer)
+
+        self.tax_icon = QLabel(ConversionOperation)
+        self.tax_icon.setObjectName(u"tax_icon")
+
+        self.tax_box.addWidget(self.tax_icon)
+
+        self.tax_decisions = QLineEdit(ConversionOperation)
+        self.tax_decisions.setObjectName(u"tax_decisions")
+        self.tax_decisions.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.tax_decisions.setReadOnly(True)
+
+        self.tax_box.addWidget(self.tax_decisions)
+
+
+        self.layout.addLayout(self.tax_box, 0, 1, 1, 7)
 
         self.commit_button = QPushButton(ConversionOperation)
         self.commit_button.setObjectName(u"commit_button")
@@ -201,6 +218,9 @@ class Ui_ConversionOperation(object):
     def retranslateUi(self, ConversionOperation):
         ConversionOperation.setWindowTitle(QCoreApplication.translate("ConversionOperation", u"Form", None))
         self.main_label.setText(QCoreApplication.translate("ConversionOperation", u"Wrapping", None))
+#if QT_CONFIG(tooltip)
+        self.tax_icon.setToolTip(QCoreApplication.translate("ConversionOperation", u"Tax treatment", None))
+#endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
         self.commit_button.setToolTip(QCoreApplication.translate("ConversionOperation", u"Commit changes", None))
 #endif // QT_CONFIG(tooltip)

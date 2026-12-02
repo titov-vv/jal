@@ -78,6 +78,13 @@ class TaxOverride:
     def takes_asset_source(operation) -> bool:
         return operation.type() == LedgerTransaction.CorporateAction and operation.pays_cash()
 
+    # True if the operation, as it is now, still takes a decision of this kind; 'not a tax event' fits any
+    @staticmethod
+    def fits(kind: int, operation) -> bool:
+        checks = {TaxOverride.Treaty: TaxOverride.takes_treaty, TaxOverride.AssetSource: TaxOverride.takes_asset_source,
+                  TaxOverride.TaxEvent: TaxOverride.takes_tax_event, TaxOverride.PricePerShare: TaxOverride.takes_price}
+        return kind not in checks or checks[kind](operation)
+
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Access to 'tax_overrides': the user's decision on how one jurisdiction's tax report treats one operation.
@@ -97,6 +104,23 @@ class JalTaxOverride(JalDB):
             jurisdiction, kind, value, note = cls._read_record(query, cast=[str, int, str, str])
             overrides.append({'jurisdiction': jurisdiction, 'kind': kind, 'value': value, 'note': note})
         return overrides
+
+    # The overrides of the operation that it no longer takes, as for_operation() lists them
+    @classmethod
+    def misfits(cls, operation) -> list:
+        return [x for x in cls.for_operation(operation.id()) if not TaxOverride.fits(x['kind'], operation)]
+
+    # Every override of the jurisdiction that its operation no longer takes, as [(operation, override)]
+    @classmethod
+    def misfits_of(cls, jurisdiction: str) -> list:
+        query = cls._exec("SELECT DISTINCT o.id, o.otype FROM tax_overrides t JOIN operations o ON o.id=t.operation_id "
+                          "WHERE t.jurisdiction=:code ORDER BY o.timestamp, o.id", [(":code", jurisdiction)])
+        found = []
+        while query.next():
+            oid, otype = cls._read_record(query, cast=[int, int])
+            operation = LedgerTransaction.get_operation(otype, oid)
+            found += [(operation, x) for x in cls.misfits(operation) if x['jurisdiction'] == jurisdiction]
+        return found
 
     # Ids of every operation that has an override
     @classmethod
@@ -142,11 +166,19 @@ class JalTaxOverride(JalDB):
         cls._exec("DELETE FROM tax_overrides WHERE operation_id=:oid AND jurisdiction=:code AND kind=:kind",
                   [(":oid", operation_id), (":code", jurisdiction), (":kind", kind)], commit=True)
 
-    # One line per override of the operation: "<country>: <decision> - <note>"
+    # One override as a line: "<country>: <decision> - <note>"
+    @staticmethod
+    def line(item: dict) -> str:
+        country = JalCountry(data={'code': item['jurisdiction']}, search=True).name()
+        return f"{country}: {TaxOverride.label(item['kind'], item['value'])} - {item['note']}"
+
+    # One line per override of the operation
     @classmethod
     def describe(cls, operation_id: int) -> str:
-        lines = []
-        for item in cls.for_operation(operation_id):
-            country = JalCountry(data={'code': item['jurisdiction']}, search=True).name()
-            lines.append(f"{country}: {TaxOverride.label(item['kind'], item['value'])} - {item['note']}")
-        return "\n".join(lines)
+        return "\n".join(cls.line(x) for x in cls.for_operation(operation_id))
+
+    # Every override of the operation in one short line: "PT: <decision>; RU: <decision>"
+    @classmethod
+    def summary(cls, operation_id: int) -> str:
+        return "; ".join(f"{x['jurisdiction'].upper()}: {TaxOverride.label(x['kind'], x['value'])}"
+                         for x in cls.for_operation(operation_id))

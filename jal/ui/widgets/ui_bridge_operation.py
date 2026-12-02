@@ -15,9 +15,9 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QDateTimeEdit, QGridLayout, QLabel,
-    QLineEdit, QPushButton, QSizePolicy, QSpacerItem,
-    QToolButton, QWidget)
+from PySide6.QtWidgets import (QApplication, QDateTimeEdit, QGridLayout, QHBoxLayout,
+    QLabel, QLineEdit, QPushButton, QSizePolicy,
+    QSpacerItem, QToolButton, QWidget)
 
 from jal.widgets.fee_widget import FeeWidget
 from jal.widgets.reference_selector import ReferenceSelectorWidget
@@ -169,6 +169,27 @@ class Ui_BridgeOperation(object):
 
         self.layout.addWidget(self.out_symbol_widget, 2, 8, 1, 1)
 
+        self.tax_box = QHBoxLayout()
+        self.tax_box.setObjectName(u"tax_box")
+        self.tax_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.tax_box.addItem(self.tax_spacer)
+
+        self.tax_icon = QLabel(BridgeOperation)
+        self.tax_icon.setObjectName(u"tax_icon")
+
+        self.tax_box.addWidget(self.tax_icon)
+
+        self.tax_decisions = QLineEdit(BridgeOperation)
+        self.tax_decisions.setObjectName(u"tax_decisions")
+        self.tax_decisions.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.tax_decisions.setReadOnly(True)
+
+        self.tax_box.addWidget(self.tax_decisions)
+
+
+        self.layout.addLayout(self.tax_box, 0, 1, 1, 12)
+
         self.commit_button = QPushButton(BridgeOperation)
         self.commit_button.setObjectName(u"commit_button")
         self.commit_button.setEnabled(False)
@@ -241,6 +262,9 @@ class Ui_BridgeOperation(object):
         self.revert_button.setToolTip(QCoreApplication.translate("BridgeOperation", u"Cancel changes", None))
 #endif // QT_CONFIG(tooltip)
         self.revert_button.setText("")
+#if QT_CONFIG(tooltip)
+        self.tax_icon.setToolTip(QCoreApplication.translate("BridgeOperation", u"Tax treatment", None))
+#endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
         self.commit_button.setToolTip(QCoreApplication.translate("BridgeOperation", u"Commit changes", None))
 #endif // QT_CONFIG(tooltip)

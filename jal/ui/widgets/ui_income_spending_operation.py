@@ -93,6 +93,27 @@ class Ui_IncomeSpendingOperation(object):
 
         self.layout.addWidget(self.note_label, 2, 8, 1, 1)
 
+        self.tax_box = QHBoxLayout()
+        self.tax_box.setObjectName(u"tax_box")
+        self.tax_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.tax_box.addItem(self.tax_spacer)
+
+        self.tax_icon = QLabel(IncomeSpendingOperation)
+        self.tax_icon.setObjectName(u"tax_icon")
+
+        self.tax_box.addWidget(self.tax_icon)
+
+        self.tax_decisions = QLineEdit(IncomeSpendingOperation)
+        self.tax_decisions.setObjectName(u"tax_decisions")
+        self.tax_decisions.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.tax_decisions.setReadOnly(True)
+
+        self.tax_box.addWidget(self.tax_decisions)
+
+
+        self.layout.addLayout(self.tax_box, 0, 1, 1, 7)
+
         self.commit_button = QPushButton(IncomeSpendingOperation)
         self.commit_button.setObjectName(u"commit_button")
         self.commit_button.setEnabled(False)
@@ -208,6 +229,9 @@ class Ui_IncomeSpendingOperation(object):
         self.copy_button.setText("")
         self.currency.setText(QCoreApplication.translate("IncomeSpendingOperation", u"CUR", None))
         self.note_label.setText(QCoreApplication.translate("IncomeSpendingOperation", u"&Note", None))
+#if QT_CONFIG(tooltip)
+        self.tax_icon.setToolTip(QCoreApplication.translate("IncomeSpendingOperation", u"Tax treatment", None))
+#endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
         self.commit_button.setToolTip(QCoreApplication.translate("IncomeSpendingOperation", u"Commit changes", None))
 #endif // QT_CONFIG(tooltip)

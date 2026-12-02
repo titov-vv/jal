@@ -165,7 +165,7 @@ class CorporateActionWidget(AbstractOperationDetails):
         self.modified = False
         self.ui.commit_button.setEnabled(False)
         self.ui.revert_button.setEnabled(False)
-        self.dbUpdated.emit()
+        return True
 
     @Slot()
     def revertChanges(self):

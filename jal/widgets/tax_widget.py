@@ -15,9 +15,11 @@ from jal.ui.ui_merge_dialog import Ui_MergeFilesToolDialog
 from jal.widgets.mdi import MdiWidget
 from jal.widgets.helpers import reading2d
 from jal.widgets.icons import JalIcon
+from jal.widgets.tax_override_dialog import decision_lines
 from jal.db.account import JalAccount
 from jal.db.peer import JalPeer
 from jal.db.settings import JalSettings, FolderFor
+from jal.db.tax_override import JalTaxOverride
 from jal.constants import PredefinedAgents
 from jal.data_export.taxes import TaxReport, TaxReportStop, TaxReportCancelled
 from jal.data_export.tax_parameters import TAX_TREATY
@@ -296,12 +298,26 @@ class TaxWidget(MdiWidget):
         logging.warning(message)
         QMessageBox().warning(self, self.tr("Tax parameters"), message, QMessageBox.Ok)
 
+    # Asks to remove the jurisdiction's decisions that their operations no longer take; the report can't apply them
+    def _remove_misfit_decisions(self):
+        misfits = JalTaxOverride.misfits_of(self.country)
+        if not misfits:
+            return
+        message = self.tr("These tax decisions no longer fit their operations and the report can't apply them:") + \
+            "\n" + decision_lines(misfits)
+        logging.error(message)
+        if QMessageBox().warning(self, self.tr("Tax treatment"), message + "\n\n" + self.tr("Remove them?"),
+                                 QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes) == QMessageBox.Yes:
+            for operation, item in misfits:
+                JalTaxOverride.delete(item['jurisdiction'], operation.id(), item['kind'])
+
     @Slot()
     def SaveReport(self):
         if not self.accounts:
             QMessageBox().warning(self, self.tr("Data are incomplete"),
                                   self.tr("You haven't selected an account for tax report"), QMessageBox.Ok)
             return
+        self._remove_misfit_decisions()
         taxes = TaxReport.create_report(self.country)
         try:
             tax_report = self._prepare(taxes)

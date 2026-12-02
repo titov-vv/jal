@@ -22,6 +22,7 @@ from jal.db.holdings_model import AccountHoldingsModel
 from jal.db.operations_model import OperationsModel, OperationsFilterModel
 from jal.db.common_models import TagTreeModel
 from jal.db.operations import LedgerTransaction
+from jal.db.tax_override import JalTaxOverride
 from jal.db.transfer_settlement import TransferSettlement
 from jal.widgets.bridge_match_dialog import BridgeMatchDialog
 from jal.widgets.bridge_convert_dialog import BridgeConvertDialog
@@ -29,7 +30,7 @@ from jal.widgets.swap_convert_dialog import SwapConvertDialog
 from jal.widgets.transfer_assign_dialog import TransferAssignDialog
 from jal.widgets.transfer_match_dialog import TransferMatchDialog
 from jal.widgets.transfer_payment_dialog import TransferPaymentDialog
-from jal.widgets.tax_override_dialog import TaxOverrideDialog
+from jal.widgets.tax_override_dialog import TaxOverrideDialog, decision_lines
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -260,16 +261,33 @@ class OperationsWidget(MdiWidget):
 
     @Slot()
     def delete_operation(self):
-        if QMessageBox().warning(self, self.tr("Confirmation"),
-                                 self.tr("Are you sure to delete selected transaction(s)?"),
-                                 QMessageBox.Yes, QMessageBox.No) == QMessageBox.No:
-            return
         rows = []
         for index in self.ui.OperationsTableView.selectionModel().selectedRows():
-            rows.append(index.row())
+            rows.append(self.operations_filtered_model.mapToSource(index).row())
+        text = self.tr("Are you sure to delete selected transaction(s)?")
+        decisions = self._tax_decisions(rows)
+        if decisions:
+            text += "\n\n" + self.tr("These tax decisions will be deleted with them:") + "\n" + decisions
+        if QMessageBox().warning(self, self.tr("Confirmation"), text,
+                                 QMessageBox.Yes, QMessageBox.No) == QMessageBox.No:
+            return
         self.operations_model.delete_rows(rows)
         self.dbUpdated.emit()
         self.refresh_operations()
+
+    # The tax decisions of the operations in the rows, as decision_lines() lists them
+    def _tax_decisions(self, rows) -> str:
+        found, seen = [], set()
+        for row in rows:
+            otype, oid = self.operations_model.get_operation(row)
+            if oid in seen:   # a fee row of the same operation
+                continue
+            seen.add(oid)
+            items = JalTaxOverride.for_operation(oid)
+            if items:
+                operation = LedgerTransaction.get_operation(otype, oid)
+                found += [(operation, x) for x in items]
+        return decision_lines(found)
 
     @Slot()
     def create_operation(self, operation_type):
@@ -392,6 +410,9 @@ class OperationsWidget(MdiWidget):
         otype, oid = self._operation_at(self.current_index)
         if oid and TaxOverrideDialog(otype, oid, self).exec() == QDialog.Accepted:
             self.operations_model.refresh_tax_overrides()
+            editor = self.ui.OperationsTabs.currentWidget()
+            if hasattr(editor, "refresh_tax_decisions"):
+                editor.refresh_tax_decisions()
 
     @Slot()
     def match_bridge(self):
@@ -502,7 +523,7 @@ class OperationsWidget(MdiWidget):
     def assign_tag(self):
         rows = []
         for index in self.ui.OperationsTableView.selectionModel().selectedRows():
-            rows.append(index.row())
+            rows.append(self.operations_filtered_model.mapToSource(index).row())
         dialog = SelectReferenceDialog(self, self.tr("Please select tag"),
                                        self.tr("Choose tag to be assigned to selected operations:"),
                                        TagTreeModel, TagsListDialog)

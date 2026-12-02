@@ -4,6 +4,8 @@ from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import QWidget, QDataWidgetMapper, QMessageBox
 from PySide6.QtSql import QSqlTableModel
 from jal.db.db import JalDB, JalModel
+from jal.db.operations import LedgerTransaction
+from jal.db.tax_override import JalTaxOverride
 from jal.widgets.icons import JalIcon
 from jal.widgets.helpers import set_grids_metrics, set_date_formats, assign_shortcut
 
@@ -31,6 +33,8 @@ class AbstractOperationDetails(QWidget):
 
         self.ui.commit_button.setIcon(JalIcon[JalIcon.OK])
         self.ui.revert_button.setIcon(JalIcon[JalIcon.CANCEL])
+        self.ui.tax_icon.setPixmap(JalIcon[JalIcon.TAX].pixmap(16, 16))
+        self._show_tax_decisions(0)
 
         assign_shortcut(self.ui.commit_button, QKeySequence.Save, self)
         assign_shortcut(self.ui.revert_button, QKeySequence.Cancel, self)
@@ -79,6 +83,38 @@ class AbstractOperationDetails(QWidget):
         self.mapper.setCurrentModelIndex(self.model.index(0, 0))
         if self.fee_widget is not None:
             self.fee_widget.set_default_account(self._fee_payer())
+        self._show_tax_decisions(oid)
+
+    # The operation's tax decisions, read-only; hidden when it has none
+    def _show_tax_decisions(self, oid) -> None:
+        text = JalTaxOverride.summary(oid) if oid else ''
+        self.ui.tax_decisions.setText(text)
+        self.ui.tax_decisions.setToolTip(JalTaxOverride.describe(oid) if text else '')
+        self.ui.tax_decisions.setCursorPosition(0)
+        self.ui.tax_decisions.setFixedWidth(self.ui.tax_decisions.fontMetrics().horizontalAdvance(text + "    "))
+        self.ui.tax_icon.setVisible(bool(text))
+        self.ui.tax_decisions.setVisible(bool(text))
+
+    # Re-reads the decisions of the operation on view, after they were changed elsewhere
+    def refresh_tax_decisions(self) -> None:
+        oid = self.model.data(self.model.index(0, self.model.fieldIndex("oid"))) if self.model.rowCount() else None
+        self._show_tax_decisions(oid or 0)
+
+    # Asks to remove the decisions the saved operation no longer takes; kept on No, the tax report asks again
+    def _remove_misfit_decisions(self, oid) -> None:
+        if not oid:
+            return
+        operation = LedgerTransaction.get_operation(self.operation_type, oid)
+        misfits = JalTaxOverride.misfits(operation)
+        if not misfits:
+            return
+        lines = "\n".join(JalTaxOverride.line(x) for x in misfits)
+        text = self.tr("The operation no longer takes these tax decisions:") + f"\n{lines}\n\n" + \
+            self.tr("Remove them?")
+        if QMessageBox().warning(self, self.tr("Tax treatment"), text, QMessageBox.Yes | QMessageBox.No,
+                                 QMessageBox.Yes) == QMessageBox.Yes:
+            for item in misfits:
+                JalTaxOverride.delete(item['jurisdiction'], oid, item['kind'])
 
     @Slot()
     def onDataChange(self, _index_start, _index_stop, _role):
@@ -88,8 +124,11 @@ class AbstractOperationDetails(QWidget):
 
     @Slot()
     def saveChanges(self):
-        if self._validated_fee() and self._validated():
-            self._save()
+        oid = self.model.data(self.model.index(0, self.model.fieldIndex("oid")))   # None for a new operation
+        if self._validated_fee() and self._validated() and self._save():
+            self._remove_misfit_decisions(oid)
+            self._show_tax_decisions(oid or 0)
+            self.dbUpdated.emit()
 
     # The fee validates itself - the editor only reports what its widget says is wrong with it
     def _validated_fee(self) -> bool:
@@ -118,7 +157,7 @@ class AbstractOperationDetails(QWidget):
         self.modified = False
         self.ui.commit_button.setEnabled(False)
         self.ui.revert_button.setEnabled(False)
-        self.dbUpdated.emit()
+        return True
 
     # The id the operation was just saved under. A new one is still filtered on 'oid = 0', so it is the id the
     # insert took from the root - the same fallback CorporateActionWidget makes for its own children.
@@ -147,6 +186,7 @@ class AbstractOperationDetails(QWidget):
         assert self.model.insertRows(0, 1)
         self.model.setRecord(0, new_record)
         self.mapper.toLast()
+        self._show_tax_decisions(0)
 
     def prepareNew(self, account_id):
         new_record = self.model.record()
@@ -163,6 +203,7 @@ class AbstractOperationDetails(QWidget):
         assert self.model.insertRows(0, 1)
         self.model.setRecord(0, new_record)
         self.mapper.toLast()
+        self._show_tax_decisions(0)
 
     def copyToNew(self, row):
         new_record = self.model.record(row)

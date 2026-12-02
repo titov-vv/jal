@@ -9,6 +9,16 @@ from jal.widgets.icons import JalIcon
 from jal.widgets.helpers import ts2dt
 
 
+# Decisions with their operations, one per line: "<date> <operation> <asset>: <country>: <decision> - <note>"
+def decision_lines(found: list) -> str:
+    lines = []
+    for operation, item in found:
+        day = ts2dt(operation.timestamp(), operation.timestamp_is_day())
+        title = f"{day} {operation.name()} {operation.asset_name()}"
+        lines.append(f"{title.strip()}: {JalTaxOverride.line(item)}")
+    return "\n".join(lines)
+
+
 # ----------------------------------------------------------------------------------------------------------------------
 # The user's decision on how each jurisdiction's tax report treats one operation: one row per jurisdiction, a decision,
 # the price it takes if any and the note the report prints with it. Ok writes the rows; a row without a decision

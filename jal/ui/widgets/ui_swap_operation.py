@@ -16,8 +16,8 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDateTimeEdit,
-    QGridLayout, QLabel, QLineEdit, QPushButton,
-    QSizePolicy, QSpacerItem, QWidget)
+    QGridLayout, QHBoxLayout, QLabel, QLineEdit,
+    QPushButton, QSizePolicy, QSpacerItem, QWidget)
 
 from jal.widgets.fee_widget import FeeWidget
 from jal.widgets.reference_selector import ReferenceSelectorWidget
@@ -205,9 +205,26 @@ class Ui_SwapOperation(object):
 
         self.layout.addWidget(self.fee_label, 6, 0, 1, 1)
 
-        self.horizontal_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        self.tax_box = QHBoxLayout()
+        self.tax_box.setObjectName(u"tax_box")
+        self.tax_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
-        self.layout.addItem(self.horizontal_spacer, 0, 12, 1, 1)
+        self.tax_box.addItem(self.tax_spacer)
+
+        self.tax_icon = QLabel(SwapOperation)
+        self.tax_icon.setObjectName(u"tax_icon")
+
+        self.tax_box.addWidget(self.tax_icon)
+
+        self.tax_decisions = QLineEdit(SwapOperation)
+        self.tax_decisions.setObjectName(u"tax_decisions")
+        self.tax_decisions.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.tax_decisions.setReadOnly(True)
+
+        self.tax_box.addWidget(self.tax_decisions)
+
+
+        self.layout.addLayout(self.tax_box, 0, 10, 1, 3)
 
         self.fee_widget = FeeWidget(SwapOperation)
         self.fee_widget.setObjectName(u"fee_widget")
@@ -273,5 +290,8 @@ class Ui_SwapOperation(object):
 #endif // QT_CONFIG(tooltip)
         self.commit_button.setText("")
         self.fee_label.setText(QCoreApplication.translate("SwapOperation", u"&Fee", None))
+#if QT_CONFIG(tooltip)
+        self.tax_icon.setToolTip(QCoreApplication.translate("SwapOperation", u"Tax treatment", None))
+#endif // QT_CONFIG(tooltip)
     # retranslateUi
 

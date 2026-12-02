@@ -16,8 +16,8 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QComboBox, QDateTimeEdit, QGridLayout,
-    QHeaderView, QLabel, QLineEdit, QPushButton,
-    QSizePolicy, QSpacerItem, QWidget)
+    QHBoxLayout, QHeaderView, QLabel, QLineEdit,
+    QPushButton, QSizePolicy, QSpacerItem, QWidget)
 
 from jal.widgets.custom.tableview_with_footer import TableViewWithFooter
 from jal.widgets.reference_selector import ReferenceSelectorWidget
@@ -53,6 +53,27 @@ class Ui_CorporateActionOperation(object):
         self.note_label.setObjectName(u"note_label")
 
         self.layout.addWidget(self.note_label, 5, 0, 1, 1)
+
+        self.tax_box = QHBoxLayout()
+        self.tax_box.setObjectName(u"tax_box")
+        self.tax_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.tax_box.addItem(self.tax_spacer)
+
+        self.tax_icon = QLabel(CorporateActionOperation)
+        self.tax_icon.setObjectName(u"tax_icon")
+
+        self.tax_box.addWidget(self.tax_icon)
+
+        self.tax_decisions = QLineEdit(CorporateActionOperation)
+        self.tax_decisions.setObjectName(u"tax_decisions")
+        self.tax_decisions.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.tax_decisions.setReadOnly(True)
+
+        self.tax_box.addWidget(self.tax_decisions)
+
+
+        self.layout.addLayout(self.tax_box, 0, 3, 1, 6)
 
         self.commit_button = QPushButton(CorporateActionOperation)
         self.commit_button.setObjectName(u"commit_button")
@@ -196,6 +217,9 @@ class Ui_CorporateActionOperation(object):
         self.asset_label.setText(QCoreApplication.translate("CorporateActionOperation", u"&Asset", None))
         self.account_label.setText(QCoreApplication.translate("CorporateActionOperation", u"A&ccount", None))
         self.note_label.setText(QCoreApplication.translate("CorporateActionOperation", u"&Note", None))
+#if QT_CONFIG(tooltip)
+        self.tax_icon.setToolTip(QCoreApplication.translate("CorporateActionOperation", u"Tax treatment", None))
+#endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
         self.commit_button.setToolTip(QCoreApplication.translate("CorporateActionOperation", u"Commit changes", None))
 #endif // QT_CONFIG(tooltip)

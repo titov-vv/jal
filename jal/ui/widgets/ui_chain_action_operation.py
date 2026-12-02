@@ -16,8 +16,8 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QComboBox, QDateTimeEdit, QGridLayout,
-    QLabel, QLineEdit, QPushButton, QSizePolicy,
-    QSpacerItem, QWidget)
+    QHBoxLayout, QLabel, QLineEdit, QPushButton,
+    QSizePolicy, QSpacerItem, QWidget)
 
 from jal.widgets.fee_widget import FeeWidget
 from jal.widgets.reference_selector import ReferenceSelectorWidget
@@ -37,9 +37,26 @@ class Ui_ChainActionOperation(object):
 
         self.layout.addWidget(self.main_label, 0, 0, 1, 1)
 
-        self.horizontal_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        self.tax_box = QHBoxLayout()
+        self.tax_box.setObjectName(u"tax_box")
+        self.tax_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
-        self.layout.addItem(self.horizontal_spacer, 0, 7, 1, 1)
+        self.tax_box.addItem(self.tax_spacer)
+
+        self.tax_icon = QLabel(ChainActionOperation)
+        self.tax_icon.setObjectName(u"tax_icon")
+
+        self.tax_box.addWidget(self.tax_icon)
+
+        self.tax_decisions = QLineEdit(ChainActionOperation)
+        self.tax_decisions.setObjectName(u"tax_decisions")
+        self.tax_decisions.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.tax_decisions.setReadOnly(True)
+
+        self.tax_box.addWidget(self.tax_decisions)
+
+
+        self.layout.addLayout(self.tax_box, 0, 1, 1, 7)
 
         self.commit_button = QPushButton(ChainActionOperation)
         self.commit_button.setObjectName(u"commit_button")
@@ -163,6 +180,9 @@ class Ui_ChainActionOperation(object):
     def retranslateUi(self, ChainActionOperation):
         ChainActionOperation.setWindowTitle(QCoreApplication.translate("ChainActionOperation", u"Form", None))
         self.main_label.setText(QCoreApplication.translate("ChainActionOperation", u"Action", None))
+#if QT_CONFIG(tooltip)
+        self.tax_icon.setToolTip(QCoreApplication.translate("ChainActionOperation", u"Tax treatment", None))
+#endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
         self.commit_button.setToolTip(QCoreApplication.translate("ChainActionOperation", u"Commit changes", None))
 #endif // QT_CONFIG(tooltip)
