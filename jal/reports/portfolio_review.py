@@ -1,3 +1,5 @@
+from functools import partial
+
 from PySide6.QtCore import Qt, Slot, QObject, QAbstractTableModel
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QHeaderView, QMenu, QDialog, QStyle
@@ -38,6 +40,9 @@ class PortfolioReviewModel(QAbstractTableModel):
         if orientation == Qt.Horizontal and role == Qt.DisplayRole:
             return self._columns[section]
         return None
+
+    def headerWidth(self, section):
+        return self._view.horizontalHeader().sectionSize(section)
 
     def data(self, index, role=Qt.DisplayRole):
         if not index.isValid():
@@ -124,6 +129,7 @@ class PortfolioReviewReportWindow(MdiWidget):
 
         self._selection_restorer = TableSelectionRestorer(self.ui.ReportTableView)
         self.ui.RefreshButton.clicked.connect(self.refresh)
+        self.ui.SaveButton.pressed.connect(partial(self._parent.save_report, self.name, self.model))
         self.ui.ReportTableView.customContextMenuRequested.connect(self.onContextMenu)
         self.ui.ReportTableView.selectionModel().selectionChanged.connect(self.onItemSelect)
         self.ui.OperationDetails.dbUpdated.connect(self._parent.dbUpdated)

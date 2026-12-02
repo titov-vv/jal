@@ -29,6 +29,7 @@ class DealsReportWindow(MdiWidget):
         self.ui.setupUi(self)
         set_grids_metrics(self)
         self.ui.ReportAccountEdit.setup_selector(AccountListModel, AccountListDialog, self)
+        self.ui.ReportAccountEdit.name.setPlaceholderText(self.tr("Choose an account"))   # empty until one is chosen
         self._parent = parent
         self.name = self.tr("Deals by account")
 

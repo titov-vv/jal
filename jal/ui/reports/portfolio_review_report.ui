@@ -43,6 +43,13 @@
         </property>
        </widget>
       </item>
+      <item>
+       <widget class="QPushButton" name="SaveButton">
+        <property name="text">
+         <string>Save...</string>
+        </property>
+       </widget>
+      </item>
      </layout>
     </widget>
    </item>
@@ -94,6 +101,7 @@
  </widget>
  <tabstops>
   <tabstop>RefreshButton</tabstop>
+  <tabstop>SaveButton</tabstop>
   <tabstop>ReportTableView</tabstop>
   <tabstop>OperationDetails</tabstop>
  </tabstops>

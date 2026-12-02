@@ -107,6 +107,9 @@ class XLSX:
                     values[field_name] = ('   ' * level) + str(model.data(model.index(i, j, parent=element)))
                 else:
                     values[field_name] = model.data(model.index(i, j, parent=element))
+                if isinstance(values[field_name], list):   # several amounts of one row: one per line, as shown
+                    value = values[field_name]
+                    values[field_name] = value[0] if len(value) == 1 else "\n".join(str(x) for x in value)
                 template["rows"][0].append(field_name)
                 template["formats"][0].append("T")
             row += self.add_data_row(sheet, row, values, template)

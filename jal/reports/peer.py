@@ -1,3 +1,5 @@
+from functools import partial
+
 from PySide6.QtCore import Qt, Slot, QObject
 from jal.db.ledger import Ledger
 from jal.db.asset import JalAsset
@@ -56,6 +58,7 @@ class PeerReportWindow(MdiWidget):
         set_grids_metrics(self)
         self.ui.ReportPeerEdit.setup_selector(PeerTreeModel, PeerListDialog, self)
         self._parent = parent
+        self.name = self.tr("Operations by peer")
 
         self.peer_model = PeerOperationsModel(self.ui.ReportTableView)
         self.ui.ReportTableView.setModel(self.peer_model)
@@ -75,6 +78,7 @@ class PeerReportWindow(MdiWidget):
         self._selection_restorer = TableSelectionRestorer(self.ui.ReportTableView)
         self.ui.ReportTableView.selectionModel().selectionChanged.connect(self.onOperationSelect)
         self.ui.OperationDetails.dbUpdated.connect(self._parent.dbUpdated)
+        self.ui.SaveButton.pressed.connect(partial(self._parent.save_report, self.name, self.peer_model))
 
     def refresh(self):
         self.peer_model.refresh()

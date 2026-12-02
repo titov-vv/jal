@@ -40,7 +40,7 @@ class HoldingsMenu(QObject):
         # Offered beside the position details: one draws what a unit is worth, the other how many units appeared
         # with no operation behind them - only for positions whose balance is read from a chain.
         if self._has_accrual_history(index):
-            actionAccrual = QAction(icon=JalIcon[JalIcon.CHART], text=self.tr("Show Accrual Chart"), parent=self._view)
+            actionAccrual = QAction(icon=JalIcon[JalIcon.CHART], text=self.tr("Show accrual chart"), parent=self._view)
             actionAccrual.triggered.connect(partial(self.showAccrualChart, index))
             menu.addAction(actionAccrual)
         menu.addSeparator()

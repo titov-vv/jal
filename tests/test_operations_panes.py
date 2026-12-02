@@ -353,7 +353,7 @@ def test_a_position_and_a_stake_offer_the_position_actions(wallet, owner, monkey
     offered = list(_offers(window, model.index(0, 0), monkeypatch))
     assert offered == ['Position details…', 'Set asset country']
     staked = model.index(0, 0, model.index(3, 0))
-    assert list(_offers(window, staked, monkeypatch)) == ['Position details…', 'Show Accrual Chart', 'Set asset country']
+    assert list(_offers(window, staked, monkeypatch)) == ['Position details…', 'Show accrual chart', 'Set asset country']
 
 
 def test_money_headings_and_totals_offer_nothing(wallet, owner, monkeypatch):

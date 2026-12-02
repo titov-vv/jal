@@ -3606,7 +3606,7 @@ one for ParentCo and second for Subsidiary</source>
     </message>
     <message>
         <location filename="../widgets/holdings_menu.py" line="43"/>
-        <source>Show Accrual Chart</source>
+        <source>Show accrual chart</source>
         <translation>Показать график начислений</translation>
     </message>
     <message>

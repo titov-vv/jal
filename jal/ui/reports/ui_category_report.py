@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'category_report.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.12.0
+## Created by: Qt User Interface Compiler version 6.12.1
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -16,8 +16,8 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QFrame, QGridLayout,
-    QHeaderView, QLabel, QSizePolicy, QSpacerItem,
-    QSplitter, QVBoxLayout, QWidget)
+    QHeaderView, QLabel, QPushButton, QSizePolicy,
+    QSpacerItem, QSplitter, QVBoxLayout, QWidget)
 
 from jal.widgets.account_select import CurrencyComboBox
 from jal.widgets.custom.date_range_selector import DateRangeSelector
@@ -75,6 +75,11 @@ class Ui_CategoryReportWidget(object):
 
         self.gridLayout.addItem(self.currencyGroupSpacer, 0, 4, 1, 1)
 
+        self.SaveButton = QPushButton(self.ReportParamsFrame)
+        self.SaveButton.setObjectName(u"SaveButton")
+
+        self.gridLayout.addWidget(self.SaveButton, 0, 8, 1, 1)
+
 
         self.verticalLayout.addWidget(self.ReportParamsFrame)
 
@@ -112,7 +117,8 @@ class Ui_CategoryReportWidget(object):
 #endif // QT_CONFIG(shortcut)
         QWidget.setTabOrder(self.ReportRange, self.ReportCategoryEdit)
         QWidget.setTabOrder(self.ReportCategoryEdit, self.TotalCurrencyCombo)
-        QWidget.setTabOrder(self.TotalCurrencyCombo, self.ReportTableView)
+        QWidget.setTabOrder(self.TotalCurrencyCombo, self.SaveButton)
+        QWidget.setTabOrder(self.SaveButton, self.ReportTableView)
         QWidget.setTabOrder(self.ReportTableView, self.OperationDetails)
 
         self.retranslateUi(CategoryReportWidget)
@@ -124,5 +130,6 @@ class Ui_CategoryReportWidget(object):
         CategoryReportWidget.setWindowTitle(QCoreApplication.translate("CategoryReportWidget", u"Report by category", None))
         self.ReportCategoryLbl.setText(QCoreApplication.translate("CategoryReportWidget", u"&Category:", None))
         self.TotalCurrencyLbl.setText(QCoreApplication.translate("CategoryReportWidget", u"C&ommon currency:", None))
+        self.SaveButton.setText(QCoreApplication.translate("CategoryReportWidget", u"Save...", None))
     # retranslateUi
 

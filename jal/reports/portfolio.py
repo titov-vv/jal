@@ -47,7 +47,7 @@ class PortfolioReportWindow(MdiWidget):
         self.ui.GroupCombo.addItem(self.tr("Portfolio - Asset"), "portfolio_id;asset_id")
         self.ui.GroupCombo.addItem(self.tr("Status - Account"), "status_id;account_id")
         self.ui.GroupCombo.addItem(self.tr("Status - Currency - Account"), "status_id;currency_id;account_id")
-        self.ui.GroupCombo.addItem("None", "")
+        self.ui.GroupCombo.addItem(self.tr("None"), "")
 
         # How deep into AccountStatus the report reaches. The views nest, so this is one choice and not a set of
         # switches: each entry shows a status and everything above it.

@@ -45,6 +45,9 @@ class ReportOperationsModel(QAbstractTableModel):
             return self._columns[section]
         return None
 
+    def headerWidth(self, section):
+        return self._view.horizontalHeader().sectionSize(section)
+
     def get_operation(self, row):
         if (row >= 0) and (row < self.rowCount()):
             return self._data[row]['otype'], self._data[row]['oid']

@@ -104,6 +104,13 @@
         </property>
        </spacer>
       </item>
+      <item row="0" column="8">
+       <widget class="QPushButton" name="SaveButton">
+        <property name="text">
+         <string>Save...</string>
+        </property>
+       </widget>
+      </item>
      </layout>
     </widget>
    </item>
@@ -154,6 +161,7 @@
   <tabstop>ReportRange</tabstop>
   <tabstop>ReportTagEdit</tabstop>
   <tabstop>TotalCurrencyCombo</tabstop>
+  <tabstop>SaveButton</tabstop>
   <tabstop>ReportTableView</tabstop>
   <tabstop>OperationDetails</tabstop>
  </tabstops>

@@ -309,12 +309,9 @@ class IncomeSpendingReportModel(QAbstractItemModel):
     def toggeYearColumns(self, section):
         year, period = self._root.column2calendar(section)
         if year >= 0 and period == 0:
-            if year == self._root.year_begin:
-                year_columns = 12 - self._root.period_begin + 1
-            elif year == self._root.year_end:
-                year_columns = self._root.period_end
-            else:
-                year_columns = 12
+            first = self._root.period_begin if year == self._root.year_begin else 1
+            last = self._root.period_end if year == self._root.year_end else self._root.periods
+            year_columns = last - first + 1
             for i in range(year_columns):
                 new_state = not self._view.isColumnHidden(section + i + 1)
                 self._view.setColumnHidden(section + i + 1, new_state)
