@@ -365,8 +365,10 @@ declaration file apply to that file only and are greyed out until the box is tic
 * **Group deals in Excel** — see [Grouping the deals](#grouping-the-deals).
 * **Create tax form in "Декларация 2.0" program format** — also write a declaration file for the
   official program (its extension carries the year: `.de5` for 2025, `.de6` for 2026), with the codes
-  of the parameter file. It holds dividends, securities, derivatives and interest; crypto is not in it
-  yet.
+  of the parameter file. It holds dividends, securities, derivatives, interest, crypto deals and crypto
+  income. Crypto of an account with a country (an exchange) is income from abroad under that country;
+  an account without one (a wallet) is a source in Russia named after the account, its lines in roubles
+  at 13 %, and its crypto sheets say so.
   * **Update only information about dividends** — fill in the dividend sections of the declaration only.
   * **Use broker name as income source** — name the broker, rather than the issuer, as the source of
     income.

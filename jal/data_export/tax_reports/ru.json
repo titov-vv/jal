@@ -17,6 +17,7 @@
   "code_interest": {"2020": ["4800"]},
   "code_crypto": {"2020": ["6035", "435"]},
   "code_crypto_income": {"2020": ["4800"]},
+  "crypto_no_country": {"2020": "domestic"},
   "currencies": {
     "2020": {
       "AUD": {"code": "036", "name": "Австралийский доллар", "multiplier": 100},

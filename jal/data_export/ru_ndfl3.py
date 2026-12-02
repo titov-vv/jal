@@ -14,6 +14,9 @@ from jal.data_export.tax_reports.russia import TaxesRussia
 
 
 FOREIGN_SECTION = "CurrencyIncomeList"
+DOMESTIC_SECTION = "SourseInfoList"
+DOMESTIC_CONTENT = 11   # ContentSet "Декларация 2.0" saves when income from Russian sources is present
+NO_COUNTRY = "000"
 # ----------------------------------------------------------------------------------------------------------------------
 class Ru_NDFL3:
     # What the tax dialog shows for the file; the options are the keyword arguments of the class
@@ -57,7 +60,9 @@ class Ru_NDFL3:
             },
             "Облигации": {"bond_trade": self.append_stock_trade, "bond_interest": self.append_bond_interest},
             "ПФИ": {"trade": self.append_derivative_trade},
-            "Проценты": {"interest": self.append_other_income}
+            "Проценты": {"interest": self.append_other_income},
+            "Криптовалюты": {"trade": self.append_crypto_trade},
+            "Криптодоход": {"income": self.append_crypto_income}
         }
 
     @staticmethod
@@ -102,6 +107,8 @@ class Ru_NDFL3:
     # Save tax form in file format of russian tax software "Декларация 2.0" with given filename
     def save(self, filename):
         self._set_quantities(self._tax_form)
+        if self._tax_form[DOMESTIC_SECTION]:
+            self._tax_form['ContentSet'] = DOMESTIC_CONTENT
         with open(filename, 'w', encoding='utf-8') as f:
             json.dump(self._tax_form, f, indent=2, ensure_ascii=False)
 
@@ -279,6 +286,91 @@ class Ru_NDFL3:
           "SubtractSum": 0.0
         }
         self._tax_form[FOREIGN_SECTION].append(payment_record)
+
+    # A crypto deal: a foreign line under the account's country, a domestic one for an account without a country
+    def append_crypto_trade(self, trade):
+        date, rate = (trade['cs_date'], trade['cs_rate']) if trade['qty'] >= 0 else (trade['os_date'], trade['os_rate'])
+        if self._crypto_domestic():
+            self._append_domestic(date, self._codes(trade), trade['income_rub'], trade['spending_rub'])
+        else:
+            source = self.broker_name if self._broker_as_income else f"Доход от сделки с {trade['symbol']}"
+            self._append_foreign(source, date, rate, trade['income'], trade['income_rub'], self._codes(trade),
+                                 trade['spending_rub'])
+
+    # Crypto received as income, valued at its receipt; filed as a crypto deal is
+    def append_crypto_income(self, income):
+        if self._crypto_domestic():
+            self._append_domestic(income['payment_date'], self._codes(income), income['value_rub'])
+        else:
+            source = self.broker_name if self._broker_as_income else f"Доход в криптовалюте {income['symbol']}"
+            self._append_foreign(source, income['payment_date'], income['rate'], income['value'], income['value_rub'],
+                                 self._codes(income))
+
+    def _crypto_domestic(self) -> bool:
+        return self.broker_iso_country == NO_COUNTRY and self._parameters.crypto_domestic()
+
+    # A line of income from abroad, credited in the account's country
+    def _append_foreign(self, source, timestamp, rate, amount, amount_rub, codes, spending_rub=0):
+        date = datetime.fromtimestamp(timestamp, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+        self._tax_form[FOREIGN_SECTION].append({
+            "SourseName": source,
+            "CountryCode1": self.broker_iso_country,
+            "CountryCode2": self.broker_iso_country,
+            "IncomeGetDate": date,
+            "HoldDate": date,
+            "CurrencyCode": self.currency['code'],
+            "CurrencyName": self.currency['name'],
+            "CurrencyExchange": float(rate * self.currency['multiplier']),
+            "CurrencyUnits": self.currency['multiplier'],
+            "CurrencyExchangeHoldDate": float(rate * self.currency['multiplier']),
+            "CurrencyUnitsHoldDate": self.currency['multiplier'],
+            "IncomeRoubleSum": float(amount_rub),
+            "TaxCurrencySum": 0.0,
+            "TaxRoubleSum": 0.0,
+            "TaxRate": 0,
+            "KIKIncomeType": 0,
+            "KIKNum": "",
+            "TaxKIKHoldRF": 0.0,
+            "IncomeCod": codes[0],
+            "IncomeSum": float(amount),
+            "SubtractCod": codes[1],
+            "SubtractSum": float(spending_rub)
+        })
+
+    # A line of income in RUB from a source in Russia, the account being the source; taxed at 13 %
+    def _append_domestic(self, timestamp, codes, amount_rub, spending_rub=0):
+        source = self._domestic_source()
+        source['Income13List'].append({
+            "AgreementPrice": 0.0,
+            "CadastralNumber": None,
+            "CadastralPrice": 0.0,
+            "CadastralMult": False,
+            "TransportCode": 0,
+            "TransportModel": None,
+            "TransportStateRegistrationNumber": None,
+            "AgrDate": f"{self._year}-01-01T00:00:00",
+            "AgrNumber": None,
+            "Month": datetime.fromtimestamp(timestamp, tz=timezone.utc).month,
+            "IncomeCod": codes[0],
+            "IncomeSum": float(amount_rub),
+            "SubtractCod": codes[1] if codes[1] else "0",
+            "SubtractSum": float(spending_rub)
+        })
+        source['IncomeSum13'] = round(source['IncomeSum13'] + float(amount_rub), 2)
+
+    # The domestic source of the current account, added on its first line
+    def _domestic_source(self) -> dict:
+        name = self.account_name if self.account_name else self.broker_name
+        for source in self._tax_form[DOMESTIC_SECTION]:
+            if source['SourseName'] == name:
+                return source
+        source = {"INN": "", "KPP": "", "OKTMO": "", "SourseName": name, "IsPrimaryWork": False, "IsInvestTov": False,
+                  "Income13List": [], "Income15List": [], "Income182022List": [], "IncomeOtherList": [],
+                  "SSCDeductList": [], "IncomeSum13": 0.0, "IncomeSum15": 0.0, "IncomeSum182022": 0.0,
+                  "IncomeSumOther": 0.0, "HoldSum13": 0.0, "HoldSum15": 0.0, "HoldSum18": 0.0, "HoldSum20": 0.0,
+                  "HoldSum22": 0.0, "HoldSumOther": 0.0, "CorpIncomeTaxSum": 0.0, "CorpIncomeTaxSum15": 0.0}
+        self._tax_form[DOMESTIC_SECTION].append(source)
+        return source
 
     # Merges .de5 files made for different sources of income: foreign income lines of all of them, any other key
     # from the file that fills it most

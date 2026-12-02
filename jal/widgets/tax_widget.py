@@ -369,7 +369,9 @@ class TaxWidget(MdiWidget):
 
         if self.update_form:
             form = TaxReport.form_class(self.country)
-            if form.needs_broker and not all(self._warn_missing_broker(x) for x in taxes.accounts):
+            # an account without a country (a wallet) is filed as its own source, needing no broker
+            filed_by_broker = [x for x in taxes.accounts if x.country().id()]
+            if form.needs_broker and not all(self._warn_missing_broker(x) for x in filed_by_broker):
                 return
             filename = self.form_filename
             try:

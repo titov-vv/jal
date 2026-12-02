@@ -9,6 +9,8 @@ REVIEWED_THROUGH = "reviewed_through"
 TAX_TREATY = "tax_treaty"
 EU_MEMBERS = "eu_members"
 CURRENCIES = "currencies"
+CRYPTO_NO_COUNTRY = "crypto_no_country"   # where crypto of an account without a country is filed
+DOMESTIC = "domestic"
 
 
 # The tax parameters of one jurisdiction for one year, read from tax_reports/<code>.json. Every key but
@@ -80,3 +82,7 @@ class TaxParameters:
         if codes is None:
             return None
         return codes[0], codes[1] if len(codes) > 1 else ''
+
+    # True if crypto of an account without a country is filed as income from a source in the jurisdiction
+    def crypto_domestic(self) -> bool:
+        return self.value(CRYPTO_NO_COUNTRY) == DOMESTIC

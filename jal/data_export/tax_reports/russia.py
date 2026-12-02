@@ -145,8 +145,7 @@ class TaxesRussia(TaxReport):
                              "указаны для всех",
         'interest_base': "Проценты российского плательщика - база по вкладам в банках РФ; иностранного - основная "
                          "налоговая база",
-        'crypto_codes': "Коды 6035 / 435 (криптовалюта) и 4800 (доход в криптовалюте) не подтверждены официальным "
-                        "источником - проверьте их перед подачей декларации"
+        'crypto_domestic': "Страна счёта не указана: доход отражён как полученный от источника в РФ (иной источник)"
     }
     operation_labels = {
         (LedgerTransaction.Trade, None): "Сделка",
@@ -549,7 +548,7 @@ class TaxesRussia(TaxReport):
         self.add_header(self.texts['crypto_exchange'])
         self.add_header(self.texts['crypto_income_lot'])
         self.add_header(self.texts['crypto_gas'])
-        self.add_header(self.texts['crypto_codes'])
+        self._crypto_source_header()
         country = self.account.country()
         crypto_report = []
         otypes = (LedgerTransaction.Trade, LedgerTransaction.Swap, LedgerTransaction.Conversion)
@@ -616,10 +615,15 @@ class TaxesRussia(TaxReport):
         self.insert_totals(crypto_report, ["income_rub", "spending_rub", "profit_rub", "profit"])
         return crypto_report
 
+    # States that crypto of an account without a country is filed as income from a Russian source
+    def _crypto_source_header(self):
+        if not self.account.country().id() and self.parameters.crypto_domestic():
+            self.add_header(self.texts['crypto_domestic'])
+
     # Crypto received as income, valued at its receipt; a missing quote stops the report
     def prepare_crypto_income(self):
         self.add_header(self.texts['income_valued'])
-        self.add_header(self.texts['crypto_codes'])
+        self._crypto_source_header()
         incomes_report = []
         incomes = []
         for subtype in self.CRYPTO_INCOMES:

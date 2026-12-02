@@ -335,6 +335,30 @@
       "IncomeSum": 1.5,
       "SubtractCod": "",
       "SubtractSum": 0.0
+    },
+    {
+      "SourseName": "Доход от сделки с BTC",
+      "CountryCode1": "840",
+      "CountryCode2": "840",
+      "IncomeGetDate": "2020-12-17T00:00:00",
+      "HoldDate": "2020-12-17T00:00:00",
+      "CurrencyCode": "840",
+      "CurrencyName": "Доллар США",
+      "CurrencyExchange": 7342.01,
+      "CurrencyUnits": 100,
+      "CurrencyExchangeHoldDate": 7342.01,
+      "CurrencyUnitsHoldDate": 100,
+      "IncomeRoubleSum": 2666.69,
+      "TaxCurrencySum": 0.0,
+      "TaxRoubleSum": 0.0,
+      "TaxRate": 0,
+      "KIKIncomeType": 0,
+      "KIKNum": "",
+      "TaxKIKHoldRF": 0.0,
+      "IncomeCod": "6035",
+      "IncomeSum": 36.32,
+      "SubtractCod": "435",
+      "SubtractSum": 2561.42
     }
   ],
   "rus_2020_broker": [
@@ -673,6 +697,30 @@
       "IncomeSum": 1.5,
       "SubtractCod": "",
       "SubtractSum": 0.0
+    },
+    {
+      "SourseName": "IBKR",
+      "CountryCode1": "840",
+      "CountryCode2": "840",
+      "IncomeGetDate": "2020-12-17T00:00:00",
+      "HoldDate": "2020-12-17T00:00:00",
+      "CurrencyCode": "840",
+      "CurrencyName": "Доллар США",
+      "CurrencyExchange": 7342.01,
+      "CurrencyUnits": 100,
+      "CurrencyExchangeHoldDate": 7342.01,
+      "CurrencyUnitsHoldDate": 100,
+      "IncomeRoubleSum": 2666.69,
+      "TaxCurrencySum": 0.0,
+      "TaxRoubleSum": 0.0,
+      "TaxRate": 0,
+      "KIKIncomeType": 0,
+      "KIKNum": "",
+      "TaxKIKHoldRF": 0.0,
+      "IncomeCod": "6035",
+      "IncomeSum": 36.32,
+      "SubtractCod": "435",
+      "SubtractSum": 2561.42
     }
   ],
   "bond": [
