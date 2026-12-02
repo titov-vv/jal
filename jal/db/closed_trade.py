@@ -262,7 +262,7 @@ class JalClosedTrade(JalDB):
     def profit(self, percent=False) -> Decimal:
         profit = self._qty * self._close_price - self.open_price(adjusted=True) * self.open_qty(adjusted=True) - self.fee()
         if percent:
-            profit = Decimal('100') * profit / (self.open_price(adjusted=True) * self.open_qty(adjusted=True)) if self._open_price else Decimal('0')
+            profit = Decimal('100') * profit / abs(self.open_price(adjusted=True) * self.open_qty(adjusted=True)) if self._open_price else Decimal('0')
         return profit
 
     # Returns a list of LedgerTransactions that modified position after its opening

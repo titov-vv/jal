@@ -24,7 +24,7 @@ class TradeTreeItem(AbstractTreeItem):
                 'open_ts': 0, 'open_date': '', 'close_ts': 0, 'close_date': '',
                 'open_price': Decimal('0'), 'close_price': Decimal('0'),
                 'qty': Decimal('0'), 'fee': Decimal('0'), 'p/l': Decimal('0'), 'p/l%': Decimal('0'),
-                'note': ''
+                'note': '', 'weight': Decimal('0'), 'cost': Decimal('0')
             }
         else:
             self._data = {
@@ -39,7 +39,9 @@ class TradeTreeItem(AbstractTreeItem):
                 'fee': self._trade.fee(),
                 'p/l': self._trade.profit(),
                 'p/l%': self._trade.profit(percent=True),
-                'note': ''
+                'note': '',
+                'weight': abs(self._trade.qty()),   # a short's qty is negative: prices are averaged by size
+                'cost': abs(self._trade.open_price(adjusted=True) * self._trade.open_qty(adjusted=True))
             }
             if self._trade.open_operation().type() == LedgerTransaction.CorporateAction:
                 self._data['note'] += self._trade.open_operation().name() + " ▶"
@@ -52,14 +54,19 @@ class TradeTreeItem(AbstractTreeItem):
             self._data['open_ts'] = child_data['open_ts']
         if self._data['close_ts'] < child_data['close_ts']:
             self._data['close_ts'] = child_data['close_ts']
-        self._data['open_price'] = (self._data['open_price'] * self._data['qty'] + child_data['open_price'] *
-                                    child_data['qty']) / (self._data['qty'] + child_data['qty'])
-        self._data['close_price'] = (self._data['close_price'] * self._data['qty'] + child_data['close_price'] *
-                                     child_data['qty']) / (self._data['qty'] + child_data['qty'])
+        weight = self._data['weight'] + child_data['weight']
+        if weight:
+            self._data['open_price'] = (self._data['open_price'] * self._data['weight'] +
+                                        child_data['open_price'] * child_data['weight']) / weight
+            self._data['close_price'] = (self._data['close_price'] * self._data['weight'] +
+                                         child_data['close_price'] * child_data['weight']) / weight
+        self._data['weight'] = weight
         self._data['qty'] += child_data['qty']
         self._data['fee'] += child_data['fee']
         self._data['p/l'] += child_data['p/l']
-        self._data['p/l%'] = Decimal('100') * self._data['p/l'] / (self._data['open_price'] * self._data['qty'])
+        self._data['cost'] += child_data['cost']
+        cost = self._data['cost']
+        self._data['p/l%'] = Decimal('100') * self._data['p/l'] / cost if cost else Decimal('0')
 
     def _afterParentGroupUpdate(self, group_data):
         pass

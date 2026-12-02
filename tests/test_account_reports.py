@@ -95,3 +95,25 @@ def test_pl_in_out_counts_money_not_coins_moved(wallet):
     model = window.pl_model
     in_out = model.data4period(d2t(210201), d2t(210228), JalAccount(WALLET))['transfers']
     assert in_out == Decimal('-500')            # the 40 LINK sent are not 40 dollars
+
+
+# The 100 LINK held (bought at 10) are sold at 15 with 100 more, opening a short that is bought back at 12 the same
+# day: a long and a short of the same size meet in one group. Weighted by size, their cost is 1000 + 1500.
+def test_deals_group_a_long_and_a_short_of_the_same_size(wallet):
+    day = d2t(210201)
+    create_trades(WALLET, [(day, day, LINK, Decimal('-200'), Decimal('15'), Decimal('0')),
+                           (day + 3600, day + 3600, LINK, Decimal('100'), Decimal('12'), Decimal('0'))])
+    Ledger().rebuild(from_timestamp=0)
+    window = DealsReportWindow(Reports(None, None))
+    window.ui.ReportRange.setRange(BEGIN, END)
+    window.ui.ReportAccountEdit.selection_done(WALLET)
+    window.ui.GroupCombo.setCurrentIndex(window.ui.GroupCombo.findData("close_date"))
+    model = window.trades_model
+    assert sorted(x.qty() for x in model._trades) == [Decimal('-100'), Decimal('100')]
+    group = model._root.getChild(0).details()
+    assert group['qty'] == Decimal('0')
+    assert group['p/l'] == Decimal('800')
+    assert group['open_price'] == Decimal('12.5')
+    assert group['close_price'] == Decimal('13.5')
+    assert group['p/l%'] == Decimal('32')
+    assert sorted(x.profit(percent=True) for x in model._trades) == [Decimal('20'), Decimal('50')]   # a short's too
