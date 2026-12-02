@@ -74,6 +74,10 @@ class TagReportWindow(MdiWidget):
         self.ui.TotalCurrencyCombo.changed.connect(self.updateReport)
         self._selection_restorer = TableSelectionRestorer(self.ui.ReportTableView)
         self.ui.ReportTableView.selectionModel().selectionChanged.connect(self.onOperationSelect)
+        self.ui.OperationDetails.dbUpdated.connect(self._parent.dbUpdated)
+
+    def refresh(self):
+        self.tag_model.refresh()
 
     @Slot()
     def updateReport(self):

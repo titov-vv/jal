@@ -2,7 +2,7 @@ import os
 import logging
 import importlib
 from PySide6.QtWidgets import QFileDialog
-from PySide6.QtCore import QObject
+from PySide6.QtCore import QObject, Signal
 from jal.constants import Setup
 from jal.db.settings import JalSettings, FolderFor
 from jal.widgets.helpers import sort_menu_items
@@ -10,6 +10,8 @@ from jal.data_export.xlsx import XLSX
 
 
 class Reports(QObject):
+    dbUpdated = Signal()   # an operation was saved from a report window; the ledger must be rebuilt
+
     def __init__(self, parent, MdiArea):
         super().__init__()
         self.parent = parent

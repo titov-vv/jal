@@ -126,6 +126,7 @@ class PortfolioReviewReportWindow(MdiWidget):
         self.ui.RefreshButton.clicked.connect(self.refresh)
         self.ui.ReportTableView.customContextMenuRequested.connect(self.onContextMenu)
         self.ui.ReportTableView.selectionModel().selectionChanged.connect(self.onItemSelect)
+        self.ui.OperationDetails.dbUpdated.connect(self._parent.dbUpdated)
         self.refresh()
 
     @Slot()

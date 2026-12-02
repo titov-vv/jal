@@ -132,6 +132,16 @@ class ReportOperationsModel(QAbstractTableModel):
             self.prepareData()
             self.configureView()
 
+    # Re-reads the list after a rebuild; the selected operation stays selected while it is still listed
+    def refresh(self):
+        rows = self._view.selectionModel().selectedRows()
+        selected = (self._data[rows[0].row()]['otype'], self._data[rows[0].row()]['oid']) if rows else None
+        self.prepareData()
+        for row, line in enumerate(self._data):
+            if (line['otype'], line['oid']) == selected:
+                self._view.selectRow(row)
+                break
+
     # self._data array should be populated by child classes.
     # Then they call this method to calculate total value.
     def prepareData(self):

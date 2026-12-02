@@ -141,6 +141,7 @@ class MainWindow(QMainWindow):
         self.downloader.show_progress.connect(self.onToggleProgressDisplay)
         self.downloader.update_progress.connect(self.onUpdatePorgressDisplay)
         self.ledger.updated.connect(self.updateWidgets)
+        self.reports.dbUpdated.connect(self.ledger.rebuild)
         self.ledger.updated.connect(self.offerLedgerRepair, Qt.ConnectionType.QueuedConnection)
         self.ledger.show_progress.connect(self.onToggleProgressDisplay)
         self.ledger.update_progress.connect(self.onUpdatePorgressDisplay)
