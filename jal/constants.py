@@ -31,6 +31,7 @@ class Setup:
     MAIN_WND_NAME = "JAL_MainWindow"
     SPLITTER_STATE_PREFIX = "SplitterState_"
     COLUMNS_STATE_PREFIX = "ColumnsState_"
+    DIALOG_GEOMETRY_PREFIX = "DlgGeometry_"
     INIT_SCRIPT_PATH = 'jal_init.sql'
     UPDATES_PATH = 'updates'
     ICONS_PATH = "img"

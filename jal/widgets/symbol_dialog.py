@@ -18,7 +18,7 @@ from jal.widgets.delegates import (DateTimeEditWithReset, BoolDelegate, Constant
 from jal.widgets.icons import JalIcon
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 from jal.widgets.reference_dialogs import TagsListDialog
-from jal.widgets.helpers import set_grids_metrics, DateFormat
+from jal.widgets.helpers import set_grids_metrics, DateFormat, restore_dialog_layout, save_dialog_layout
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -193,6 +193,7 @@ class SymbolDialog(QDialog):
         self.ui.RemoveIdButton.clicked.connect(self.onRemoveIdentifier)
         self.ui.AddDataButton.clicked.connect(self.onAddData)
         self.ui.RemoveDataButton.clicked.connect(self.onRemoveData)
+        restore_dialog_layout(self, type(self).__name__)
 
     def _configure_symbols_view(self):
         model = self._symbols_model
@@ -415,3 +416,7 @@ class SymbolDialog(QDialog):
             model.revertAll()
         self._model.revertAll()
         super().reject()
+
+    def done(self, result) -> None:
+        save_dialog_layout(self, type(self).__name__)
+        super().done(result)

@@ -33,6 +33,8 @@ class SymbolListDialog(QDialog):
         self._icon_picker = None   # kept alive while its menu is open
         self.model = SymbolsListModel(self)
         self.setup_ui()
+        self.restoreGeometry(base64.decodebytes(JalSettings().getValue('DlgGeometry_' + self.windowTitle(), '').encode('utf-8')))
+        self.ui.DataView.horizontalHeader().restoreState(base64.decodebytes(JalSettings().getValue('DlgViewState_' + self.windowTitle(), '').encode('utf-8')))
 
         self.ui.AddBtn.setIcon(JalIcon[JalIcon.ADD])
         self.ui.EditBtn.setIcon(JalIcon[JalIcon.DETAILS])
@@ -109,6 +111,10 @@ class SymbolListDialog(QDialog):
     def onDialogReject(self):
         self.setResult(QDialog.Rejected)
         self.close()
+
+    # Esc calls reject() directly, which hides the dialog without a closeEvent()
+    def reject(self):
+        self.onDialogReject()
 
     @Slot()
     def closeEvent(self, event):

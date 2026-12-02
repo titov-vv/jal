@@ -278,6 +278,24 @@ def _view_header(view):
             return getattr(view, accessor)()
     return None
 
+
+# Geometry, splitters and columns of a dialog, stored under its own name; restore after the views are configured
+def restore_dialog_layout(dialog: QDialog, name: str):
+    stored = JalSettings().getStr(Setup.DIALOG_GEOMETRY_PREFIX + name)
+    if stored:
+        dialog.restoreGeometry(base64.decodebytes(stored.encode('utf-8')))
+    restore_splitters(dialog, Setup.SPLITTER_STATE_PREFIX + name + '_')
+    for view in dialog.findChildren(QAbstractItemView):
+        if view.window() is dialog:
+            restore_columns(view, Setup.COLUMNS_STATE_PREFIX)
+
+
+def save_dialog_layout(dialog: QDialog, name: str):
+    JalSettings().setValue(Setup.DIALOG_GEOMETRY_PREFIX + name,
+                           base64.encodebytes(dialog.saveGeometry().data()).decode('utf-8'))
+    save_splitters(dialog, Setup.SPLITTER_STATE_PREFIX + name + '_')
+    save_columns(dialog, Setup.COLUMNS_STATE_PREFIX)
+
 # -----------------------------------------------------------------------------------------------------------------------
 # The single spacing step JAL's layouts are built from - the style's own idea of "related controls" spacing.
 # Layouts loaded from .ui files get it from Qt itself, as they simply don't set a spacing of their own; this

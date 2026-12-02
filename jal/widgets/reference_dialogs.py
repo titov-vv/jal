@@ -183,6 +183,10 @@ class ReferenceDataDialog(QDialog):
         self.setResult(QDialog.Rejected)
         self.close()
 
+    # Esc calls reject() directly, which hides the dialog without a closeEvent()
+    def reject(self):
+        self.onDialogReject()
+
     @Slot()
     def closeEvent(self, event):
         if self.ui.CommitBtn.isEnabled():    # There are uncommitted changes in the table

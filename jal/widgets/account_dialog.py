@@ -15,7 +15,7 @@ from jal.widgets.custom.db_lookup_combobox import DbLookupComboBox
 from jal.widgets.delegates import DateTimeEditWithReset, KbSafeItemDelegate
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 from jal.widgets.icons import JalIcon
-from jal.widgets.helpers import set_grids_metrics, DateFormat
+from jal.widgets.helpers import set_grids_metrics, DateFormat, restore_dialog_layout, save_dialog_layout
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -165,6 +165,7 @@ class AccountDialog(QDialog):
         self.ui.setupUi(self)
         set_grids_metrics(self)
         self._account_id = 0
+        self._name_only = False
 
         self.ui.CurrencyCombo.setKeyField("id")
         self.ui.CurrencyCombo.setField("symbol")
@@ -200,6 +201,7 @@ class AccountDialog(QDialog):
 
         self.ui.AddDataButton.clicked.connect(self.onAddData)
         self.ui.RemoveDataButton.clicked.connect(self.onRemoveData)
+        restore_dialog_layout(self, type(self).__name__)
 
     def _configure_data_view(self):
         model = self._data_model
@@ -222,6 +224,7 @@ class AccountDialog(QDialog):
     # precision of a box are what every amount in its ledger was booked with (see JalStakingBox.create). The details
     # grid goes with them: it is where the precision is edited, so it is shown by the full dialog only.
     def edit_name_only(self, title: str) -> None:
+        self._name_only = True     # the cut-down form must not overwrite the stored size of the full one
         self.setWindowTitle(title)
         for widget in (self.ui.CurrencyLbl, self.ui.CurrencyCombo, self.ui.TypeLbl, self.ui.TypeCombo,
                        self.ui.OrganizationLbl, self.ui.OrganizationWidget, self.ui.StatusLbl,
@@ -378,3 +381,8 @@ class AccountDialog(QDialog):
             model.revertAll()
         self._model.revertAll()
         super().reject()
+
+    def done(self, result) -> None:
+        if not self._name_only:
+            save_dialog_layout(self, type(self).__name__)
+        super().done(result)
