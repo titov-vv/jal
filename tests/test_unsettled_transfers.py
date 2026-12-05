@@ -9,17 +9,18 @@ from PySide6.QtWidgets import QWidget, QMessageBox, QDialogButtonBox
 
 from tests.fixtures import project_root, data_path, prepare_db
 from tests.helpers import d2t, create_assets, create_actions, create_quotes, create_trades, symbol_id_for
-from jal.constants import PredefinedAsset, PredefinedAccountType, PredefinedCategory, AssetLocation
+from jal.constants import PredefinedAsset, PredefinedAccountType, PredefinedCategory, AssetLocation, AccountData
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.asset import JalAsset, JalAssetCreator
 from jal.db.db import JalDB
 from jal.db.symbol import JalSymbol
-from jal.db.operations import AssetPayment, LedgerTransaction, Transfer, AssetIncome
+from jal.db.operations import AssetPayment, ChainAction, FeeKind, LedgerTransaction, Transfer, AssetIncome
 from jal.db.ledger import Ledger
 from jal.db.pending_transfers_model import PendingTransfersModel
 from jal.db.transfer_settlement import TransferSettlement
 from jal.widgets.custom.treeview_with_footer import TreeViewWithFooter
 from jal.widgets.bridge_convert_dialog import BridgeConvertDialog
+from jal.widgets.refund_convert_dialog import RefundConvertDialog
 from jal.widgets.swap_convert_dialog import SwapConvertDialog
 from jal.reports.reports import Reports
 from jal.reports.unsettled_transfers import UnsettledTransfersReportWindow
@@ -1370,6 +1371,118 @@ def test_the_ledger_processes_the_converted_bridge(wallets):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# An action that failed and was refunded: the asset left the account and came back to it, short of what was kept.
+# Shaped after a CoW cross-chain swap whose bridge leg failed (325 USDC out, 324.904775 back half an hour later).
+
+def _refund(quantity_back='324.904775', back_to=WALLET_A):
+    _funded_wallet_a()
+    JalAccount(WALLET_A).set_data(AccountData.Precision, 18)   # a wallet's precision, not the fixture's 2
+    _transfer(WALLET_A, None, 325, d2t(210103), number='0xsent', address='0xsettlement')
+    _transfer(None, back_to, quantity_back, d2t(210103) + 1800, number='0xrefund', address='0xsolver', deposit=0)
+    legs = {leg['opart']: leg['oid'] for leg in Transfer.pending_legs()}
+    return legs[Transfer.Outgoing], legs[Transfer.Incoming]
+
+
+def _stored_chain_action():
+    return JalDB()._read("SELECT oid, timestamp, type, account_id, number, symbol_id, note FROM chain_actions "
+                         "ORDER BY oid DESC LIMIT 1", named=True)
+
+
+def test_a_refund_on_the_same_account_has_no_other_path(wallets):
+    sent, arrived = _refund()
+    settlement = TransferSettlement()
+    assert 'same account' in settlement.refusal_for(sent, arrived, override=True)
+    assert 'same asset' in settlement.refusal_to_convert(sent, arrived)
+    assert 'same account' in settlement.refusal_to_bridge(sent, arrived)
+    assert settlement.refusal_to_refund(sent, arrived) == ''
+
+
+def test_a_refund_becomes_a_failed_transaction_whose_fee_is_what_was_kept(wallets):
+    sent, arrived = _refund()
+
+    assert TransferSettlement().convert_to_refund(sent, arrived) == ''
+
+    assert Transfer.pending_legs() == []
+    assert JalDB()._read("SELECT COUNT(*) FROM transfers") == 0
+    action = _stored_chain_action()
+    assert int(action['type']) == ChainAction.FailedTransaction
+    assert int(action['account_id']) == WALLET_A and int(action['timestamp']) == d2t(210103)
+    assert action['number'] == '0xsent' and int(action['symbol_id']) == symbol_id_for(USDT)
+    assert 'refunded in 0xrefund' in action['note']
+    fees = JalDB()._exec("SELECT account_id, symbol_id, amount, kind FROM fees WHERE operation_id=:oid",
+                         [(":oid", int(action['oid']))])
+    rows = []
+    while fees.next():
+        rows.append([fees.value(i) for i in range(4)])
+    assert len(rows) == 1
+    assert int(rows[0][0]) == WALLET_A and int(rows[0][1]) == symbol_id_for(USDT)
+    assert Decimal(rows[0][2]) == Decimal('0.095225') and int(rows[0][3]) == FeeKind.Gas
+
+
+def test_the_ledger_takes_only_the_kept_part_from_the_account(wallets):
+    sent, arrived = _refund()
+
+    assert TransferSettlement().convert_to_refund(sent, arrived) == ''
+    Ledger().rebuild(from_timestamp=0)
+
+    assert JalAccount(WALLET_A).get_asset_amount(d2t(210105), USDT) == Decimal('999.904775')
+
+
+def test_a_leg_fee_is_added_to_the_failed_transaction(wallets):
+    sent, arrived = _refund()
+    JalDB()._exec("INSERT INTO fees (operation_id, idx, account_id, symbol_id, amount, kind) "
+                  "VALUES (:oid, 0, :acc, :sym, '0.5', :kind)",
+                  [(":oid", sent), (":acc", WALLET_A), (":sym", symbol_id_for(USDT)), (":kind", FeeKind.Gas)],
+                  commit=True)
+
+    assert TransferSettlement().convert_to_refund(sent, arrived) == ''
+
+    oid = int(_stored_chain_action()['oid'])
+    assert Decimal(JalDB()._read("SELECT amount FROM fees WHERE operation_id=:oid", [(":oid", oid)])) \
+           == Decimal('0.595225')
+
+
+def test_refund_refuses_more_coming_back_than_was_sent(wallets):
+    sent, arrived = _refund(quantity_back='325.1')
+
+    assert 'more came back' in TransferSettlement().convert_to_refund(sent, arrived)
+    assert len(Transfer.pending_legs()) == 2
+
+
+def test_refund_refuses_another_account(wallets):
+    sent, arrived = _refund(back_to=WALLET_B)
+
+    assert 'different accounts' in TransferSettlement().convert_to_refund(sent, arrived)
+
+
+def test_refund_refuses_two_different_assets(wallets):
+    other = _second_asset_listing()
+    _funded_wallet_a()
+    _transfer(WALLET_A, None, 325, d2t(210103))
+    _transfer(None, WALLET_A, 324, d2t(210104), symbol_id=other, deposit=0)
+    legs = {leg['opart']: leg['oid'] for leg in Transfer.pending_legs()}
+
+    assert 'different assets' in TransferSettlement().convert_to_refund(legs[Transfer.Outgoing],
+                                                                        legs[Transfer.Incoming])
+
+
+def test_the_refund_dialog_offers_the_refund_first_and_converts_it(wallets):
+    sent, arrived = _refund()
+    _transfer(None, WALLET_B, 324, d2t(210103) + 600, number='0xother', deposit=0)
+    parent = QWidget()
+    dialog = RefundConvertDialog(sent, parent=parent)
+    first = dialog._candidates.topLevelItem(0)
+    assert first.data(0, RefundConvertDialog.OID) == arrived
+    dialog._candidates.setCurrentItem(first)
+    assert '0.095225' in dialog._status.text()
+
+    dialog.accept()
+
+    assert dialog.changed
+    assert len(Transfer.pending_legs()) == 1
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 # A pending half-bridge is the same money in flight as a pending sending leg - it left an account and reached none.
 # Which of the two a movement became depends only on whether the fetcher recognized the contract, so a worklist that
 # listed one and not the other would answer "what money of mine is in flight" with a number leaving the other out.
@@ -1471,12 +1584,12 @@ def test_operations_offers_the_settlements_on_a_pending_transfer_leg(wallets):
     names = [action.text() for action in widget._pending_transfer_actions()]
 
     assert names == ['Assign an account…', 'Match with another leg…', 'Convert into a swap…',
-                     'Convert into a bridge…']
+                     'Convert into a bridge…', 'Record as failed and refunded…']
     # An asset leg is not a payment; a money leg is offered the conversion too
     asset_leg = Transfer.pending_legs()[0]['oid']
-    assert len(widget._pending_transfer_actions(asset_leg)) == 4
+    assert len(widget._pending_transfer_actions(asset_leg)) == 5
     money_leg = _money_leg(True, '20', d2t(210105))
-    assert [action.text() for action in widget._pending_transfer_actions(money_leg)][4:] \
+    assert [action.text() for action in widget._pending_transfer_actions(money_leg)][5:] \
         == ['Record as a spending or an income…']
 
 
@@ -1484,7 +1597,7 @@ def test_operations_offers_the_settlements_on_a_pending_transfer_leg(wallets):
 # constructed from (oid, parent), and reporting through 'changed' whether anything was written.
 @pytest.mark.parametrize("dialog_class",
                          [TransferAssignDialog, TransferMatchDialog, SwapConvertDialog, BridgeConvertDialog,
-                          TransferPaymentDialog])
+                          RefundConvertDialog, TransferPaymentDialog])
 def test_every_settlement_dialog_takes_a_leg_and_reports_what_it_did(wallets, dialog_class):
     _funded_wallet_a()
     _transfer(WALLET_A, None, 400, d2t(210103))
@@ -1715,3 +1828,4 @@ def test_the_payment_button_and_dialog(wallets):
     assert action['note'] == 'To a friend'            # the description of the transfer
     assert JalDB()._read("SELECT note FROM action_details WHERE pid=:pid",
                          [(":pid", int(action['oid']))]) == 'Birthday present'
+

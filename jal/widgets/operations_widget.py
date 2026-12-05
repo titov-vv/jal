@@ -26,6 +26,7 @@ from jal.db.tax_override import JalTaxOverride
 from jal.db.transfer_settlement import TransferSettlement
 from jal.widgets.bridge_match_dialog import BridgeMatchDialog
 from jal.widgets.bridge_convert_dialog import BridgeConvertDialog
+from jal.widgets.refund_convert_dialog import RefundConvertDialog
 from jal.widgets.swap_convert_dialog import SwapConvertDialog
 from jal.widgets.transfer_assign_dialog import TransferAssignDialog
 from jal.widgets.transfer_match_dialog import TransferMatchDialog
@@ -376,7 +377,8 @@ class OperationsWidget(MdiWidget):
         offered = [(JalIcon.TRANSFER_IN, self.tr("Assign an account…"), self.assign_transfer_end),
                    (JalIcon.TRANSFER_OUT, self.tr("Match with another leg…"), self.match_transfer_leg),
                    (JalIcon.TRANSFER_ASSET_OUT, self.tr("Convert into a swap…"), self.convert_leg_to_swap),
-                   (JalIcon.TRANSFER_ASSET_IN, self.tr("Convert into a bridge…"), self.convert_leg_to_bridge)]
+                   (JalIcon.TRANSFER_ASSET_IN, self.tr("Convert into a bridge…"), self.convert_leg_to_bridge),
+                   (JalIcon.GAS_FEE, self.tr("Record as failed and refunded…"), self.convert_leg_to_refund)]
         if oid and not TransferSettlement().refusal_to_convert_to_income_spending(oid):
             offered.append((JalIcon.MINUS, self.tr("Record as a spending or an income…"), self.convert_leg_to_payment))
         for icon, name, slot in offered:
@@ -438,6 +440,10 @@ class OperationsWidget(MdiWidget):
     @Slot()
     def convert_leg_to_bridge(self):
         self._settle_pending_transfer(BridgeConvertDialog)
+
+    @Slot()
+    def convert_leg_to_refund(self):
+        self._settle_pending_transfer(RefundConvertDialog)
 
     @Slot()
     def convert_leg_to_payment(self):

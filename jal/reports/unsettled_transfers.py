@@ -11,6 +11,7 @@ from jal.db.transfer_settlement import TransferSettlement
 from jal.widgets.bridge_convert_dialog import BridgeConvertDialog
 from jal.widgets.bridge_match_dialog import BridgeMatchDialog
 from jal.widgets.mdi import MdiWidget
+from jal.widgets.refund_convert_dialog import RefundConvertDialog
 from jal.widgets.swap_convert_dialog import SwapConvertDialog
 from jal.widgets.transfer_assign_dialog import TransferAssignDialog
 from jal.widgets.transfer_match_dialog import TransferMatchDialog
@@ -188,6 +189,16 @@ class UnsettledTransfersReportWindow(MdiWidget):
         dialog.exec()
         self._settled(dialog.changed)
 
+    # Replaces the selected leg and the refund it came back as by one failed transaction (see RefundConvertDialog)
+    @Slot()
+    def convertToRefund(self):
+        oid = self._pending_oid(self.ui.ReportTreeView.currentIndex())
+        if not oid:
+            return
+        dialog = RefundConvertDialog(oid, parent=self)
+        dialog.exec()
+        self._settled(dialog.changed)
+
     # Replaces the selected money leg by a spending or an income - for the leg whose other end is a person, so that
     # no account will ever be found for it
     @Slot()
@@ -290,6 +301,7 @@ class UnsettledTransfersReportWindow(MdiWidget):
             menu.addAction(self.tr("Match with another leg..."), partial(self.matchLegAt, index))
             menu.addAction(self.tr("Convert into a swap..."), self.convertToSwap)
             menu.addAction(self.tr("Convert into a bridge..."), self.convertToBridge)
+            menu.addAction(self.tr("Record as failed and refunded..."), self.convertToRefund)
             if not TransferSettlement().refusal_to_convert_to_income_spending(self._pending_oid(index)):
                 menu.addAction(self.tr("Record as a spending or an income..."), self.convertToPayment)
             if not TransferSettlement().refusal_to_mark_dust(self._pending_oid(index)):

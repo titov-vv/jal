@@ -9,7 +9,7 @@ from jal.db.db import JalDB
 from jal.db.ledger import Ledger
 from jal.db.helpers import remove_exponent
 from jal.db.address_match import impersonated_target
-from jal.db.operations import AssetIncome, LedgerTransaction, Transfer
+from jal.db.operations import AssetIncome, ChainAction, FeeKind, LedgerTransaction, Transfer
 from jal.db.symbol import JalSymbol
 from jal.widgets.helpers import ts2dt
 
@@ -808,6 +808,61 @@ class TransferSettlement(JalDB):
         # together (BridgeMatcher refuses it on the same ground)
         if Decimal(arrived['withdrawal']) > Decimal(sent['withdrawal']):
             return self.tr("more arrived than was sent, so these two are not one crossing")
+        return self._refusal_over_fees(sent, arrived)
+
+    # ------------------------------------------------------------------------------------------------------------------
+    # ... and some pairs are a failed action refunded to the account it left, short of what was kept on the way.
+    # Becomes one failed ChainAction whose fee is what didn't come back, plus any fee the legs carried.
+    def convert_to_refund(self, sending_oid: int, arriving_oid: int) -> str:
+        sent, arrived = self._pending_pair(sending_oid, arriving_oid)
+        if sent is None:
+            return self.tr("one of the legs is no longer pending")
+        refusal = self._refusal_to_refund(sent, arrived)
+        if refusal:
+            return refusal
+        account_id = int(sent['withdrawal_account'])
+        lost = Decimal(sent['withdrawal']) - Decimal(arrived['withdrawal'])
+        fees = {int(sent['symbol_id']): lost} if lost else {}
+        fee, fee_symbol_id = self._fee_of(sent, arrived)
+        if fee:
+            fees[fee_symbol_id] = fees.get(fee_symbol_id, Decimal('0')) + fee
+        note = self._settled_note(sent, arrived)
+        if arrived['number']:
+            note = (note + "; " if note else '') + self.tr("refunded in ") + arrived['number']
+        action = {'timestamp': int(sent['withdrawal_timestamp']), 'type': ChainAction.FailedTransaction,
+                  'account_id': account_id, 'number': sent['number'], 'symbol_id': int(sent['symbol_id']),
+                  'note': note,
+                  'fees': [{'account_id': account_id, 'symbol_id': symbol_id, 'amount': amount, 'kind': FeeKind.Gas}
+                           for symbol_id, amount in fees.items()]}
+        LedgerTransaction.create_new(LedgerTransaction.ChainAction, action)
+        self._exec("DELETE FROM transfers WHERE oid=:oid", [(":oid", int(sent['oid']))])
+        self._exec("DELETE FROM transfers WHERE oid=:oid", [(":oid", int(arrived['oid']))], commit=True)
+        logging.info(self.tr("Transfer legs converted into a failed transaction: ")
+                     + f"{remove_exponent(Decimal(sent['withdrawal']))} -> "
+                     + f"{remove_exponent(Decimal(arrived['withdrawal']))} {JalSymbol(sent['symbol_id']).symbol()} "
+                     + self._account_name(account_id))
+        return ''
+
+    # Why these two pending legs cannot be converted into one failed transaction, or '' when they can
+    def refusal_to_refund(self, sending_oid: int, arriving_oid: int) -> str:
+        sent, arrived = self._pending_pair(sending_oid, arriving_oid)
+        if sent is None:
+            return self.tr("one of the legs is no longer pending")
+        return self._refusal_to_refund(sent, arrived)
+
+    def _refusal_to_refund(self, sent: dict, arrived: dict) -> str:
+        if not sent['symbol_id'] or not arrived['symbol_id']:
+            return self.tr("a failed transaction returns an asset, and one of these legs moves money")
+        if self._asset_of(sent) != self._asset_of(arrived):
+            return self.tr("the legs carry different assets, so this is an exchange and not a refund")
+        if int(sent['withdrawal_account']) != int(arrived['deposit_account']):
+            return self.tr("a refund comes back to the account it left, and these legs are on different accounts")
+        if int(sent['withdrawal_timestamp']) > int(arrived['deposit_timestamp']):
+            return self.tr("the refund precedes the departure")
+        if Decimal(sent['withdrawal']) <= 0 or Decimal(arrived['withdrawal']) <= 0:
+            return self.tr("a refund needs a positive quantity on both sides")
+        if Decimal(arrived['withdrawal']) > Decimal(sent['withdrawal']):
+            return self.tr("more came back than was sent, so these two are not one refund")
         return self._refusal_over_fees(sent, arrived)
 
     # ------------------------------------------------------------------------------------------------------------------
