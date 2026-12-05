@@ -43,6 +43,7 @@ _STAKE_WITHDRAW = 'WITHDRAW'         # lamports move from a stake account back t
 # lamports out to a destination: CloseAccount (9) and WithdrawExcessLamports (38)
 _TOKEN_PROGRAMS = ('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb')
 _RENT_RELEASES = ('A', 'f')
+_WRAPPED_SOL = 'So11111111111111111111111111111111111111112'   # the mint of wrapped SOL (wSOL)
 
 
 # Raised for a transaction whose shape this fetcher does not (yet) support. It stops the import at that transaction
@@ -352,6 +353,18 @@ class SolanaFetcher(ChainFetcher):
             elif incoming and self._is_native_dust(native, self._is_own_address(counterparty)):
                 self._add_payment(JSF.PAYMENT_DUST_ATTACK, timestamp, self._native_asset_id(), native,
                                   tx.get('signature', ''), note=self._counterparty_note(counterparty, incoming))
+            elif not incoming and self._wrapped_for_another(tx, counterparty)[0]:
+                # Lamports synced into someone else's wSOL account are SOL paid to its owner (an RFQ fill), and only
+                # what they don't explain is rent
+                wrapped, owner = self._wrapped_for_another(tx, counterparty)
+                paid = min(wrapped, -native)
+                if -native > paid:
+                    self._add_payment(JSF.PAYMENT_TOKEN_RENT, timestamp, self._native_asset_id(), -native - paid,
+                                      tx.get('signature', ''), note=self._rent_note(tx, counterparty, incoming))
+                entry = deltas[self._native_asset_id()]
+                entry['amount'] -= paid
+                entry['note'] = self._counterparty_note(owner, incoming)
+                self._merge_counterparty(entry, owner)
             elif self._is_token_account(tx, counterparty):
                 # The rent of a token account, going in or coming back - see _is_token_account(). It is real SOL
                 # that changed the wallet's balance, so it is imported, but it is nobody's transfer: the account it
@@ -501,6 +514,25 @@ class SolanaFetcher(ChainFetcher):
             return False
         return any(entry.get('account', '') == address and entry.get('tokenBalanceChanges')
                    for entry in tx.get('accountData', []))
+
+    # The wSOL that the given token account gained here and the owner it belongs to, when that owner isn't this wallet;
+    # (0, '') otherwise
+    def _wrapped_for_another(self, tx: dict, address: str) -> tuple:
+        for entry in tx.get('accountData', []):
+            if not address or entry.get('account', '') != address:
+                continue
+            for change in entry.get('tokenBalanceChanges', []):
+                owner = change.get('userAccount', '')
+                if change.get('mint', '') != _WRAPPED_SOL or not owner or owner == self._account.address():
+                    continue
+                raw = change.get('rawTokenAmount', {})
+                try:
+                    amount = Decimal(str(raw.get('tokenAmount', '0'))) / (Decimal('10') ** int(raw.get('decimals', 0)))
+                except (ValueError, ArithmeticError):
+                    continue
+                if amount > Decimal('0'):
+                    return amount, owner
+        return Decimal('0'), ''
 
     # Token accounts whose lamports a CloseAccount or WithdrawExcessLamports paid to the wallet, when together they make
     # up the wallet's whole incoming 'native'; empty otherwise. Neither instruction shows up in 'nativeTransfers', and

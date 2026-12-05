@@ -508,6 +508,64 @@ def test_rent_return_reaches_the_database_as_income(fetcher, sol_wallet, monkeyp
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# An RFQ fill (jup.ag): the market maker pays the fee, the wallet's SOL goes straight into the MAKER's wSOL account
+# and is synced there, and the maker sends the token back. Shape and amounts of a real fill, addresses replaced.
+MAKER = "Hx6LbkMHe69DYawhPyVNs8Apa6tyfogfzQV6a7XkwBUU"
+MAKER_WSOL = "4kHDdvEuwYxbJhGzDtWjaWq8d4XuRYaEDvgh7d8zaRmD"
+MAKER_JUP = "3Gq4YpAzJQ5yhFg6Xhm4iGqGQ7E5Fq9rEYG5LJ3YbWdK"
+WALLET_JUP = "7Ym4qWbVqLMbJ2dh3S8tL6R3XcQVwM3kZr1N8gN4mQpB"
+WSOL_MINT = "So11111111111111111111111111111111111111112"
+
+
+def _rfq_tx(recorded, wrapped='6150000000', sent=6150000000):
+    return dict(recorded, signature='RfqSignature', type='INITIALIZE_ACCOUNT', feePayer=MAKER, fee=10315,
+                instructions=[],
+                accountData=[{'account': MAKER, 'nativeBalanceChange': -10315, 'tokenBalanceChanges': []},
+                             {'account': WALLET, 'nativeBalanceChange': -sent, 'tokenBalanceChanges': []},
+                             {'account': MAKER_WSOL, 'nativeBalanceChange': sent,
+                              'tokenBalanceChanges': [{'userAccount': MAKER, 'mint': WSOL_MINT, 'tokenAccount': MAKER_WSOL,
+                                                       'rawTokenAmount': {'tokenAmount': wrapped, 'decimals': 9}}]},
+                             {'account': WALLET_JUP, 'nativeBalanceChange': 0,
+                              'tokenBalanceChanges': [{'userAccount': WALLET, 'mint': JUP_MINT, 'tokenAccount': WALLET_JUP,
+                                                       'rawTokenAmount': {'tokenAmount': '1842232262', 'decimals': 6}}]},
+                             {'account': MAKER_JUP, 'nativeBalanceChange': 0,
+                              'tokenBalanceChanges': [{'userAccount': MAKER, 'mint': JUP_MINT, 'tokenAccount': MAKER_JUP,
+                                                       'rawTokenAmount': {'tokenAmount': '-1842232262', 'decimals': 6}}]}],
+                nativeTransfers=[{'fromUserAccount': WALLET, 'toUserAccount': MAKER_WSOL, 'amount': sent}],
+                tokenTransfers=[{'fromUserAccount': MAKER, 'toUserAccount': WALLET, 'fromTokenAccount': MAKER_JUP,
+                                 'toTokenAccount': WALLET_JUP, 'tokenAmount': 1842.232262, 'mint': JUP_MINT}])
+
+
+def test_sol_wrapped_into_the_makers_account_is_paid_to_the_maker_not_rent(fetcher, sol_wallet, monkeypatch):
+    recorded = _recorded(fetcher)
+    monkeypatch.setattr(SolanaFetcher, "_get_transactions", lambda self, until: [_rfq_tx(recorded[0])])
+    data = fetcher.fetch(sol_wallet)
+
+    assert _payments(data, JSF.PAYMENT_TOKEN_RENT) == []
+    sol = _symbols_of(data, 'SOL')[0]
+    jup = _symbols_of(data, 'JUP')[0]
+    legs = {t['symbol'][0]: t for t in _transfers(data)}
+    assert set(legs) == {sol, jup}          # two legs for the user to convert into a swap
+    assert legs[sol]['account'][:2] == [1, 0] and legs[sol]['withdrawal'] == Decimal('6.15')
+    assert legs[jup]['account'][:2] == [0, 1] and legs[jup]['withdrawal'] == Decimal('1842.232262')
+    assert legs[sol]['counterparty_address'] == MAKER and legs[jup]['counterparty_address'] == MAKER
+    assert legs[sol]['fee'] == 0 and legs[jup]['fee'] == 0     # the maker paid the fee
+
+
+# A wSOL account created in the same transaction also takes its rent-exempt minimum, which stays rent
+def test_what_the_wrapped_sol_does_not_explain_stays_rent(fetcher, sol_wallet, monkeypatch):
+    recorded = _recorded(fetcher)
+    monkeypatch.setattr(SolanaFetcher, "_get_transactions",
+                        lambda self, until: [_rfq_tx(recorded[0], sent=6150000000 + 2039280)])
+    data = fetcher.fetch(sol_wallet)
+
+    rent = _payments(data, JSF.PAYMENT_TOKEN_RENT)
+    assert len(rent) == 1 and rent[0]['amount'] == Decimal('0.00203928')
+    sol = _symbols_of(data, 'SOL')[0]
+    assert [t['withdrawal'] for t in _transfers(data) if t['symbol'][0] == sol] == [Decimal('6.15')]
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 # The recorded fixture, read through the fetcher's own (monkeypatched) accessor so a test never re-opens the file
 def _recorded(fetcher) -> list:
     return fetcher._get_transactions('')
