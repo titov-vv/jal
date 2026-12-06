@@ -21,7 +21,6 @@ from jal.db.ledger import Ledger
 from jal.net import lifi
 from jal.net.arrival_reconciler import ArrivalReconciler
 from jal.net.lifi import LiFiResolver
-from jal.net.rango import RangoResolver
 from jal.net.route import Confidence, Route, RouteLeg, RouteResolver
 from jal.net.route_resolvers import RouteResolvers
 from jal.widgets.bridge_match_dialog import BridgeMatchDialog
@@ -91,9 +90,6 @@ def wallets(prepare_db):
 
 # Replaces the network with recorded answers, keyed by the hash they are about. Everything above the HTTP call itself
 # stays real - including the check that the answer is about the transaction that was asked for.
-#
-# The other sources of the registry are silenced rather than left out: what is under test is the reconciler as it is
-# really assembled, and a source that knows nothing is exactly what every other one answers for these transactions.
 @pytest.fixture
 def lifi_answers(monkeypatch):
     answers = {}
@@ -103,7 +99,6 @@ def lifi_answers(monkeypatch):
         return self._validated(answer, tx_hash) if answer is not None else None
 
     monkeypatch.setattr(LiFiResolver, "_request", fake_request)
-    monkeypatch.setattr(RangoResolver, "_request", lambda self, tx_hash: None)
     yield answers
 
 
@@ -437,7 +432,7 @@ def test_dialog_prefers_the_transfer_the_report_confirms(wallets, lifi_answers):
 # A source below REPORTED states which transactions belong together and nothing else that may be believed - its
 # amounts are rounded and its times are moments in its own workflow. So it may point at what JAL already holds, and
 # it may never produce a leg to book. Both halves of that are tested here on a stub, because they are properties of
-# the reconciler rather than of any one source (jal/net/rango.py is the source that has them).
+# the reconciler rather than of any one source.
 
 # What such a source says about the arrival, worded exactly as LI.FI would say it - and refused all the same
 class _WeakResolver(RouteResolver):

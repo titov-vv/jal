@@ -20,8 +20,8 @@ from jal.constants import AssetLocation
 #               may be compared against what the ledger holds. LI.FI.
 #   PROPOSED  - the service knows WHICH transactions belong together and nothing else that can be trusted. It may
 #               name a counterpart, never state what arrived: its amounts are rounded floats and its timestamps are
-#               moments in its own workflow rather than block times (see the Rango note). Such an answer can pair two
-#               things JAL already holds; it can never create one.
+#               moments in its own workflow rather than block times. Such an answer can pair two things JAL
+#               already holds; it can never create one.
 class Confidence:
     PROPOSED = 1
     REPORTED = 2

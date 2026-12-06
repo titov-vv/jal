@@ -8591,24 +8591,6 @@ Its other record is found by the transaction, but the two accounts are kept in d
     </message>
 </context>
 <context>
-    <name>RangoResolver</name>
-    <message>
-        <location filename="../net/rango.py" line="121"/>
-        <source>Rango answered about another transaction: </source>
-        <translation>Rango ответил про другую транзакцию: </translation>
-    </message>
-    <message>
-        <location filename="../net/rango.py" line="124"/>
-        <source>Rango route did not succeed: </source>
-        <translation>Маршрут Rango не выполнен: </translation>
-    </message>
-    <message>
-        <location filename="../net/rango.py" line="129"/>
-        <source>Rango reports this route delivered another asset than it was quoted for: </source>
-        <translation>Rango сообщает, что маршрут доставил другой актив, чем был указан в котировке: </translation>
-    </message>
-</context>
-<context>
     <name>ReBuildDialog</name>
     <message>
         <location filename="../ui/rebuild_window.ui" line="23"/>
