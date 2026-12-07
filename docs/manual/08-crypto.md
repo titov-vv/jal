@@ -68,7 +68,8 @@ almost every request. Put your keys in **Settings → Preferences → Blockchain
 | **Helius API key** | Solana | helius.dev |
 | **TronGrid API key** | Tron | trongrid.io |
 
-Bitcoin, Hyperliquid, Cardano, NEAR and Polkadot need no key. NEAR's explorer answers about ten requests
+Bitcoin, Hyperliquid, Cardano, NEAR and Polkadot need no key, nor do the routing services JAL asks
+about cross-chain moves (LI.FI, Unit). NEAR's explorer answers about ten requests
 a minute without one, so a NEAR fetch may pause for a minute and then carry on by itself.
 
 ![Preferences](img/dlg_preferences.png)
@@ -182,6 +183,17 @@ The two ends are often fetched at different times, from different chains. JAL th
 up, right-click the operation and choose **Match cross-chain legs…**; JAL looks for the matching leg
 itself (asking the bridging service that routed it, where it can) and offers what it found.
 
+A crossing JAL didn't recognize while importing reaches it as two plain transfers, one on each chain.
+After every fetch JAL asks the services that routed such moves — LI.FI, and Unit for withdrawals
+from Hyperliquid — whether a pending departure and a pending arrival are the two ends of one move.
+Their answer names the arriving transaction, so the pair is joined without asking: into a transfer
+when the same amount arrived, into a bridge when less did (the difference is what the service
+kept). More arriving than was sent is only reported in the log.
+
+When the coins were sent through a deposit address the service made for you, the bridge's note runs
+from your address to the one the coins really landed on and keeps the deposit address after it:
+`0xc2e7… → bc1q… (via 0xdab8…)`. **Convert into a bridge…** writes the same note.
+
 ### Action — a transaction that moved nothing
 
 ![The action editor](img/op_chain_action.png)
@@ -221,7 +233,11 @@ Right-click a row (or use the buttons) and tell JAL what it really was:
 * **Write off as dust…** — an unsolicited crumb not worth recording.
 
 Working this list down to empty is the routine after a fetch. Until you do, JAL knows the coins left
-but not what they became.
+but not what they became. Cross-chain pairs that a routing service can name are taken off the list
+by the fetch itself (see [Bridge](#bridge--the-same-asset-another-chain)).
+
+An incoming Bitcoin or Cardano transfer names the sender and your own address it arrived at in its
+note — an HD wallet has many addresses, and the note is where JAL keeps which one was used.
 
 ## Staking
 
