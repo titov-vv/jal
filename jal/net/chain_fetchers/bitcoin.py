@@ -310,7 +310,7 @@ class BitcoinFetcher(ChainFetcher):
             return
         senders = self._external_addresses(transaction.get('vin', []), own, inputs=True)
         counterparty = senders[0] if len(senders) == 1 else ''
-        note = self._addresses_note(senders)
+        note = self._incoming_note(senders, self._own_receivers(transaction, own))
         # Address-poisoning dust: a few hundred satoshi sent from an address that mimics one the user really deals
         # with, so that a later copy-paste out of the history pays the attacker. It is real BTC that changed the
         # balance - unlike a spam token it can be nothing else - so it is recorded as a DustAttack payment rather
@@ -356,15 +356,30 @@ class BitcoinFetcher(ChainFetcher):
         return addresses
 
     # A transaction with exactly one counterparty says so in the transfer's own counterparty_address field, which is
-    # what settles the leg later on, so its description stays empty. Several of them can't be put there - a transfer
-    # has one far side - and the description is then where they are kept, so that nothing the transaction said is
-    # lost. A payment split over many outputs is named by the first few only; the transaction hash is what leads to
+    # what settles the leg later on, so an outgoing description stays empty. Several of them can't be put there - a
+    # transfer has one far side - and the description is then where they are kept, so that nothing the transaction
+    # said is lost. A payment split over many outputs is named by the first few only; the transaction hash is what leads to
     # the full picture.
     def _addresses_note(self, addresses: list) -> str:
         if len(addresses) < 2:
             return ''
         shown = ", ".join(addresses[:3])
         return self.tr("Several addresses: ") + (shown + ", ..." if len(addresses) > 3 else shown)
+
+    # The wallet's own addresses that an output of the transaction pays, in output order and without repeats
+    @staticmethod
+    def _own_receivers(transaction: dict, own: set) -> list:
+        receivers = []
+        for output in transaction.get('vout', []):
+            address = output.get('scriptpubkey_address', '')
+            if address in own and address not in receivers:
+                receivers.append(address)
+        return receivers
+
+    # "sender → own address": an HD wallet has no one address, so the note is the only record of where it landed
+    def _incoming_note(self, senders: list, receivers: list) -> str:
+        sender = senders[0] if len(senders) == 1 else self._addresses_note(senders)
+        return f"{sender} → {', '.join(receivers)}" if sender and receivers else sender
 
     # Every value Esplora reports - outputs, inputs and the fee - is an integer number of satoshi. The conversion to
     # the BTC amounts JAL stores happens here and nowhere else, and never through a float.

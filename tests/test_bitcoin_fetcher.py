@@ -96,6 +96,7 @@ def test_incoming_transfer_is_the_wallets_delta(fetcher, btc_wallet):
     assert incoming[0]['withdrawal'] == _btc(944512)
     assert incoming[0]['fee'] == Decimal('0')            # the sender paid the miner, not the wallet
     assert incoming[0]['counterparty_address'] == SENDER
+    assert incoming[0]['description'] == f"{SENDER} → {RECEIVE_0}"     # the HD wallet's address it landed on
     # The sender's own change output is in the very same transaction and must not be counted as received
     assert incoming[0]['withdrawal'] != _btc(944512 + 400153953)
 

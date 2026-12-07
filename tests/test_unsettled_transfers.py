@@ -1281,15 +1281,16 @@ def test_conversion_refuses_a_fee_charged_on_another_account(wallets):
 # plain transfers: Match refuses it as soon as the bridge kept a cut (what arrived isn't what was sent), the swap
 # conversion refuses it on the asset, and the bridge matcher has nothing to match - so it has no other path at all.
 
-def _crossing(quantity_in=395):
+def _crossing(quantity_in=395, sent_note='', arrived_note=''):
     other = _second_asset_listing()   # the same asset would do; a second listing is what a real crossing arrives as
     JalDB()._exec("UPDATE asset_symbol SET asset_id=:asset WHERE id=:sym",
                   [(":asset", USDT), (":sym", other)], commit=True)
     JalAsset.db_cache.clear_cache()
     JalSymbol.db_cache.clear_cache()
     _funded_wallet_a()
-    _transfer(WALLET_A, None, 400, d2t(210103), number='0xsent')
-    _transfer(None, WALLET_B, quantity_in, d2t(210104), number='0xarrived', symbol_id=other, deposit=0)
+    _transfer(WALLET_A, None, 400, d2t(210103), number='0xsent', note=sent_note)
+    _transfer(None, WALLET_B, quantity_in, d2t(210104), number='0xarrived', symbol_id=other, deposit=0,
+              note=arrived_note)
     legs = {leg['opart']: leg['oid'] for leg in Transfer.pending_legs()}
     return legs[Transfer.Outgoing], legs[Transfer.Incoming]
 
@@ -1329,6 +1330,34 @@ def test_the_bridge_keeps_each_leg_own_listing(wallets):
     bridge = _stored_bridge()
     assert int(bridge['out_symbol_id']) == int(out_symbol) and int(bridge['in_symbol_id']) == int(in_symbol)
     assert bridge['out_symbol_id'] != bridge['in_symbol_id']
+
+
+def _bridge_note():
+    return JalDB()._read("SELECT note FROM bridges ORDER BY oid DESC LIMIT 1")
+
+
+# Sent to a deposit address the bridge made for the destination: the note names where the asset really landed
+def test_the_bridge_note_runs_to_the_address_the_arrival_landed_on(wallets):
+    sent, arrived = _crossing(sent_note='0xmine → 0xdeposit', arrived_note='bc1qguardian → bc1qmine')
+
+    assert TransferSettlement().convert_to_bridge(sent, arrived) == ''
+
+    assert _bridge_note() == '0xmine → bc1qmine (via 0xdeposit)'
+
+
+@pytest.mark.parametrize("sent_note, arrived_note, expected", [
+    ('0xmine → 0xdeposit', '', '0xmine → 0xdeposit'),                           # nowhere known to land on
+    ('0xmine → 0xdeposit', '0xdeposit2 → 0xdeposit', '0xmine → 0xdeposit'),     # landed where it was sent
+    ('Circle CCTP', '0xsender → 0xmine', 'Circle CCTP'),                        # not a route
+    ('Via trocador.app [TSG → TUL]', 'x → y', 'Via trocador.app [TSG → TUL]'),  # a route inside other text
+    ('', '0xsender → 0xmine', '0xsender → 0xmine'),
+])
+def test_the_bridge_note_is_kept_when_there_is_no_route_to_extend(wallets, sent_note, arrived_note, expected):
+    sent, arrived = _crossing(sent_note=sent_note, arrived_note=arrived_note)
+
+    assert TransferSettlement().convert_to_bridge(sent, arrived) == ''
+
+    assert _bridge_note() == expected
 
 
 def test_bridge_refuses_more_arriving_than_was_sent(wallets):

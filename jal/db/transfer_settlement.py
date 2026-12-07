@@ -623,6 +623,22 @@ class TransferSettlement(JalDB):
     def _settled_note(sent: dict, arrived: dict) -> str:
         return TransferMark.settled_note(sent['note']) or TransferMark.settled_note(arrived['note'])
 
+    # A cross-chain note: a sent "own → deposit address" route is told through to where the arrival landed
+    def _crossing_note(self, sent: dict, arrived: dict) -> str:
+        sent_route = self._route_of(TransferMark.settled_note(sent['note']))
+        arrived_route = self._route_of(TransferMark.settled_note(arrived['note']))
+        if sent_route and ' ' not in sent_route[0] and arrived_route and arrived_route[1] != sent_route[1]:
+            return f"{sent_route[0]} → {arrived_route[1]} (" + self.tr("via") + f" {sent_route[1]})"
+        return self._settled_note(sent, arrived)
+
+    # (sender, receiver) of a note that ends in "... → <one address>", or None
+    @staticmethod
+    def _route_of(note):
+        sender, arrow, receiver = (note or '').rpartition(' → ')
+        if not arrow or not sender or not receiver or len(receiver.split()) != 1:
+            return None
+        return sender, receiver
+
     # The one moment two records that disagree about when their movement happened are both stamped with.
     #
     # The reading of the CHAIN is the one to keep: the block is when the movement happened, while an exchange states
@@ -768,7 +784,7 @@ class TransferSettlement(JalDB):
                   'in_timestamp': int(arrived['deposit_timestamp']), 'in_account_id': int(arrived['deposit_account']),
                   'in_symbol_id': int(arrived['symbol_id']), 'in_qty': Decimal(arrived['withdrawal']),
                   'in_tx_hash': arrived['number'],
-                  'note': self._settled_note(sent, arrived)}
+                  'note': self._crossing_note(sent, arrived)}
         fee, fee_symbol_id = self._fee_of(sent, arrived)
         if fee:
             bridge.update({'fee_qty': fee, 'fee_symbol_id': fee_symbol_id})
