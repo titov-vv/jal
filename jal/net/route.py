@@ -97,20 +97,26 @@ class Route:
 class RouteResolver(QObject):
     name = ''
     confidence = Confidence.PROPOSED
+    locations = ()       # chains whose transactions this source can be asked about, empty for any chain
 
     def __init__(self):
         super().__init__()
         self._cache = {}     # tx hash (lower case) -> Route or None, so one hash is asked about once per run
 
+    # Whether a transaction sent on the given chain may be asked about at all
+    def serves(self, location_id: int) -> bool:
+        return not self.locations or location_id in self.locations
+
     # What this source recorded for the transaction that STARTED the route, or None when it has nothing to say about
     # it. None is never an error the caller must handle: not knowing is the normal answer for most transactions.
-    def resolve(self, tx_hash: str):
+    # 'sender' and 'recipient' are the addresses the sending leg names, for a source that can't look up a hash alone.
+    def resolve(self, tx_hash: str, sender: str = '', recipient: str = ''):
         if not tx_hash:
             return None
         key = tx_hash.lower()
         if key not in self._cache:
-            self._cache[key] = self._request(tx_hash)
+            self._cache[key] = self._request(tx_hash, sender, recipient)
         return self._cache[key]
 
-    def _request(self, tx_hash: str):
+    def _request(self, tx_hash: str, sender: str, recipient: str):
         raise NotImplementedError

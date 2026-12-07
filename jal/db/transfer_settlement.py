@@ -464,7 +464,8 @@ class TransferSettlement(JalDB):
     # ArrivalReconciler.settle_pending_transfers(), which is the only caller and the only place that asks a network.
 
     # Pending SENDING legs - the money left, where it went is unknown - that name the transaction they left in and
-    # could be paired with something, each as {'oid', 'number', 'asset_id'}. A money transfer's 'number' identifies
+    # could be paired with something, each as {'oid', 'number', 'asset_id', 'account_id', 'counterparty'}. A money
+    # transfer's 'number' identifies
     # nothing, so it doesn't take part.
     #
     # "Could be paired with something" is a pending ARRIVING leg of the same asset existing at all, and it is what
@@ -474,14 +475,16 @@ class TransferSettlement(JalDB):
     # that was hopeless last time becomes settleable the moment its other end is fetched.
     def pending_sending_legs(self) -> list:
         legs = []
-        query = self._exec("SELECT t.oid, t.number, s.asset_id FROM transfers AS t "
+        query = self._exec("SELECT t.oid, t.number, s.asset_id, t.withdrawal_account, "
+                           "COALESCE(t.counterparty_address, '') FROM transfers AS t "
                            "JOIN asset_symbol AS s ON s.id=t.symbol_id "
                            "WHERE t.deposit_account IS NULL AND t.number!='' AND EXISTS "
                            "(SELECT 1 FROM transfers AS p JOIN asset_symbol AS ps ON ps.id=p.symbol_id "
                            "WHERE p.withdrawal_account IS NULL AND ps.asset_id=s.asset_id) ORDER BY t.oid")
         while query.next():
-            oid, number, asset_id = self._read_record(query, cast=[int, str, int])
-            legs.append({'oid': oid, 'number': number, 'asset_id': asset_id})
+            oid, number, asset_id, account_id, counterparty = self._read_record(query, cast=[int, str, int, int, str])
+            legs.append({'oid': oid, 'number': number, 'asset_id': asset_id, 'account_id': account_id,
+                         'counterparty': counterparty})
         return legs
 
     # The oid of the pending ARRIVING leg of the given transaction and asset, or None when there is no single one.
@@ -797,6 +800,11 @@ class TransferSettlement(JalDB):
                      + f"{remove_exponent(Decimal(arrived['withdrawal']))} "
                      + self._account_name(int(arrived['deposit_account'])))
         return ''
+
+    # True when less arrived than was sent, which a transfer can't hold and a bridge can
+    def delivered_less(self, sending_oid: int, arriving_oid: int) -> bool:
+        sent, arrived = self._pending_pair(sending_oid, arriving_oid)
+        return sent is not None and Decimal(arrived['withdrawal']) < Decimal(sent['withdrawal'])
 
     # Why these two pending legs cannot be converted into one bridge, or '' when they can - asked before anything is
     # written, so a chooser can say what the pair would do instead of letting the user find out by trying it.

@@ -676,7 +676,7 @@ class _Router(RouteResolver):
         if confidence is not None:
             self.confidence = confidence
 
-    def _request(self, tx_hash: str):
+    def _request(self, tx_hash: str, sender: str = '', recipient: str = ''):
         self.asked += 1
         if tx_hash not in self._routes:
             return None
@@ -716,16 +716,31 @@ def test_a_source_that_only_names_the_transactions_is_enough(wallets):
     assert _settle(_Router(confidence=Confidence.PROPOSED))[0] == 1
 
 
-# A route that delivers less than it was sent is a bridge - an operation with a leg of its own for each side - and a
-# transfer cannot express it. The pair is proven, so this is reported rather than passed over in silence.
-def test_a_route_that_lost_something_on_the_way_is_reported_not_settled(wallets):
+# A route that delivers less than it was sent is a bridge: the proven pair is converted, the difference is the cut
+def test_a_route_that_lost_something_on_the_way_becomes_a_bridge(wallets):
     _transfer(WALLET_A, None, 400, d2t(210103), number=SRC_HASH)
     _transfer(None, WALLET_B, 399, d2t(210104), number=DST_HASH)
 
     settled, findings = _settle()
 
+    assert (settled, findings) == (1, [])
+    assert len(_stored()) == 0
+    bridge = JalDB()._read("SELECT out_account_id, out_qty, out_tx_hash, in_account_id, in_qty, in_tx_hash "
+                           "FROM bridges", named=True)
+    assert (int(bridge['out_account_id']), Decimal(bridge['out_qty']), bridge['out_tx_hash']) == \
+           (WALLET_A, Decimal('400'), SRC_HASH)
+    assert (int(bridge['in_account_id']), Decimal(bridge['in_qty']), bridge['in_tx_hash']) == \
+           (WALLET_B, Decimal('399'), DST_HASH)
+
+
+# More arriving than was sent is neither a transfer nor a bridge, so it is only reported
+def test_a_route_that_delivered_more_is_reported_not_settled(wallets):
+    _transfer(WALLET_A, None, 400, d2t(210103), number=SRC_HASH)
+    _transfer(None, WALLET_B, 401, d2t(210104), number=DST_HASH)
+
+    settled, findings = _settle()
+
     assert settled == 0 and len(findings) == 1
-    assert 'not a transfer' in findings[0]
     assert len(_stored()) == 2
 
 

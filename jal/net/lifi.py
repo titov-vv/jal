@@ -104,7 +104,7 @@ class LiFiResolver(RouteResolver):
 
     # What LI.FI recorded for the transaction that STARTED the route, or None when it has nothing to say about it -
     # the transaction was not routed by LI.FI (a 404), the route did not complete, or the network was unreachable.
-    def _request(self, tx_hash: str):
+    def _request(self, tx_hash: str, sender: str = '', recipient: str = ''):
         # 404 is the answer "this transaction was not handled by LI.FI contracts", which most transactions asked about
         # will get - it is not a failure and must not be logged as one (see WebRequest.expected_errors).
         request = WebRequest(WebRequest.GET, _API_STATUS, params={"txHash": tx_hash}, expected_errors=(404,))

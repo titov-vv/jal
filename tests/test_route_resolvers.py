@@ -22,7 +22,7 @@ class _Source(RouteResolver):
         self._knows = knows
         self.asked = 0
 
-    def _request(self, tx_hash: str):
+    def _request(self, tx_hash: str, sender: str = '', recipient: str = ''):
         self.asked += 1
         if not self._knows:
             return None

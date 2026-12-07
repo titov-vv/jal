@@ -94,7 +94,7 @@ def wallets(prepare_db):
 def lifi_answers(monkeypatch):
     answers = {}
 
-    def fake_request(self, tx_hash):
+    def fake_request(self, tx_hash, sender='', recipient=''):
         answer = answers.get(tx_hash.lower())
         return self._validated(answer, tx_hash) if answer is not None else None
 
@@ -439,7 +439,7 @@ class _WeakResolver(RouteResolver):
     name = "Test source"
     confidence = Confidence.PROPOSED
 
-    def _request(self, tx_hash: str):
+    def _request(self, tx_hash: str, sender: str = '', recipient: str = ''):
         return Route(self.name, self.confidence,
                      RouteLeg(chain='1', location_id=AssetLocation.ETH_BLOCKCHAIN, tx_hash=tx_hash),
                      RouteLeg(chain='42161', location_id=AssetLocation.ARB_BLOCKCHAIN, tx_hash=ARRIVE_HASH,

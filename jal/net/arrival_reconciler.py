@@ -54,8 +54,8 @@ class ArrivalProposal:
 #     booking it as one disposes of the whole sent amount for that payout alone, realizing a loss that never happened.
 #
 # Only what a transaction hash PROVES is applied without asking (settle_pending_transfers, which pairs two records JAL
-# already holds). Everything that would create a leg out of what was reported is proposed and left to the user
-# (BridgeMatchDialog) - a wrong counter-leg mis-books money exactly as badly as a missing one.
+# already holds, as a transfer or a bridge). Everything that would create a leg out of what was reported is proposed
+# and left to the user (BridgeMatchDialog) - a wrong counter-leg mis-books money exactly as badly as a missing one.
 class ArrivalReconciler(QObject):
     def __init__(self, resolvers=None):
         super().__init__()
@@ -72,7 +72,8 @@ class ArrivalReconciler(QObject):
                            "WHERE oid=:oid AND in_account_id IS NULL", [(":oid", half_oid)], named=True)
         if not half or not half['out_tx_hash']:
             return None
-        route = self._resolvers.resolve(half['out_tx_hash'])
+        account = JalAccount(int(half['out_account_id']))
+        route = self._resolvers.resolve(half['out_tx_hash'], location_id=account.chain(), sender=account.address())
         if route is None:
             return None
         # A route that begins and ends on the same chain has no counter-leg to adopt: whatever it did happened in the
@@ -135,9 +136,8 @@ class ArrivalReconciler(QObject):
     # all that is taken from it: what the pair moves, when and how much is what JAL already holds from the chains.
     #
     # This is applied without asking because the destination transaction hash is proof rather than a resemblance - the
-    # same rule that lets TransferSettlement pair on a hash. When the two legs turn out not to form one transfer after
-    # all, that is reported instead: a cross-chain route that delivers less than it was sent is a bridge, and a bridge
-    # is an operation of its own that this may not silently create.
+    # same rule that lets TransferSettlement pair on a hash. A pair that delivered less than it was sent is converted
+    # into a bridge (the difference is what the route kept); any other pair that can't be one transfer is reported.
     #
     # 'progress' is called with (checked so far, total) before each leg, as one network request is made per leg.
     #
@@ -152,13 +152,17 @@ class ArrivalReconciler(QObject):
                 break
             if progress is not None:
                 progress(i, len(pending))
-            route = self._resolvers.resolve(leg['number'])
+            account = JalAccount(leg['account_id'])
+            route = self._resolvers.resolve(leg['number'], location_id=account.chain(), sender=account.address(),
+                                            recipient=leg['counterparty'])
             if route is None or not route.is_cross_chain() or not route.receiving.tx_hash:
                 continue
             counterpart = settlement.pending_arrival_of(route.receiving.tx_hash, leg['asset_id'])
             if counterpart is None:
                 continue
             refusal = settlement.settle_linked(leg['oid'], counterpart)
+            if refusal and settlement.delivered_less(leg['oid'], counterpart):
+                refusal = settlement.convert_to_bridge(leg['oid'], counterpart)
             if not refusal:
                 settled += 1
                 continue
