@@ -199,7 +199,7 @@ class CardanoFetcher(ChainFetcher):
         if spent == 0:
             if withdrawn or self._own_certificates(transaction):
                 raise _HaltImport(self.tr("the wallet's stake key acted in a transaction it didn't fund"))
-            self._incoming(transaction, received, timestamp, tx_hash)
+            self._incoming(transaction, received, own_outputs, timestamp, tx_hash)
             return
         if self._lovelace(transaction.get('treasury_donation')) != 0:
             raise _HaltImport(self.tr("a donation to the treasury"))
@@ -299,13 +299,13 @@ class CardanoFetcher(ChainFetcher):
             self._box_to_create = 0
         return super().import_fetched()
 
-    def _incoming(self, transaction: dict, received: int, timestamp: int, tx_hash: str) -> None:
+    def _incoming(self, transaction: dict, received: int, own_outputs: list, timestamp: int, tx_hash: str) -> None:
         if received <= 0:
             self._skip(self.tr("transaction that moved nothing of the wallet's"), tx_hash)
             return
         senders = self._counterparties(transaction.get('inputs') or [])
         counterparty = senders[0] if len(senders) == 1 else ''
-        note = self._addresses_note(senders)
+        note = self._incoming_note(senders, own_outputs)
         amount = self._ada(received)
         if self._is_native_dust(amount, self._is_own_address(counterparty)):
             self._add_payment(JSF.PAYMENT_DUST_ATTACK, timestamp, self._native_asset_id(), amount, tx_hash, note=note)
@@ -353,6 +353,16 @@ class CardanoFetcher(ChainFetcher):
             return ''
         shown = ", ".join(addresses[:3])
         return self.tr("Several addresses: ") + (shown + ", ..." if len(addresses) > 3 else shown)
+
+    # "sender → own payment address": the account is a stake address, so the note is the only record of where it landed
+    def _incoming_note(self, senders: list, own_outputs: list) -> str:
+        receivers = []
+        for output in own_outputs:
+            address = (output.get('payment_addr') or {}).get('bech32', '')
+            if address and address not in receivers:
+                receivers.append(address)
+        sender = senders[0] if len(senders) == 1 else self._addresses_note(senders)
+        return f"{sender} → {', '.join(receivers)}" if sender and receivers else sender
 
     # Koios reports every amount as a string of integer lovelace
     @staticmethod

@@ -130,6 +130,7 @@ def test_incoming_from_a_legacy_address(ada_wallet):
     assert transfer['withdrawal'] == ada(250_000_000)
     assert transfer['fee'] == Decimal('0')                   # the sender paid it
     assert transfer['counterparty_address'] == BYRON
+    assert transfer['description'] == f"{BYRON} → {OWN_PAYMENT}"     # the payment address it landed on
     assert transfer['number'] == received['tx_hash'] and transfer['timestamp'] == received['tx_timestamp']
 
 
