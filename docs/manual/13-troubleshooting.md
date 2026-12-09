@@ -86,7 +86,7 @@ A blockchain fetch met a transaction it cannot classify and stopped there instea
 Everything before it was imported; that transaction and all later ones are fetched again next time.
 The text in brackets says why. With *Aave v4 Core Hub reached through an unregistered contract 0x…*
 you supplied to (or withdrew from) Aave v4 through a Spoke or gateway this version of JAL does not
-know — see [chapter 8](08-crypto.md#lending-with-no-receipt-token-aave-v4).
+know — see [chapter 8](08-crypto.md#aave-v4-lending-ethereum).
 
 **Fix:** nothing in your data is wrong and nothing is lost. Update JAL; if the newest version still
 stops there, [report it](#reporting-a-problem) with the bracketed text — the contract address in it

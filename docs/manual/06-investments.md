@@ -203,9 +203,9 @@ Pick a date range, tick the sources you want, press **OK**. JAL then fetches:
 * **exchange rates** for your currencies — from the European Central Bank and, for roubles, the
   Central Bank of Russia;
 * **prices of every asset you held during the period**, each from the source that matches its
-  listing's exchange: Moscow Exchange for MOEX, Yahoo Finance for New York, London, Frankfurt,
-  Helsinki, Warsaw, Euronext Milan for Milan, TMX for Toronto, DeFiLlama for crypto. An asset
-  listed on two exchanges in one currency is priced from one of them only, the home exchange
+  listing's exchange: Moscow Exchange for MOEX, Yahoo Finance for New York, London, XETRA,
+  Frankfurt, Helsinki, Warsaw, Euronext Milan for Milan, TMX for Toronto, DeFiLlama for crypto. An
+  asset listed on two exchanges in one currency is priced from one of them only, the home exchange
   rather than Frankfurt, for instance;
 * **logos** for the assets, where they are available — purely cosmetic.
 

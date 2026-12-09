@@ -165,7 +165,7 @@ the protocol into the note.
 
 A protocol that gives **no receipt token** back — Aave v4 — has nothing to wrap into: the supply is
 a transfer into a staked position instead, see
-[Lending with no receipt token](#lending-with-no-receipt-token-aave-v4).
+[Aave v4 lending](#aave-v4-lending-ethereum).
 
 Choosing *Wrapping* where a *Swap* belongs (or the other way round) is the modelling mistake that
 matters most here, together with a stablecoin left without its *pegged to* attribute: both decide
@@ -229,6 +229,9 @@ Right-click a row (or use the buttons) and tell JAL what it really was:
 * **Assign a staked position…** — the coins went into staking (see below);
 * **Match with another leg…** — pair it with the opposite leg already recorded;
 * **Convert into a swap…** / **Convert into a bridge…** — it was really one of those;
+* **Record as failed and refunded…** — the coins left and came back to the same account, a little
+  short: pick the refund, and both legs become one *Action* of type *Failed transaction*, and what
+  didn't come back is added to its fee;
 * **Record as a spending or an income…** — money whose other end was a person, not an account;
 * **Write off as dust…** — an unsolicited crumb not worth recording.
 
@@ -316,15 +319,51 @@ the chain changed by exactly what it found there, and stops otherwise — so a t
 another chain, which the history service used does not list, cannot be missed silently. Asset Hub
 tokens, swaps and direct nomination are not read yet; a transaction with them stops the fetch.
 
-### Jupiter DAO staking (Solana)
+### Positions a protocol's contract holds for you
+
+Some protocols hand nothing back that you could hold: the coins sit in the protocol's contract, and
+your position is only a figure it keeps for your wallet. JAL treats all of them alike, as staking:
+
+* a **deposit** is fetched as a transfer out of the wallet, marked `[custody]` and the protocol's
+  name. The first one waits in *Unsettled transfers*: settle it once with **Assign a staked
+  position…**, creating the position on the chain it happened on, at the address the coins went to.
+  Every later deposit, claim and withdrawal then finds that position by itself;
+* the position is listed in *Staked positions*. Where the protocol lets JAL read your balance, the
+  **Accrued** column shows what it has earned and not yet paid out, once the balances are read
+  (**Import → Download quotes…** with the chain ticked);
+* coins coming back are your own money until everything you put in has returned; only what comes
+  back **beyond** that is income;
+* keep **one asset per position**: its balance is read only while the position holds a single asset;
+* a transaction with such a protocol in a shape JAL does not recognise **stops the fetch** at that
+  transaction, with a message saying what was wrong, rather than being recorded as an ordinary
+  transfer. Nothing is lost: the fetch picks it up from there once a version of JAL that knows the
+  shape is installed.
+
+The protocols JAL knows this way, and what each adds to the rules above:
+
+#### Aave v4 lending (Ethereum)
+
+Aave v4 hands nothing back when you supply: the coins go to one of its **Hubs** and the position is
+only a figure kept by the **Spoke** you used.
+
+* a **supply** is a transfer marked `[custody] Aave v4 Main Spoke`; the position is created at the
+  Hub, the address the transfer went to;
+* **Accrued** shows the interest earned so far;
+* a **withdrawal** beyond what you supplied is recorded in the wallet as an *Asset Income* of type
+  **Lending interest**. So a partial withdrawal shows no income; the interest appears with the
+  withdrawal that takes out the last of what you put in, and with any after it.
+
+Currently the *Main Spoke* of the *Core Hub* on Ethereum is known. A supply made through another
+Spoke stops the fetch, saying *Aave v4 Core Hub reached through an unregistered contract*.
+
+#### Jupiter DAO staking (Solana)
 
 Staking JUP on [vote.jup.ag](https://vote.jup.ag/) locks it in an **escrow** account that belongs to
 your wallet; there is one escrow per wallet. What the fetch records:
 
 * **Staking** is a transfer of JUP from the wallet to the escrow. The SOL spent on creating the escrow
-  is part of that transfer's fee, together with the gas. The first stake is left in *Unsettled
-  transfers*: settle it with **Assign a staked position…** on **Solana**, and the position takes the
-  escrow's address, so every later stake, claim and withdrawal settles by itself.
+  is part of that transfer's fee, together with the gas. Settle the first stake as described above,
+  on **Solana**; the position takes the escrow's address.
 * **Claiming Active Staking Rewards** stakes the reward at once, so it never reaches the wallet. It is
   recorded as a **Staking reward** of the wallet and a transfer of the same amount into the position.
 * **Unstaking**, cancelling it, starting a partial unstake and voting move nothing, so they are an
@@ -339,29 +378,29 @@ waiting to be claimed (see below), from *Jupiter Active Staking Rewards*, while 
 open for claims. A Jupiter staking transaction moving anything else, or JUP into another escrow, stops
 the fetch.
 
-### Lending with no receipt token (Aave v4)
+#### stake.link LINK staking (Ethereum)
 
-Aave v4 hands nothing back when you supply: the coins go to one of its **Hubs** and the position is
-only a figure kept by the **Spoke** you used. With no receipt token to hold, JAL treats it exactly
-like staking:
+Staking LINK on [stake.link](https://stake.link/) puts it in a **queue**, the *PriorityPool*, until
+Chainlink's staking pool has room for it. Staked LINK becomes **stLINK**, a rebasing token whose
+quantity grows with the yield. What the fetch records:
 
-* a **supply** is fetched as a transfer out of the wallet, marked `[custody] Aave v4 Main Spoke`. Settle
-  it once with **Assign a staked position…**, creating the position on **Ethereum** at the address the
-  transfer went to (the Hub). Every later supply and withdrawal then finds that position by itself;
-* the position is listed in *Staked positions*, and its **Accrued** column shows the interest earned
-  so far once the balances are read (**Import → Download quotes…** with *Ethereum* ticked);
-* a **withdrawal** is your own money coming back until everything you supplied has returned. Only
-  what comes back **beyond** that is interest, recorded in the wallet as an *Asset Income* of type
-  **Lending interest**. So a partial withdrawal shows no income; the interest appears with the
-  withdrawal that takes out the last of what you put in, and with any after it.
+* **Depositing**: LINK the pool stakes at once comes back as stLINK in the same transaction, a
+  *Wrapping* of LINK into stLINK. LINK left in the queue is a transfer into the position, marked
+  `[custody] stake.link PriorityPool`; the position is created at the pool's address, on
+  **Ethereum**.
+* When queued LINK gets staked, its stLINK **waits in the pool** until you claim it. **Claiming**
+  brings that LINK back from the position and wraps it into stLINK at once; the stLINK paid above it,
+  the yield it earned while waiting, is a **Staking reward**.
+* Taking LINK out of the queue before it is staked is a transfer back from the position.
 
-Keep **one asset per position** for now: its on-chain balance is read only while the position holds
-a single asset.
+stake.link does not keep the waiting stLINK on chain: it publishes a list on IPFS and only the
+list's fingerprint on chain. JAL reads the list, checks it against that fingerprint, and shows the
+position as the LINK still queued plus the waiting stLINK with its yield, valued in LINK. When the
+list cannot be read or does not match, the balance is not read and the log says so.
 
-Currently the *Main Spoke* of the *Core Hub* on Ethereum is known. A supply made through another
-Spoke **stops the fetch** at that transaction, saying *Aave v4 Core Hub reached through an
-unregistered contract*, rather than recording it as an ordinary transfer; nothing is lost, and the
-fetch picks it up from there once a version of JAL that knows the Spoke is installed.
+The claimed stLINK in the wallet is a [wrapped position](#wrapped-positions) like any other liquid
+staking coin. A deposit that returns more stLINK than it took LINK, or a claim that disagrees with the
+pool's own record of it, stops the fetch.
 
 ### Wrapped positions
 
