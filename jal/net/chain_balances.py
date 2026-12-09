@@ -1,10 +1,12 @@
 import base64
 import json
 import logging
+from collections import defaultdict
+from datetime import datetime, timezone
 from decimal import Decimal, DecimalException
 
 from PySide6.QtWidgets import QApplication
-from bip_utils import SS58Decoder
+from bip_utils import Base58Encoder, SS58Decoder
 
 from jal.constants import AssetLocation, PredefinedAccountType, PredefinedAsset
 from jal.db.account import JalAccount
@@ -16,7 +18,7 @@ from jal.db.settings import JalSettings
 from jal.db.staking import JalStakingBox
 from jal.db.symbol import JalSymbol
 from jal.db.token_blacklist import normalize_address, is_polkadot_address
-from jal.net import aave, merkl, stakelink
+from jal.net import aave, jupiter, merkl, stakelink
 from jal.net.chain_fetchers.cardano_keys import stake_address
 from jal.net.chain_fetchers.near import NearFetcher, POOL_SUFFIXES, RPC_URL as NEAR_RPC_URL
 from jal.net.chain_fetchers.polkadot import PolkadotFetcher, RPC_URL as DOT_RPC_URL
@@ -267,6 +269,8 @@ class ChainBalanceReader(JalDB):
             # last reading. (An RPC failure is an 'error' object, handled above, and never reaches here.)
             logging.info(self.tr("Stake account no longer exists on chain: ") + address)
             return asset.id(), Decimal('0')
+        if account.get('owner') == jupiter.LOCKED_VOTER:
+            return self._jupiter_escrow_balance(box, account, asset, key)
         if account.get('owner') != _SOL_STAKE_PROGRAM:
             logging.warning(self.tr("On-chain balance not read - the address is not a stake account: ") + address)
             return None
@@ -274,6 +278,28 @@ class ChainBalanceReader(JalDB):
             return asset.id(), Decimal(str(account['lamports'])) / _LAMPORTS
         except (DecimalException, ValueError, KeyError, TypeError):
             logging.warning(self.tr("Unreadable balance of stake account ") + address)
+            return None
+
+    # Jupiter DAO staking: the JUP in the escrow's token account, partial unstakes not yet withdrawn included. The
+    # escrow must belong to the wallet the box was filled from.
+    def _jupiter_escrow_balance(self, box: JalStakingBox, account: dict, asset: JalAsset, key: str):
+        wallet = self._wallet_of_box(box)
+        try:
+            data = base64.b64decode(account['data'][0])
+            owner = Base58Encoder.Encode(data[jupiter.ESCROW_OWNER])
+            tokens = Base58Encoder.Encode(data[jupiter.ESCROW_TOKENS])
+        except (KeyError, IndexError, TypeError, ValueError):
+            logging.warning(self.tr("Unreadable Jupiter staking escrow ") + box.address())
+            return None
+        if wallet is None or owner != wallet.address():
+            logging.warning(self.tr("On-chain balance not read - the escrow is not the wallet's own: ") + box.name())
+            return None
+        answer = self._post(f"{_SOL_RPC_URL}?api-key={key}",
+                            {"jsonrpc": "2.0", "id": 1, "method": "getTokenAccountBalance", "params": [tokens]})
+        try:
+            return asset.id(), Decimal(answer['result']['value']['uiAmountString'])
+        except (DecimalException, KeyError, TypeError):
+            logging.warning(self.tr("Unreadable balance of Jupiter staking escrow ") + box.address())
             return None
 
     # NEAR native staking: the pool's 'get_account' view for the wallet the box was filled from. Staked and unstaked
@@ -739,6 +765,7 @@ class ChainBalanceReader(JalDB):
         readers[AssetLocation.ETH_BLOCKCHAIN].update({module: self._aave_claims for module in aave.SAFETY_MODULES})
         readers[AssetLocation.ADA_BLOCKCHAIN] = {_ADA_REWARD_SOURCE: self._cardano_rewards}
         readers[AssetLocation.DOT_BLOCKCHAIN] = {_DOT_REWARD_SOURCE: self._polkadot_pool_rewards}
+        readers[AssetLocation.SOL_BLOCKCHAIN] = {jupiter.REWARD_SOURCE: self._jupiter_rewards}
         return readers
 
     # Which sources may owe one wallet something, as {contract: (reader, {location: account})}.
@@ -893,6 +920,47 @@ class ChainBalanceReader(JalDB):
         self._receivables.store(timestamp, account.id(), asset.id(), source, owed)
         self._forget_unreported(timestamp, account, source, {asset.id()})
         return 1
+
+    # ------------------------------------------------------------------------------------------------------------------
+    # JUPITER. Active Staking Rewards are allocated per quarter and wait in a distributor until a claim stakes them
+    # into the escrow, which the fetcher books as a StakingReward; what is read here is the part not yet claimed.
+    def _jupiter_rewards(self, timestamp: int, source: str, address: str, accounts: dict) -> int:
+        account = accounts[AssetLocation.SOL_BLOCKCHAIN]
+        if account.account_type() != PredefinedAccountType.Wallet:    # a box stands at the escrow
+            return 0
+        owed = defaultdict(Decimal)
+        try:
+            for campaign in self._jupiter_open_campaigns(timestamp):
+                stats = self._get(f"{jupiter.REWARDS_API}/{campaign}/stats/{account.address()}", {})
+                owed[stats['assetId']] += Decimal(str(stats['unclaimedAmount']))
+        except (DecimalException, KeyError, TypeError, ValueError, AttributeError):   # never "nothing is owed"
+            logging.warning(self.tr("Could not read the claimable rewards of ") + account.name())
+            return 0
+        reported = set()
+        for mint, amount in owed.items():
+            if not amount:
+                continue
+            symbol = JalSymbol.find_by_identifier(AssetLocation.address_id_of(AssetLocation.SOL_BLOCKCHAIN), mint)
+            if not symbol.id():
+                logging.warning(self.tr("Claimable rewards not read - unknown token ") + f"{mint}: {account.name()}")
+                continue
+            self._receivables.store(timestamp, account.id(), symbol.asset().id(), source, amount)
+            reported.add(symbol.asset().id())
+        self._forget_unreported(timestamp, account, source, reported)
+        return len(reported)
+
+    # Slugs of the ASR campaigns whose claim window is open at the given moment
+    def _jupiter_open_campaigns(self, timestamp: int) -> list:
+        moment = datetime.fromtimestamp(timestamp, tz=timezone.utc)
+        slugs = []
+        for campaign in self._get(jupiter.REWARDS_API, {})['campaigns']:
+            if not campaign['slug'].startswith(jupiter.ASR_PREFIX) or not campaign.get('claimStartsAt'):
+                continue
+            starts, ends = (datetime.fromisoformat(campaign[x].replace('Z', '+00:00'))
+                            for x in ('claimStartsAt', 'claimEndsAt'))
+            if starts <= moment < ends:
+                slugs.append(campaign['slug'])
+        return slugs
 
     # A Polkadot RPC result, None on any failure
     def _polkadot_rpc(self, method: str, params: list):

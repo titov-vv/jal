@@ -12,6 +12,7 @@ from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingsRegistry, SettingDescriptor
 from jal.db.symbol import JalSymbol
 from jal.db.token_blacklist import is_solana_address
+from jal.net import jupiter
 from jal.net.chain_fetchers.fetcher import ChainFetcher
 from jal.net.token_lists import TokenListProvider
 from jal.net.web_request import WebRequest
@@ -177,6 +178,8 @@ class SolanaFetcher(ChainFetcher):
 
         if self._invokes(tx, _STAKE_PROGRAM):
             return self._process_stake(tx, timestamp, signature, gas)
+        if self._calls(tx, jupiter.LOCKED_VOTER) or self._calls(tx, jupiter.DISTRIBUTOR):
+            return self._process_jupiter_staking(tx, timestamp, signature, gas)
 
         deltas, returned = self._wallet_deltas(tx)
         outs = {asset_id: data for asset_id, data in deltas.items() if data['amount'] < 0}
@@ -270,22 +273,7 @@ class SolanaFetcher(ChainFetcher):
         if kind == _STAKE_WITHDRAW and native > Decimal('0'):
             withdrawn = native
             stake_account = self._counterpart_account(tx, native)
-            staked = self._stakes.get(stake_account)
-            if staked is None:
-                # The deposit into this stake account happened before JAL started following the wallet, so there is
-                # nothing to measure the yield against. The whole amount is booked as a return of principal, never as
-                # income: inventing income out of a returned deposit is the one error that must not happen here.
-                principal, reward = withdrawn, Decimal('0')
-                self._skip(self.tr("stake withdrawal whose deposit predates the sync cursor - yield not separated"),
-                           signature)
-            else:
-                principal = min(withdrawn, staked)
-                reward = withdrawn - principal
-                remaining = staked - principal
-                if remaining > Decimal('0'):
-                    self._stakes[stake_account] = remaining
-                else:
-                    self._stakes.pop(stake_account, None)
+            principal, reward = self._split_withdrawal(stake_account, withdrawn, signature)
             self._add_transfer(timestamp, self._native_asset_id(), principal, True, signature,
                                note=self._joined_note(self._custody_mark(self.tr("Solana staking")),
                                                       self.tr("Withdrawn from ") + stake_account),
@@ -296,6 +284,86 @@ class SolanaFetcher(ChainFetcher):
                                   note=self.tr("Staking reward"))
             return
         raise _HaltImport(self.tr("unrecognized staking shape: ") + (kind or self.tr("unlabelled")))
+
+    # Splits a withdrawal from a container into the principal staked there and the yield above it.
+    def _split_withdrawal(self, container: str, withdrawn: Decimal, signature: str) -> tuple:
+        staked = self._stakes.get(container)
+        if staked is None:
+            # The deposit happened before JAL started following the wallet, so there is nothing to measure the yield
+            # against. The whole amount is booked as a return of principal, never as income: inventing income out of
+            # a returned deposit is the one error that must not happen here.
+            self._skip(self.tr("stake withdrawal whose deposit predates the sync cursor - yield not separated"),
+                       signature)
+            return withdrawn, Decimal('0')
+        principal = min(withdrawn, staked)
+        if staked > principal:
+            self._stakes[container] = staked - principal
+        else:
+            self._stakes.pop(container, None)
+        return principal, withdrawn - principal
+
+    # ------------------------------------------------------------------------------------------------------------------
+    # Jupiter DAO staking, classified on what the wallet and its own escrow (a box's address) gained or lost.
+    # Spent SOL is the event's fee; a reward claimed into the escrow is a StakingReward plus a transfer into the box.
+    def _process_jupiter_staking(self, tx: dict, timestamp: int, signature: str, gas: Decimal) -> None:
+        escrow = jupiter.escrow_of(self._account.address())
+        moved = self._token_totals(tx, self._account.address())
+        locked = self._token_totals(tx, escrow)
+        mints = set(moved) | set(locked)
+        if len(mints) > 1:
+            raise _HaltImport(self.tr("Jupiter staking transaction moving several tokens"))
+        mint = mints.pop() if mints else ''
+        sent, gained = moved.get(mint, Decimal('0')), locked.get(mint, Decimal('0'))
+        claimed = gained if not sent and gained > Decimal('0') and self._calls(tx, jupiter.DISTRIBUTOR) else None
+        if (sent and gained != -sent) or (not sent and gained and claimed is None):
+            raise _HaltImport(self.tr("Jupiter staking transaction moving tokens past the wallet's escrow"))
+        native = self._native_delta(tx)
+        spent = -native if native < Decimal('0') else Decimal('0')
+        native_id = self._native_asset_id()
+        if native > Decimal('0'):
+            self._add_payment(JSF.PAYMENT_TOKEN_RENT_RETURN, timestamp, native_id, native, signature,
+                              note=self.tr("Rent returned by Jupiter staking accounts"),
+                              fee=Decimal('0') if mint else gas, fee_asset_id=native_id)
+        if not mint:     # a command on the position only
+            if gas > Decimal('0') and native <= Decimal('0'):
+                self._add_payment(JSF.PAYMENT_GAS_FEE, timestamp, native_id, gas, signature,
+                                  note=self._jupiter_calls(tx), event=JSF.EVENT_POSITION_COMMAND)
+            if spent > Decimal('0'):
+                self._add_payment(JSF.PAYMENT_TOKEN_RENT, timestamp, native_id, spent, signature,
+                                  note=self.tr("Rent of Jupiter staking accounts"))
+            return
+        amount = abs(sent) if sent else claimed
+        asset_id = self._token_leg(tx, mint, amount if sent >= Decimal('0') else -amount, escrow, timestamp)
+        if asset_id is None:
+            raise _HaltImport(self.tr("Jupiter staking of a quarantined token"))
+        fee = gas + spent
+        mark = self._custody_mark(self.tr("Jupiter staking"))
+        if sent > Decimal('0'):
+            principal, reward = self._split_withdrawal(escrow, sent, signature)
+            self._add_transfer(timestamp, asset_id, principal, True, signature,
+                               note=self._joined_note(mark, self.tr("Withdrawn from ") + escrow),
+                               fee=fee, fee_asset_id=native_id if fee > Decimal('0') else None, counterparty=escrow)
+            if reward > Decimal('0'):
+                self._add_payment(JSF.PAYMENT_STAKING_REWARD, timestamp, asset_id, reward, signature,
+                                  note=self.tr("Staking reward"))
+            return
+        if claimed is not None:
+            self._add_payment(JSF.PAYMENT_STAKING_REWARD, timestamp, asset_id, amount, signature,
+                              note=self.tr("Jupiter Active Staking Rewards"))
+        self._stakes[escrow] = self._stakes.get(escrow, Decimal('0')) + amount
+        self._add_transfer(timestamp, asset_id, amount, False, signature,
+                           note=self._joined_note(mark, self.tr("Staked to ") + escrow),
+                           fee=fee, fee_asset_id=native_id if fee > Decimal('0') else None, counterparty=escrow)
+
+    # The Jupiter staking instructions a transaction called, named untranslated for an operation's note
+    @staticmethod
+    def _jupiter_calls(tx: dict) -> str:
+        names = []
+        for program, data in SolanaFetcher._program_calls(tx):
+            name = jupiter.instruction_name(data) if program in (jupiter.LOCKED_VOTER, jupiter.DISTRIBUTOR) else ''
+            if name and f"{name}()" not in names:
+                names.append(f"{name}()")
+        return ', '.join(names)
 
     # The address on the other side of a staking movement: the account whose balance changed by exactly the opposite
     # of the wallet's ('native' is the wallet's own signed change). Matching on the amount rather than on a label
@@ -414,10 +482,16 @@ class SolanaFetcher(ChainFetcher):
     # Every token balance change of an account the wallet owns, as (mint, signed amount, counterparty). A token lives
     # in its own account on Solana, so ownership is read from 'userAccount' rather than from the address itself.
     def _token_changes(self, tx: dict) -> list:
+        totals = self._token_totals(tx, self._account.address())
+        return [(mint, amount, self._token_counterparty(tx, mint, amount > Decimal('0')))
+                for mint, amount in totals.items()]
+
+    # Net token balance change of every account the given owner has, as {mint: signed amount}, zeros dropped
+    def _token_totals(self, tx: dict, owner: str) -> dict:
         totals = defaultdict(Decimal)
         for entry in tx.get('accountData', []):
             for change in entry.get('tokenBalanceChanges', []):
-                if change.get('userAccount', '') != self._account.address():
+                if change.get('userAccount', '') != owner:
                     continue
                 raw = change.get('rawTokenAmount', {})
                 try:
@@ -426,8 +500,7 @@ class SolanaFetcher(ChainFetcher):
                     self._skip(self.tr("token transfer with an unreadable amount"), tx.get('signature', ''))
                     continue
                 totals[change.get('mint', '')] += amount
-        return [(mint, amount, self._token_counterparty(tx, mint, amount > Decimal('0')))
-                for mint, amount in totals.items() if amount != Decimal('0')]
+        return {mint: amount for mint, amount in totals.items() if amount != Decimal('0')}
 
     # Applies the spam policy to one token movement and returns the JSF asset id to book it against, or None when the
     # token is quarantined. Nothing is created for a rejected token - no asset, no symbol, no operation - so
@@ -483,6 +556,18 @@ class SolanaFetcher(ChainFetcher):
     @staticmethod
     def _invokes(tx: dict, program_id: str) -> bool:
         return any(instruction.get('programId', '') == program_id for instruction in tx.get('instructions', []))
+
+    # Every program call of the transaction, inner ones included, as (program id, data)
+    @staticmethod
+    def _program_calls(tx: dict):
+        for instruction in tx.get('instructions', []):
+            for call in [instruction] + instruction.get('innerInstructions', []):
+                yield call.get('programId', ''), call.get('data', '')
+
+    # True if the transaction called the given program at any depth
+    @staticmethod
+    def _calls(tx: dict, program_id: str) -> bool:
+        return any(program == program_id for program, _ in SolanaFetcher._program_calls(tx))
 
     # The address the native coin came from (or went to). 'nativeTransfers' is a convenience view that some
     # transactions omit even though the balances did change, so an empty result is normal and simply leaves the note

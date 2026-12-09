@@ -1,0 +1,1582 @@
+[
+ {
+  "description": "",
+  "type": "UNKNOWN",
+  "source": "UNKNOWN",
+  "fee": 5100,
+  "feePayer": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+  "signature": "JupStakeNewSignature",
+  "slot": 479350767,
+  "timestamp": 1796809551,
+  "tokenTransfers": [
+   {
+    "fromTokenAccount": "39TnbpTQW19ZXN4oY6Kx5wzGDg5zZWtngT43GdvpFut5",
+    "toTokenAccount": "HucBdhfQBzifVxvfWNw9Yg6EnjUmFiDJPPTq1NK9hHFy",
+    "fromUserAccount": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+    "toUserAccount": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+    "tokenAmount": 1642.18975,
+    "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "tokenStandard": "Fungible"
+   }
+  ],
+  "nativeTransfers": [
+   {
+    "fromUserAccount": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+    "toUserAccount": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+    "amount": 2286000
+   },
+   {
+    "fromUserAccount": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+    "toUserAccount": "HucBdhfQBzifVxvfWNw9Yg6EnjUmFiDJPPTq1NK9hHFy",
+    "amount": 1488440
+   }
+  ],
+  "accountData": [
+   {
+    "account": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+    "nativeBalanceChange": -3779540,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+    "nativeBalanceChange": 2286000,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "39TnbpTQW19ZXN4oY6Kx5wzGDg5zZWtngT43GdvpFut5",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": [
+     {
+      "userAccount": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+      "tokenAccount": "39TnbpTQW19ZXN4oY6Kx5wzGDg5zZWtngT43GdvpFut5",
+      "rawTokenAmount": {
+       "tokenAmount": "-1642189750",
+       "decimals": 6
+      },
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+     }
+    ]
+   },
+   {
+    "account": "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "HucBdhfQBzifVxvfWNw9Yg6EnjUmFiDJPPTq1NK9hHFy",
+    "nativeBalanceChange": 1488440,
+    "tokenBalanceChanges": [
+     {
+      "userAccount": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+      "tokenAccount": "HucBdhfQBzifVxvfWNw9Yg6EnjUmFiDJPPTq1NK9hHFy",
+      "rawTokenAmount": {
+       "tokenAmount": "1642189750",
+       "decimals": 6
+      },
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+     }
+    ]
+   },
+   {
+    "account": "11111111111111111111111111111111",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "ComputeBudget111111111111111111111111111111",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   }
+  ],
+  "transactionError": null,
+  "instructions": [
+   {
+    "accounts": [
+     "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+     "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+     "11111111111111111111111111111111"
+    ],
+    "data": "dFPYhGeCkfi",
+    "programId": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "innerInstructions": [
+     {
+      "accounts": [
+       "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+       "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz"
+      ],
+      "data": "11117VKuJQeZtfKD1YFoWjESd3c4oG8sXfqXZGmHCN7hjAMfBH2uE8Amhxqb5zudvFUMiK",
+      "programId": "11111111111111111111111111111111"
+     }
+    ]
+   },
+   {
+    "accounts": [
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+     "HucBdhfQBzifVxvfWNw9Yg6EnjUmFiDJPPTq1NK9hHFy",
+     "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+     "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+     "11111111111111111111111111111111",
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    ],
+    "data": "",
+    "programId": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "innerInstructions": [
+     {
+      "accounts": [
+       "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+      ],
+      "data": "84eT",
+      "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     },
+     {
+      "accounts": [
+       "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+       "HucBdhfQBzifVxvfWNw9Yg6EnjUmFiDJPPTq1NK9hHFy"
+      ],
+      "data": "111135fAZn8PZBEU8J8iUmUTdbmBE6po1LhhgEJXngDjhxmUTshDA8EHdXaMJUsXdMg3PE",
+      "programId": "11111111111111111111111111111111"
+     },
+     {
+      "accounts": [
+       "HucBdhfQBzifVxvfWNw9Yg6EnjUmFiDJPPTq1NK9hHFy"
+      ],
+      "data": "P",
+      "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     },
+     {
+      "accounts": [
+       "HucBdhfQBzifVxvfWNw9Yg6EnjUmFiDJPPTq1NK9hHFy",
+       "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+      ],
+      "data": "6TzbSPo8Hke6h1Ncabqq6vGFiBbawFJyWqWt9jZeyQfJc",
+      "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     }
+    ]
+   },
+   {
+    "accounts": [
+     "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+     "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF"
+    ],
+    "data": "35nv67PJjDCye",
+    "programId": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "innerInstructions": []
+   },
+   {
+    "accounts": [
+     "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+     "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+     "HucBdhfQBzifVxvfWNw9Yg6EnjUmFiDJPPTq1NK9hHFy",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+     "39TnbpTQW19ZXN4oY6Kx5wzGDg5zZWtngT43GdvpFut5",
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    ],
+    "data": "hXMy9aWmoGYsaHrSr2G4X",
+    "programId": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "innerInstructions": [
+     {
+      "accounts": [
+       "39TnbpTQW19ZXN4oY6Kx5wzGDg5zZWtngT43GdvpFut5",
+       "HucBdhfQBzifVxvfWNw9Yg6EnjUmFiDJPPTq1NK9hHFy",
+       "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF"
+      ],
+      "data": "3k3DiqxxtD9y",
+      "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     }
+    ]
+   },
+   {
+    "accounts": [],
+    "data": "LEJDE7",
+    "programId": "ComputeBudget111111111111111111111111111111",
+    "innerInstructions": []
+   },
+   {
+    "accounts": [],
+    "data": "3fDdanzwRTyh",
+    "programId": "ComputeBudget111111111111111111111111111111",
+    "innerInstructions": []
+   }
+  ],
+  "lighthouseData": null,
+  "events": {},
+  "_shape": "stake_new"
+ },
+ {
+  "description": "",
+  "type": "UNKNOWN",
+  "source": "UNKNOWN",
+  "fee": 5100,
+  "feePayer": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+  "signature": "JupStakeMoreSignature",
+  "slot": 479468137,
+  "timestamp": 1796834620,
+  "tokenTransfers": [
+   {
+    "fromTokenAccount": "EsWe2jXz8meNGMpV3MHD486V9EhZYm6i9jiuzFG1v8fB",
+    "toTokenAccount": "5MC4zpMy1zgxzyvcirkvpL7a2VZobzSr8rum5qPVMXND",
+    "fromUserAccount": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+    "toUserAccount": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+    "tokenAmount": 70.552142,
+    "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "tokenStandard": "Fungible"
+   }
+  ],
+  "nativeTransfers": [],
+  "accountData": [
+   {
+    "account": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+    "nativeBalanceChange": -5100,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "EsWe2jXz8meNGMpV3MHD486V9EhZYm6i9jiuzFG1v8fB",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": [
+     {
+      "userAccount": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+      "tokenAccount": "EsWe2jXz8meNGMpV3MHD486V9EhZYm6i9jiuzFG1v8fB",
+      "rawTokenAmount": {
+       "tokenAmount": "-70552142",
+       "decimals": 6
+      },
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+     }
+    ]
+   },
+   {
+    "account": "5MC4zpMy1zgxzyvcirkvpL7a2VZobzSr8rum5qPVMXND",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": [
+     {
+      "userAccount": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+      "tokenAccount": "5MC4zpMy1zgxzyvcirkvpL7a2VZobzSr8rum5qPVMXND",
+      "rawTokenAmount": {
+       "tokenAmount": "70552142",
+       "decimals": 6
+      },
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+     }
+    ]
+   },
+   {
+    "account": "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "ComputeBudget111111111111111111111111111111",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   }
+  ],
+  "transactionError": null,
+  "instructions": [
+   {
+    "accounts": [
+     "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+     "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+     "5MC4zpMy1zgxzyvcirkvpL7a2VZobzSr8rum5qPVMXND",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+     "EsWe2jXz8meNGMpV3MHD486V9EhZYm6i9jiuzFG1v8fB",
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    ],
+    "data": "hXMy9aWmoGFRrPzq3aqSF",
+    "programId": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "innerInstructions": [
+     {
+      "accounts": [
+       "EsWe2jXz8meNGMpV3MHD486V9EhZYm6i9jiuzFG1v8fB",
+       "5MC4zpMy1zgxzyvcirkvpL7a2VZobzSr8rum5qPVMXND",
+       "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF"
+      ],
+      "data": "3SbVpzMASnXh",
+      "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     }
+    ]
+   },
+   {
+    "accounts": [],
+    "data": "LEJDE7",
+    "programId": "ComputeBudget111111111111111111111111111111",
+    "innerInstructions": []
+   },
+   {
+    "accounts": [],
+    "data": "3fDdanzwRTyh",
+    "programId": "ComputeBudget111111111111111111111111111111",
+    "innerInstructions": []
+   }
+  ],
+  "lighthouseData": null,
+  "events": {},
+  "_shape": "stake_more"
+ },
+ {
+  "description": "",
+  "type": "UNKNOWN",
+  "source": "UNKNOWN",
+  "fee": 11120,
+  "feePayer": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+  "signature": "JupClaimSignature",
+  "slot": 479467681,
+  "timestamp": 1796834521,
+  "tokenTransfers": [
+   {
+    "fromTokenAccount": "Ej88i4GwsJWCtfCG9fUVwaEMzh1TZxpTipDUNmAuEd11",
+    "toTokenAccount": "CJhGThZu7kmTUXZUCuBwuWERteZNXtiim1gDprw3KSL6",
+    "fromUserAccount": "HtABCjEJXBXubxUj9s3DGaVQudeV2VLDpkFj2xEsTPMd",
+    "toUserAccount": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+    "tokenAmount": 19.975262,
+    "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "tokenStandard": "Fungible"
+   }
+  ],
+  "nativeTransfers": [
+   {
+    "fromUserAccount": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+    "toUserAccount": "2idfN9eKGMttciSJKCfipAnaZ9q71BQjKf1fYXMTBdvm",
+    "amount": 1463040
+   }
+  ],
+  "accountData": [
+   {
+    "account": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+    "nativeBalanceChange": -1474160,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "HtABCjEJXBXubxUj9s3DGaVQudeV2VLDpkFj2xEsTPMd",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "2idfN9eKGMttciSJKCfipAnaZ9q71BQjKf1fYXMTBdvm",
+    "nativeBalanceChange": 1463040,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "Ej88i4GwsJWCtfCG9fUVwaEMzh1TZxpTipDUNmAuEd11",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": [
+     {
+      "userAccount": "HtABCjEJXBXubxUj9s3DGaVQudeV2VLDpkFj2xEsTPMd",
+      "tokenAccount": "Ej88i4GwsJWCtfCG9fUVwaEMzh1TZxpTipDUNmAuEd11",
+      "rawTokenAmount": {
+       "tokenAmount": "-19975262",
+       "decimals": 6
+      },
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+     }
+    ]
+   },
+   {
+    "account": "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "CJhGThZu7kmTUXZUCuBwuWERteZNXtiim1gDprw3KSL6",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": [
+     {
+      "userAccount": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+      "tokenAccount": "CJhGThZu7kmTUXZUCuBwuWERteZNXtiim1gDprw3KSL6",
+      "rawTokenAmount": {
+       "tokenAmount": "19975262",
+       "decimals": 6
+      },
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+     }
+    ]
+   },
+   {
+    "account": "ComputeBudget111111111111111111111111111111",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "DiS3nNjFVMieMgmiQFm6wgJL7nevk4NrhXKLbtEH1Z2R",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "11111111111111111111111111111111",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   }
+  ],
+  "transactionError": null,
+  "instructions": [
+   {
+    "accounts": [],
+    "data": "3gJqkocMWaMm",
+    "programId": "ComputeBudget111111111111111111111111111111",
+    "innerInstructions": []
+   },
+   {
+    "accounts": [],
+    "data": "ESin3Z",
+    "programId": "ComputeBudget111111111111111111111111111111",
+    "innerInstructions": []
+   },
+   {
+    "accounts": [
+     "HtABCjEJXBXubxUj9s3DGaVQudeV2VLDpkFj2xEsTPMd",
+     "2idfN9eKGMttciSJKCfipAnaZ9q71BQjKf1fYXMTBdvm",
+     "Ej88i4GwsJWCtfCG9fUVwaEMzh1TZxpTipDUNmAuEd11",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+     "DiS3nNjFVMieMgmiQFm6wgJL7nevk4NrhXKLbtEH1Z2R",
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+     "11111111111111111111111111111111",
+     "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+     "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+     "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+     "CJhGThZu7kmTUXZUCuBwuWERteZNXtiim1gDprw3KSL6"
+    ],
+    "data": "FBzXA92u3ZEtw8eDFd1snYvA3ZiN134ByLftBvtvgnYHzoBttpWVLknFYMRRddfdrpUo2ghckSz65eRSHEiw6Kw84Jobt931PzyeghZNWqv39Fr4VEWUs5VnTrxrA4LKaFK1x5n7yzxw1eUFyroHveVWU4z5f4dSzjJjMkjyNtR4zgvDVWMZoTCX3Tb19f5QEhsChfQjKYPdS147UZTSiWSyYD6yovy2sQSkT9ix8y5EuNifU2KXVQjERTAVmzFqcUj943Bo7ZFZFsLN1UPH6YJhAEZp67nxRWkEtBgKAf13AyAgQKHFP7FAN8MkGXwseM8L4JTi8uU81p4Ww2YKykKc5MavhwvCeks27KB71RjKLWg6EJCANtDXKvpn5u8pVrkRMSMGfGymWs6EaQRyZDsdAehzPF9TYAq3gH7T4De3qF1W56vRcQa9G81FEenBcj12XV3gCQsWkCtotCDapqAdgHyNF9piDSDsRD1cJ3S6MFxqNM1GqEmsNSkBcsioyEpVWHC2BYgyxVXWm6i49Xtdx8FPqgRG2ePDHbPD5qgqKdpNAQEysEZ5KVzP1mVThVhhc4eKjb52xSBmLK1hp2kQnB6hZ6iALYdy5rMGRNidaj5ugjBRmTGMEgdJLssSiGfqNzu758",
+    "programId": "DiS3nNjFVMieMgmiQFm6wgJL7nevk4NrhXKLbtEH1Z2R",
+    "innerInstructions": [
+     {
+      "accounts": [
+       "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+       "2idfN9eKGMttciSJKCfipAnaZ9q71BQjKf1fYXMTBdvm"
+      ],
+      "data": "11111h3u9FkDKRZ37NkUYVsYf8s8V3rwJQUXq2LprpEaaPZpKpjhsMpwta2VAHYcRYRV3",
+      "programId": "11111111111111111111111111111111"
+     },
+     {
+      "accounts": [
+       "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+       "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+       "CJhGThZu7kmTUXZUCuBwuWERteZNXtiim1gDprw3KSL6",
+       "HtABCjEJXBXubxUj9s3DGaVQudeV2VLDpkFj2xEsTPMd",
+       "Ej88i4GwsJWCtfCG9fUVwaEMzh1TZxpTipDUNmAuEd11",
+       "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+      ],
+      "data": "hXMy9aWmoGJ9aBwKV6bJP",
+      "programId": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj"
+     },
+     {
+      "accounts": [
+       "Ej88i4GwsJWCtfCG9fUVwaEMzh1TZxpTipDUNmAuEd11",
+       "CJhGThZu7kmTUXZUCuBwuWERteZNXtiim1gDprw3KSL6",
+       "HtABCjEJXBXubxUj9s3DGaVQudeV2VLDpkFj2xEsTPMd"
+      ],
+      "data": "3VKDcvqbxYPq",
+      "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     }
+    ]
+   }
+  ],
+  "lighthouseData": null,
+  "events": {},
+  "_shape": "claim"
+ },
+ {
+  "description": "",
+  "type": "TRANSFER",
+  "source": "SYSTEM_PROGRAM",
+  "fee": 10806,
+  "feePayer": "FZ5wfSGtgYDViU7RpdLZ2G9do4BnHuvgmqZ3nmr6Accv",
+  "signature": "JupClaimRelayedSignature",
+  "slot": 479460052,
+  "timestamp": 1796832883,
+  "tokenTransfers": [
+   {
+    "fromTokenAccount": "HQjBoZL1ZhUaf1q9cxoXtWbSHDnG3g14LvabaocQoroP",
+    "toTokenAccount": "7kcdA4xRd5dgX2SFuZxQUtfey5Vbf4xnVwrkxtf3vt8K",
+    "fromUserAccount": "EmGDLnq6yfeytY9T3Vkxk6jo6mzCs2ZQu59cn7Hm8V1e",
+    "toUserAccount": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+    "tokenAmount": 81.051198,
+    "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "tokenStandard": "Fungible"
+   }
+  ],
+  "nativeTransfers": [
+   {
+    "fromUserAccount": "FZ5wfSGtgYDViU7RpdLZ2G9do4BnHuvgmqZ3nmr6Accv",
+    "toUserAccount": "JCbfXswT2ijV7JzFZd1H6KoRoVVUooWta6G8hCB9R4Kr",
+    "amount": 1463040
+   }
+  ],
+  "accountData": [
+   {
+    "account": "FZ5wfSGtgYDViU7RpdLZ2G9do4BnHuvgmqZ3nmr6Accv",
+    "nativeBalanceChange": -1473846,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "7kcdA4xRd5dgX2SFuZxQUtfey5Vbf4xnVwrkxtf3vt8K",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": [
+     {
+      "userAccount": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+      "tokenAccount": "7kcdA4xRd5dgX2SFuZxQUtfey5Vbf4xnVwrkxtf3vt8K",
+      "rawTokenAmount": {
+       "tokenAmount": "81051198",
+       "decimals": 6
+      },
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+     }
+    ]
+   },
+   {
+    "account": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "HQjBoZL1ZhUaf1q9cxoXtWbSHDnG3g14LvabaocQoroP",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": [
+     {
+      "userAccount": "EmGDLnq6yfeytY9T3Vkxk6jo6mzCs2ZQu59cn7Hm8V1e",
+      "tokenAccount": "HQjBoZL1ZhUaf1q9cxoXtWbSHDnG3g14LvabaocQoroP",
+      "rawTokenAmount": {
+       "tokenAmount": "-81051198",
+       "decimals": 6
+      },
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+     }
+    ]
+   },
+   {
+    "account": "JCbfXswT2ijV7JzFZd1H6KoRoVVUooWta6G8hCB9R4Kr",
+    "nativeBalanceChange": 1463040,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "EmGDLnq6yfeytY9T3Vkxk6jo6mzCs2ZQu59cn7Hm8V1e",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "11111111111111111111111111111111",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "ComputeBudget111111111111111111111111111111",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "DiS3nNjFVMieMgmiQFm6wgJL7nevk4NrhXKLbtEH1Z2R",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   }
+  ],
+  "transactionError": null,
+  "instructions": [
+   {
+    "accounts": [
+     "FZ5wfSGtgYDViU7RpdLZ2G9do4BnHuvgmqZ3nmr6Accv",
+     "JCbfXswT2ijV7JzFZd1H6KoRoVVUooWta6G8hCB9R4Kr"
+    ],
+    "data": "3Bxs3zuosKDEWHBd",
+    "programId": "11111111111111111111111111111111",
+    "innerInstructions": []
+   },
+   {
+    "accounts": [
+     "FZ5wfSGtgYDViU7RpdLZ2G9do4BnHuvgmqZ3nmr6Accv",
+     "7kcdA4xRd5dgX2SFuZxQUtfey5Vbf4xnVwrkxtf3vt8K",
+     "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+     "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+     "11111111111111111111111111111111",
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    ],
+    "data": "2",
+    "programId": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "innerInstructions": []
+   },
+   {
+    "accounts": [
+     "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+     "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF"
+    ],
+    "data": "35nv67PJjDCye",
+    "programId": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "innerInstructions": []
+   },
+   {
+    "accounts": [
+     "EmGDLnq6yfeytY9T3Vkxk6jo6mzCs2ZQu59cn7Hm8V1e",
+     "JCbfXswT2ijV7JzFZd1H6KoRoVVUooWta6G8hCB9R4Kr",
+     "HQjBoZL1ZhUaf1q9cxoXtWbSHDnG3g14LvabaocQoroP",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+     "DiS3nNjFVMieMgmiQFm6wgJL7nevk4NrhXKLbtEH1Z2R",
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+     "11111111111111111111111111111111",
+     "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+     "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+     "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+     "7kcdA4xRd5dgX2SFuZxQUtfey5Vbf4xnVwrkxtf3vt8K"
+    ],
+    "data": "FBzXA92u3ZEgiiQKWZ6sdwCEyFxo6TcQWCgBFT9A216Pv5ex9crttDW8DpVznS3gXNmWQ87KfYnr68dV8zNHaNaM2GWkLaHc5sKJ6FEKUcETDBpittcuC4kPGV1hMDa3Jznhe6JfnPrjvVzxVhe7hhVzu3cA3iBARbPitsuzNEbo91TN9AQaRaJSmMpCfWqJ6ZcS84rVCfukEyiibsGBnNTKucFTVf4yYcdHeraBDxT49sRmPzzsJLjhSCmHx1GzzVckxuzWVtpndw96RonvQFKNS6LL69XfBJQ7dh8MB7fN2Swcs5Hr3DTB4BrDbBQUWRxaNjF8Ta3eRNTNExwKSZXV4b2zjihHczdDkcVjqEN8uTZ7b16XrK6jWRJYsmjTYHGf9rG4op4uMrdY77CajZg5Dj3HYMXiWuUHtNEWZMDGCmeaXrmbwG91PkugJAyUB7LovTmCfC8mXh3TsLw2d6waWWGxV412TKpZU4aHCgn3KEMGXJ6B1tKwsjeLiNgtuKJBE8nRULFrCGZ4uRLRLzJM1YGKsvQSyTjTcRtubNKHtRv6hNqVJAzKDDTEzyuNvjRAmX8HPaY9k2k5m71TkVGFZqivyHYFNQgTuRoBCLQigukVejV3xaArYeuh4NooVhoThf9hy6",
+    "programId": "DiS3nNjFVMieMgmiQFm6wgJL7nevk4NrhXKLbtEH1Z2R",
+    "innerInstructions": [
+     {
+      "accounts": [
+       "JCbfXswT2ijV7JzFZd1H6KoRoVVUooWta6G8hCB9R4Kr"
+      ],
+      "data": "9krTDTBqd8QNqs9y",
+      "programId": "11111111111111111111111111111111"
+     },
+     {
+      "accounts": [
+       "JCbfXswT2ijV7JzFZd1H6KoRoVVUooWta6G8hCB9R4Kr"
+      ],
+      "data": "SYXsPh3GArdKUPHQDyyo4wqtPtucAhrB2rCUCVxR8nT74GMw",
+      "programId": "11111111111111111111111111111111"
+     },
+     {
+      "accounts": [
+       "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+       "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+       "7kcdA4xRd5dgX2SFuZxQUtfey5Vbf4xnVwrkxtf3vt8K",
+       "EmGDLnq6yfeytY9T3Vkxk6jo6mzCs2ZQu59cn7Hm8V1e",
+       "HQjBoZL1ZhUaf1q9cxoXtWbSHDnG3g14LvabaocQoroP",
+       "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+      ],
+      "data": "hXMy9aWmoGCndJSLh3Tbu",
+      "programId": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj"
+     },
+     {
+      "accounts": [
+       "HQjBoZL1ZhUaf1q9cxoXtWbSHDnG3g14LvabaocQoroP",
+       "7kcdA4xRd5dgX2SFuZxQUtfey5Vbf4xnVwrkxtf3vt8K",
+       "EmGDLnq6yfeytY9T3Vkxk6jo6mzCs2ZQu59cn7Hm8V1e"
+      ],
+      "data": "3PxGjRrouQhM",
+      "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     }
+    ]
+   },
+   {
+    "accounts": [
+     "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+     "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF"
+    ],
+    "data": "35nv67PJjDCyd",
+    "programId": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "innerInstructions": []
+   },
+   {
+    "accounts": [],
+    "data": "3tGNFMqHiozw",
+    "programId": "ComputeBudget111111111111111111111111111111",
+    "innerInstructions": []
+   }
+  ],
+  "lighthouseData": null,
+  "events": {},
+  "_shape": "claim_relayed"
+ },
+ {
+  "description": "",
+  "type": "INITIALIZE_ACCOUNT",
+  "source": "ASSOCIATED_TOKEN_PROGRAM",
+  "fee": 12654,
+  "feePayer": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+  "signature": "JupClaimWrappedSignature",
+  "slot": 479333668,
+  "timestamp": 1796805904,
+  "tokenTransfers": [
+   {
+    "fromTokenAccount": "3rPaMTxq3aUyLSPfvikkgJvVNzf3knz7Ty2ZpFh5FRhe",
+    "toTokenAccount": "CG3HCu9HdhJyesEx1N6AihbpE8gX6UMBhX6z1ZSNg3QJ",
+    "fromUserAccount": "23XBQwicm8P8B1gua75wK4Crvgpvgs95KNJBJ9b4G4Za",
+    "toUserAccount": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+    "tokenAmount": 7.9948,
+    "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "tokenStandard": "Fungible"
+   }
+  ],
+  "nativeTransfers": [
+   {
+    "fromUserAccount": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+    "toUserAccount": "5MPt77UqFVgpqtRna2HNZ271RGvnujERXeHRgFRfZsK7",
+    "amount": 1463040
+   }
+  ],
+  "accountData": [
+   {
+    "account": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+    "nativeBalanceChange": -1475694,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "3rPaMTxq3aUyLSPfvikkgJvVNzf3knz7Ty2ZpFh5FRhe",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": [
+     {
+      "userAccount": "23XBQwicm8P8B1gua75wK4Crvgpvgs95KNJBJ9b4G4Za",
+      "tokenAccount": "3rPaMTxq3aUyLSPfvikkgJvVNzf3knz7Ty2ZpFh5FRhe",
+      "rawTokenAmount": {
+       "tokenAmount": "-7994800",
+       "decimals": 6
+      },
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+     }
+    ]
+   },
+   {
+    "account": "5MPt77UqFVgpqtRna2HNZ271RGvnujERXeHRgFRfZsK7",
+    "nativeBalanceChange": 1463040,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "23XBQwicm8P8B1gua75wK4Crvgpvgs95KNJBJ9b4G4Za",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "CG3HCu9HdhJyesEx1N6AihbpE8gX6UMBhX6z1ZSNg3QJ",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": [
+     {
+      "userAccount": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+      "tokenAccount": "CG3HCu9HdhJyesEx1N6AihbpE8gX6UMBhX6z1ZSNg3QJ",
+      "rawTokenAmount": {
+       "tokenAmount": "7994800",
+       "decimals": 6
+      },
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+     }
+    ]
+   },
+   {
+    "account": "11111111111111111111111111111111",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "2YxJBoU7v13GRJj9tdBmAEJ4tfWMj2xnRFrqCckb9ohq",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "Fn6YMfSHoVHNnyw4xHHV73yYxaSVYu1YrFsTNchoGqYk",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "DiS3nNjFVMieMgmiQFm6wgJL7nevk4NrhXKLbtEH1Z2R",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "CcHkExv5SEYG3HHdjCnWfHsMfL8XvANwhL2Hfwx2LCYz",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   }
+  ],
+  "transactionError": null,
+  "instructions": [
+   {
+    "accounts": [
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+     "CG3HCu9HdhJyesEx1N6AihbpE8gX6UMBhX6z1ZSNg3QJ",
+     "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+     "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+     "11111111111111111111111111111111",
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    ],
+    "data": "2",
+    "programId": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "innerInstructions": []
+   },
+   {
+    "accounts": [
+     "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+     "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF"
+    ],
+    "data": "35nv67PJjDCye",
+    "programId": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "innerInstructions": []
+   },
+   {
+    "accounts": [
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+     "DiS3nNjFVMieMgmiQFm6wgJL7nevk4NrhXKLbtEH1Z2R",
+     "CcHkExv5SEYG3HHdjCnWfHsMfL8XvANwhL2Hfwx2LCYz",
+     "23XBQwicm8P8B1gua75wK4Crvgpvgs95KNJBJ9b4G4Za",
+     "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+     "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+     "Fn6YMfSHoVHNnyw4xHHV73yYxaSVYu1YrFsTNchoGqYk",
+     "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+     "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+     "CG3HCu9HdhJyesEx1N6AihbpE8gX6UMBhX6z1ZSNg3QJ",
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+     "23XBQwicm8P8B1gua75wK4Crvgpvgs95KNJBJ9b4G4Za",
+     "5MPt77UqFVgpqtRna2HNZ271RGvnujERXeHRgFRfZsK7",
+     "3rPaMTxq3aUyLSPfvikkgJvVNzf3knz7Ty2ZpFh5FRhe",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+     "11111111111111111111111111111111",
+     "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+     "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+     "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+     "CG3HCu9HdhJyesEx1N6AihbpE8gX6UMBhX6z1ZSNg3QJ"
+    ],
+    "data": "AjmJUfPUbkhywk947DPr4c5Gnq2RMJMQJP5CQ8bfmefVXfhMufsRgfmjpnrGQ7UDHDVov84nPasEN983n7SVv7mbPK9eh127Mxh4KUM8F2BoNq8uznnLpzgqS34ftjEiY29648RcJaVbbCPsC1YtTLm8PygzNjkxVnuMhgiJVEaJu6csEwsJyb5aG8SyXP2RtaG2WFWSt8Atu3udcEU5WyWAh7tDekBWkUaEA1V6ckGFL34D3JhC6cZckvX8oX3QTi3ipA4DLx6wBvhqiz2aknCYGSWxEeR2r1otUqXqSJCA7yogz8ZFhjEyNXuzkxXNisYDygVnRFvSUArHfxHw3PQ8Jh6JxVrWbTYmSki5mWeBpUASUGkqkEtNxrGh67woLL7nyqjNQnBZLEZNnU7esCzE3jNCTukY6CivsTEtvaDaequbinoQNWRmtJwBvLKRxTwDGF1pCZR6SnnBK5BPwdkn43hQyVgDvf15sdbYj4MXmrDbzFXmw7ez3CK4DBEz96ig3AEBWaznkK74Nm4wpVt2bccoMPGrxA965KwJNLHqdmjJZoZwC4pXdGSQin2v9xywzhzfs2ciu9JmXj58HuQAvepJYg4HT8sneYrPCmJMdyH9EzPSh74gvwGHJXzi5gEqFvFRy3789d52D1gKfHoHmhNqTLaMzJnTwDNcrqaTdY7TJtKDf9cgCbMp9EbKHFr9Dv1NzwxGYDHToamESyjRh3KbwUCjE694J7jwoCayRBvHS1viHguiuq8uq38AriEEt71pHffT5UtTYyK6cTKwdLQrePahENeKy6PDkcFRAZUdpC3gHMUZZca1erBtSghxzVXSB368pbANk9utVanijwvoasj3tgD6iTGS",
+    "programId": "2YxJBoU7v13GRJj9tdBmAEJ4tfWMj2xnRFrqCckb9ohq",
+    "innerInstructions": [
+     {
+      "accounts": [
+       "23XBQwicm8P8B1gua75wK4Crvgpvgs95KNJBJ9b4G4Za",
+       "5MPt77UqFVgpqtRna2HNZ271RGvnujERXeHRgFRfZsK7",
+       "3rPaMTxq3aUyLSPfvikkgJvVNzf3knz7Ty2ZpFh5FRhe",
+       "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+       "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+       "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+       "11111111111111111111111111111111",
+       "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+       "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+       "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+       "CG3HCu9HdhJyesEx1N6AihbpE8gX6UMBhX6z1ZSNg3QJ"
+      ],
+      "data": "FBzXA92u3ZFSFkdPQfTVsje1F9fmiQkHDRyAZzrRhDy3DbNaZnNMbiNMWN3vAGUSeBJS7X1iWQpYTAEWd5vqGs3ydzUZLE614ctB4e7Jcqd7t3Q998WJ9hBUwqeWqQTuyeVNDaJShpNDat1yUXuPUBRE4CHRDBNxzaRZp3AfUzBuw771NaaWFZPL1aR7QKMWu5ASwKJyBXaQmMmkCbgpJgrCZmKMmU6FUe25m4nujRrr5X6pMs1a7dv23ggJCEmHKoczNdFKJAWKLFqKiymKUTqMzZy85PsnT7DsKnQ9F8EtqeNuniB2LBh2vHb8WBxDzy5SyRJEiXxRoQH5jPyuej6ofwN8XRsV4KPLMyQmNXMAfx1ab2sjZGAQZR27brrR1v7nGcVHKiVPz5VVYuBMs6BNyN5xprgZ17KsMQuLGuLe7dhwHQZ2DJhHf1NxamEcTsAfjCERVMg6Tqevq9s3SGVBGjn3SKamEDoJMw6TWAz5TAJ9DBMGkwMD7cZVRDRVXrqh9kpD6yFqrZFUWm2Ce2WisPDLvTrnsuCGoAPj62JqH2tapWLS6bDdAcUUvUvPf2S9T2ERiWukJVjWWb58q4dWvPFQ814qJAHSvdC1oBnfvPAHsVuBcYpZEoYnnChi76KpJCcvxn",
+      "programId": "DiS3nNjFVMieMgmiQFm6wgJL7nevk4NrhXKLbtEH1Z2R"
+     },
+     {
+      "accounts": [
+       "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+       "5MPt77UqFVgpqtRna2HNZ271RGvnujERXeHRgFRfZsK7"
+      ],
+      "data": "11111h3u9FkDKRZ37NkUYVsYf8s8V3rwJQUXq2LprpEaaPZpKpjhsMpwta2VAHYcRYRV3",
+      "programId": "11111111111111111111111111111111"
+     },
+     {
+      "accounts": [
+       "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+       "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+       "CG3HCu9HdhJyesEx1N6AihbpE8gX6UMBhX6z1ZSNg3QJ",
+       "23XBQwicm8P8B1gua75wK4Crvgpvgs95KNJBJ9b4G4Za",
+       "3rPaMTxq3aUyLSPfvikkgJvVNzf3knz7Ty2ZpFh5FRhe",
+       "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+      ],
+      "data": "hXMy9aWmoGXtwfyTH9S9m",
+      "programId": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj"
+     },
+     {
+      "accounts": [
+       "3rPaMTxq3aUyLSPfvikkgJvVNzf3knz7Ty2ZpFh5FRhe",
+       "CG3HCu9HdhJyesEx1N6AihbpE8gX6UMBhX6z1ZSNg3QJ",
+       "23XBQwicm8P8B1gua75wK4Crvgpvgs95KNJBJ9b4G4Za"
+      ],
+      "data": "3j4b6xyQ1PFD",
+      "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     }
+    ]
+   },
+   {
+    "accounts": [
+     "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+     "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF"
+    ],
+    "data": "35nv67PJjDCyd",
+    "programId": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "innerInstructions": []
+   }
+  ],
+  "lighthouseData": null,
+  "events": {},
+  "_shape": "claim_wrapped"
+ },
+ {
+  "description": "",
+  "type": "UNKNOWN",
+  "source": "UNKNOWN",
+  "fee": 5100,
+  "feePayer": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+  "signature": "JupToggleSignature",
+  "slot": 479362191,
+  "timestamp": 1796811985,
+  "tokenTransfers": [],
+  "nativeTransfers": [],
+  "accountData": [
+   {
+    "account": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+    "nativeBalanceChange": -5100,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "ComputeBudget111111111111111111111111111111",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   }
+  ],
+  "transactionError": null,
+  "instructions": [
+   {
+    "accounts": [
+     "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+     "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF"
+    ],
+    "data": "35nv67PJjDCyd",
+    "programId": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "innerInstructions": []
+   },
+   {
+    "accounts": [],
+    "data": "LEJDE7",
+    "programId": "ComputeBudget111111111111111111111111111111",
+    "innerInstructions": []
+   },
+   {
+    "accounts": [],
+    "data": "3fDdanzwRTyh",
+    "programId": "ComputeBudget111111111111111111111111111111",
+    "innerInstructions": []
+   }
+  ],
+  "lighthouseData": null,
+  "events": {},
+  "_shape": "toggle"
+ },
+ {
+  "description": "",
+  "type": "UNKNOWN",
+  "source": "UNKNOWN",
+  "fee": 10100,
+  "feePayer": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+  "signature": "JupOpenPartialSignature",
+  "slot": 479437834,
+  "timestamp": 1796828138,
+  "tokenTransfers": [],
+  "nativeTransfers": [
+   {
+    "fromUserAccount": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+    "toUserAccount": "9KDaq6YcZ5wS7m8aeQfYL4JetwfN5pECRsGNcW23tbMK",
+    "amount": 1442720
+   }
+  ],
+  "accountData": [
+   {
+    "account": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+    "nativeBalanceChange": -1452820,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "9KDaq6YcZ5wS7m8aeQfYL4JetwfN5pECRsGNcW23tbMK",
+    "nativeBalanceChange": 1442720,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "11111111111111111111111111111111",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "ComputeBudget111111111111111111111111111111",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   }
+  ],
+  "transactionError": null,
+  "instructions": [
+   {
+    "accounts": [
+     "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+     "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+     "9KDaq6YcZ5wS7m8aeQfYL4JetwfN5pECRsGNcW23tbMK",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+     "11111111111111111111111111111111"
+    ],
+    "data": "3orL9x9p21bHHwKYNr6yHtfdAu3M",
+    "programId": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "innerInstructions": [
+     {
+      "accounts": [
+       "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+       "9KDaq6YcZ5wS7m8aeQfYL4JetwfN5pECRsGNcW23tbMK"
+      ],
+      "data": "11116sSUGCmUnR1rrW6BBpHKBerLtZYNrQa8CZR2mm2PQNtYr9Wcd3cxHCW4Zt2CEvkUKV",
+      "programId": "11111111111111111111111111111111"
+     }
+    ]
+   },
+   {
+    "accounts": [],
+    "data": "LEJDE7",
+    "programId": "ComputeBudget111111111111111111111111111111",
+    "innerInstructions": []
+   },
+   {
+    "accounts": [],
+    "data": "3fDdanzwRTyh",
+    "programId": "ComputeBudget111111111111111111111111111111",
+    "innerInstructions": []
+   }
+  ],
+  "lighthouseData": null,
+  "events": {},
+  "_shape": "open_partial"
+ },
+ {
+  "description": "",
+  "type": "UNKNOWN",
+  "source": "UNKNOWN",
+  "fee": 5100,
+  "feePayer": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+  "signature": "JupMergePartialSignature",
+  "slot": 479336227,
+  "timestamp": 1796806446,
+  "tokenTransfers": [],
+  "nativeTransfers": [],
+  "accountData": [
+   {
+    "account": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+    "nativeBalanceChange": 1437620,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "63Bga8avN3kW4WVtnrPEVcvmfbLG8Ux9dswppcenbsK3",
+    "nativeBalanceChange": -1442720,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "ComputeBudget111111111111111111111111111111",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   }
+  ],
+  "transactionError": null,
+  "instructions": [
+   {
+    "accounts": [
+     "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+     "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+     "63Bga8avN3kW4WVtnrPEVcvmfbLG8Ux9dswppcenbsK3",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF"
+    ],
+    "data": "Yt6h7ZGdSAG",
+    "programId": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "innerInstructions": []
+   },
+   {
+    "accounts": [],
+    "data": "LEJDE7",
+    "programId": "ComputeBudget111111111111111111111111111111",
+    "innerInstructions": []
+   },
+   {
+    "accounts": [],
+    "data": "3fDdanzwRTyh",
+    "programId": "ComputeBudget111111111111111111111111111111",
+    "innerInstructions": []
+   }
+  ],
+  "lighthouseData": null,
+  "events": {},
+  "_shape": "merge_partial"
+ },
+ {
+  "description": "",
+  "type": "UNKNOWN",
+  "source": "UNKNOWN",
+  "fee": 10256,
+  "feePayer": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+  "signature": "JupWithdrawPartialSignature",
+  "slot": 479466732,
+  "timestamp": 1796834320,
+  "tokenTransfers": [
+   {
+    "fromTokenAccount": "8Sbh8QEQvqExBKDzGk3j928dMMJJqUo8L4XezDWamo1s",
+    "toTokenAccount": "ED5WTDVQVWBbNhfDVzfBXrTs1NdgYmdcWFgncaMg2fid",
+    "fromUserAccount": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+    "toUserAccount": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+    "tokenAmount": 53,
+    "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "tokenStandard": "Fungible"
+   }
+  ],
+  "nativeTransfers": [],
+  "accountData": [
+   {
+    "account": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+    "nativeBalanceChange": 1432464,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "39ZTof9JQJByexo5aypiuTSfnfMoBznCgjnsECBjGmKx",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "A29Ssekc8PNBPm1Zs5ghFE7idbkGKqtebWo1kFSVTbgh",
+    "nativeBalanceChange": -1442720,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "8Sbh8QEQvqExBKDzGk3j928dMMJJqUo8L4XezDWamo1s",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": [
+     {
+      "userAccount": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+      "tokenAccount": "8Sbh8QEQvqExBKDzGk3j928dMMJJqUo8L4XezDWamo1s",
+      "rawTokenAmount": {
+       "tokenAmount": "-53000000",
+       "decimals": 6
+      },
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+     }
+    ]
+   },
+   {
+    "account": "ED5WTDVQVWBbNhfDVzfBXrTs1NdgYmdcWFgncaMg2fid",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": [
+     {
+      "userAccount": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+      "tokenAccount": "ED5WTDVQVWBbNhfDVzfBXrTs1NdgYmdcWFgncaMg2fid",
+      "rawTokenAmount": {
+       "tokenAmount": "53000000",
+       "decimals": 6
+      },
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+     }
+    ]
+   },
+   {
+    "account": "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "ComputeBudget111111111111111111111111111111",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   }
+  ],
+  "transactionError": null,
+  "instructions": [
+   {
+    "accounts": [],
+    "data": "3tGNFMqHiozw",
+    "programId": "ComputeBudget111111111111111111111111111111",
+    "innerInstructions": []
+   },
+   {
+    "accounts": [],
+    "data": "E7QbEo",
+    "programId": "ComputeBudget111111111111111111111111111111",
+    "innerInstructions": []
+   },
+   {
+    "accounts": [
+     "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+     "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+     "A29Ssekc8PNBPm1Zs5ghFE7idbkGKqtebWo1kFSVTbgh",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+     "8Sbh8QEQvqExBKDzGk3j928dMMJJqUo8L4XezDWamo1s",
+     "ED5WTDVQVWBbNhfDVzfBXrTs1NdgYmdcWFgncaMg2fid",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    ],
+    "data": "akdNKvmXxTg",
+    "programId": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "innerInstructions": [
+     {
+      "accounts": [
+       "8Sbh8QEQvqExBKDzGk3j928dMMJJqUo8L4XezDWamo1s",
+       "ED5WTDVQVWBbNhfDVzfBXrTs1NdgYmdcWFgncaMg2fid",
+       "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz"
+      ],
+      "data": "3QHPDSWfFnD5",
+      "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     }
+    ]
+   },
+   {
+    "accounts": [
+     "39ZTof9JQJByexo5aypiuTSfnfMoBznCgjnsECBjGmKx"
+    ],
+    "data": "4FwDobuqDn5Yk9ckygEiZ",
+    "programId": "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr",
+    "innerInstructions": []
+   }
+  ],
+  "lighthouseData": null,
+  "events": {},
+  "_shape": "withdraw_partial"
+ },
+ {
+  "description": "",
+  "type": "UNKNOWN",
+  "source": "UNKNOWN",
+  "fee": 5100,
+  "feePayer": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+  "signature": "JupWithdrawSignature",
+  "slot": 479465617,
+  "timestamp": 1796834080,
+  "tokenTransfers": [
+   {
+    "fromTokenAccount": "2risoboW7GNRxjcq6Zq7TAroaatFJATAJFdMXQiLttpZ",
+    "toTokenAccount": "2AwHJ74Byufaeb5Lq6Y7Bfp97ZYtdqGmxrdi1j2Gcren",
+    "fromUserAccount": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+    "toUserAccount": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+    "tokenAmount": 21.160198,
+    "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "tokenStandard": "Fungible"
+   }
+  ],
+  "nativeTransfers": [
+   {
+    "fromUserAccount": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+    "toUserAccount": "2AwHJ74Byufaeb5Lq6Y7Bfp97ZYtdqGmxrdi1j2Gcren",
+    "amount": 1488440
+   }
+  ],
+  "accountData": [
+   {
+    "account": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+    "nativeBalanceChange": 1638460,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+    "nativeBalanceChange": -3132000,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "2risoboW7GNRxjcq6Zq7TAroaatFJATAJFdMXQiLttpZ",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": [
+     {
+      "userAccount": "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+      "tokenAccount": "2risoboW7GNRxjcq6Zq7TAroaatFJATAJFdMXQiLttpZ",
+      "rawTokenAmount": {
+       "tokenAmount": "-21160198",
+       "decimals": 6
+      },
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+     }
+    ]
+   },
+   {
+    "account": "2AwHJ74Byufaeb5Lq6Y7Bfp97ZYtdqGmxrdi1j2Gcren",
+    "nativeBalanceChange": 1488440,
+    "tokenBalanceChanges": [
+     {
+      "userAccount": "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+      "tokenAccount": "2AwHJ74Byufaeb5Lq6Y7Bfp97ZYtdqGmxrdi1j2Gcren",
+      "rawTokenAmount": {
+       "tokenAmount": "21160198",
+       "decimals": 6
+      },
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+     }
+    ]
+   },
+   {
+    "account": "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "11111111111111111111111111111111",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "ComputeBudget111111111111111111111111111111",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   },
+   {
+    "account": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "nativeBalanceChange": 0,
+    "tokenBalanceChanges": []
+   }
+  ],
+  "transactionError": null,
+  "instructions": [
+   {
+    "accounts": [
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+     "2AwHJ74Byufaeb5Lq6Y7Bfp97ZYtdqGmxrdi1j2Gcren",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+     "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+     "11111111111111111111111111111111",
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    ],
+    "data": "",
+    "programId": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "innerInstructions": [
+     {
+      "accounts": [
+       "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+      ],
+      "data": "84eT",
+      "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     },
+     {
+      "accounts": [
+       "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+       "2AwHJ74Byufaeb5Lq6Y7Bfp97ZYtdqGmxrdi1j2Gcren"
+      ],
+      "data": "111135fAZn8PZBEU8J8iUmUTdbmBE6po1LhhgEJXngDjhxmUTshDA8EHdXaMJUsXdMg3PE",
+      "programId": "11111111111111111111111111111111"
+     },
+     {
+      "accounts": [
+       "2AwHJ74Byufaeb5Lq6Y7Bfp97ZYtdqGmxrdi1j2Gcren"
+      ],
+      "data": "P",
+      "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     },
+     {
+      "accounts": [
+       "2AwHJ74Byufaeb5Lq6Y7Bfp97ZYtdqGmxrdi1j2Gcren",
+       "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+      ],
+      "data": "6PVp85tcuXXpRQgrfo7YaghSeMLryeSaoFNqu3xWMZwKA",
+      "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     }
+    ]
+   },
+   {
+    "accounts": [
+     "6HvTE97yxbDiHivjcdfuwbhJvsAxY7LWdakTSuJq5cgx",
+     "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+     "2risoboW7GNRxjcq6Zq7TAroaatFJATAJFdMXQiLttpZ",
+     "2AwHJ74Byufaeb5Lq6Y7Bfp97ZYtdqGmxrdi1j2Gcren",
+     "JALW6VdPLoxJYjMAhBo5BK897aYkEYUpE9aSPaETA7KF",
+     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    ],
+    "data": "Xd2GMpFXgQ1",
+    "programId": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "innerInstructions": [
+     {
+      "accounts": [
+       "2risoboW7GNRxjcq6Zq7TAroaatFJATAJFdMXQiLttpZ",
+       "2AwHJ74Byufaeb5Lq6Y7Bfp97ZYtdqGmxrdi1j2Gcren",
+       "GfKz7Jq2LNjRe8BPHG2eXhdR1NpJjaJtr64qxCHhGizz"
+      ],
+      "data": "3EcJjkxkJ8aK",
+      "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     }
+    ]
+   },
+   {
+    "accounts": [],
+    "data": "LEJDE7",
+    "programId": "ComputeBudget111111111111111111111111111111",
+    "innerInstructions": []
+   },
+   {
+    "accounts": [],
+    "data": "3fDdanzwRTyh",
+    "programId": "ComputeBudget111111111111111111111111111111",
+    "innerInstructions": []
+   }
+  ],
+  "lighthouseData": null,
+  "events": {},
+  "_shape": "withdraw"
+ }
+]

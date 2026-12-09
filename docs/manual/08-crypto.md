@@ -316,6 +316,29 @@ the chain changed by exactly what it found there, and stops otherwise — so a t
 another chain, which the history service used does not list, cannot be missed silently. Asset Hub
 tokens, swaps and direct nomination are not read yet; a transaction with them stops the fetch.
 
+### Jupiter DAO staking (Solana)
+
+Staking JUP on [vote.jup.ag](https://vote.jup.ag/) locks it in an **escrow** account that belongs to
+your wallet; there is one escrow per wallet. What the fetch records:
+
+* **Staking** is a transfer of JUP from the wallet to the escrow. The SOL spent on creating the escrow
+  is part of that transfer's fee, together with the gas. The first stake is left in *Unsettled
+  transfers*: settle it with **Assign a staked position…** on **Solana**, and the position takes the
+  escrow's address, so every later stake, claim and withdrawal settles by itself.
+* **Claiming Active Staking Rewards** stakes the reward at once, so it never reaches the wallet. It is
+  recorded as a **Staking reward** of the wallet and a transfer of the same amount into the position.
+* **Unstaking**, cancelling it, starting a partial unstake and voting move nothing, so they are an
+  *Action* of type *Position command*. SOL spent on a partial-unstake account is a *Token account
+  rent*, and it comes back as *Token account rent returned*.
+* **Withdrawing** after the cooldown is a transfer back to the wallet; the SOL of the closed escrow comes
+  back as *Token account rent returned*.
+
+*Staked positions* shows the JUP the escrow holds, partial unstakes not yet withdrawn included. JUP
+staking does not grow by itself, so the accrued amount stays at zero; the rewards are listed as
+waiting to be claimed (see below), from *Jupiter Active Staking Rewards*, while a quarterly round is
+open for claims. A Jupiter staking transaction moving anything else, or JUP into another escrow, stops
+the fetch.
+
 ### Lending with no receipt token (Aave v4)
 
 Aave v4 hands nothing back when you supply: the coins go to one of its **Hubs** and the position is
@@ -357,7 +380,7 @@ your own and a picture.
 
 Some rewards are not paid into the wallet at all until you claim them — a
 [Merkl](https://merkl.xyz/) campaign, the rewards of Aave's Safety Module, the reward account of a
-Cardano wallet, or what a Polkadot nomination pool owes you. They are earned money
+Cardano wallet, what a Polkadot nomination pool owes you, or Jupiter's Active Staking Rewards. They are earned money
 that has not arrived, so JAL lists them in the same report, one row per wallet, asset and
 distributor, with the amount in the **Accrued** column and no position behind it.
 
