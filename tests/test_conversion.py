@@ -469,10 +469,11 @@ def test_the_realized_accrual_is_lending_interest_at_zero_cost(prepare_db_fifo):
     assert income.amount(2) == _ACCRUED * Decimal('1')
 
 
-# A Lido stETH rebase is staking yield, so the same accrual is realized as a staking reward
-def test_the_realized_accrual_of_lido_is_a_staking_reward(prepare_db_fifo):
+# A Lido stETH or stake.link stLINK rebase is staking yield, so the same accrual is realized as a staking reward
+@pytest.mark.parametrize("protocol", ['Lido', 'stake.link'])
+def test_the_realized_accrual_of_liquid_staking_is_a_staking_reward(prepare_db_fifo, protocol):
     _rebasing_position(Decimal('7700'))
-    _mark_protocol(5, 'Lido')
+    _mark_protocol(5, protocol)
     with pytest.raises(LedgerAssetShortage) as stop:
         Ledger().rebuild(from_timestamp=0)
     RebaseResidue().absorb(stop.value)

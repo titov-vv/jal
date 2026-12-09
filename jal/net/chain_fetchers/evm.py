@@ -17,7 +17,7 @@ from jal.db.token_blacklist import normalize_address, is_evm_address
 from jal.net.chain_fetchers.fetcher import ChainFetcher
 from jal.net.chain_fetchers.protocols import protocol_category, protocol_name, ProtocolCategory
 from jal.net.web_request import WebRequest
-from jal.net import aave, fluid, lido
+from jal.net import aave, fluid, lido, stakelink
 
 # This module has no JAL_FETCHER_CLASS on purpose: it is the shared base of the EVM chains, not a selectable chain
 # itself. Each concrete chain (Ethereum, Arbitrum, Avalanche, ...) is a thin subclass in its own module that only
@@ -338,6 +338,9 @@ class EVMFetcher(ChainFetcher):
             if ins and not outs:
                 return self._emit_rewards(timestamp, ins, tx['hash'], gas, protocol)
             raise _HaltImport(self.tr("unrecognized reward-claim shape"))
+        if category == ProtocolCategory.CUSTODY and contract == stakelink.PRIORITY_POOL \
+                and self._emit_stakelink(timestamp, outs, ins, tx['hash'], gas):
+            return
         if category in (ProtocolCategory.CUSTODY, ProtocolCategory.DEPOSIT):
             # The contract keeps the asset on the wallet's behalf and hands back no receipt token, so nothing about
             # the position changes hands: what leaves is still owned, what comes back was owned all along. Both
@@ -521,12 +524,13 @@ class EVMFetcher(ChainFetcher):
     #   * the wallet signed the transaction (what a contract does to the wallet's tokens on somebody else's
     #     transaction is not a choice of the wallet's, and is read by the rules at the end of the classification);
     #   * assets left and nothing came back - anything given in exchange makes this a trade of some kind, which is
-    #     told apart by the contract the user picked and not by an address the coins travelled through;
+    #     told apart by the contract the user picked and not by an address the coins travelled through. The one
+    #     exception is a CUSTODY contract paying back itself: stake.link's pool returns stLINK when it stakes at once;
     #   * every outgoing leg went to one and the same registered address, so there is a single protocol to name.
     # An address that resolves to no registry entry changes nothing, which is the normal case: a plain transfer to
     # somebody's wallet lands here and leaves exactly as it arrived.
     def _forwarded_protocol(self, own: bool, outs: dict, ins: dict, contract: str, category, protocol: str):
-        if category is not None or not own or not outs or ins:
+        if category is not None or not own or not outs:
             return contract, category, protocol
         destinations = {address for data in outs.values() for address in data['sent_to']}
         if len(destinations) != 1:
@@ -534,6 +538,9 @@ class EVMFetcher(ChainFetcher):
         destination = destinations.pop()
         forwarded = protocol_category(self.location_id, destination)
         if forwarded is None:
+            return contract, category, protocol
+        if ins and (forwarded != ProtocolCategory.CUSTODY
+                    or any(data['counterparty'] != destination for data in ins.values())):
             return contract, category, protocol
         return destination, forwarded, protocol_name(self.location_id, destination)
 
@@ -602,7 +609,7 @@ class EVMFetcher(ChainFetcher):
         symbol = JalSymbol.find_by_identifier(AssetLocation.address_id_of(self.location_id), contract)
         if symbol.id():
             return symbol.asset().protocol() if symbol.asset().rebasing() else None
-        marks = lido.receipt_marks(self.location_id, contract)
+        marks = self._receipt_marks(contract)
         if marks is not None:
             return marks[1] if marks[0] else None
         return aave.V3_PROTOCOL if self._is_new_aave_token(contract) else None
@@ -667,10 +674,10 @@ class EVMFetcher(ChainFetcher):
                 return ''
         raise Statement_ImportError(self.tr("Blockchain API request failed: ") + f"{self.api_name}: {answer}")
 
-    # A token met for the first time is marked when it is an aToken or a Lido token, so its first import is already right
+    # A token met for the first time is marked when it is an aToken or a staking receipt, so its first import is right
     def _token_asset_id(self, symbol: str, name: str, address: str = '') -> int:
         asset_id = super()._token_asset_id(symbol, name, address=address)
-        marks = lido.receipt_marks(self.location_id, address)
+        marks = self._receipt_marks(address)
         if marks is None and address and self._is_new_aave_token(address):
             marks = True, aave.V3_PROTOCOL
         if marks is None and address and self._is_new_fluid_token(address):
@@ -681,6 +688,11 @@ class EVMFetcher(ChainFetcher):
                 asset['rebasing'] = True
             asset['protocol'] = marks[1]
         return asset_id
+
+    # (rebasing, protocol) of a liquid staking receipt token known by its address, None for any other contract
+    def _receipt_marks(self, contract: str):
+        marks = lido.receipt_marks(self.location_id, contract)
+        return marks if marks is not None else stakelink.receipt_marks(self.location_id, contract)
 
     # Pulls the native coin's entry out of 'deltas' and records it as a DustAttack payment instead, when it is
     # incoming, below the chain's threshold, and not from a wallet of the user's own - address-poisoning dust, the
@@ -926,6 +938,61 @@ class EVMFetcher(ChainFetcher):
         self._add_conversion(timestamp, out_asset, abs(out_data['amount']), in_asset, in_data['amount'], tx_hash,
                              note=protocol,
                              fee=gas, fee_asset_id=self._native_asset_id() if gas > Decimal('0') else None)
+
+    # stake.link's PriorityPool handing stLINK back, False for any other shape (left to the custody rules).
+    # A deposit it stakes at once returns stLINK 1:1 for the staked part - a Conversion - and the rest stays queued.
+    # A claim pays stLINK for queued LINK staked since: that LINK returns from the box and is converted, and the
+    # stLINK above it, which the pool's event tells apart, is the staking reward.
+    def _emit_stakelink(self, timestamp: int, outs: dict, ins: dict, tx_hash: str, gas: Decimal) -> bool:
+        if len(ins) != 1 or self._asset_address(next(iter(ins))) != stakelink.STLINK:
+            return False
+        stlink, received = next(iter(ins.items()))
+        protocol = protocol_name(self.location_id, stakelink.PRIORITY_POOL)
+        mark = self._custody_mark(protocol)
+        fee_asset_id = self._native_asset_id() if gas > Decimal('0') else None
+        if outs:
+            link, sent = next(iter(outs.items()))
+            if len(outs) != 1 or self._asset_address(link) != stakelink.LINK:
+                return False
+            queued = abs(sent['amount']) - received['amount']
+            if queued < Decimal('0'):
+                raise _HaltImport(self.tr("stake.link deposit returned more stLINK than it took LINK"))
+            self._add_conversion(timestamp, link, received['amount'], stlink, received['amount'], tx_hash,
+                                 note=protocol, fee=gas, fee_asset_id=fee_asset_id)
+            if queued > Decimal('0'):
+                self._add_transfer(timestamp, link, queued, False, tx_hash,
+                                   note=self._joined_note(mark, sent['note']), counterparty=stakelink.PRIORITY_POOL)
+            return True
+        claim = stakelink.claimed(self._receipt_logs(tx_hash))
+        if claim is None:
+            raise _HaltImport(self.tr("stake.link claim without a readable ClaimLSDTokens event"))
+        principal, paid = Decimal(claim[0]) / _WEI, Decimal(claim[1]) / _WEI     # LINK and stLINK, 18 decimals both
+        if paid != received['amount'] or principal > paid:
+            raise _HaltImport(self.tr("stake.link claim that disagrees with its ClaimLSDTokens event"))
+        link = self._token_asset_id('LINK', 'ChainLink Token', address=stakelink.LINK)
+        # One second earlier: the conversion takes this LINK
+        self._add_transfer(timestamp - 1, link, principal, True, tx_hash,
+                           note=self._joined_note(mark, received['note']), counterparty=stakelink.PRIORITY_POOL)
+        self._add_conversion(timestamp, link, principal, stlink, principal, tx_hash, note=protocol,
+                             fee=gas, fee_asset_id=fee_asset_id)
+        if paid > principal:
+            self._add_payment(JSF.PAYMENT_STAKING_REWARD, timestamp, stlink, paid - principal, tx_hash, note=protocol)
+        return True
+
+    # Logs of a transaction's receipt; an unreadable answer stops the fetch, as a failed 'eth_call' does
+    def _receipt_logs(self, tx_hash: str) -> list:
+        params = {"chainid": self.chain_id, "module": "proxy", "action": "eth_getTransactionReceipt",
+                  "txhash": tx_hash, "apikey": self._api_key()}
+        request = WebRequest(WebRequest.GET, self.api_root, params=params)
+        self._wait_for(request)
+        try:
+            answer = json.loads(request.data())
+        except (json.JSONDecodeError, TypeError):
+            answer = None
+        result = answer.get('result') if isinstance(answer, dict) else None
+        if isinstance(result, dict) and isinstance(result.get('logs'), list):
+            return result['logs']
+        raise Statement_ImportError(self.tr("Blockchain API request failed: ") + f"{self.api_name}: {answer}")
 
     # The rebasing token whose interest this transaction settled with no burn, or None. An aToken burns
     # 'amount - accrued' on a withdrawal, and when the interest is the larger of the two it MINTS the difference

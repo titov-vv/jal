@@ -3512,32 +3512,32 @@ one for ParentCo and second for Subsidiary</source>
         <translation>нераспознанная форма получения вознаграждения</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="361"/>
+        <location filename="../net/chain_fetchers/evm.py" line="364"/>
         <source>unrecognized swap shape</source>
         <translation>нераспознанная форма обмена</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="406"/>
+        <location filename="../net/chain_fetchers/evm.py" line="409"/>
         <source>asset exchange through an unregistered contract </source>
         <translation>обмен активами через незарегистрированный контракт </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="408"/>
+        <location filename="../net/chain_fetchers/evm.py" line="411"/>
         <source>unrecognized multi-asset transaction</source>
         <translation>нераспознанная мульти-активная транзакция</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="410"/>
+        <location filename="../net/chain_fetchers/evm.py" line="413"/>
         <source>incoming asset through an unregistered contract</source>
         <translation>входящий актив через незарегистрированный контракт</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="882"/>
+        <location filename="../net/chain_fetchers/evm.py" line="894"/>
         <source>unrecognized cross-chain transaction shape</source>
         <translation>нераспознанная форма межсетевой транзакции</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="777"/>
+        <location filename="../net/chain_fetchers/evm.py" line="789"/>
         <source>token with a malformed contract address</source>
         <translation>токен с некорректным адресом контракта</translation>
     </message>
@@ -3553,7 +3553,8 @@ one for ParentCo and second for Subsidiary</source>
     </message>
     <message>
         <location filename="../net/chain_fetchers/evm.py" line="152"/>
-        <location filename="../net/chain_fetchers/evm.py" line="668"/>
+        <location filename="../net/chain_fetchers/evm.py" line="675"/>
+        <location filename="../net/chain_fetchers/evm.py" line="995"/>
         <source>Blockchain API request failed: </source>
         <translation>Запрос к API блокчейна не удался: </translation>
     </message>
@@ -3578,38 +3579,53 @@ one for ParentCo and second for Subsidiary</source>
         <translation>нераспознанная форма кредитования/обёртывания</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="349"/>
-        <location filename="../net/chain_fetchers/evm.py" line="456"/>
+        <location filename="../net/chain_fetchers/evm.py" line="352"/>
+        <location filename="../net/chain_fetchers/evm.py" line="459"/>
         <source>unrecognized custody shape</source>
         <translation>нераспознанная форма хранения (custody)</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="464"/>
+        <location filename="../net/chain_fetchers/evm.py" line="467"/>
         <source>withdrawal whose deposit predates the sync cursor - interest not separated</source>
         <translation>вывод, чьё пополнение старше курсора синхронизации - проценты не выделены отдельно</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="497"/>
+        <location filename="../net/chain_fetchers/evm.py" line="500"/>
         <source>Unreadable staking state of account </source>
         <translation>Нечитаемое состояние стейкинга счёта </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="721"/>
+        <location filename="../net/chain_fetchers/evm.py" line="733"/>
         <source>Address poisoning, imitating </source>
         <translation>Отравление адреса, имитирующее </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="806"/>
+        <location filename="../net/chain_fetchers/evm.py" line="818"/>
         <source>token transfer with an unreadable amount</source>
         <translation>перевод токена с нечитаемой суммой</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="809"/>
+        <location filename="../net/chain_fetchers/evm.py" line="821"/>
         <source>zero-amount token transfer</source>
         <translation>перевод токена с нулевой суммой</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="794"/>
+        <location filename="../net/chain_fetchers/evm.py" line="959"/>
+        <source>stake.link deposit returned more stLINK than it took LINK</source>
+        <translation>депозит stake.link вернул больше stLINK, чем принял LINK</translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/evm.py" line="968"/>
+        <source>stake.link claim without a readable ClaimLSDTokens event</source>
+        <translation>получение из stake.link без читаемого события ClaimLSDTokens</translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/evm.py" line="971"/>
+        <source>stake.link claim that disagrees with its ClaimLSDTokens event</source>
+        <translation>получение из stake.link не совпадает со своим событием ClaimLSDTokens</translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/evm.py" line="806"/>
         <source>token quarantined as dust/spam</source>
         <translation>токен помечен как пыль/спам</translation>
     </message>
@@ -8201,7 +8217,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <location filename="../net/chain_fetchers/avalanche.py" line="48"/>
         <location filename="../net/chain_fetchers/bitcoin.py" line="396"/>
         <location filename="../net/chain_fetchers/cardano.py" line="382"/>
-        <location filename="../net/chain_fetchers/evm.py" line="1116"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1183"/>
         <location filename="../net/chain_fetchers/polkadot.py" line="502"/>
         <location filename="../net/chain_fetchers/solana.py" line="587"/>
         <location filename="../net/chain_fetchers/tron.py" line="349"/>
@@ -8279,12 +8295,12 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation>Входящий перевод BTC меньше этой суммы, с адреса, с которым ранее не было операций, записывается как пылевая атака, а не как обычный перевод.</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1117"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1184"/>
         <source>ETH dust threshold</source>
         <translation>Порог пыли для ETH</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1118"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1185"/>
         <source>An incoming ETH transfer below this amount, from an address you never dealt with, is recorded as a dust attack instead of an ordinary transfer. Applies to every EVM chain whose native coin is ETH (Ethereum, Arbitrum, ...); a chain with a coin of its own has a threshold of its own.</source>
         <translation>Входящий перевод ETH меньше этой суммы, с адреса, с которым ранее не было операций, записывается как пылевая атака, а не как обычный перевод. Применяется ко всем EVM-блокчейнам, чья нативная монета - ETH (Ethereum, Arbitrum, ...); блокчейн с собственной монетой имеет собственный порог.</translation>
     </message>

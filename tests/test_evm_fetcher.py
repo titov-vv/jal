@@ -707,11 +707,9 @@ def test_protocol_reached_through_a_token_is_recognized(eth_wallet, monkeypatch)
     assert fetcher.skipped() == {}
 
 
-# The same deduction must not reach a transaction that gives something back: what came in is what tells a purchase
-# from a deposit, and the contract the user CHOSE to call is what says which it was. Here the wallet sends a token
-# to the custody pool and is paid another one in the same transaction, through a contract that names no protocol -
-# so nothing is resolved and the transaction halts naming its contract, exactly as it did before the deduction
-# existed. Silently booking it as custody would record a purchase as a deposit into a box.
+# A transaction that gives something back must not become custody: silently booking it so would record a purchase as
+# a deposit into a box. Here the wallet sends a token to the custody pool and is paid another one in the same
+# transaction; the pool is found, but no custody rule takes the shape, so the import halts.
 def test_forwarding_deduction_ignores_a_transaction_that_pays_back(eth_wallet, monkeypatch):
     pool = "0xddc796a66e8b83d0bccd97df33a6ccfba8fd60ea"
     link = "0x514910771af9ca656af840dff83e8264ecf986ca"
@@ -726,7 +724,7 @@ def test_forwarding_deduction_ignores_a_transaction_that_pays_back(eth_wallet, m
     fetcher, data = _drive(eth_wallet, monkeypatch, pages)
 
     assert _transfers(data) == [] and _conversions(data) == [] and _swaps(data) == []
-    assert any('unregistered contract' in reason for reason in fetcher.skipped())
+    assert any('custody shape' in reason for reason in fetcher.skipped())
 
 
 # A custody contract that hands something back in exchange isn't holding the asset any more - that shape is a
@@ -744,6 +742,145 @@ def test_custody_exchange_shape_halts(eth_wallet, monkeypatch):
     assert _transfers(data) == [] and _conversions(data) == [] and _swaps(data) == []
     assert any('custody' in reason for reason in fetcher.skipped())
     assert fetcher._new_cursor == ''
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# stake.link's PriorityPool when it has room: the LINK sent through transferAndCall() is staked at once and the pool
+# hands stLINK back 1:1. Amounts are those of a real deposit and a real claim (December 2026).
+_POOL = "0xddc796a66e8b83d0bccd97df33a6ccfba8fd60ea"
+_LINK = "0x514910771af9ca656af840dff83e8264ecf986ca"
+_STLINK = "0xb8b295df2cd735b15be5eb419517aa626fc43cd5"
+_CLAIM_TOPIC = "0xfa5cffad6b3e2d8e2dcdfdfccd5c40d488ba4cd96eaa5d36d02a4ad558907e4a"
+
+
+def _link_leg(tx_hash, frm, to, value):
+    return _token_tx(tx_hash, 100, frm, to, value, contract=_LINK, symbol='LINK', name='ChainLink Token',
+                     decimals='18')
+
+
+def _stlink_leg(tx_hash, frm, to, value):
+    return _token_tx(tx_hash, 100, frm, to, value, contract=_STLINK, symbol='stLINK', name='Staked LINK',
+                     decimals='18')
+
+
+def _claim_log(principal, paid):
+    return {'address': _POOL, 'topics': [_CLAIM_TOPIC, '0x' + WALLET[2:].rjust(64, '0')],
+            'data': '0x' + format(principal, '064x') + format(paid, '064x')}
+
+
+def _stub_receipt(monkeypatch, logs):
+    from jal.net.chain_fetchers.evm import EVMFetcher
+    monkeypatch.setattr(EVMFetcher, "_receipt_logs", lambda self, tx_hash: logs)
+
+
+def _payments(data, payment_type) -> list:
+    return [p for p in data.get(JSF.ASSET_PAYMENTS, []) if p['type'] == payment_type]
+
+
+def test_stakelink_deposit_staked_at_once_is_a_conversion(eth_wallet, monkeypatch):
+    d1 = "0xd1" + "0" * 62
+    amount = 34891985414643078424
+    pages = {
+        "txlist": [_tx(d1, 100, WALLET, _LINK, method='0x4000aea0', gas_used='150000')],
+        "tokentx": [_link_leg(d1, WALLET, _POOL, amount), _stlink_leg(d1, _POOL, WALLET, amount)],
+        "txlistinternal": [],
+    }
+    fetcher, data = _drive(eth_wallet, monkeypatch, pages)
+
+    conversions = _conversions(data)
+    assert len(conversions) == 1 and fetcher.skipped() == {}
+    assert conversions[0]['out_qty'] == conversions[0]['in_qty'] == Decimal('34.891985414643078424')
+    assert conversions[0]['description'] == 'stake.link PriorityPool' and conversions[0]['fee_qty'] > Decimal('0')
+    assert _transfers(data) == [] and _swaps(data) == [] and data.get(JSF.ASSET_PAYMENTS, []) == []
+    stlink = next(a for a in data[JSF.ASSETS] if a[JSF.SYMBOLS][0].get('address') == _STLINK)
+    assert stlink['rebasing'] is True and stlink['protocol'] == 'stake.link'
+
+
+# The pool stakes what it has room for and queues the rest, which stays in custody
+def test_stakelink_deposit_staked_in_part_queues_the_rest(eth_wallet, monkeypatch):
+    d2 = "0xd2" + "0" * 62
+    pages = {
+        "txlist": [_tx(d2, 100, WALLET, _LINK, method='0x4000aea0')],
+        "tokentx": [_link_leg(d2, WALLET, _POOL, 50 * 10 ** 18), _stlink_leg(d2, _POOL, WALLET, 30 * 10 ** 18)],
+        "txlistinternal": [],
+    }
+    fetcher, data = _drive(eth_wallet, monkeypatch, pages)
+
+    conversions, transfers = _conversions(data), _transfers(data)
+    assert len(conversions) == 1 and conversions[0]['out_qty'] == conversions[0]['in_qty'] == Decimal('30')
+    assert len(transfers) == 1 and transfers[0]['withdrawal'] == Decimal('20')
+    assert transfers[0]['account'] == [1, 0, 1] and transfers[0]['fee'] == Decimal('0')
+    assert transfers[0]['description'].startswith(f"{TransferMark.CUSTODY} stake.link PriorityPool: ")
+    assert fetcher.skipped() == {}
+
+
+def test_stakelink_deposit_returning_more_than_it_took_halts(eth_wallet, monkeypatch):
+    d3 = "0xd3" + "0" * 62
+    pages = {
+        "txlist": [_tx(d3, 100, WALLET, _LINK, method='0x4000aea0')],
+        "tokentx": [_link_leg(d3, WALLET, _POOL, 30 * 10 ** 18), _stlink_leg(d3, _POOL, WALLET, 31 * 10 ** 18)],
+        "txlistinternal": [],
+    }
+    fetcher, data = _drive(eth_wallet, monkeypatch, pages)
+
+    assert _conversions(data) == [] and _transfers(data) == []
+    assert any('stake.link deposit' in reason for reason in fetcher.skipped())
+
+
+# A claim pays stLINK for queued LINK the pool staked since: the LINK comes back from the box and is converted, and
+# what the event reports above it is the staking reward
+def test_stakelink_claim_returns_principal_and_books_the_yield(eth_wallet, monkeypatch):
+    d4 = "0xd4" + "0" * 62
+    principal, paid = 74928200220833483861, 76573318953615973915
+    pages = {
+        "txlist": [_tx(d4, 100, WALLET, _POOL, method='0x5d4e6fb9', gas_used='90000')],
+        "tokentx": [_stlink_leg(d4, _POOL, WALLET, paid)],
+        "txlistinternal": [],
+    }
+    _stub_receipt(monkeypatch, [{'address': _STLINK, 'topics': ['0xddf252ad'], 'data': '0x'},
+                                _claim_log(principal, paid)])
+    fetcher, data = _drive(eth_wallet, monkeypatch, pages)
+
+    assert fetcher.skipped() == {}
+    transfers = _transfers(data)
+    assert len(transfers) == 1 and transfers[0]['account'] == [0, 1, 1]
+    assert transfers[0]['withdrawal'] == Decimal('74.928200220833483861')
+    assert transfers[0]['description'].startswith(f"{TransferMark.CUSTODY} stake.link PriorityPool: ")
+    conversions = _conversions(data)
+    assert len(conversions) == 1
+    assert conversions[0]['out_qty'] == conversions[0]['in_qty'] == Decimal('74.928200220833483861')
+    assert transfers[0]['timestamp'] == conversions[0]['timestamp'] - 1        # the LINK is back before it converts
+    rewards = _payments(data, JSF.PAYMENT_STAKING_REWARD)
+    assert len(rewards) == 1 and rewards[0]['amount'] == Decimal('1.645118732782490054')
+    assert rewards[0]['description'] == 'stake.link PriorityPool'
+
+
+def test_stakelink_claim_without_its_event_halts(eth_wallet, monkeypatch):
+    d5 = "0xd5" + "0" * 62
+    pages = {
+        "txlist": [_tx(d5, 100, WALLET, _POOL, method='0x5d4e6fb9')],
+        "tokentx": [_stlink_leg(d5, _POOL, WALLET, 5 * 10 ** 18)],
+        "txlistinternal": [],
+    }
+    _stub_receipt(monkeypatch, [])
+    fetcher, data = _drive(eth_wallet, monkeypatch, pages)
+
+    assert _transfers(data) == [] and _conversions(data) == []
+    assert any('ClaimLSDTokens' in reason for reason in fetcher.skipped())
+
+
+def test_stakelink_claim_disagreeing_with_its_event_halts(eth_wallet, monkeypatch):
+    d6 = "0xd6" + "0" * 62
+    pages = {
+        "txlist": [_tx(d6, 100, WALLET, _POOL, method='0x5d4e6fb9')],
+        "tokentx": [_stlink_leg(d6, _POOL, WALLET, 5 * 10 ** 18)],
+        "txlistinternal": [],
+    }
+    _stub_receipt(monkeypatch, [_claim_log(4 * 10 ** 18, 6 * 10 ** 18)])
+    fetcher, data = _drive(eth_wallet, monkeypatch, pages)
+
+    assert _transfers(data) == [] and _conversions(data) == []
+    assert any('ClaimLSDTokens' in reason for reason in fetcher.skipped())
 
 
 def test_bridge_send_is_emitted_as_a_pending_send_half(eth_wallet, monkeypatch):

@@ -3508,32 +3508,32 @@ one for ParentCo and second for Subsidiary</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="361"/>
+        <location filename="../net/chain_fetchers/evm.py" line="364"/>
         <source>unrecognized swap shape</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="406"/>
+        <location filename="../net/chain_fetchers/evm.py" line="409"/>
         <source>asset exchange through an unregistered contract </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="408"/>
+        <location filename="../net/chain_fetchers/evm.py" line="411"/>
         <source>unrecognized multi-asset transaction</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="410"/>
+        <location filename="../net/chain_fetchers/evm.py" line="413"/>
         <source>incoming asset through an unregistered contract</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="882"/>
+        <location filename="../net/chain_fetchers/evm.py" line="894"/>
         <source>unrecognized cross-chain transaction shape</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="777"/>
+        <location filename="../net/chain_fetchers/evm.py" line="789"/>
         <source>token with a malformed contract address</source>
         <translation></translation>
     </message>
@@ -3549,7 +3549,8 @@ one for ParentCo and second for Subsidiary</source>
     </message>
     <message>
         <location filename="../net/chain_fetchers/evm.py" line="152"/>
-        <location filename="../net/chain_fetchers/evm.py" line="668"/>
+        <location filename="../net/chain_fetchers/evm.py" line="675"/>
+        <location filename="../net/chain_fetchers/evm.py" line="995"/>
         <source>Blockchain API request failed: </source>
         <translation></translation>
     </message>
@@ -3574,38 +3575,53 @@ one for ParentCo and second for Subsidiary</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="349"/>
-        <location filename="../net/chain_fetchers/evm.py" line="456"/>
+        <location filename="../net/chain_fetchers/evm.py" line="352"/>
+        <location filename="../net/chain_fetchers/evm.py" line="459"/>
         <source>unrecognized custody shape</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="464"/>
+        <location filename="../net/chain_fetchers/evm.py" line="467"/>
         <source>withdrawal whose deposit predates the sync cursor - interest not separated</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="497"/>
+        <location filename="../net/chain_fetchers/evm.py" line="500"/>
         <source>Unreadable staking state of account </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="721"/>
+        <location filename="../net/chain_fetchers/evm.py" line="733"/>
         <source>Address poisoning, imitating </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="806"/>
+        <location filename="../net/chain_fetchers/evm.py" line="818"/>
         <source>token transfer with an unreadable amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="809"/>
+        <location filename="../net/chain_fetchers/evm.py" line="821"/>
         <source>zero-amount token transfer</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="794"/>
+        <location filename="../net/chain_fetchers/evm.py" line="959"/>
+        <source>stake.link deposit returned more stLINK than it took LINK</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/evm.py" line="968"/>
+        <source>stake.link claim without a readable ClaimLSDTokens event</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/evm.py" line="971"/>
+        <source>stake.link claim that disagrees with its ClaimLSDTokens event</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/evm.py" line="806"/>
         <source>token quarantined as dust/spam</source>
         <translation></translation>
     </message>
@@ -8182,7 +8198,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <location filename="../net/chain_fetchers/avalanche.py" line="48"/>
         <location filename="../net/chain_fetchers/bitcoin.py" line="396"/>
         <location filename="../net/chain_fetchers/cardano.py" line="382"/>
-        <location filename="../net/chain_fetchers/evm.py" line="1116"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1183"/>
         <location filename="../net/chain_fetchers/polkadot.py" line="502"/>
         <location filename="../net/chain_fetchers/solana.py" line="587"/>
         <location filename="../net/chain_fetchers/tron.py" line="349"/>
@@ -8260,12 +8276,12 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1117"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1184"/>
         <source>ETH dust threshold</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1118"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1185"/>
         <source>An incoming ETH transfer below this amount, from an address you never dealt with, is recorded as a dust attack instead of an ordinary transfer. Applies to every EVM chain whose native coin is ETH (Ethereum, Arbitrum, ...); a chain with a coin of its own has a threshold of its own.</source>
         <translation></translation>
     </message>

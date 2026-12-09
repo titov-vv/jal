@@ -3,6 +3,8 @@ from decimal import Decimal
 
 from bip_utils.utils.crypto import Kekkak256
 
+from jal.constants import AssetLocation
+
 # ----------------------------------------------------------------------------------------------------------------------
 # How stake.link reports what it holds for an account, and nothing else - the module knows the protocol, not JAL's
 # accounts. It exists because stake.link's LINK position is the one staking container so far whose size cannot be
@@ -25,6 +27,14 @@ from bip_utils.utils.crypto import Kekkak256
 # Contract of the LINK PriorityPool on Ethereum mainnet, normalized. It is the address a stake.link staking box
 # carries, which is what the balance reader dispatches on - see ChainBalanceReader._evm_box_readers().
 PRIORITY_POOL = '0xddc796a66e8b83d0bccd97df33a6ccfba8fd60ea'
+
+PROTOCOL = 'stake.link'    # AssetData.Protocol of stLINK
+LINK = '0x514910771af9ca656af840dff83e8264ecf986ca'      # what the pool takes
+STLINK = '0xb8b295df2cd735b15be5eb419517aa626fc43cd5'    # what it stakes it into: rebasing, the quantity grows
+
+# Topic of ClaimLSDTokens(address indexed account, uint256 amount, uint256 amountWithYield): LINK principal and the
+# stLINK paid for it
+TOPIC_CLAIM_LSD_TOKENS = '0xfa5cffad6b3e2d8e2dcdfdfccd5c40d488ba4cd96eaa5d36d02a4ad558907e4a'
 
 # Call data of the PriorityPool views that take no arguments - the function selector alone.
 SELECTOR_TOKEN = '0xfc0c546a'          # token() - the asset the pool takes, i.e. LINK
@@ -142,3 +152,25 @@ def distribution_entry(payload, expected_root: bytes, address: str):
 # read with two different calls and either of them may legitimately be zero.
 def position(queued: int, unclaimed: int, decimals: int) -> Decimal:
     return (Decimal(queued) + Decimal(unclaimed)) / (Decimal('10') ** decimals)
+
+
+# The marks of stLINK as (rebasing, protocol), None for any other contract - the shape lido.receipt_marks() has
+def receipt_marks(location_id: int, contract: str):
+    if location_id == AssetLocation.ETH_BLOCKCHAIN and contract == STLINK:
+        return True, PROTOCOL
+    return None
+
+
+# (LINK principal, stLINK paid) in wei of the one ClaimLSDTokens event the pool emitted in a transaction's logs, or
+# None when there isn't exactly one
+def claimed(logs: list):
+    found = []
+    for log in logs:
+        topics = log.get('topics') or []
+        if str(log.get('address', '')).lower() != PRIORITY_POOL or not topics or topics[0] != TOPIC_CLAIM_LSD_TOKENS:
+            continue
+        data = str(log.get('data', '')).removeprefix('0x')
+        if len(data) != 128:
+            return None
+        found.append((int(data[:64], 16), int(data[64:], 16)))
+    return found[0] if len(found) == 1 else None
