@@ -15,8 +15,8 @@ from jal.constants import IconOwner, IconSource, PredefinedAsset, Setup
 from jal.db.db import JalDB
 from jal.db.account import JalAccountCreator
 from jal.db.icon import JalIcons
-from jal.widgets.icon_picker import (IconImportError, IconPicker, MAX_SOURCE_SIZE, icon_from_data, icon_from_file,
-                                     image_to_icon)
+from jal.widgets.icon_picker import (IconImportError, IconPicker, IconPickerDialog, MAX_SOURCE_SIZE, icon_from_data,
+                                     icon_from_file, image_to_icon)
 
 
 def _image(size: int = 256, color=Qt.red) -> QImage:
@@ -105,7 +105,7 @@ def test_what_the_picker_writes_belongs_to_the_user(prepare_db):
     parent = QWidget()
     picker = IconPicker(IconOwner.Account, account.id(), parent=parent)
 
-    picker._store(image_to_icon(_image()))
+    picker.store(image_to_icon(_image()))
     assert JalIcons.source(IconOwner.Account, account.id()) == IconSource.User
     assert JalIcons.has_image(IconOwner.Account, account.id())
     parent.deleteLater()
@@ -131,24 +131,20 @@ def test_the_gallery_lists_distinct_icons_of_its_own_kind(prepare_db):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# The menu keeps one shape wherever it is opened: what can't be done here is shown greyed out rather than missing,
-# so the entries don't move about between an account and a listing.
-def _actions(menu) -> dict:
-    return {action.text(): action for action in menu.actions() if action.text()}
-
-
+# The window keeps one shape wherever it is opened: what can't be done here is greyed out rather than missing, so the
+# buttons don't move about between an account and a listing.
 def test_only_a_listing_can_be_downloaded_again(prepare_db):
     parent = QWidget()
     listing = _listing(prepare_db)
     account = _account()
 
-    listing_menu = _actions(IconPicker(IconOwner.Symbol, listing, parent=parent).menu(parent))
-    account_menu = _actions(IconPicker(IconOwner.Account, account.id(), parent=parent).menu(parent))
+    listing_dialog = IconPickerDialog(IconOwner.Symbol, listing, parent)
+    account_dialog = IconPickerDialog(IconOwner.Account, account.id(), parent)
 
-    assert listing_menu["Download again"].isEnabled()
-    assert "Download again" in account_menu and not account_menu["Download again"].isEnabled()
+    assert listing_dialog.ui.DownloadBtn.isEnabled()
+    assert not account_dialog.ui.DownloadBtn.isEnabled()
     # 'No icon' is a stored answer the downloader honours - it means nothing where nothing downloads
-    assert "No icon" in listing_menu and "No icon" not in account_menu
+    assert not listing_dialog.ui.NoIconBtn.isHidden() and account_dialog.ui.NoIconBtn.isHidden()
     parent.deleteLater()
 
 
@@ -156,9 +152,35 @@ def test_nothing_to_remove_until_something_is_stored(prepare_db):
     parent = QWidget()
     account = _account()
 
-    assert not _actions(IconPicker(IconOwner.Account, account.id(), parent=parent).menu(parent))["Remove"].isEnabled()
+    assert not IconPickerDialog(IconOwner.Account, account.id(), parent).ui.RemoveBtn.isEnabled()
     JalIcons.store(IconOwner.Account, account.id(), image_to_icon(_image()), IconSource.User)
-    assert _actions(IconPicker(IconOwner.Account, account.id(), parent=parent).menu(parent))["Remove"].isEnabled()
+    assert IconPickerDialog(IconOwner.Account, account.id(), parent).ui.RemoveBtn.isEnabled()
+    parent.deleteLater()
+
+
+# The grid offers the other elements' icons and OK gives the chosen one to this element; nothing is chosen, nothing
+# to accept
+def test_the_grid_gives_the_chosen_icon(prepare_db):
+    from PySide6.QtWidgets import QDialogButtonBox
+    parent = QWidget()
+    first, second, third = _account('U1', 'First'), _account('U2', 'Second'), _account('U3', 'Third')
+    logo, other = image_to_icon(_image(color=Qt.red)), image_to_icon(_image(color=Qt.blue))
+    JalIcons.store(IconOwner.Account, first.id(), logo, IconSource.User)
+    JalIcons.store(IconOwner.Account, second.id(), other, IconSource.User)
+
+    dialog = IconPickerDialog(IconOwner.Account, first.id(), parent)
+    assert dialog.ui.IconsList.count() == 1                    # its own icon is not offered back to it
+    dialog = IconPickerDialog(IconOwner.Account, third.id(), parent)
+    grid = dialog.ui.IconsList
+    assert grid.count() == 2
+    assert [grid.item(i).toolTip() for i in range(grid.count())] == ['First', 'Second']
+    assert not dialog.ui.DialogButtonBox.button(QDialogButtonBox.Ok).isEnabled()
+
+    grid.setCurrentRow(1)
+    assert dialog.ui.DialogButtonBox.button(QDialogButtonBox.Ok).isEnabled()
+    dialog.onAccepted()
+    assert JalIcons.image(IconOwner.Account, third.id()) == other
+    assert JalIcons.source(IconOwner.Account, third.id()) == IconSource.User
     parent.deleteLater()
 
 
@@ -174,7 +196,7 @@ def test_the_context_menu_offers_an_icon_where_the_model_has_one(prepare_db):
     accounts = AccountListDialog(parent)
     menu = QMenu(accounts)
     accounts.addIconAction(menu, accounts.model.index(0, 0))
-    assert [x.text() for x in menu.actions() if x.text()] == ["Icon"]
+    assert [x.text() for x in menu.actions() if x.text()] == ["Icon..."]
 
     quotes = QuotesListDialog(parent)          # quotes are not an element that carries an icon
     menu = QMenu(quotes)
@@ -205,7 +227,7 @@ def test_the_tree_offers_an_icon_but_not_on_its_hidden_root(prepare_db):
     assert tags.model.getId(tag)
     menu = QMenu(tags)
     tags.addIconAction(menu, tag)
-    assert [x.text() for x in menu.actions() if x.text()] == ["Icon"]
+    assert [x.text() for x in menu.actions() if x.text()] == ["Icon..."]
 
     tags.close()
     parent.deleteLater()

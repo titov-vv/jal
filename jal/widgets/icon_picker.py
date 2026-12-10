@@ -1,14 +1,16 @@
 import logging
 from PySide6.QtCore import Qt, QBuffer, QByteArray, QIODevice, QObject, QSize, Signal, Slot
 from PySide6.QtGui import QImage, QImageReader, QPixmap
-from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox, QToolButton
+from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFileDialog, QListWidgetItem, QMessageBox,
+                               QToolButton)
 from jal.constants import IconOwner, IconSource, Setup
 from jal.db.account import JalAccount
 from jal.db.icon import JalIcons
 from jal.db.settings import FolderFor, JalSettings
 from jal.db.symbol import JalSymbol
 from jal.db.tag import JalTag
-from jal.widgets.helpers import refresh_grids
+from jal.ui.ui_icon_picker_dlg import Ui_IconPickerDialog
+from jal.widgets.helpers import refresh_grids, restore_dialog_layout, save_dialog_layout
 from jal.widgets.icons import JalIcon
 
 
@@ -75,7 +77,7 @@ def icon_from_data(data: bytes) -> bytes:
     return _read_icon(QImageReader(buffer))
 
 
-# Name of the element an icon belongs to, for a menu that offers icons of other elements to copy
+# Name of the element an icon belongs to, for the gallery that offers icons of other elements to copy
 def element_name(entity: int, item_id: int) -> str:
     if entity == IconOwner.Account:
         return JalAccount(item_id).name()
@@ -87,8 +89,8 @@ def element_name(entity: int, item_id: int) -> str:
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# The menu that gives one element its icon, and the one place that writes what the user picked. It is built for one
-# element and thrown away with the menu it filled, so nothing here has to follow a selection changing underneath it.
+# The actions that give one element its icon, and the one place that writes what the user picked. It is built for one
+# element and thrown away with the dialog it serves, so nothing here has to follow a selection changing underneath it.
 #
 # Every write goes through JalIcons with IconSource.User, which is what makes it survive the next download.
 class IconPicker(QObject):
@@ -98,48 +100,20 @@ class IconPicker(QObject):
         super().__init__(parent=parent)
         self._entity = entity
         self._item_id = item_id
-        self._menu = None
 
     # True where a source can be asked for this element - only a listing has one
-    def _downloadable(self) -> bool:
+    def downloadable(self) -> bool:
         return self._entity == IconOwner.Symbol
 
-    def menu(self, parent=None) -> QMenu:
-        self._menu = QMenu(parent)
-        self._menu.addAction(self.tr("From a file..."), self.from_file)
-        clipboard = self._menu.addAction(self.tr("From the clipboard"), self.from_clipboard)
-        # A clipboard that isn't there at all is not an error: an offscreen platform has none
-        content = QApplication.clipboard().mimeData()
-        clipboard.setEnabled(content is not None and content.hasImage())
-        gallery = self._menu.addMenu(self.tr("Already used in JAL"))
-        self._fill_gallery(gallery)
-        # Kept in the menu of an element nothing downloads rather than hidden there, so that the menu has one shape
-        # wherever it is opened
-        download = self._menu.addAction(self.tr("Download again"), self.download)
-        download.setEnabled(self._downloadable())
-        self._menu.addSeparator()
-        if self._downloadable():
-            # The two are different answers for a listing: one is remembered and the downloader honours it, the
-            # other hands the listing back to it. For everything else nothing downloads, so they would look alike.
-            self._menu.addAction(self.tr("No icon"), self.set_no_icon)
-        remove = self._menu.addAction(self.tr("Remove"), self.remove)
-        remove.setEnabled(JalIcons.stored(self._entity, self._item_id))
-        return self._menu
-
-    # The icons already in the database, one entry per distinct image, named after an element that carries it.
-    # Icons of the same kind only: an account is given the logo of another account, and offering it 200 asset
-    # logos would bury the two it might actually want.
-    def _fill_gallery(self, menu: QMenu) -> None:
-        size = JalIcons.grid_size()
-        for item_id, image in JalIcons.distinct_images(self._entity):
-            if item_id == self._item_id:
-                continue     # the icon this element already has is not something to copy onto it
-            action = menu.addAction(JalIcons.icon(self._entity, item_id, size), element_name(self._entity, item_id))
-            action.triggered.connect(lambda checked=False, data=image: self._store(data))
-        menu.setEnabled(not menu.isEmpty())
+    # The icons already in the database that this element may copy, as (item_id, image) - icons of the same kind
+    # only: an account is given the logo of another account, and offering it 200 asset logos would bury the two it
+    # might actually want.
+    def gallery(self) -> list:
+        # the icon this element already has is not something to copy onto it
+        return [x for x in JalIcons.distinct_images(self._entity) if x[0] != self._item_id]
 
     # Stores what was picked and lets everything that shows an icon know it has to paint again
-    def _store(self, image: bytes) -> None:
+    def store(self, image: bytes) -> None:
         if JalIcons.store(self._entity, self._item_id, image, IconSource.User):
             refresh_grids()
             self.changed.emit()
@@ -171,7 +145,7 @@ class IconPicker(QObject):
     # A deliberate absence, stored as the user's own answer - no download ever writes over it
     @Slot()
     def set_no_icon(self) -> None:
-        self._store(b'')
+        self.store(b'')
 
     # Asks the source about this listing once more. It has to be forgotten first, because a listing that was
     # already asked about is not asked again (see QuoteDownloader.download_icons).
@@ -190,14 +164,84 @@ class IconPicker(QObject):
     # Runs one of the imports above and shows what went wrong instead of leaving it in the log
     def import_from(self, source) -> None:
         try:
-            self._store(source())
+            self.store(source())
         except IconImportError as error:
             logging.warning(str(error))
             QMessageBox().warning(None, self.tr("Can't use this image"), str(error), QMessageBox.Ok)
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# The picker as a field of a dialog: a button showing the icon of the element it is bound to, opening the menu above
+# The window that gives one element its icon: a grid of the icons already in JAL, applied by OK, and buttons for the
+# other sources, each of which acts at once and closes the window.
+class IconPickerDialog(QDialog):
+    def __init__(self, entity: int, item_id: int, parent=None):
+        super().__init__(parent=parent)
+        self.ui = Ui_IconPickerDialog()
+        self.ui.setupUi(self)
+        self.picker = IconPicker(entity, item_id, parent=self)
+        self._fill_gallery(entity)
+        self.ui.FromFileBtn.clicked.connect(lambda: self._act(self.picker.from_file))
+        self.ui.FromClipboardBtn.clicked.connect(lambda: self._act(self.picker.from_clipboard))
+        self.ui.DownloadBtn.clicked.connect(lambda: self._act(self.picker.download))
+        self.ui.NoIconBtn.clicked.connect(lambda: self._act(self.picker.set_no_icon))
+        self.ui.RemoveBtn.clicked.connect(lambda: self._act(self.picker.remove))
+        self.ui.DialogButtonBox.accepted.connect(self.onAccepted)
+        self.ui.IconsList.itemDoubleClicked.connect(self.onAccepted)
+        self.ui.IconsList.itemSelectionChanged.connect(self.onSelectionChanged)
+        # A clipboard that isn't there at all is not an error: an offscreen platform has none
+        content = QApplication.clipboard().mimeData()
+        self.ui.FromClipboardBtn.setEnabled(content is not None and content.hasImage())
+        # Kept for an element nothing downloads rather than hidden, so that the window has one shape wherever it opens
+        self.ui.DownloadBtn.setEnabled(self.picker.downloadable())
+        # For a listing 'No icon' is remembered and the downloader honours it; elsewhere it would look like 'Remove'
+        self.ui.NoIconBtn.setVisible(self.picker.downloadable())
+        self.ui.RemoveBtn.setEnabled(JalIcons.stored(entity, item_id))
+        self.onSelectionChanged()
+        restore_dialog_layout(self, "IconPickerDialog")
+
+    # Opens the window for one element and lets it go once it is closed
+    @staticmethod
+    def pick(entity: int, item_id: int, parent=None) -> None:
+        dialog = IconPickerDialog(entity, item_id, parent)
+        dialog.exec()
+        dialog.deleteLater()
+
+    # One entry per distinct image, named after an element that carries it
+    def _fill_gallery(self, entity: int) -> None:
+        size = 2 * JalIcons.grid_size()
+        self.ui.IconsList.setIconSize(QSize(size, size))
+        cell = QSize(size, size) * 1.25
+        for item_id, image in self.picker.gallery():
+            item = QListWidgetItem(JalIcons.icon(entity, item_id, size), '')
+            item.setToolTip(element_name(entity, item_id))
+            item.setData(Qt.UserRole, image)
+            item.setSizeHint(cell)
+            self.ui.IconsList.addItem(item)
+
+    def _act(self, action) -> None:
+        action()
+        self.accept()
+
+    @Slot()
+    def onSelectionChanged(self) -> None:
+        ok = self.ui.DialogButtonBox.button(QDialogButtonBox.Ok)
+        ok.setEnabled(bool(self.ui.IconsList.selectedItems()))
+
+    @Slot()
+    def onAccepted(self) -> None:
+        selected = self.ui.IconsList.selectedItems()
+        if not selected:
+            return
+        self.picker.store(selected[0].data(Qt.UserRole))
+        self.accept()
+
+    def done(self, result) -> None:
+        save_dialog_layout(self, "IconPickerDialog")
+        super().done(result)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# The picker as a field of a dialog: a button showing the icon of the element it is bound to, opening the window above
 # when it is pressed. It also takes an image dropped onto it, which is how a logo dragged out of a browser arrives.
 class IconButton(QToolButton):
     changed = Signal()
@@ -206,7 +250,6 @@ class IconButton(QToolButton):
         super().__init__(parent=parent)
         self._entity = 0
         self._item_id = 0
-        self._picker = None
         # Framed rather than flat: it sits beside the Add/Remove buttons of a grid in one dialog and beside a line
         # edit in another, and a button nobody can see until they hover it is not a way to be found.
         self.setAcceptDrops(True)
@@ -234,9 +277,10 @@ class IconButton(QToolButton):
     def onClicked(self) -> None:
         if not self._item_id:
             return
-        self._picker = IconPicker(self._entity, self._item_id, parent=self)
-        self._picker.changed.connect(self.onChanged)
-        self._picker.menu(self).exec(self.mapToGlobal(self.rect().bottomLeft()))
+        dialog = IconPickerDialog(self._entity, self._item_id, parent=self)
+        dialog.picker.changed.connect(self.onChanged)
+        dialog.exec()
+        dialog.deleteLater()
 
     @Slot()
     def onChanged(self) -> None:

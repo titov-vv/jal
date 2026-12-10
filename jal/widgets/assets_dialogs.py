@@ -12,7 +12,7 @@ from jal.constants import CmWidth, IconOwner, PredefinedAsset, AssetLocation
 from jal.widgets.delegates import ConstantLookupDelegate
 from jal.widgets.icons import JalIcon
 from jal.widgets.helpers import set_grids_metrics
-from jal.widgets.icon_picker import IconPicker
+from jal.widgets.icon_picker import IconPickerDialog
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -30,7 +30,6 @@ class SymbolListDialog(QDialog):
         self._location_id = None
         self._search_text = ''
         self.selection_enabled = False
-        self._icon_picker = None   # kept alive while its menu is open
         self.model = SymbolsListModel(self)
         self.setup_ui()
         self.restoreGeometry(base64.decodebytes(JalSettings().getValue('DlgGeometry_' + self.windowTitle(), '').encode('utf-8')))
@@ -206,8 +205,8 @@ class SymbolListDialog(QDialog):
         menu = QMenu(self.ui.DataView)
         # The icon belongs to the LISTING this row is, not to the asset behind it: a coin deployed on two chains
         # is two listings, and each wears its own logo (see JalAsset.listing_id).
-        self._icon_picker = IconPicker(IconOwner.Symbol, self.model.getId(index), parent=self)
-        menu.addMenu(self._icon_picker.menu(menu)).setText(self.tr("Icon"))
+        symbol_id = self.model.getId(index)
+        menu.addAction(self.tr("Icon..."), lambda: IconPickerDialog.pick(IconOwner.Symbol, symbol_id, self))
         menu.addSeparator()
         menu.addAction(self.tr("Merge asset into..."), self.onMergeAsset)
         menu.popup(self.ui.DataView.viewport().mapToGlobal(position))

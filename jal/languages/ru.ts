@@ -402,27 +402,27 @@
 <context>
     <name>AccountListDialog</name>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="446"/>
+        <location filename="../widgets/reference_dialogs.py" line="444"/>
         <source>Accounts</source>
         <translation>Счета</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="462"/>
+        <location filename="../widgets/reference_dialogs.py" line="460"/>
         <source>Show closed</source>
         <translation>Показывать закрытые</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="465"/>
+        <location filename="../widgets/reference_dialogs.py" line="463"/>
         <source>Account type:</source>
         <translation>Тип счёта:</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="469"/>
+        <location filename="../widgets/reference_dialogs.py" line="467"/>
         <source>All types</source>
         <translation>Все типы</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="525"/>
+        <location filename="../widgets/reference_dialogs.py" line="523"/>
         <source>Close account…</source>
         <translation>Закрыть счет…</translation>
     </message>
@@ -2053,42 +2053,42 @@ Do you want to delete the account anyway?</source>
 <context>
     <name>CategoryListDialog</name>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="595"/>
+        <location filename="../widgets/reference_dialogs.py" line="593"/>
         <source>Show operations with Category</source>
         <translation>Показать операции с Категорией</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="596"/>
+        <location filename="../widgets/reference_dialogs.py" line="594"/>
         <source>Replace with...</source>
         <translation>Заменить на...</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="589"/>
+        <location filename="../widgets/reference_dialogs.py" line="587"/>
         <source>Categories</source>
         <translation>Категории</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="624"/>
+        <location filename="../widgets/reference_dialogs.py" line="622"/>
         <source>Please select category</source>
         <translation>Выберите категорию</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="625"/>
+        <location filename="../widgets/reference_dialogs.py" line="623"/>
         <source>Replace category &apos;</source>
         <translation>Заменить категорию &apos;</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="625"/>
+        <location filename="../widgets/reference_dialogs.py" line="623"/>
         <source>&apos; with: </source>
         <translation>&apos; на: </translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="630"/>
+        <location filename="../widgets/reference_dialogs.py" line="628"/>
         <source>Category &apos;</source>
         <translation>Категория &apos;</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="630"/>
+        <location filename="../widgets/reference_dialogs.py" line="628"/>
         <source>&apos; was successfully replaced</source>
         <translation>&apos; заменена успешно</translation>
     </message>
@@ -4094,7 +4094,7 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>IconButton</name>
     <message>
-        <location filename="../widgets/icon_picker.py" line="213"/>
+        <location filename="../widgets/icon_picker.py" line="254"/>
         <source>Set the icon of this element</source>
         <translation>Задать иконку этого элемента</translation>
     </message>
@@ -4102,79 +4102,87 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>IconPicker</name>
     <message>
-        <location filename="../widgets/icon_picker.py" line="35"/>
+        <location filename="../widgets/icon_picker.py" line="37"/>
         <source>The image can&apos;t be read</source>
         <translation>Не удалось прочитать изображение</translation>
     </message>
     <message>
-        <location filename="../widgets/icon_picker.py" line="43"/>
+        <location filename="../widgets/icon_picker.py" line="45"/>
         <source>The image can&apos;t be stored as PNG</source>
         <translation>Не удалось сохранить изображение в формате PNG</translation>
     </message>
     <message>
-        <location filename="../widgets/icon_picker.py" line="51"/>
+        <location filename="../widgets/icon_picker.py" line="53"/>
         <source>This is not an image: </source>
         <translation>Это не изображение: </translation>
     </message>
     <message>
-        <location filename="../widgets/icon_picker.py" line="54"/>
+        <location filename="../widgets/icon_picker.py" line="56"/>
         <source>The image can&apos;t be read: </source>
         <translation>Не удалось прочитать изображение: </translation>
     </message>
     <message>
-        <location filename="../widgets/icon_picker.py" line="62"/>
+        <location filename="../widgets/icon_picker.py" line="64"/>
         <source>The file is too large for an icon, </source>
         <translation>Файл слишком велик для иконки, </translation>
     </message>
     <message>
-        <location filename="../widgets/icon_picker.py" line="71"/>
+        <location filename="../widgets/icon_picker.py" line="73"/>
         <source>The image is too large for an icon, </source>
         <translation>Изображение слишком велико для иконки, </translation>
     </message>
     <message>
-        <location filename="../widgets/icon_picker.py" line="109"/>
-        <source>From a file...</source>
-        <translation>Из файла...</translation>
-    </message>
-    <message>
-        <location filename="../widgets/icon_picker.py" line="110"/>
-        <source>From the clipboard</source>
-        <translation>Из буфера обмена</translation>
-    </message>
-    <message>
-        <location filename="../widgets/icon_picker.py" line="114"/>
-        <source>Already used in JAL</source>
-        <translation>Уже используется в JAL</translation>
-    </message>
-    <message>
-        <location filename="../widgets/icon_picker.py" line="118"/>
-        <source>Download again</source>
-        <translation>Загрузить заново</translation>
-    </message>
-    <message>
         <location filename="../widgets/icon_picker.py" line="124"/>
-        <source>No icon</source>
-        <translation>Без иконки</translation>
-    </message>
-    <message>
-        <location filename="../widgets/icon_picker.py" line="125"/>
-        <source>Remove</source>
-        <translation>Удалить</translation>
-    </message>
-    <message>
-        <location filename="../widgets/icon_picker.py" line="150"/>
         <source>Choose an image</source>
         <translation>Выберите изображение</translation>
     </message>
     <message>
-        <location filename="../widgets/icon_picker.py" line="152"/>
+        <location filename="../widgets/icon_picker.py" line="126"/>
         <source>Images</source>
         <translation>Изображения</translation>
     </message>
     <message>
-        <location filename="../widgets/icon_picker.py" line="196"/>
+        <location filename="../widgets/icon_picker.py" line="170"/>
         <source>Can&apos;t use this image</source>
         <translation>Не удалось использовать это изображение</translation>
+    </message>
+</context>
+<context>
+    <name>IconPickerDialog</name>
+    <message>
+        <location filename="../ui/icon_picker_dlg.ui" line="17"/>
+        <source>Icon</source>
+        <translation>Иконка</translation>
+    </message>
+    <message>
+        <location filename="../ui/icon_picker_dlg.ui" line="23"/>
+        <source>&amp;Already used in JAL:</source>
+        <translation>&amp;Уже используются в JAL:</translation>
+    </message>
+    <message>
+        <location filename="../ui/icon_picker_dlg.ui" line="57"/>
+        <source>From a &amp;file...</source>
+        <translation>Из &amp;файла...</translation>
+    </message>
+    <message>
+        <location filename="../ui/icon_picker_dlg.ui" line="64"/>
+        <source>From the &amp;clipboard</source>
+        <translation>Из &amp;буфера обмена</translation>
+    </message>
+    <message>
+        <location filename="../ui/icon_picker_dlg.ui" line="71"/>
+        <source>&amp;Download again</source>
+        <translation>&amp;Загрузить заново</translation>
+    </message>
+    <message>
+        <location filename="../ui/icon_picker_dlg.ui" line="91"/>
+        <source>&amp;No icon</source>
+        <translation>Без &amp;иконки</translation>
+    </message>
+    <message>
+        <location filename="../ui/icon_picker_dlg.ui" line="98"/>
+        <source>&amp;Remove</source>
+        <translation>У&amp;далить</translation>
     </message>
 </context>
 <context>
@@ -6969,47 +6977,47 @@ This looks like the quantity a rebasing position gained without reporting it, wh
 <context>
     <name>PeerListDialog</name>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="543"/>
+        <location filename="../widgets/reference_dialogs.py" line="541"/>
         <source>Show operations with Peer</source>
         <translation>Показать операции с Контрагентом</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="544"/>
+        <location filename="../widgets/reference_dialogs.py" line="542"/>
         <source>Replace with...</source>
         <translation>Заменить на...</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="537"/>
+        <location filename="../widgets/reference_dialogs.py" line="535"/>
         <source>Peers</source>
         <translation>Контрагенты</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="572"/>
+        <location filename="../widgets/reference_dialogs.py" line="570"/>
         <source>Please select peer</source>
         <translation>Выберите контрагента</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="573"/>
+        <location filename="../widgets/reference_dialogs.py" line="571"/>
         <source>Replace peer &apos;</source>
         <translation>Заменить контрагента &apos;</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="573"/>
+        <location filename="../widgets/reference_dialogs.py" line="571"/>
         <source>&apos; with: </source>
         <translation>&apos; на: </translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="577"/>
+        <location filename="../widgets/reference_dialogs.py" line="575"/>
         <source>Keep old name in notes?</source>
         <translation>Сохранить старое название в примечании?</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="582"/>
+        <location filename="../widgets/reference_dialogs.py" line="580"/>
         <source>Peer &apos;</source>
         <translation>Контрагент &apos;</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="582"/>
+        <location filename="../widgets/reference_dialogs.py" line="580"/>
         <source>&apos; was successfully replaced</source>
         <translation>&apos; заменена успешно</translation>
     </message>
@@ -8725,7 +8733,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>QuotesListDialog</name>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="684"/>
+        <location filename="../widgets/reference_dialogs.py" line="682"/>
         <source>Quotes</source>
         <translation>Котировки</translation>
     </message>
@@ -9061,27 +9069,27 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation>Показывать неактивные</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="296"/>
+        <location filename="../widgets/reference_dialogs.py" line="294"/>
         <source>ANY</source>
         <translation>Любой</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="193"/>
+        <location filename="../widgets/reference_dialogs.py" line="191"/>
         <source>Confirmation</source>
         <translation>Подтверждение</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="135"/>
-        <source>Icon</source>
-        <translation>Иконка</translation>
+        <location filename="../widgets/reference_dialogs.py" line="133"/>
+        <source>Icon...</source>
+        <translation>Иконка...</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="141"/>
+        <location filename="../widgets/reference_dialogs.py" line="139"/>
         <source>Reset columns</source>
         <translation>Сбросить столбцы</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="194"/>
+        <location filename="../widgets/reference_dialogs.py" line="192"/>
         <source>You have unsaved changes. Do you want to save them?</source>
         <translation>Есть несохранённые изменения. Хотите сохранить?</translation>
     </message>
@@ -9332,7 +9340,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>ResidenceDialog</name>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="699"/>
+        <location filename="../widgets/reference_dialogs.py" line="697"/>
         <source>Residence</source>
         <translation>Место жительства</translation>
     </message>
@@ -12397,49 +12405,49 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>SymbolListDialog</name>
     <message>
-        <location filename="../widgets/assets_dialogs.py" line="191"/>
+        <location filename="../widgets/assets_dialogs.py" line="190"/>
         <source>&apos;{symbol}&apos; is the last symbol of asset &apos;{asset_name}&apos;. Removing it will also remove the asset itself together with its full transaction history. Continue?</source>
         <translation>&apos;{symbol}&apos; является последним символом ЦБ &apos;{asset_name}&apos;. Его удаление приведёт к полному удалению всех транзакций, связанных с этой ЦБ. Продолжить?</translation>
     </message>
     <message>
-        <location filename="../widgets/assets_dialogs.py" line="194"/>
+        <location filename="../widgets/assets_dialogs.py" line="193"/>
         <source>Remove symbol &apos;{symbol}&apos;?</source>
         <translation>Удалить символ &apos;{symbol}&apos;?</translation>
     </message>
     <message>
-        <location filename="../widgets/assets_dialogs.py" line="195"/>
-        <location filename="../widgets/assets_dialogs.py" line="242"/>
+        <location filename="../widgets/assets_dialogs.py" line="194"/>
+        <location filename="../widgets/assets_dialogs.py" line="241"/>
         <source>Confirmation</source>
         <translation>Подтверждение</translation>
     </message>
     <message>
-        <location filename="../widgets/assets_dialogs.py" line="210"/>
-        <source>Icon</source>
-        <translation>Иконка</translation>
+        <location filename="../widgets/assets_dialogs.py" line="209"/>
+        <source>Icon...</source>
+        <translation>Иконка...</translation>
     </message>
     <message>
-        <location filename="../widgets/assets_dialogs.py" line="212"/>
+        <location filename="../widgets/assets_dialogs.py" line="211"/>
         <source>Merge asset into...</source>
         <translation>Объединить актив с...</translation>
     </message>
     <message>
-        <location filename="../widgets/assets_dialogs.py" line="235"/>
-        <location filename="../widgets/assets_dialogs.py" line="248"/>
+        <location filename="../widgets/assets_dialogs.py" line="234"/>
+        <location filename="../widgets/assets_dialogs.py" line="247"/>
         <source>Assets are not merged</source>
         <translation>Активы не объединены</translation>
     </message>
     <message>
-        <location filename="../widgets/assets_dialogs.py" line="239"/>
+        <location filename="../widgets/assets_dialogs.py" line="238"/>
         <source>&apos;{}&apos; will become part of &apos;{}&apos;: its symbols, quotes and whole history move over and the asset itself is removed. The ledger will be rebuilt. Continue?</source>
         <translation>«{}» станет частью «{}»: его символы, котировки и вся история будут перенесены, а сам актив удалён. Учёт будет пересчитан. Продолжить?</translation>
     </message>
     <message>
-        <location filename="../widgets/assets_dialogs.py" line="250"/>
+        <location filename="../widgets/assets_dialogs.py" line="249"/>
         <source>Asset &apos;</source>
         <translation>Актив &apos;</translation>
     </message>
     <message>
-        <location filename="../widgets/assets_dialogs.py" line="250"/>
+        <location filename="../widgets/assets_dialogs.py" line="249"/>
         <source>&apos; was merged into &apos;</source>
         <translation>&apos; объединён с &apos;</translation>
     </message>
@@ -12546,42 +12554,42 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>TagsListDialog</name>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="642"/>
+        <location filename="../widgets/reference_dialogs.py" line="640"/>
         <source>Show operations with Tag</source>
         <translation>Показать операции с Меткой</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="643"/>
+        <location filename="../widgets/reference_dialogs.py" line="641"/>
         <source>Replace with...</source>
         <translation>Заменить на...</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="636"/>
+        <location filename="../widgets/reference_dialogs.py" line="634"/>
         <source>Tags</source>
         <translation>Тэги</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="671"/>
+        <location filename="../widgets/reference_dialogs.py" line="669"/>
         <source>Please select tag</source>
         <translation>Выберите метку</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="672"/>
+        <location filename="../widgets/reference_dialogs.py" line="670"/>
         <source>Replace tag &apos;</source>
         <translation>Заменить метку &apos;</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="672"/>
+        <location filename="../widgets/reference_dialogs.py" line="670"/>
         <source>&apos; with: </source>
         <translation>&apos; на: </translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="677"/>
+        <location filename="../widgets/reference_dialogs.py" line="675"/>
         <source>Tag &apos;</source>
         <translation>Метка &apos;</translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="677"/>
+        <location filename="../widgets/reference_dialogs.py" line="675"/>
         <source>&apos; was successfully replaced</source>
         <translation>&apos; заменена успешно</translation>
     </message>
@@ -13043,7 +13051,7 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>TokenBlacklistDialog</name>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="715"/>
+        <location filename="../widgets/reference_dialogs.py" line="713"/>
         <source>Token blacklist</source>
         <translation>Чёрный список токенов</translation>
     </message>

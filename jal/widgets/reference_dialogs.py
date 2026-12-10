@@ -21,7 +21,7 @@ from jal.widgets.assets_dialogs import SymbolListDialog
 from jal.widgets.account_dialog import AccountDialog
 from jal.widgets.account_close_dialog import AccountCloseDialog
 from jal.widgets.helpers import set_grids_metrics
-from jal.widgets.icon_picker import IconPicker
+from jal.widgets.icon_picker import IconPickerDialog
 
 
 # --------------------------------------------------------------------------------------------------------------
@@ -62,7 +62,6 @@ class ReferenceDataDialog(QDialog):
         self.toolbar = None
         self.custom_context_menu = False
         self._delegates = []  # to keep references to delegates to avoid garbage collection
-        self._icon_picker = None   # kept alive while its menu is open
 
         self.ui.AddChildBtn.setVisible(False)
         self.ui.EditBtn.setVisible(False)
@@ -131,8 +130,7 @@ class ReferenceDataDialog(QDialog):
         item_id = self.model.getId(index)
         if not item_id:   # the hidden root of a tree ('tags' seeds one with id 0) is not an element to decorate
             return
-        self._icon_picker = IconPicker(entity, item_id, parent=self)
-        menu.addMenu(self._icon_picker.menu(menu)).setText(self.tr("Icon"))
+        menu.addAction(self.tr("Icon..."), lambda: IconPickerDialog.pick(entity, item_id, self))
         menu.addSeparator()
 
     @Slot()
