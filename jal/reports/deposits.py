@@ -6,7 +6,7 @@ from PySide6.QtGui import QFont
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QDialog, QMenu
 
-from jal.constants import Setup
+from jal.constants import Setup, AccountData, ImportIdentity
 from jal.db.clock import day_finish, now_dt
 from jal.db.common_models import account_row_icon
 from jal.db.deposit import JalDepositBox
@@ -31,7 +31,7 @@ class DepositsListModel(QAbstractTableModel):
     def __init__(self, parent_view):
         super().__init__(parent_view)
         self._columns = [self.tr("Name"), self.tr("Bank"), self.tr("Currency"), self.tr("Opened"), self.tr("Ends"),
-                         self.tr("Rate, %"), self.tr("Balance"), self.tr("Interest")]
+                         self.tr("Rate, %"), self.tr("Balance"), self.tr("Interest"), self.tr("Import ID")]
         self._timestamp = 0
         self._view = parent_view
         self._data = []
@@ -79,6 +79,9 @@ class DepositsListModel(QAbstractTableModel):
             return deposit.balance(self._timestamp)
         if column == 7:
             return deposit.accrued_interest(self._timestamp)
+        if column == 8:
+            import_id = deposit.account().get_data(AccountData.ImportId)
+            return ImportIdentity().get_name(int(import_id)) if import_id else ''
         return ''
 
     def footerData(self, section: int, role=Qt.DisplayRole):
@@ -238,6 +241,7 @@ class DepositsReportWindow(MdiWidget):
         self.ui.GetButton.setIcon(JalIcon[JalIcon.DEPOSIT_CLOSE])
         self.ui.InterestButton.setIcon(JalIcon[JalIcon.INTEREST])
         self.ui.CloseButton.setIcon(JalIcon[JalIcon.OK])
+        self.ui.EditButton.setIcon(JalIcon[JalIcon.DETAILS])
 
         self.connect_signals_and_slots()
 
@@ -254,6 +258,7 @@ class DepositsReportWindow(MdiWidget):
         self.ui.GetButton.pressed.connect(partial(self.onTransfer, DepositTransferDialog.GET))
         self.ui.CloseButton.pressed.connect(partial(self.onTransfer, DepositTransferDialog.CLOSE))
         self.ui.InterestButton.pressed.connect(self.onInterest)
+        self.ui.EditButton.pressed.connect(self.onEdit)
         self.ui.SaveButton.pressed.connect(
             partial(self._parent.save_report, self.name, self.ui.ReportTableView.model()))
 
@@ -280,22 +285,28 @@ class DepositsReportWindow(MdiWidget):
         if deposit is None:
             return
         menu = QMenu(self.ui.ReportTableView)
-        action = QAction(icon=JalIcon[JalIcon.DETAILS], text=self.tr("Rename deposit..."),
+        action = QAction(icon=JalIcon[JalIcon.DETAILS], text=self.tr("Edit deposit..."),
                          parent=self.ui.ReportTableView)
-        action.triggered.connect(partial(self.renameDeposit, deposit.id()))
+        action.triggered.connect(partial(self.editDeposit, deposit.id()))
         menu.addAction(action)
         menu.popup(self.ui.ReportTableView.viewport().mapToGlobal(pos))
 
-    # The name and the icon of a deposit, and nothing else about the account behind it (see
-    # AccountDialog.edit_name_only). A deposit is named once, in the dialog that opens it, and this list is the only
-    # place that name is ever seen - so it is the place it is corrected.
+    # The name, the icon and the few attributes of a deposit, nothing else about the account behind it (see
+    # AccountDialog.edit_container). This list is the only place a deposit is seen, so it is where it is corrected.
     @Slot()
-    def renameDeposit(self, deposit_id):
+    def editDeposit(self, deposit_id):
         dialog = AccountDialog(self)
         dialog.setSelectedId(deposit_id)
-        dialog.edit_name_only(self.tr("Deposit"))
+        dialog.edit_container(self.tr("Deposit"),
+                              attributes=(AccountData.DepositEnd, AccountData.DepositRate, AccountData.ImportId))
         if dialog.exec() == QDialog.Accepted:
             self.updateReport()
+
+    @Slot()
+    def onEdit(self):
+        deposit = self._selected()
+        if deposit is not None:
+            self.editDeposit(deposit.id())
 
     @Slot()
     def onDepositSelected(self, _selected=None, _deselected=None):

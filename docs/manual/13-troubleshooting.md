@@ -38,11 +38,13 @@ agree, the account stays unreconciled.
 Not a problem: you imported something that was already there, and JAL declined to duplicate it. Usual
 when statements overlap.
 
-### “No account is set for … import — choose one in Settings, Preferences, Import”
+### “No account is chosen for the import”
 
-A Trading 212 or Revolut export names no account, so JAL has to be told which of yours it is about.
+A Trading 212 or Revolut export names no account, so JAL takes the one marked with the matching
+**Import ID**, and asks when none is. You closed that question without picking an account.
 
-**Fix:** **Settings → Preferences → Import** and pick the account — see
+**Fix:** import again and pick the account, or set its *Import ID* yourself: in the account's details,
+or with **Edit…** in **Reports → Deposits** for a Revolut savings pocket — see
 [chapter 9](09-importing.md#broker-statements). The account has to be in the same currency as the
 statement, or the import stops saying so.
 

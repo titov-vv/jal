@@ -117,11 +117,9 @@ def test_deposit_details_model_without_a_deposit(prepare_db):
     assert model.rowCount() == 0
 
 
-# The name a deposit carries is given once, in the dialog that opens it, and this list is the only place it is ever
-# seen - so it is the place it is corrected. What opens is the account editor cut down to a name and an icon
-# (AccountDialog.edit_name_only, tested in test_account_dialog.py): a deposit IS an account, and everything else
-# about that account - its currency, its type, its bank - must not change.
-def test_the_report_offers_to_rename_a_deposit(bank_with_deposit):
+# This list is the only place a deposit is seen, so it is where it is corrected: the row's menu and the Edit button
+# open the account editor cut down to a name, an icon and a few attributes (AccountDialog.edit_container)
+def test_the_report_offers_to_edit_a_deposit(bank_with_deposit):
     from PySide6.QtWidgets import QMenu
     from jal.reports.deposits import DepositsReportWindow
 
@@ -132,8 +130,9 @@ def test_the_report_offers_to_rename_a_deposit(bank_with_deposit):
     window.onDepositContextMenu(view.visualRect(window.deposits_model.index(0, 0)).center())
 
     menu = view.findChild(QMenu)
-    assert [x.text() for x in menu.actions()] == ['Rename deposit...']
+    assert [x.text() for x in menu.actions()] == ['Edit deposit...']
     menu.close()
+    assert window.ui.EditButton.text() == 'Edit...'
     window.deleteLater()
 
 
@@ -147,7 +146,7 @@ def test_renaming_a_deposit_keeps_its_terms(bank_with_deposit):
     parent = QWidget()
     dialog = AccountDialog(parent)
     dialog.setSelectedId(bank_with_deposit.id())
-    dialog.edit_name_only("Deposit")
+    dialog.edit_container("Deposit")
     dialog.ui.NameEdit.setText("Deposit A, renewed")
     dialog.accept()
     assert dialog.result() == QDialog.Accepted
@@ -158,4 +157,46 @@ def test_renaming_a_deposit_keeps_its_terms(bank_with_deposit):
     assert deposit.end_date() == d2t(211231) and deposit.rate() == Decimal('4.25')
     assert deposit.currency().id() == 2 and deposit.organization() == 1
     assert deposit.balance(d2t(210501)) == Decimal('1035')
+    parent.deleteLater()
+
+
+# The deposit editor shows and offers only the end date, the rate and the import ID; other attributes stay as they are
+def test_deposit_editor_limits_the_attributes(bank_with_deposit):
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QComboBox, QDialog, QTableView, QWidget
+    from jal.constants import AccountData, ImportIdentity
+    from jal.db.account import JalAccount
+    from jal.reports.deposits import DepositsListModel
+    from jal.widgets.account_dialog import AccountDialog
+
+    bank_with_deposit.account().set_data(AccountData.Number, 'BOX-1')
+    parent = QWidget()
+    dialog = AccountDialog(parent)
+    dialog.setSelectedId(bank_with_deposit.id())
+    dialog.edit_container("Deposit", attributes=(AccountData.DepositEnd, AccountData.DepositRate,
+                                                  AccountData.ImportId))
+    model = dialog._data_model
+    shown = sorted(int(model.data(model.index(row, model.fieldIndex("datatype")), Qt.EditRole))
+                   for row in range(model.rowCount()))
+    assert shown == [AccountData.DepositEnd, AccountData.DepositRate]
+
+    dialog.onAddData()                                   # the one attribute left free is the import ID
+    row = [x for x in range(model.rowCount())
+           if int(model.data(model.index(x, model.fieldIndex("datatype")), Qt.EditRole)) == AccountData.ImportId][0]
+    type_editor = dialog._attribute_delegate.createEditor(parent, None, model.index(row, model.fieldIndex("datatype")))
+    assert isinstance(type_editor, QComboBox)
+    assert [type_editor.itemData(i) for i in range(type_editor.count())] == \
+           [AccountData.DepositEnd, AccountData.DepositRate, AccountData.ImportId]
+    model.setData(model.index(row, model.fieldIndex("value")), str(ImportIdentity.RevolutDeposit))
+    dialog.accept()
+    assert dialog.result() == QDialog.Accepted
+
+    JalAccount.db_cache.clear_cache()
+    deposit = JalDepositBox(bank_with_deposit.id())
+    assert deposit.account().get_data(AccountData.ImportId) == str(ImportIdentity.RevolutDeposit)
+    assert deposit.account().get_data(AccountData.Number) == 'BOX-1'
+    assert deposit.end_date() == d2t(211231) and deposit.rate() == Decimal('4.25')
+    deposits = DepositsListModel(QTableView(parent))
+    deposits.updateView(timestamp=d2t(210501))
+    assert deposits.data(deposits.index(0, 8)) == "Revolut savings pocket"
     parent.deleteLater()

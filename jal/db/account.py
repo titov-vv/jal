@@ -139,6 +139,19 @@ class JalAccount(JalDB):
                 found.append(account_id)
         return cls(found[0]) if len(found) == 1 else cls(0)
 
+    # The accounts not closed, deposit boxes included, that are marked with 'identity' (ImportIdentity) as ImportId
+    @classmethod
+    def find_by_import_id(cls, identity: int) -> list:
+        accounts = []
+        query = cls._exec("SELECT a.id FROM accounts a "
+                          "JOIN account_data d ON d.account_id=a.id AND d.datatype=:import_type "
+                          "WHERE d.value=:identity AND a.status>=:min_status ORDER BY a.id",
+                          [(":import_type", AccountData.ImportId), (":identity", str(identity)),
+                           (":min_status", AccountStatus.Background)])
+        while query.next():
+            accounts.append(cls(cls._read_record(query, cast=[int])))
+        return accounts
+
     # Method returns a list of JalAccount objects with given filters (combined with AND):
     # investing_only - return only investing accounts (false by default)
     # min_status - the lowest AccountStatus to return, i.e. the widest view is AccountStatus.Closed. The default

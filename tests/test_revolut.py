@@ -8,17 +8,15 @@ import pytest
 from tests.fixtures import project_root, data_path, prepare_db
 from tests.helpers import dt2t
 
-from jal.constants import PredefinedCategory, PredefinedAccountType
+from jal.constants import PredefinedCategory, PredefinedAccountType, AccountData, AccountStatus, ImportIdentity
 from jal.data_import.card_match import CardMatcher
 from jal.data_import.statement import JSF, Statement_ImportError
-from jal.data_import.broker_statements.revolut import (StatementRevolut, REVOLUT_CURRENT_ACCOUNT_SETTING,
-                                                       REVOLUT_DEPOSIT_ACCOUNT_SETTING)
+from jal.data_import.broker_statements.revolut import StatementRevolut
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.db import JalDB
 from jal.db.ledger import Ledger
 from jal.db.operations import LedgerTransaction
 from jal.db.peer import JalPeer
-from jal.db.settings import JalSettings
 
 STATEMENT = 'revolut_statement_pt.csv'
 EUR = 3
@@ -35,8 +33,8 @@ def prepare_db_revolut(prepare_db):
                                 account_type=PredefinedAccountType.Card).commit()
     savings = JalAccountCreator(currency_id=EUR, number='REV-SAVINGS', name='Revolut Boosted', organization=bank,
                                 account_type=PredefinedAccountType.Deposit).commit()
-    JalSettings().setValue(REVOLUT_CURRENT_ACCOUNT_SETTING, current.id())
-    JalSettings().setValue(REVOLUT_DEPOSIT_ACCOUNT_SETTING, savings.id())
+    current.set_data(AccountData.ImportId, ImportIdentity.RevolutCurrent)
+    savings.set_data(AccountData.ImportId, ImportIdentity.RevolutDeposit)
     yield current.id(), savings.id()
 
 
@@ -353,34 +351,27 @@ def test_revolut_refusals(tmp_path, prepare_db_revolut):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-def test_revolut_account_settings(prepare_db_revolut):
+# Each product goes into the account marked with its import ID in the file's currency; a product no account is
+# marked for is asked once, and the account picked is marked then
+def test_revolut_accounts_by_import_id(prepare_db_revolut):
     current_id, savings_id = prepare_db_revolut
-
     statement = load_statement()
-    JalSettings().setValue(REVOLUT_DEPOSIT_ACCOUNT_SETTING, 0)
-    with pytest.raises(Statement_ImportError, match="Preferences"):
+    statement._card_decisions_for_tests = [NOTHING] * len(statement._card_rows)
+    statement.match_db_ids()
+    assert statement.mapped_id(JSF.ACCOUNTS, statement._account_ids[StatementRevolut.CURRENT]) == current_id
+    assert statement.mapped_id(JSF.ACCOUNTS, statement._account_ids[StatementRevolut.DEPOSIT]) == savings_id
+
+    # A closed box no longer receives anything: the next one is picked and marked
+    JalDB._exec("UPDATE accounts SET status=:closed WHERE id=:id",
+                [(":closed", AccountStatus.Closed), (":id", savings_id)], commit=True)
+    JalAccount.db_cache.clear_cache()
+    statement = load_statement()
+    statement._card_decisions_for_tests = [NOTHING] * len(statement._card_rows)
+    with pytest.raises(Statement_ImportError, match="No account is chosen"):
         statement.match_db_ids()
-
-    # An account in another currency is not this statement's account, whatever the setting says
-    other = JalAccountCreator(currency_id=2, number='USD-ACC', name='USD account').commit()
-    JalSettings().setValue(REVOLUT_DEPOSIT_ACCOUNT_SETTING, other.id())
-    with pytest.raises(Statement_ImportError, match="currency"):
-        statement.match_db_ids()
-
-
-# ----------------------------------------------------------------------------------------------------------------------
-def test_revolut_accounts_are_set_in_preferences(prepare_db_revolut):
-    from PySide6.QtWidgets import QWidget
-    from jal.db.settings_registry import SettingsRegistry
-    from jal.widgets.preferences_dialog import PreferencesDialog
-
-    current_id, savings_id = prepare_db_revolut
-    # The module registers its settings itself, so importing it is what puts them into the dialog
-    keys = [x.key for x in SettingsRegistry.settings_of_page('Import')]
-    assert REVOLUT_CURRENT_ACCOUNT_SETTING in keys and REVOLUT_DEPOSIT_ACCOUNT_SETTING in keys
-
-    parent = QWidget()
-    dialog = PreferencesDialog(parent)
-    assert dialog._editors[REVOLUT_CURRENT_ACCOUNT_SETTING].selected_id == current_id
-    assert dialog._editors[REVOLUT_DEPOSIT_ACCOUNT_SETTING].selected_id == savings_id
-    parent.close()
+    new_box = JalAccountCreator(currency_id=EUR, number='REV-SAVINGS-2', name='Revolut savings 2',
+                                account_type=PredefinedAccountType.Deposit).commit()
+    statement._import_accounts_for_tests = {ImportIdentity.RevolutDeposit: new_box.id()}
+    statement.match_db_ids()
+    assert statement.mapped_id(JSF.ACCOUNTS, statement._account_ids[StatementRevolut.DEPOSIT]) == new_box.id()
+    assert JalAccount(new_box.id()).get_data(AccountData.ImportId) == str(ImportIdentity.RevolutDeposit)

@@ -84,6 +84,32 @@
        </widget>
       </item>
       <item row="0" column="6">
+       <spacer name="EditGapSpacer">
+        <property name="orientation">
+         <enum>Qt::Orientation::Horizontal</enum>
+        </property>
+        <property name="sizeType">
+         <enum>QSizePolicy::Policy::Fixed</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>20</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item row="0" column="7">
+       <widget class="QPushButton" name="EditButton">
+        <property name="toolTip">
+         <string>Edit the name, icon and attributes of the selected deposit</string>
+        </property>
+        <property name="text">
+         <string>Edit...</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="8">
        <spacer name="ReportFrameSpacer">
         <property name="orientation">
          <enum>Qt::Orientation::Horizontal</enum>
@@ -96,7 +122,7 @@
         </property>
        </spacer>
       </item>
-      <item row="0" column="7">
+      <item row="0" column="9">
        <widget class="QPushButton" name="SaveButton">
         <property name="text">
          <string>Save...</string>
@@ -180,6 +206,7 @@
   <tabstop>GetButton</tabstop>
   <tabstop>InterestButton</tabstop>
   <tabstop>CloseButton</tabstop>
+  <tabstop>EditButton</tabstop>
   <tabstop>SaveButton</tabstop>
   <tabstop>ReportTableView</tabstop>
   <tabstop>DetailsTableView</tabstop>

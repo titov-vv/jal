@@ -39,13 +39,13 @@ def test_account_dialog_restores_size_and_columns(prepare_db):
     assert dialog.ui.DataTable.columnWidth(dialog._data_model.fieldIndex("datatype")) == 151
 
 
-def test_name_only_account_dialog_keeps_stored_size(prepare_db):
+def test_container_account_dialog_keeps_stored_size(prepare_db):
     owner = QWidget()
     dialog = AccountDialog(owner)
     dialog.resize(777, 555)
     dialog.reject()
     dialog = AccountDialog(owner)
-    dialog.edit_name_only("Deposit")
+    dialog.edit_container("Deposit")
     dialog.reject()
     dialog = AccountDialog(owner)
     assert (dialog.width(), dialog.height()) == (777, 555)

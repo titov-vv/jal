@@ -510,14 +510,14 @@ class StakingReportWindow(MdiWidget):
         menu.popup(self.ui.ReportTableView.viewport().mapToGlobal(pos))
 
     # The name and the icon of a staked position, and nothing else about the account behind it (see
-    # AccountDialog.edit_name_only). A box is created from a pending transfer leg and named after the protocol the
+    # AccountDialog.edit_container). A box is created from a pending transfer leg and named after the protocol the
     # import recognized, so the name it ends up with is a guess that the user is the only one able to correct - and
     # this list, where a box is named, is the only place that guess is ever seen.
     @Slot()
     def renamePosition(self, box_id):
         dialog = AccountDialog(self)
         dialog.setSelectedId(box_id)
-        dialog.edit_name_only(self.tr("Staked position"))
+        dialog.edit_container(self.tr("Staked position"))
         if dialog.exec() == QDialog.Accepted:
             self.updateReport()
 

@@ -7,10 +7,10 @@ import pytest
 from tests.fixtures import project_root, data_path, prepare_db
 from tests.helpers import dt2t
 
-from jal.constants import PredefinedCategory, PredefinedAccountType
+from jal.constants import PredefinedCategory, PredefinedAccountType, AccountData, AccountStatus, ImportIdentity
 from jal.data_import.statement import JSF, Statement_ImportError
 from jal.data_import.card_match import CardMatcher
-from jal.data_import.broker_statements.trading212 import StatementTrading212, T212_ACCOUNT_SETTING
+from jal.data_import.broker_statements.trading212 import StatementTrading212
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.db import JalDB
 from jal.db.ledger import Ledger
@@ -30,7 +30,7 @@ def prepare_db_t212(prepare_db):
                                 organization=JalPeer(data={'name': 'Trading212'}, create=True).id(),
                                 precision=10, account_type=PredefinedAccountType.Broker).commit()
     assert account.id() == 1
-    JalSettings().setValue(T212_ACCOUNT_SETTING, account.id())
+    account.set_data(AccountData.ImportId, ImportIdentity.Trading212)
     yield account.id()
 
 
@@ -414,19 +414,54 @@ def test_statement_t212_refusals(tmp_path, prepare_db_t212):
         StatementTrading212().load(two_currencies)
 
 
-def test_statement_t212_account_setting(prepare_db_t212):
+def test_statement_t212_account_by_import_id(prepare_db_t212):
+    account_id = prepare_db_t212
+    no_cards = [{'import': False, 'peer': 0, 'category': 0, 'description': ''}] * 6
     statement = load_first()
-    statement._card_decisions_for_tests = [{'import': False, 'peer': 0, 'category': 0, 'description': ''}] * 6
+    statement._card_decisions_for_tests = no_cards
+    statement.match_db_ids()
+    assert statement.mapped_id(JSF.ACCOUNTS, statement._account_id) == account_id
 
-    JalSettings().setValue(T212_ACCOUNT_SETTING, 0)
-    with pytest.raises(Statement_ImportError, match="Preferences"):
+    # An account marked in another currency is not this statement's account; nothing picked stops the import
+    JalAccount(account_id).set_data(AccountData.ImportId, None)
+    usd = JalAccountCreator(currency_id=2, number='USD-ACC', name='USD account', investing=1).commit()
+    usd.set_data(AccountData.ImportId, ImportIdentity.Trading212)
+    statement = load_first()
+    statement._card_decisions_for_tests = no_cards
+    with pytest.raises(Statement_ImportError, match="No account is chosen"):
         statement.match_db_ids()
 
-    # An account in another currency is not this statement's account, whatever the setting says
-    other = JalAccountCreator(currency_id=2, number='USD-ACC', name='USD account', investing=1).commit()
-    JalSettings().setValue(T212_ACCOUNT_SETTING, other.id())
-    with pytest.raises(Statement_ImportError, match="currency"):
+    # The account picked must be in the file's currency and not marked for another import
+    statement._import_accounts_for_tests = {ImportIdentity.Trading212: usd.id()}
+    with pytest.raises(Statement_ImportError, match="another currency"):
         statement.match_db_ids()
+    revolut = JalAccountCreator(currency_id=EUR, number='REV', name='Revolut').commit()
+    revolut.set_data(AccountData.ImportId, ImportIdentity.RevolutCurrent)
+    statement._import_accounts_for_tests = {ImportIdentity.Trading212: revolut.id()}
+    with pytest.raises(Statement_ImportError, match="marked for another"):
+        statement.match_db_ids()
+
+    # A good pick is marked, and the next statement finds it without asking
+    statement._import_accounts_for_tests = {ImportIdentity.Trading212: account_id}
+    statement.match_db_ids()
+    assert JalAccount(account_id).get_data(AccountData.ImportId) == str(ImportIdentity.Trading212)
+    statement = load_first()
+    statement._card_decisions_for_tests = no_cards
+    statement.match_db_ids()
+    assert statement.mapped_id(JSF.ACCOUNTS, statement._account_id) == account_id
+
+    # Two accounts in use marked alike are refused; a closed one doesn't count
+    twin = JalAccountCreator(currency_id=EUR, number='TWIN', name='Twin', investing=1).commit()
+    twin.set_data(AccountData.ImportId, ImportIdentity.Trading212)
+    with pytest.raises(Statement_ImportError, match="Several accounts"):
+        load_first().match_db_ids()
+    JalDB._exec("UPDATE accounts SET status=:closed WHERE id=:id",
+                [(":closed", AccountStatus.Closed), (":id", twin.id())], commit=True)
+    JalAccount.db_cache.clear_cache()
+    statement = load_first()
+    statement._card_decisions_for_tests = no_cards
+    statement.match_db_ids()
+    assert statement.mapped_id(JSF.ACCOUNTS, statement._account_id) == account_id
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -488,22 +523,16 @@ def test_t212_card_dialog(prepare_db_t212):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-def test_t212_account_is_set_in_preferences(prepare_db_t212):
+# The picker for a savings product lists deposit boxes only, which every other account picker hides
+def test_import_account_dialog_lists_boxes(prepare_db_t212):
     from PySide6.QtWidgets import QWidget
-    from jal.db.settings_registry import SettingsRegistry
-    from jal.widgets.preferences_dialog import PreferencesDialog
+    from jal.widgets.import_account_dialog import ImportAccountDialog
 
-    # The module registers the setting itself, so importing it is what puts the page into the dialog
-    assert 'Import' in SettingsRegistry.pages()
-    assert T212_ACCOUNT_SETTING in [x.key for x in SettingsRegistry.settings_of_page('Import')]
-
-    parent = QWidget()
-    dialog = PreferencesDialog(parent)
-    editor = dialog._editors[T212_ACCOUNT_SETTING]
-    assert editor.selected_id == prepare_db_t212      # an account selector, showing what is stored
-
-    other = JalAccountCreator(currency_id=EUR, number='OTHER', name='Another account', investing=1).commit()
-    editor.selected_id = other.id()
-    dialog.accept()
-    assert JalSettings().getInt(T212_ACCOUNT_SETTING) == other.id()
+    box = JalAccountCreator(currency_id=EUR, number='BOX', name='Savings box',
+                            account_type=PredefinedAccountType.Deposit).commit()
+    parent = QWidget()   # a dialog built without a parent aborts the process from the cyclic collector
+    model = ImportAccountDialog("", True, parent)._account.model()
+    assert [model.data(model.index(row, model.fieldIndex("id"))) for row in range(model.rowCount())] == [box.id()]
+    model = ImportAccountDialog("", False, parent)._account.model()
+    assert [model.data(model.index(row, model.fieldIndex("id"))) for row in range(model.rowCount())] == [prepare_db_t212]
     parent.close()

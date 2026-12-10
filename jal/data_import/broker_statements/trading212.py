@@ -6,34 +6,20 @@ import sys
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
-from PySide6.QtCore import QT_TRANSLATE_NOOP
 from PySide6.QtWidgets import QApplication, QMessageBox
 
-from jal.constants import PredefinedCategory
+from jal.constants import PredefinedCategory, ImportIdentity
 from jal.data_import.statement import JSF, Statement, Statement_ImportError, Statement_Capabilities
 from jal.data_import.card_match import CardMatcher
 from jal.db.account import JalAccount
-from jal.db.asset import JalAsset
 from jal.db.helpers import day_end
 from jal.db.peer import JalPeer
-from jal.db.settings import JalSettings
-from jal.db.settings_registry import SettingsRegistry, SettingDescriptor, SettingType
 
 JAL_STATEMENT_CLASS = "StatementTrading212"
 
 # The account a Trading212 statement belongs to. The file itself never names one - it has no account column, no
-# header block, and the base64 tail of its name decodes to the millisecond the export was requested - so the only
-# thing that can say which account it is about is the user, once, in Settings->Preferences->Import.
-T212_ACCOUNT_SETTING = "Trading212Account"
-
-SettingsRegistry.register(SettingDescriptor(
-    key=T212_ACCOUNT_SETTING,
-    page=QT_TRANSLATE_NOOP("Preferences", "Import"),
-    label=QT_TRANSLATE_NOOP("Preferences", "Trading 212 account"),
-    type=SettingType.Account, default=0,
-    tooltip=QT_TRANSLATE_NOOP("Preferences",
-                              "The account a Trading 212 statement is imported into. Such an export names no "
-                              "account, so the import can't tell which one a file belongs to and asks here instead.")))
+# header block, and the base64 tail of its name decodes to the millisecond the export was requested - so the account
+# is the one marked with ImportIdentity.Trading212, see Statement._account_by_import_id().
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -359,21 +345,9 @@ class StatementTrading212(Statement):
     def _recognize_transfers(self) -> None:
         self._drop_stored_transfers(self._account_id)
 
-    # The account is not matched but named - by the user, once, in the preferences. Everything else about the
-    # import depends on it, so a setting that is missing or points at something else stops the import here.
+    # The account is not matched but marked by the user, once - see Statement._account_by_import_id()
     def _resolve_account(self) -> None:
-        account_id = JalSettings().getInt(T212_ACCOUNT_SETTING)
-        if not account_id:
-            raise Statement_ImportError(
-                self.tr("No account is set for Trading 212 import - choose one in Settings, Preferences, Import"))
-        account = JalAccount(account_id)
-        if not account.name():
-            raise Statement_ImportError(self.tr("The account set for Trading 212 import doesn't exist: ")
-                                        + f"{account_id}")
-        currency = JalAsset(account.currency()).symbol()
-        if currency != self._currency:
-            raise Statement_ImportError(self.tr("The account set for Trading 212 import is in another currency: ")
-                                        + f"{account.name()}/{currency} vs {self._currency}")
+        account_id = self._account_by_import_id(ImportIdentity.Trading212, self._currency)
         self.set_mapped_id(JSF.ACCOUNTS, self._account_id, account_id)
 
     # The broker as it is recorded on the operations of this account. _import_imcomes_and_spendings() falls back to

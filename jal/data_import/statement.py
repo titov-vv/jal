@@ -9,8 +9,9 @@ from copy import deepcopy
 from collections import defaultdict
 
 from PySide6.QtCore import QObject
-from PySide6.QtWidgets import QDialog, QMessageBox, QInputDialog
-from jal.constants import Setup, AssetLocation, PredefinedAccountType, PredefinedAsset, PredefinedAgents, SymbolId, TransferMark
+from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QInputDialog
+from jal.constants import Setup, AssetLocation, PredefinedAccountType, PredefinedAsset, PredefinedAgents, SymbolId, \
+    TransferMark, AccountData, ImportIdentity
 from jal.db.db import JalDB
 from jal.db.clock import local_time, ZONE_SPAN
 from jal.db.helpers import is_day_marker, remove_exponent, wall_clock_timestamp
@@ -124,6 +125,7 @@ class Statement(QObject):   # derived from QObject to have proper string transla
     PRICE_PRECISION = 28   # The width _derived_price() keeps its quotient at, in SIGNIFICANT digits.
 
     currency_substitutions = {}
+    _import_accounts_for_tests = None   # {ImportIdentity: account id} a test picks instead of ImportAccountDialog
     # The zone whose wall clock this source's timestamps are readings of. It is a property of the SOURCE rather than of
     # the file, so every module states its own here and the reading is turned once, at the boundary, into the instant
     # JAL stores - see _moment() below.
@@ -725,6 +727,40 @@ class Statement(QObject):   # derived from QObject to have proper string transla
             account_id = JalAccount.find(account_data).id()
             if account_id:
                 self.set_mapped_id(JSF.ACCOUNTS, account['id'], account_id)
+
+    # The account the rows of 'identity' (ImportIdentity) in 'currency' go into: the one marked with it, or the one the
+    # user picks when none is, which is marked then. 'box' narrows the choice to deposit boxes.
+    def _account_by_import_id(self, identity: int, currency: str, box: bool = False) -> int:
+        title = ImportIdentity().get_name(identity)
+        found = [x for x in JalAccount.find_by_import_id(identity) if JalAsset(x.currency()).symbol() == currency]
+        if len(found) > 1:
+            raise Statement_ImportError(self.tr("Several accounts are marked with the same import ID: ")
+                                        + f"{title}/{currency}: " + ', '.join(x.name() for x in found))
+        if found:
+            return found[0].id()
+        account = JalAccount(self._pick_import_account(identity, title, currency, box))
+        if not account.id():
+            raise Statement_ImportError(self.tr("No account is chosen for the import: ") + f"{title}/{currency}")
+        account_currency = JalAsset(account.currency()).symbol()
+        if account_currency != currency:
+            raise Statement_ImportError(self.tr("The account chosen for the import is in another currency: ")
+                                        + f"{account.name()}/{account_currency} vs {currency}")
+        marked = account.get_data(AccountData.ImportId)
+        if marked is not None:
+            raise Statement_ImportError(self.tr("The account chosen for the import is marked for another one: ")
+                                        + f"{account.name()}/" + ImportIdentity().get_name(int(marked)))
+        account.set_data(AccountData.ImportId, identity)
+        JalDB().commit()
+        return account.id()
+
+    def _pick_import_account(self, identity: int, title: str, currency: str, box: bool) -> int:
+        if "pytest" in sys.modules:
+            return (self._import_accounts_for_tests or {}).get(identity, 0)
+        from jal.widgets.import_account_dialog import ImportAccountDialog   # the widget layer isn't needed at start-up
+        text = self.tr("No account is marked to receive these statement rows yet: ") + f"{title}, {currency}.\n" \
+            + self.tr("Choose it - it will be marked with this import ID for the next imports.")
+        dialog = ImportAccountDialog(text, box, QApplication.activeWindow())
+        return dialog.account_id() if dialog.exec() else 0
 
     def validate_format(self):
         if not isinstance(self._data, dict):

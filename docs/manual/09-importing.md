@@ -48,9 +48,12 @@ underlying asset was split).
 Two things about this broker are unlike the rest.
 
 **The file names no account.** A Trading 212 export has no account number anywhere — not in the data,
-not in the file name — so JAL cannot work out which of your accounts it belongs to. Say it once in
-**Settings → Preferences → Import**, in *Trading 212 account*; the import refuses to run until you do,
-and stops if the account you named is in another currency than the statement.
+not in the file name — so JAL cannot work out which of your accounts it belongs to. It takes the
+account whose details carry the **Import ID** *Trading 212* in the statement's currency. The first time
+no account carries it, the import asks you to pick one and records the Import ID on it; you can also set
+or change it yourself in the account's details. The import stops if you pick nothing, an account in
+another currency, or one already marked for another import, and when two accounts in use are marked
+alike. A closed account doesn't count.
 
 **Card purchases are reviewed before they are imported.** The account has a card on it, and a purchase
 you typed in yourself is already in JAL by the time the monthly export exists. Nothing identifies a
@@ -71,11 +74,12 @@ ATM withdrawals, fees, refunds, cashback, the interest of the savings pocket and
 between the two. Ask the Revolut app for a statement in **CSV** — one file covers every pocket, and
 both ends of a move between them are in it.
 
-**The file names no account either**, so — as for Trading 212 — you say once which of your accounts
-it is about, in **Settings → Preferences → Import**: *Revolut current account* and *Revolut savings
-account*. Only the ones the file actually holds are demanded, so an export with no savings rows needs
-no savings account. The import stops if a named account is missing or is in another currency than the
-statement, and a file must be in exactly one currency.
+**The file names no account either**, so — as for Trading 212 — each pocket goes into the account
+marked with its **Import ID**: *Revolut current account* and *Revolut savings pocket*. The savings
+pocket is a [term deposit](07-deposits.md) in JAL: create it in **Reports → Deposits**, and set its
+Import ID there with **Edit…**, or pick it when the import asks. Only the pockets the file actually
+holds are asked for, so an export with no savings rows needs no savings account. A file must be in
+exactly one currency, and the account must be in that currency too.
 
 **Purchases go through the same review step** as Trading 212's: one row per purchase, refund, ATM
 withdrawal, fee and cashback, already-matched ones unticked, the rest waiting for a peer and a

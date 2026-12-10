@@ -255,7 +255,7 @@ def test_staking_report_marks_a_box_with_its_wallet_tag(wallet):
 
 # The name a box carries is a guess: the dialog that creates one suggests the protocol the import recognized, and
 # this report is the only place that guess is ever seen - so it is the place it is corrected. What opens is the
-# account editor cut down to a name and an icon (AccountDialog.edit_name_only, tested in test_account_dialog.py):
+# account editor cut down to a name and an icon (AccountDialog.edit_container, tested in test_account_dialog.py):
 # a box IS an account, and everything else about that account must not change.
 def test_the_report_offers_to_rename_a_position(wallet):
     import os

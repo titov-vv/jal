@@ -26,7 +26,7 @@ class Setup:
     INI_FILE = "jal.ini"
     DB_PATH = "jal.sqlite"
     DB_CONNECTION = "JAL.DB"
-    DB_REQUIRED_VERSION = 90
+    DB_REQUIRED_VERSION = 91
     SQLITE_MIN_VERSION = "3.35"
     MAIN_WND_NAME = "JAL_MainWindow"
     SPLITTER_STATE_PREFIX = "SplitterState_"
@@ -498,6 +498,7 @@ class AccountData(PredefinedList, QObject):
     OpenDate = 13      # Date the account was opened (timestamp). Optional.
     CloseDate = 14     # Date the account was closed (timestamp). Optional.
     CardDigits = 15    # Last 4 digits of the payment cards of the account, as receipts print them: '1234 5678'
+    ImportId = 16      # The statement product imported into the account, stored as one of ImportIdentity
 
     # Attributes that the application maintains itself and that must never be typed in by hand: they are kept
     # out of the attribute selector and their rows are not editable in the account details grid. A wrong sync
@@ -522,7 +523,8 @@ class AccountData(PredefinedList, QObject):
             self.Tag: self.tr("Tag"),
             self.OpenDate: self.tr("Opened on"),
             self.CloseDate: self.tr("Closed on"),
-            self.CardDigits: self.tr("Card (last 4 digits)")
+            self.CardDigits: self.tr("Card (last 4 digits)"),
+            self.ImportId: self.tr("Import ID")
         }
         self._types = {
             self.Number: "str",
@@ -539,7 +541,8 @@ class AccountData(PredefinedList, QObject):
             self.Tag: "tag",
             self.OpenDate: "date",
             self.CloseDate: "date",
-            self.CardDigits: "str"
+            self.CardDigits: "str",
+            self.ImportId: "import_id"
         }
 
     def get_type(self, type_id, default='') -> str:
@@ -547,6 +550,27 @@ class AccountData(PredefinedList, QObject):
             return self._types[type_id]
         except KeyError:
             return default
+
+    # The same list cut down to 'types', for an editor that may offer only these
+    def limited(self, types) -> "AccountData":
+        cut = AccountData()
+        cut._names = {k: v for k, v in self._names.items() if k in types}
+        return cut
+
+
+# Statement products whose file names no account: the account they go into carries one of these as AccountData.ImportId
+class ImportIdentity(PredefinedList, QObject):
+    RevolutCurrent = 1
+    RevolutDeposit = 2
+    Trading212 = 3
+
+    def __init__(self):
+        super().__init__()
+        self._names = {
+            self.RevolutCurrent: self.tr("Revolut current account"),
+            self.RevolutDeposit: self.tr("Revolut savings pocket"),
+            self.Trading212: self.tr("Trading 212")
+        }
 
 
 class AssetLocation(PredefinedList, QObject):

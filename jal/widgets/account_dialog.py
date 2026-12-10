@@ -3,7 +3,8 @@ from decimal import Decimal, InvalidOperation
 from PySide6.QtCore import Qt, Slot, QLocale, QDate, QDateTime, QTime, QTimeZone
 from PySide6.QtWidgets import QDialog, QDataWidgetMapper, QComboBox, QLineEdit, QMessageBox, QHeaderView
 from jal.ui.ui_account_edit_dlg import Ui_AccountDialog
-from jal.constants import AccountData, IconOwner, PredefinedAccountType, AccountStatus, PredefinedAgents, AssetLocation
+from jal.constants import AccountData, IconOwner, PredefinedAccountType, AccountStatus, PredefinedAgents, AssetLocation, \
+    ImportIdentity
 from jal.db.db import JalDB
 from jal.db.helpers import localize_decimal
 from jal.db.clock import local_datetime
@@ -61,6 +62,10 @@ class AccountAttributeDelegate(KbSafeItemDelegate):
             for location_id in AssetLocation.BLOCKCHAINS:   # Only blockchains, not the exchanges of the same list
                 editor.addItem(locations.get_name(location_id), userData=location_id)
             return editor
+        if datatype_of == "import_id":
+            editor = QComboBox(aParent)
+            ImportIdentity().load2combo(editor)
+            return editor
         if datatype_of == "tag":
             editor = ReferenceSelectorWidget(aParent, validate=False)
             editor.setup_selector(self._tag_model_class, self._tag_dialog_class, aParent)
@@ -99,7 +104,7 @@ class AccountAttributeDelegate(KbSafeItemDelegate):
                 editor.setKey(int(raw))
             except (TypeError, ValueError):
                 editor.setKey(0)
-        elif datatype_of == "chain":
+        elif datatype_of in ("chain", "import_id"):
             try:
                 editor.setCurrentIndex(editor.findData(int(raw)))
             except (TypeError, ValueError):
@@ -139,7 +144,7 @@ class AccountAttributeDelegate(KbSafeItemDelegate):
             model.setData(index, str(QLocale().toDouble(editor.text())[0]))
         elif datatype_of == "country":
             model.setData(index, str(editor.getKey()))
-        elif datatype_of == "chain":
+        elif datatype_of in ("chain", "import_id"):
             model.setData(index, str(editor.currentData()))
         elif datatype_of == "tag":
             model.setData(index, str(editor.selected_id))
@@ -165,7 +170,7 @@ class AccountDialog(QDialog):
         self.ui.setupUi(self)
         set_grids_metrics(self)
         self._account_id = 0
-        self._name_only = False
+        self._container_mode = False
 
         self.ui.CurrencyCombo.setKeyField("id")
         self.ui.CurrencyCombo.setField("symbol")
@@ -222,15 +227,24 @@ class AccountDialog(QDialog):
     # (a staked position, a term deposit). Everything else is hidden and not merely disabled: the type, the currency
     # and the bank say nothing about a container, and the fields behind them must not change - the currency and the
     # precision of a box are what every amount in its ledger was booked with (see JalStakingBox.create). The details
-    # grid goes with them: it is where the precision is edited, so it is shown by the full dialog only.
-    def edit_name_only(self, title: str) -> None:
-        self._name_only = True     # the cut-down form must not overwrite the stored size of the full one
+    # grid goes with them: it is where the precision is edited, so it is shown by the full dialog only - unless
+    # 'attributes' names the AccountData types the grid may show and offer here, which keeps it limited to those.
+    def edit_container(self, title: str, attributes=()) -> None:
+        self._container_mode = True     # the cut-down form must not overwrite the stored size of the full one
         self.setWindowTitle(title)
         for widget in (self.ui.CurrencyLbl, self.ui.CurrencyCombo, self.ui.TypeLbl, self.ui.TypeCombo,
                        self.ui.OrganizationLbl, self.ui.OrganizationWidget, self.ui.StatusLbl,
-                       self.ui.StatusCombo, self.ui.InvestingCheck, self.ui.ReconciledValue,
-                       self.ui.DetailsFrame):
+                       self.ui.StatusCombo, self.ui.InvestingCheck, self.ui.ReconciledValue):
             widget.setVisible(False)
+        if attributes:
+            limited = AccountData().limited(attributes)
+            self._data_model._types = limited
+            self._attribute_delegate._types = limited
+            types = ','.join(str(int(x)) for x in attributes)
+            self._data_model.setFilter(f"account_data.account_id = {self._account_id} "
+                                       f"AND account_data.datatype IN ({types})")
+        else:
+            self.ui.DetailsFrame.setVisible(False)
         # Only the height is given back: the width is the one the form was drawn at, and a name field squeezed to
         # its own minimum would show a dozen characters of a name that is a sentence long.
         self.resize(self.width(), self.sizeHint().height())
@@ -383,6 +397,6 @@ class AccountDialog(QDialog):
         super().reject()
 
     def done(self, result) -> None:
-        if not self._name_only:
+        if not self._container_mode:
             save_dialog_layout(self, type(self).__name__)
         super().done(result)

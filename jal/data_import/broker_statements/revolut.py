@@ -4,44 +4,20 @@ import sys
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 
-from PySide6.QtCore import QT_TRANSLATE_NOOP
 from PySide6.QtWidgets import QApplication, QMessageBox
 
-from jal.constants import PredefinedCategory
+from jal.constants import PredefinedCategory, ImportIdentity
 from jal.data_import.card_match import CardMatcher
 from jal.data_import.statement import JSF, Statement, Statement_ImportError
 from jal.db.account import JalAccount
-from jal.db.asset import JalAsset
 from jal.db.db import JalDB
 from jal.db.peer import JalPeer
-from jal.db.settings import JalSettings
-from jal.db.settings_registry import SettingsRegistry, SettingDescriptor, SettingType
 
 JAL_STATEMENT_CLASS = "StatementRevolut"
 
 # The accounts a Revolut statement belongs to. The export names none of them - it has no account number, no IBAN and
-# no header block, only a 'Product' column that says which of the user's Revolut pockets a row belongs to. So the
-# accounts are named by the user, once, in Settings->Preferences->Import, one setting per product.
-REVOLUT_CURRENT_ACCOUNT_SETTING = "RevolutCurrentAccount"
-REVOLUT_DEPOSIT_ACCOUNT_SETTING = "RevolutDepositAccount"
-
-SettingsRegistry.register(SettingDescriptor(
-    key=REVOLUT_CURRENT_ACCOUNT_SETTING,
-    page=QT_TRANSLATE_NOOP("Preferences", "Import"),
-    label=QT_TRANSLATE_NOOP("Preferences", "Revolut current account"),
-    type=SettingType.Account, default=0,
-    tooltip=QT_TRANSLATE_NOOP("Preferences",
-                              "The account the 'Current' rows of a Revolut statement are imported into. Such an "
-                              "export names no account, so the import can't tell which one a file belongs to and "
-                              "asks here instead.")))
-SettingsRegistry.register(SettingDescriptor(
-    key=REVOLUT_DEPOSIT_ACCOUNT_SETTING,
-    page=QT_TRANSLATE_NOOP("Preferences", "Import"),
-    label=QT_TRANSLATE_NOOP("Preferences", "Revolut savings account"),
-    type=SettingType.Account, default=0,
-    tooltip=QT_TRANSLATE_NOOP("Preferences",
-                              "The account the 'Deposit' rows of a Revolut statement are imported into - the "
-                              "interest of the savings pocket and the money moved into and out of it.")))
+# no header block, only a 'Product' column that says which of the user's Revolut pockets a row belongs to. So each
+# product goes into the account marked with its ImportIdentity, see Statement._account_by_import_id().
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -387,27 +363,12 @@ class StatementRevolut(Statement):
         self._drop_stored_pending_transfers()
         self._review_operations()
 
-    # The accounts are not matched but named - by the user, once, in the preferences. Everything else about the
-    # import depends on them, so a setting that is missing or points at something else stops the import here. Only
-    # the products the file actually holds are demanded: an export with no savings rows needs no savings account.
+    # The accounts are not matched but marked by the user, once - see Statement._account_by_import_id(). Only the
+    # products the file holds are asked for: an export with no savings rows needs no savings account.
     def _resolve_accounts(self) -> None:
-        settings = {self.CURRENT: (REVOLUT_CURRENT_ACCOUNT_SETTING, self.tr("Revolut current account")),
-                    self.DEPOSIT: (REVOLUT_DEPOSIT_ACCOUNT_SETTING, self.tr("Revolut savings account"))}
+        identities = {self.CURRENT: ImportIdentity.RevolutCurrent, self.DEPOSIT: ImportIdentity.RevolutDeposit}
         for product, statement_id in self._account_ids.items():
-            key, title = settings[product]
-            account_id = JalSettings().getInt(key)
-            if not account_id:
-                raise Statement_ImportError(
-                    self.tr("No account is set for Revolut import - choose one in Settings, Preferences, Import: ")
-                    + title)
-            account = JalAccount(account_id)
-            if not account.name():
-                raise Statement_ImportError(self.tr("The account set for Revolut import doesn't exist: ")
-                                            + f"{title}/{account_id}")
-            currency = JalAsset(account.currency()).symbol()
-            if currency != self._currency:
-                raise Statement_ImportError(self.tr("The account set for Revolut import is in another currency: ")
-                                            + f"{account.name()}/{currency} vs {self._currency}")
+            account_id = self._account_by_import_id(identities[product], self._currency, box=product == self.DEPOSIT)
             self.set_mapped_id(JSF.ACCOUNTS, statement_id, account_id)
 
     # The bank as it is recorded on the operations of these accounts. _import_imcomes_and_spendings() falls back to

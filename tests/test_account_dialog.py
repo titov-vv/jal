@@ -202,20 +202,20 @@ def test_account_currency_survives_editing(prepare_db):
 # ----------------------------------------------------------------------------------------------------------------------
 # An account of a HIDDEN type - a staked position, a term deposit - is shown by this dialog cut down to the two
 # things it may show of itself: its name and its icon. Everything else is hidden rather than disabled, because it
-# either says "account" where the user is shown none, or carries a value that must not change (see edit_name_only).
-def test_name_only_mode_shows_the_name_and_the_icon_alone(prepare_db):
+# either says "account" where the user is shown none, or carries a value that must not change (see edit_container).
+def test_container_mode_shows_the_name_and_the_icon_alone(prepare_db):
     box = JalAccountCreator(currency_id=2, number='', name='stake.link', investing=1, organization=1,
                             account_type=PredefinedAccountType.Staking).commit()
     dialog = AccountDialog()
     dialog.setSelectedId(box.id())
-    dialog.edit_name_only("Staked position")
+    dialog.edit_container("Staked position")
 
     assert dialog.windowTitle() == "Staked position"
     assert dialog.ui.NameEdit.isVisibleTo(dialog) and dialog.ui.IconButton.isVisibleTo(dialog)
     for widget in (dialog.ui.CurrencyLbl, dialog.ui.CurrencyCombo, dialog.ui.TypeLbl, dialog.ui.TypeCombo,
                    dialog.ui.OrganizationLbl, dialog.ui.OrganizationWidget, dialog.ui.StatusLbl, dialog.ui.StatusCombo,
                    dialog.ui.InvestingCheck, dialog.ui.ReconciledValue, dialog.ui.DetailsFrame):
-        assert not widget.isVisibleTo(dialog), f"{widget.objectName()} is shown in the name-only mode"
+        assert not widget.isVisibleTo(dialog), f"{widget.objectName()} is shown in the container mode"
 
     dialog.ui.NameEdit.setText("stake.link PriorityPool")
     dialog.accept()
@@ -228,12 +228,12 @@ def test_name_only_mode_shows_the_name_and_the_icon_alone(prepare_db):
 
 
 # Cancelling the same dialog leaves the name as it was - the transaction it opened is rolled back like any other
-def test_name_only_mode_cancel_keeps_the_name(prepare_db):
+def test_container_mode_cancel_keeps_the_name(prepare_db):
     box = JalAccountCreator(currency_id=2, number='', name='stake.link', investing=1, organization=1,
                             account_type=PredefinedAccountType.Staking).commit()
     dialog = AccountDialog()
     dialog.setSelectedId(box.id())
-    dialog.edit_name_only("Staked position")
+    dialog.edit_container("Staked position")
     dialog.ui.NameEdit.setText("Renamed by mistake")
     dialog.reject()
 
@@ -320,3 +320,39 @@ def test_date_attribute_is_edited_with_a_date_editor(prepare_db):
     dialog.accept()
     JalAccount.db_cache.clear_cache()
     assert JalAccount(1).opened_on() == opened.toSecsSinceEpoch()
+
+
+# The import identity is picked from ImportIdentity in a combo, stored as its number and shown by its name
+def test_import_identity_is_picked_from_a_list(prepare_db):
+    from PySide6.QtWidgets import QComboBox, QWidget
+    from jal.constants import ImportIdentity
+
+    JalAccountCreator(currency_id=2, number='ACC-1', name='Bank', organization=1,
+                      account_type=PredefinedAccountType.Bank).commit()
+    dialog = AccountDialog()
+    dialog.setSelectedId(1)
+    model = dialog._data_model
+    dialog.onAddData()
+    row = _data_row_by_type(dialog, AccountData.Credit)     # the new row takes the next free type
+    model.setData(model.index(row, model.fieldIndex("datatype")), AccountData.ImportId)
+    row = _data_row_by_type(dialog, AccountData.ImportId)
+    value_index = model.index(row, model.fieldIndex("value"))
+
+    parent = QWidget()
+    editor = dialog._attribute_delegate.createEditor(parent, None, value_index)
+    assert isinstance(editor, QComboBox)
+    assert [editor.itemData(i) for i in range(editor.count())] == list(ImportIdentity().get_all_names())
+    dialog._attribute_delegate.setEditorData(editor, value_index)   # an empty value must not throw
+    editor.setCurrentIndex(editor.findData(ImportIdentity.Trading212))
+    dialog._attribute_delegate.setModelData(editor, model, value_index)
+    assert model.data(value_index, Qt.EditRole) == str(ImportIdentity.Trading212)
+    assert model.data(value_index, Qt.DisplayRole) == "Trading 212"
+
+    reopened = dialog._attribute_delegate.createEditor(parent, None, value_index)
+    dialog._attribute_delegate.setEditorData(reopened, value_index)
+    assert reopened.currentData() == ImportIdentity.Trading212
+    parent.deleteLater()
+
+    dialog.accept()
+    JalAccount.db_cache.clear_cache()
+    assert JalAccount(1).get_data(AccountData.ImportId) == str(ImportIdentity.Trading212)

@@ -4,7 +4,7 @@ from PySide6.QtGui import QIcon
 from PySide6.QtSql import QSqlRelation
 from PySide6.QtWidgets import QMessageBox
 from jal.constants import CmColumn, CmWidth, CmDelegate, CmReference, IconOwner, PredefinedAccountType, \
-    PredefinedAgents, AccountStatus, AccountData, AssetLocation
+    PredefinedAgents, AccountStatus, AccountData, AssetLocation, ImportIdentity
 from jal.db.category import JalCategory
 from jal.db.icon import JalIcons
 from jal.db.account import JalAccount
@@ -193,6 +193,8 @@ class AccountDataModel(AttributeListModel):
                 return ts2d(int(value))
             elif datatype_of == "tag":
                 return JalTag(int(value)).name()
+            elif datatype_of == "import_id":
+                return ImportIdentity().get_name(int(value))
         except (ValueError, InvalidOperation, TypeError):
             return ''
         return value

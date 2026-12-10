@@ -15,10 +15,13 @@ Everything here is optional. If you have no deposits, skip the chapter.
 ![The deposits window](img/report_deposits.png)
 
 The upper table lists every deposit that was open on the date in the top left corner: its name, the
-bank, the currency, when it was opened and when it ends, the rate, the balance and the interest it
-has earned so far. Select one and the lower table shows everything that has happened to it.
+bank, the currency, when it was opened and when it ends, the rate, the balance, the interest it
+has earned so far and its *Import ID*, if it has one. Select one and the lower table shows everything
+that has happened to it.
 
-The five buttons along the top are the five things a deposit can do.
+The five buttons along the top are the five things a deposit can do. **Edit…** next to them
+changes the selected deposit itself: its name, its picture, its end date and rate, and the *Import ID*
+that lets a [statement import](09-importing.md#revolut) find it.
 
 ## Opening a deposit
 
@@ -28,7 +31,7 @@ The five buttons along the top are the five things a deposit can do.
 
 | Field | Meaning |
 |---|---|
-| **Name** | What you will call it. Must not clash with an existing account. Right-click the deposit in the list afterwards and choose **Rename deposit…** to change it, or to give it a picture. |
+| **Name** | What you will call it. Must not clash with an existing account. Select the deposit in the list afterwards and press **Edit…** (or right-click it and choose **Edit deposit…**) to change it, or to give it a picture. |
 | **Funded from** | The account the money comes out of. The deposit takes that account's currency. |
 | **Bank** | The peer that holds it. Left empty, the funding account's bank is used. |
 | **Amount** | How much goes in. |

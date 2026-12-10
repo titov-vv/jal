@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'deposits_report.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.12.0
+## Created by: Qt User Interface Compiler version 6.12.1
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -66,14 +66,23 @@ class Ui_DepositsReportWidget(object):
 
         self.gridLayout.addWidget(self.CloseButton, 0, 5, 1, 1)
 
+        self.EditGapSpacer = QSpacerItem(20, 20, QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Minimum)
+
+        self.gridLayout.addItem(self.EditGapSpacer, 0, 6, 1, 1)
+
+        self.EditButton = QPushButton(self.ReportParamsFrame)
+        self.EditButton.setObjectName(u"EditButton")
+
+        self.gridLayout.addWidget(self.EditButton, 0, 7, 1, 1)
+
         self.ReportFrameSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
-        self.gridLayout.addItem(self.ReportFrameSpacer, 0, 6, 1, 1)
+        self.gridLayout.addItem(self.ReportFrameSpacer, 0, 8, 1, 1)
 
         self.SaveButton = QPushButton(self.ReportParamsFrame)
         self.SaveButton.setObjectName(u"SaveButton")
 
-        self.gridLayout.addWidget(self.SaveButton, 0, 7, 1, 1)
+        self.gridLayout.addWidget(self.SaveButton, 0, 9, 1, 1)
 
 
         self.verticalLayout.addWidget(self.ReportParamsFrame)
@@ -119,7 +128,8 @@ class Ui_DepositsReportWidget(object):
         QWidget.setTabOrder(self.PutButton, self.GetButton)
         QWidget.setTabOrder(self.GetButton, self.InterestButton)
         QWidget.setTabOrder(self.InterestButton, self.CloseButton)
-        QWidget.setTabOrder(self.CloseButton, self.SaveButton)
+        QWidget.setTabOrder(self.CloseButton, self.EditButton)
+        QWidget.setTabOrder(self.EditButton, self.SaveButton)
         QWidget.setTabOrder(self.SaveButton, self.ReportTableView)
         QWidget.setTabOrder(self.ReportTableView, self.DetailsTableView)
 
@@ -151,6 +161,10 @@ class Ui_DepositsReportWidget(object):
         self.CloseButton.setToolTip(QCoreApplication.translate("DepositsReportWidget", u"Close the selected deposit and return its money", None))
 #endif // QT_CONFIG(tooltip)
         self.CloseButton.setText(QCoreApplication.translate("DepositsReportWidget", u"Close...", None))
+#if QT_CONFIG(tooltip)
+        self.EditButton.setToolTip(QCoreApplication.translate("DepositsReportWidget", u"Edit the name, icon and attributes of the selected deposit", None))
+#endif // QT_CONFIG(tooltip)
+        self.EditButton.setText(QCoreApplication.translate("DepositsReportWidget", u"Edit...", None))
         self.SaveButton.setText(QCoreApplication.translate("DepositsReportWidget", u"Save...", None))
     # retranslateUi
 
