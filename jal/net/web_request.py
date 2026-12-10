@@ -2,7 +2,10 @@ import logging
 import os
 import platform
 import ssl
+import threading
 from enum import auto
+from http.cookiejar import DefaultCookiePolicy
+from urllib.parse import urlsplit
 import requests
 from requests.adapters import HTTPAdapter
 from requests.exceptions import Timeout, RequestException
@@ -63,6 +66,10 @@ class WebRequest(QThread):
     # wait_for_all() lets the application wait for the last of them instead of aborting on the way out.
     # Requests are created from the GUI thread only, so a plain list needs no protection of its own.
     _running_requests = []
+    # One session per source (scheme + host), so its requests reuse an open connection; the lock lets one of them
+    # run at a time. Both are created from the GUI thread only, like the list above.
+    _sessions = {}
+    _source_locks = {}
 
     # 'expected_errors' lists the HTTP status codes that are an ANSWER rather than a failure for this request, and are
     # therefore logged as debug instead of as an error. An API asked "do you know this transaction?" replies 404 for
@@ -82,6 +89,7 @@ class WebRequest(QThread):
         # Requests that have ended are forgotten here rather than by the thread that ends them: run() executes in the
         # request's own thread and must not touch a list the GUI thread reads. Nothing is lost by the delay - whoever
         # asked for a request holds it by itself for as long as it needs the answer.
+        self._session, self._source_lock = self._session_for(url)
         WebRequest._running_requests = [x for x in WebRequest._running_requests if x.isRunning()]
         WebRequest._running_requests.append(self)
         if not self.isRunning():
@@ -145,23 +153,34 @@ class WebRequest(QThread):
         self._mutex.unlock()
         return status
 
+    # The session and the lock of the source 'url' belongs to, created on its first request. Cookies are never kept,
+    # as with a fresh session per request.
+    @classmethod
+    def _session_for(cls, url: str) -> tuple:
+        parts = urlsplit(url)
+        source = f"{parts.scheme}://{parts.netloc}".lower()
+        if source not in cls._sessions:
+            session = requests.Session()
+            session.cookies.set_policy(DefaultCookiePolicy(allowed_domains=[]))
+            for prefix, root_file in EXTRA_ROOTS.items():
+                session.mount(prefix, ExtraRootAdapter(root_file))
+            session.headers['User-Agent'] = f"JAL/{__version__} ({platform.system()} {platform.release()})"
+            cls._sessions[source] = session
+            cls._source_locks[source] = threading.Lock()
+        return cls._sessions[source], cls._source_locks[source]
+
     def _request(self, operation, url, params=None, headers=None, binary=False, expected_errors=()):
-        session = requests.Session()
-        for prefix, root_file in EXTRA_ROOTS.items():
-            session.mount(prefix, ExtraRootAdapter(root_file))
-        session.headers['User-Agent'] = f"JAL/{__version__} ({platform.system()} {platform.release()})"
-        if headers is not None:
-            session.headers.update(headers)
         timeout = (self.CONNECT_TIMEOUT, self.READ_TIMEOUT)
         try:
-            if operation == WebRequest.GET:
-                response = session.get(url, params=params, timeout=timeout)
-            elif operation == WebRequest.POST:
-                response = session.post(url, data=params, timeout=timeout)
-            elif operation == WebRequest.POST_JSON:
-                response = session.post(url, json=params, timeout=timeout)
-            else:
-                assert False
+            with self._source_lock:
+                if operation == WebRequest.GET:
+                    response = self._session.get(url, params=params, headers=headers, timeout=timeout)
+                elif operation == WebRequest.POST:
+                    response = self._session.post(url, data=params, headers=headers, timeout=timeout)
+                elif operation == WebRequest.POST_JSON:
+                    response = self._session.post(url, json=params, headers=headers, timeout=timeout)
+                else:
+                    assert False
         except Timeout:
             logging.error(self.tr("Timeout") + f" URL {url}")
             return 0, ''
