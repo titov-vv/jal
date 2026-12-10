@@ -146,7 +146,7 @@ class CorporateActionWidget(AbstractOperationDetails):
         return True
 
     def _save(self):
-        self.model.database().transaction()
+        JalDB().start_transaction()
         try:
             if not self.model.submitAll():
                 raise RuntimeError(self.tr("Operation submit failed: ") + self.model.lastError().text())
@@ -158,10 +158,10 @@ class CorporateActionWidget(AbstractOperationDetails):
             if not self.results_model.submitAll():
                 raise RuntimeError(self.tr("Operation details submit failed: ") + self.results_model.lastError().text())
         except Exception as e:
-            self.model.database().rollback()
-            JalDB.invalidate_cache()   # a cache may hold rows that were rolled back
+            JalDB().rollback_transaction()   # also empties the caches
             logging.fatal(e)
             return
+        JalDB().commit_transaction()
         self.modified = False
         self.ui.commit_button.setEnabled(False)
         self.ui.revert_button.setEnabled(False)

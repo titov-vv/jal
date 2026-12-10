@@ -347,3 +347,17 @@ def test_editor_accepts_an_action_without_results(prepare_db_fifo, monkeypatch, 
     assert widget._validated() and warnings == []
     widget.addResult()
     assert not widget._validated() and len(warnings) == 1
+
+
+# A saved action is committed by the editor itself: a rollback afterwards (a crashed rebuild, a closed app) keeps it
+def test_editor_commits_a_saved_action(prepare_db_fifo):
+    create_stocks([('A', 'A SHARE')], currency_id=2)  # id = 4
+    parent = QWidget()
+    widget = CorporateActionWidget(parent)
+    widget.createNew(account_id=1)
+    widget.model.setData(widget.model.index(0, widget.model.fieldIndex("type")), CorporateAction.Delisting)
+    widget.model.setData(widget.model.index(0, widget.model.fieldIndex("symbol_id")), symbol_id_for(4))
+    assert widget._save()
+    assert not JalDB._in_transaction
+    JalDB.connection().rollback()
+    assert JalDB._read("SELECT count(*) FROM asset_actions") == 1
