@@ -243,12 +243,12 @@
 <context>
     <name>AccountDataModel</name>
     <message>
-        <location filename="../db/common_models.py" line="152"/>
+        <location filename="../db/common_models.py" line="151"/>
         <source>Attribute</source>
         <translation>Атрибут</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="153"/>
+        <location filename="../db/common_models.py" line="152"/>
         <source>Value</source>
         <translation>Значение</translation>
     </message>
@@ -369,32 +369,32 @@
 <context>
     <name>AccountHoldingsModel</name>
     <message>
-        <location filename="../db/holdings_model.py" line="492"/>
+        <location filename="../db/holdings_model.py" line="494"/>
         <source>Asset</source>
         <translation>Актив</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="550"/>
+        <location filename="../db/holdings_model.py" line="552"/>
         <source>N/A</source>
         <translation>N/A</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="612"/>
+        <location filename="../db/holdings_model.py" line="614"/>
         <source>Claimable (earned, not yet paid)</source>
         <translation>К получению (начислено, ещё не выплачено)</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="615"/>
+        <location filename="../db/holdings_model.py" line="617"/>
         <source>On this account (equals Balance)</source>
         <translation>На этом счёте (равно балансу)</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="618"/>
+        <location filename="../db/holdings_model.py" line="620"/>
         <source>Staked from this account (separate accounts, not in Balance)</source>
         <translation>В стейкинге с этого счёта (отдельные счета, не входит в баланс)</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="622"/>
+        <location filename="../db/holdings_model.py" line="624"/>
         <source>Including staked</source>
         <translation>Включая стейкинг</translation>
     </message>
@@ -430,47 +430,47 @@
 <context>
     <name>AccountListModel</name>
     <message>
-        <location filename="../db/common_models.py" line="71"/>
+        <location filename="../db/common_models.py" line="70"/>
         <source>Name</source>
         <translation>Наименование</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="72"/>
+        <location filename="../db/common_models.py" line="71"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="74"/>
+        <location filename="../db/common_models.py" line="73"/>
         <source>Invest.</source>
         <translation>Инвест.</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="77"/>
+        <location filename="../db/common_models.py" line="76"/>
         <source>Type</source>
         <translation>Тип</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="75"/>
+        <location filename="../db/common_models.py" line="74"/>
         <source>Reconciled @</source>
         <translation>Сверен @</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="73"/>
+        <location filename="../db/common_models.py" line="72"/>
         <source>Status</source>
         <translation>Статус</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="76"/>
+        <location filename="../db/common_models.py" line="75"/>
         <source>Bank/Broker</source>
         <translation>Банк/Брокер</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="112"/>
+        <location filename="../db/common_models.py" line="111"/>
         <source>Warning</source>
         <translation>Предупреждение</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="112"/>
+        <location filename="../db/common_models.py" line="111"/>
         <source>All transactions related with this account will be deleted.
 Do you want to delete the account anyway?</source>
         <translation>Все транзакции связанные с этим счётом будут удалены.
@@ -480,37 +480,37 @@ Do you want to delete the account anyway?</source>
 <context>
     <name>AccountRecordModel</name>
     <message>
-        <location filename="../db/common_models.py" line="129"/>
+        <location filename="../db/common_models.py" line="128"/>
         <source>Name</source>
         <translation>Наименование</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="130"/>
+        <location filename="../db/common_models.py" line="129"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="131"/>
+        <location filename="../db/common_models.py" line="130"/>
         <source>Status</source>
         <translation>Статус</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="132"/>
+        <location filename="../db/common_models.py" line="131"/>
         <source>Investing</source>
         <translation>Инвестиционный</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="133"/>
+        <location filename="../db/common_models.py" line="132"/>
         <source>Reconciled @</source>
         <translation>Сверен @</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="134"/>
+        <location filename="../db/common_models.py" line="133"/>
         <source>Bank/Broker</source>
         <translation>Банк/Брокер</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="135"/>
+        <location filename="../db/common_models.py" line="134"/>
         <source>Type</source>
         <translation>Тип</translation>
     </message>
@@ -1398,37 +1398,37 @@ Do you want to delete the account anyway?</source>
 <context>
     <name>BalancesModel</name>
     <message>
-        <location filename="../db/balances_model.py" line="111"/>
+        <location filename="../db/balances_model.py" line="112"/>
         <source>Account</source>
         <translation>Счет</translation>
     </message>
     <message>
-        <location filename="../db/balances_model.py" line="112"/>
+        <location filename="../db/balances_model.py" line="113"/>
         <source>Balance</source>
         <translation>Баланс</translation>
     </message>
     <message>
-        <location filename="../db/balances_model.py" line="113"/>
+        <location filename="../db/balances_model.py" line="114"/>
         <source> </source>
         <translation> </translation>
     </message>
     <message>
-        <location filename="../db/balances_model.py" line="114"/>
+        <location filename="../db/balances_model.py" line="115"/>
         <source>Balance, </source>
         <translation>Баланс, </translation>
     </message>
     <message>
-        <location filename="../db/balances_model.py" line="156"/>
+        <location filename="../db/balances_model.py" line="157"/>
         <source>Credit limit: </source>
         <translation>Кредитный лимит: </translation>
     </message>
     <message>
-        <location filename="../db/balances_model.py" line="166"/>
+        <location filename="../db/balances_model.py" line="167"/>
         <source>Total:</source>
         <translation>Итого:</translation>
     </message>
     <message>
-        <location filename="../db/balances_model.py" line="279"/>
+        <location filename="../db/balances_model.py" line="281"/>
         <source>Background</source>
         <translation>Фоновые счета</translation>
     </message>
@@ -2148,28 +2148,28 @@ Do you want to delete the account anyway?</source>
 <context>
     <name>CategoryTreeModel</name>
     <message>
-        <location filename="../db/common_models.py" line="243"/>
+        <location filename="../db/common_models.py" line="242"/>
         <source>Name</source>
         <translation>Наименование</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="246"/>
+        <location filename="../db/common_models.py" line="245"/>
         <source>New category</source>
         <translation>Новая категория</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="251"/>
-        <location filename="../db/common_models.py" line="254"/>
+        <location filename="../db/common_models.py" line="250"/>
+        <location filename="../db/common_models.py" line="253"/>
         <source>Warning</source>
         <translation>Предупреждение</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="251"/>
+        <location filename="../db/common_models.py" line="250"/>
         <source>You can&apos;t delete a predefined category.</source>
         <translation>Вы не можете удалить предопределённую категорию</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="254"/>
+        <location filename="../db/common_models.py" line="253"/>
         <source>Category or one of its subcategories are in use.
 All related transactions will be deleted together with the category.
 Do you want to delete the category anyway?</source>
@@ -3743,95 +3743,95 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>HoldingsModel</name>
     <message>
-        <location filename="../db/holdings_model.py" line="151"/>
+        <location filename="../db/holdings_model.py" line="152"/>
         <source>Qty</source>
         <translation>Кол-во</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="152"/>
+        <location filename="../db/holdings_model.py" line="153"/>
         <source>Since</source>
         <translation>С</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="153"/>
+        <location filename="../db/holdings_model.py" line="154"/>
         <source>Open</source>
         <translation>Цена откр.</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="154"/>
+        <location filename="../db/holdings_model.py" line="155"/>
         <source>Last</source>
         <translation>Цена закр.</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="155"/>
+        <location filename="../db/holdings_model.py" line="156"/>
         <source>Share, %</source>
         <translation>Доля, %</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="156"/>
+        <location filename="../db/holdings_model.py" line="157"/>
         <source>P/L, %</source>
         <translation>ПиУ, %</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="157"/>
+        <location filename="../db/holdings_model.py" line="158"/>
         <source>P/L</source>
         <translation>ПиУ</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="158"/>
+        <location filename="../db/holdings_model.py" line="159"/>
         <source>Paid</source>
         <translation>Выплачено</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="159"/>
+        <location filename="../db/holdings_model.py" line="160"/>
         <source>Value</source>
         <translation>Оценка</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="160"/>
+        <location filename="../db/holdings_model.py" line="161"/>
         <source>Value, </source>
         <translation>Оценка, </translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="221"/>
+        <location filename="../db/holdings_model.py" line="222"/>
         <source>Last quote date: </source>
         <translation>Дата последней котировки: </translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="223"/>
+        <location filename="../db/holdings_model.py" line="224"/>
         <source>On-chain balance as of: </source>
         <translation>Ончейн-баланс на: </translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="286"/>
+        <location filename="../db/holdings_model.py" line="287"/>
         <source>Open position was expected but not found for (account-asset-date): </source>
         <translation>Открытая позиция ожидалась, но не была найдена для (счёт-ЦБ-дата): </translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="348"/>
-        <location filename="../db/holdings_model.py" line="386"/>
+        <location filename="../db/holdings_model.py" line="350"/>
+        <location filename="../db/holdings_model.py" line="388"/>
         <source>N/A</source>
         <translation>N/A</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="364"/>
-        <location filename="../db/holdings_model.py" line="401"/>
-        <location filename="../db/holdings_model.py" line="432"/>
+        <location filename="../db/holdings_model.py" line="366"/>
+        <location filename="../db/holdings_model.py" line="403"/>
+        <location filename="../db/holdings_model.py" line="434"/>
         <source>Unassigned</source>
         <translation>Без портфеля</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="149"/>
+        <location filename="../db/holdings_model.py" line="150"/>
         <source>Currency/Account/Asset</source>
         <translation>Валюта/Счёт/ЦБ</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="150"/>
+        <location filename="../db/holdings_model.py" line="151"/>
         <source>Asset Name</source>
         <translation>Ценная бумага</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="332"/>
+        <location filename="../db/holdings_model.py" line="334"/>
         <source>Exp:</source>
         <translation>Эксп:</translation>
     </message>
@@ -7064,38 +7064,38 @@ This looks like the quantity a rebasing position gained without reporting it, wh
 <context>
     <name>PeerTreeModel</name>
     <message>
-        <location filename="../db/common_models.py" line="206"/>
+        <location filename="../db/common_models.py" line="205"/>
         <source>Name</source>
         <translation>Наименование</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="207"/>
+        <location filename="../db/common_models.py" line="206"/>
         <source>Location</source>
         <translation>Место</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="208"/>
+        <location filename="../db/common_models.py" line="207"/>
         <source>Docs count</source>
         <translation>Кол-во документов</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="211"/>
+        <location filename="../db/common_models.py" line="210"/>
         <source>New peer</source>
         <translation>Новый контрагент</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="227"/>
-        <location filename="../db/common_models.py" line="230"/>
+        <location filename="../db/common_models.py" line="226"/>
+        <location filename="../db/common_models.py" line="229"/>
         <source>Warning</source>
         <translation>Предупреждение</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="227"/>
+        <location filename="../db/common_models.py" line="226"/>
         <source>You can&apos;t delete a predefined peer.</source>
         <translation>Вы не можете удалить предопределённого контрагента.</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="230"/>
+        <location filename="../db/common_models.py" line="229"/>
         <source>Peer or one of its child peers are in use.
 All related transactions will be deleted together with the peer.
 Do you want to delete the peer anyway?</source>
@@ -8240,7 +8240,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <location filename="../net/chain_fetchers/cardano.py" line="382"/>
         <location filename="../net/chain_fetchers/evm.py" line="1183"/>
         <location filename="../net/chain_fetchers/polkadot.py" line="502"/>
-        <location filename="../net/chain_fetchers/solana.py" line="674"/>
+        <location filename="../net/chain_fetchers/solana.py" line="672"/>
         <location filename="../net/chain_fetchers/tron.py" line="349"/>
         <source>Blockchain</source>
         <translation>Блокчейн</translation>
@@ -8326,12 +8326,12 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation>Входящий перевод ETH меньше этой суммы, с адреса, с которым ранее не было операций, записывается как пылевая атака, а не как обычный перевод. Применяется ко всем EVM-блокчейнам, чья нативная монета - ETH (Ethereum, Arbitrum, ...); блокчейн с собственной монетой имеет собственный порог.</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="675"/>
+        <location filename="../net/chain_fetchers/solana.py" line="673"/>
         <source>SOL dust threshold</source>
         <translation>Порог пыли для SOL</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="676"/>
+        <location filename="../net/chain_fetchers/solana.py" line="674"/>
         <source>An incoming SOL transfer below this amount, from an address you never dealt with, is recorded as a dust attack instead of an ordinary transfer.</source>
         <translation>Входящий перевод SOL меньше этой суммы, с адреса, с которым ранее не было операций, записывается как пылевая атака, а не как обычный перевод.</translation>
     </message>
@@ -8728,22 +8728,22 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>QuotesListModel</name>
     <message>
-        <location filename="../db/common_models.py" line="278"/>
+        <location filename="../db/common_models.py" line="277"/>
         <source>Date</source>
         <translation>Дата</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="279"/>
+        <location filename="../db/common_models.py" line="278"/>
         <source>Asset</source>
         <translation>Актив</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="280"/>
+        <location filename="../db/common_models.py" line="279"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="281"/>
+        <location filename="../db/common_models.py" line="280"/>
         <source>Quote</source>
         <translation>Котировка</translation>
     </message>
@@ -9335,22 +9335,22 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>ResidenceListModel</name>
     <message>
-        <location filename="../db/common_models.py" line="295"/>
+        <location filename="../db/common_models.py" line="294"/>
         <source>Date</source>
         <translation>Дата</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="296"/>
+        <location filename="../db/common_models.py" line="295"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="297"/>
+        <location filename="../db/common_models.py" line="296"/>
         <source>Country</source>
         <translation>Страна</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="298"/>
+        <location filename="../db/common_models.py" line="297"/>
         <source>Timezone</source>
         <translation>Часовой пояс</translation>
     </message>
@@ -9581,7 +9581,7 @@ Merge anyway?</source>
     </message>
     <message>
         <location filename="../net/chain_fetchers/solana.py" line="269"/>
-        <location filename="../net/chain_fetchers/solana.py" line="357"/>
+        <location filename="../net/chain_fetchers/solana.py" line="355"/>
         <source>Staked to </source>
         <translation>Застейкано в </translation>
     </message>
@@ -9592,13 +9592,13 @@ Merge anyway?</source>
     </message>
     <message>
         <location filename="../net/chain_fetchers/solana.py" line="279"/>
-        <location filename="../net/chain_fetchers/solana.py" line="346"/>
+        <location filename="../net/chain_fetchers/solana.py" line="344"/>
         <source>Withdrawn from </source>
         <translation>Выведено из </translation>
     </message>
     <message>
         <location filename="../net/chain_fetchers/solana.py" line="284"/>
-        <location filename="../net/chain_fetchers/solana.py" line="350"/>
+        <location filename="../net/chain_fetchers/solana.py" line="348"/>
         <source>Staking reward</source>
         <translation>Вознаграждение от стейкинга</translation>
     </message>
@@ -9613,77 +9613,77 @@ Merge anyway?</source>
         <translation>без метки</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="316"/>
+        <location filename="../net/chain_fetchers/solana.py" line="314"/>
         <source>Jupiter staking transaction moving several tokens</source>
         <translation>транзакция стейкинга Jupiter перемещает несколько токенов</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="321"/>
+        <location filename="../net/chain_fetchers/solana.py" line="319"/>
         <source>Jupiter staking transaction moving tokens past the wallet&apos;s escrow</source>
         <translation>транзакция стейкинга Jupiter перемещает токены мимо эскроу кошелька</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="327"/>
+        <location filename="../net/chain_fetchers/solana.py" line="325"/>
         <source>Rent returned by Jupiter staking accounts</source>
         <translation>Возврат аренды счетов стейкинга Jupiter</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="335"/>
+        <location filename="../net/chain_fetchers/solana.py" line="333"/>
         <source>Rent of Jupiter staking accounts</source>
         <translation>Аренда счетов стейкинга Jupiter</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="340"/>
+        <location filename="../net/chain_fetchers/solana.py" line="338"/>
         <source>Jupiter staking of a quarantined token</source>
         <translation>стейкинг Jupiter токена, помеченного как спам</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="342"/>
+        <location filename="../net/chain_fetchers/solana.py" line="340"/>
         <source>Jupiter staking</source>
         <translation>Стейкинг Jupiter</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="354"/>
+        <location filename="../net/chain_fetchers/solana.py" line="352"/>
         <source>Jupiter Active Staking Rewards</source>
         <translation>Награды Jupiter за активный стейкинг (ASR)</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="380"/>
+        <location filename="../net/chain_fetchers/solana.py" line="378"/>
         <source>staking transaction with no matching stake account</source>
         <translation>транзакция стейкинга без соответствующего стейкинг-счёта</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="391"/>
+        <location filename="../net/chain_fetchers/solana.py" line="389"/>
         <source>Unreadable staking state of account </source>
         <translation>Нечитаемое состояние стейкинга счёта </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="502"/>
+        <location filename="../net/chain_fetchers/solana.py" line="500"/>
         <source>token transfer with an unreadable amount</source>
         <translation>перевод токена с нечитаемой суммой</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="512"/>
+        <location filename="../net/chain_fetchers/solana.py" line="510"/>
         <source>token with a malformed mint address</source>
         <translation>токен с некорректным mint-адресом</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="521"/>
+        <location filename="../net/chain_fetchers/solana.py" line="519"/>
         <source>token quarantined as dust/spam</source>
         <translation>токен помечен как пыль/спам</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="649"/>
+        <location filename="../net/chain_fetchers/solana.py" line="647"/>
         <source>Token account rent returned by </source>
         <translation>Возврат аренды токен-счёта от </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="649"/>
+        <location filename="../net/chain_fetchers/solana.py" line="647"/>
         <source>Token account rent locked in </source>
         <translation>Аренда токен-счёта заблокирована в </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="650"/>
+        <location filename="../net/chain_fetchers/solana.py" line="648"/>
         <source>, holding </source>
         <translation>, содержащего </translation>
     </message>
@@ -9719,27 +9719,27 @@ Merge anyway?</source>
 <context>
     <name>StakingDetailsModel</name>
     <message>
-        <location filename="../reports/staking.py" line="320"/>
+        <location filename="../reports/staking.py" line="326"/>
         <source>Date/Time</source>
         <translation>Дата/Время</translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="320"/>
+        <location filename="../reports/staking.py" line="326"/>
         <source>Operation</source>
         <translation>Операция</translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="320"/>
+        <location filename="../reports/staking.py" line="326"/>
         <source>Asset</source>
         <translation>Актив</translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="320"/>
+        <location filename="../reports/staking.py" line="326"/>
         <source>Quantity</source>
         <translation>Количество</translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="321"/>
+        <location filename="../reports/staking.py" line="327"/>
         <source>Balance</source>
         <translation>Баланс</translation>
     </message>
@@ -9797,7 +9797,7 @@ Merge anyway?</source>
         <translation>Адрес</translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="147"/>
+        <location filename="../reports/staking.py" line="150"/>
         <source>Total</source>
         <translation>Итого</translation>
     </message>
@@ -9805,7 +9805,7 @@ Merge anyway?</source>
 <context>
     <name>StakingReport</name>
     <message>
-        <location filename="../reports/staking.py" line="400"/>
+        <location filename="../reports/staking.py" line="406"/>
         <source>&amp;Staked positions</source>
         <translation>Позиции в &amp;стейкинге</translation>
     </message>
@@ -9851,42 +9851,42 @@ Merge anyway?</source>
 <context>
     <name>StakingReportWindow</name>
     <message>
-        <location filename="../reports/staking.py" line="426"/>
+        <location filename="../reports/staking.py" line="432"/>
         <source>Staked positions</source>
         <translation>Позиции стейкинга</translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="489"/>
+        <location filename="../reports/staking.py" line="495"/>
         <source>Show claim history</source>
         <translation>Показать историю вознаграждений</translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="496"/>
+        <location filename="../reports/staking.py" line="502"/>
         <source>Show accrual chart</source>
         <translation>Показать график начислений</translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="500"/>
+        <location filename="../reports/staking.py" line="506"/>
         <source>Rename position...</source>
         <translation>Переименовать позицию...</translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="514"/>
+        <location filename="../reports/staking.py" line="520"/>
         <source>Staked position</source>
         <translation>Позиция в стейкинге</translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="544"/>
+        <location filename="../reports/staking.py" line="550"/>
         <source>This position still holds </source>
         <translation>В этой позиции ещё остаётся </translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="545"/>
+        <location filename="../reports/staking.py" line="551"/>
         <source>. It can only be closed once what is in it has been unstaked and the transfer back has been settled.</source>
         <translation>. Её можно закрыть только после вывода из стейкинга того, что в ней есть, и завершения обратного перевода.</translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="549"/>
+        <location filename="../reports/staking.py" line="555"/>
         <source>Close this position?
 
 Everything it recorded stays in place - it simply stops being listed as staked.</source>
@@ -12528,12 +12528,12 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>TagTreeModel</name>
     <message>
-        <location filename="../db/common_models.py" line="267"/>
+        <location filename="../db/common_models.py" line="266"/>
         <source>Tag</source>
         <translation>Метка</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="270"/>
+        <location filename="../db/common_models.py" line="269"/>
         <source>New tag</source>
         <translation>Новая метка</translation>
     </message>
@@ -13046,27 +13046,27 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>TokenBlacklistModel</name>
     <message>
-        <location filename="../db/common_models.py" line="322"/>
+        <location filename="../db/common_models.py" line="321"/>
         <source>Chain</source>
         <translation>Блокчейн</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="323"/>
+        <location filename="../db/common_models.py" line="322"/>
         <source>Address</source>
         <translation>Адрес</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="324"/>
+        <location filename="../db/common_models.py" line="323"/>
         <source>Token</source>
         <translation>Токен</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="325"/>
+        <location filename="../db/common_models.py" line="324"/>
         <source>Added @</source>
         <translation>Добавлено @</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="326"/>
+        <location filename="../db/common_models.py" line="325"/>
         <source>Auto</source>
         <translation>Авто</translation>
     </message>
