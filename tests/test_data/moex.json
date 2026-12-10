@@ -1050,7 +1050,7 @@
    ]
   }
  },
- "http://iss.moex.com/iss/securities/AFLT.json": {
+ "https://iss.moex.com/iss/securities/AFLT.json": {
   "description": {
    "metadata": {
     "name": {
@@ -2520,7 +2520,7 @@
    ]
   }
  },
- "http://iss.moex.com/iss/securities/RU000A0JWUE9.json": {
+ "https://iss.moex.com/iss/securities/RU000A0JWUE9.json": {
   "description": {
    "metadata": {
     "name": {
@@ -3400,7 +3400,7 @@
    ]
   }
  },
- "http://iss.moex.com/iss/securities/SiZ1.json": {
+ "https://iss.moex.com/iss/securities/SiZ1.json": {
   "description": {
    "metadata": {
     "name": {
@@ -3735,7 +3735,7 @@
    ]
   }
  },
- "http://iss.moex.com/iss/securities/RU000A0ERGA7.json": {
+ "https://iss.moex.com/iss/securities/RU000A0ERGA7.json": {
   "description": {
    "metadata": {
     "name": {
@@ -4335,7 +4335,7 @@
    ]
   }
  },
- "http://iss.moex.com/iss/securities/RU000A1038V6.json": {
+ "https://iss.moex.com/iss/securities/RU000A1038V6.json": {
   "description": {
    "metadata": {
     "name": {
@@ -4477,7 +4477,7 @@
    "data": []
   }
  },
- "http://iss.moex.com/iss/securities/SU26238RMFS4.json": {
+ "https://iss.moex.com/iss/securities/SU26238RMFS4.json": {
   "description": {
    "metadata": {
     "name": {
@@ -6179,7 +6179,7 @@
    ]
   }
  },
- "http://iss.moex.com/iss/securities/RU0009062285.json": {
+ "https://iss.moex.com/iss/securities/RU0009062285.json": {
   "description": {
    "metadata": {
     "name": {
@@ -6526,7 +6526,7 @@
    ]
   }
  },
- "http://iss.moex.com/iss/securities/GLDRUB_TOM.json": {
+ "https://iss.moex.com/iss/securities/GLDRUB_TOM.json": {
   "description": {
    "metadata": {
     "name": {

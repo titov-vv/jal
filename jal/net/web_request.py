@@ -1,10 +1,36 @@
 import logging
+import os
 import platform
+import ssl
 from enum import auto
 import requests
+from requests.adapters import HTTPAdapter
 from requests.exceptions import Timeout, RequestException
 from PySide6.QtCore import QThread, QMutex, QDeadlineTimer
 from jal import __version__
+
+
+# Hosts whose certificate chain ends in a root that the standard CA bundle lacks, with that root shipped in net/certs
+EXTRA_ROOTS = {
+    "https://iss.moex.com/": "russian_trusted_root_ca.pem"   # MOEX: Russian Trusted Root CA, valid to Feb 2032
+}
+
+
+# Verifies a host against the standard CA bundle plus one extra root, which stays trusted for the mounted prefix only
+class ExtraRootAdapter(HTTPAdapter):
+    _contexts = {}   # root file name -> SSLContext, built once
+
+    def __init__(self, root_file: str):
+        if root_file not in self._contexts:
+            context = ssl.create_default_context(cafile=requests.certs.where())
+            context.load_verify_locations(cafile=os.path.join(os.path.dirname(__file__), "certs", root_file))
+            self._contexts[root_file] = context
+        self._context = self._contexts[root_file]
+        super().__init__()
+
+    def init_poolmanager(self, *args, **kwargs):
+        kwargs['ssl_context'] = self._context
+        return super().init_poolmanager(*args, **kwargs)
 
 
 # Class that executes web-requests in a separate thread
@@ -121,6 +147,8 @@ class WebRequest(QThread):
 
     def _request(self, operation, url, params=None, headers=None, binary=False, expected_errors=()):
         session = requests.Session()
+        for prefix, root_file in EXTRA_ROOTS.items():
+            session.mount(prefix, ExtraRootAdapter(root_file))
         session.headers['User-Agent'] = f"JAL/{__version__} ({platform.system()} {platform.release()})"
         if headers is not None:
             session.headers.update(headers)

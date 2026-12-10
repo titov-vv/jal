@@ -573,7 +573,7 @@ class QuoteDownloader(QObject):
             details = {'isin': isin, 'reg_number': reg_number, 'expiry': expiry, 'principal': principal}
             symbol.update_data(details)
         # Get price history
-        url = f"http://iss.moex.com/iss/history/engines/{moex_info['engine']}/markets/{moex_info['market']}/" \
+        url = f"https://iss.moex.com/iss/history/engines/{moex_info['engine']}/markets/{moex_info['market']}/" \
               f"boards/{moex_info['board']}/securities/{asset_code}.json"
         params = {
             'from': datetime.fromtimestamp(start_timestamp, tz=timezone.utc).strftime('%Y-%m-%d'),

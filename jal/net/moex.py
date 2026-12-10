@@ -141,7 +141,7 @@ class MOEX:
         asset = {}
         if not asset_code:
             return asset
-        request = WebRequest(WebRequest.GET, f"http://iss.moex.com/iss/securities/{asset_code}.json")
+        request = WebRequest(WebRequest.GET, f"https://iss.moex.com/iss/securities/{asset_code}.json")
         while not request.wait():
             QApplication.processEvents()
         moex_data = json.loads(request.data())

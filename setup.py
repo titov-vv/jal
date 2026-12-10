@@ -70,6 +70,6 @@ setup(
         # '*.json' reaches a package's own directory only, so the per-year 3-NDFL templates - which live in a plain
         # subdirectory of jal/data_export/templates - are named separately or they are left out of the package.
         '': ['*.sql', '*.json', 'data_export/templates/*/*.json', 'languages/*.qm', 'pypi_description.md',
-             'img/*.ico', 'img/*.png']
+             'img/*.ico', 'img/*.png', 'net/certs/*.pem']
     }
 )

@@ -2,6 +2,7 @@ include jal/languages/*.qm
 include jal/img/*.png jal/img/*.ico
 include jal/*.sql jal/updates/*.sql
 include jal/pypi_description.md
+include jal/net/certs/*.pem
 recursive-include jal/data_export/templates *.json
 # setup.py reads requirements.txt at build time, so a source distribution that lacks it cannot be built from
 include requirements.txt requirements-dev.txt
