@@ -101,7 +101,8 @@ of its blockchain instead, so you can tell an Ethereum wallet from a Solana one 
 An account you have given a [tag](05-everyday-money.md#tags) wears the **tag's picture** in front of
 that, as a mark of the group it belongs to. Rows without a tag show nothing there and keep the space
 for their names. Give the tag a picture in **Data → Tags** (right-click it and choose **Icon**) —
-a tag with no picture marks nothing.
+a tag with no picture marks nothing. A [staked position](08-crypto.md#staking) can't be tagged
+itself, so it wears the mark of the wallet it was staked from.
 
 ### Right-click on the panel
 

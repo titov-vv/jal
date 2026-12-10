@@ -257,6 +257,9 @@ venues whose balances JAL can read on chain — how much the position has **accr
 out. Rewards that *were* paid out arrive in your wallet and are recorded there as an *Asset Income*
 of type **Staking reward**.
 
+A staked position has no tag of its own: wherever accounts are marked or grouped by
+[tag](05-everyday-money.md#tags), it takes the tag of the wallet it was staked from.
+
 ### Cardano delegation
 
 Cardano staking is liquid: delegating to a pool moves nothing, and the coins stay in the wallet and

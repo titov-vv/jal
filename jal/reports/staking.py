@@ -12,7 +12,7 @@ from jal.db.asset import JalAsset
 from jal.db.icon import JalIcons
 from jal.db.account import JalAccount
 from jal.db.chain_balance import JalChainBalance
-from jal.db.common_models import account_row_icon
+from jal.db.common_models import account_row_icon, account_tag_icon
 from jal.db.helpers import localize_decimal
 from jal.db.operations import LedgerTransaction
 from jal.db.receivable import JalReceivable
@@ -20,7 +20,7 @@ from jal.db.staking import JalStakingBox
 from jal.net.chain_fetchers.protocols import protocol_name
 from jal.reports.reports import Reports, ReportSection
 from jal.ui.reports.ui_staking_report import Ui_StakingReportWidget
-from jal.widgets.delegates import FloatDelegate, TimestampDelegate
+from jal.widgets.delegates import FloatDelegate, TimestampDelegate, TaggedIconDelegate, TAG_ICON_ROLE
 from jal.widgets.icons import JalIcon, chain_icon
 from jal.widgets.account_dialog import AccountDialog
 from jal.widgets.accrual_chart import AccrualChartWindow, ReceivableChartWindow
@@ -62,6 +62,7 @@ class StakingListModel(QAbstractTableModel):
         self._show_closed = False
         self._view = parent_view
         self._data = []
+        self._name_delegate = None
         self._float_delegate = None
         self._qty_delegate = None
         self._timestamp_delegate = None
@@ -92,6 +93,8 @@ class StakingListModel(QAbstractTableModel):
             return font
         if role == Qt.DecorationRole and index.column() == 0:
             return account_row_icon(JalAccount(self._data[index.row()]['account_id']))
+        if role == TAG_ICON_ROLE and index.column() == 0:
+            return account_tag_icon(self._data[index.row()]['tag_id'])
         if role == Qt.DecorationRole and index.column() == 2:
             icon = chain_icon(self._data[index.row()]['chain'])  # The chain is named and marked in the same cell, the way a wallet account is everywhere else.
             return icon if not icon.isNull() else None
@@ -220,7 +223,8 @@ class StakingListModel(QAbstractTableModel):
         return {'kind': ROW_BOX, 'box': box, 'name': box.name(), 'protocol': box.protocol(), 'chain': box.chain(),
                 'currency_id': box.currency().id(), 'address': box.address(), 'since': box.opened_at(),
                 'active': box.is_active(), 'asset': asset, 'amount': amount, 'accrued': accrued, 'value': value,
-                'accrued_value': accrued_value, 'source': '', 'account_id': box.id()}
+                'accrued_value': accrued_value, 'source': '', 'account_id': box.id(),
+                'tag_id': JalStakingBox.listed_tag(box.account()).id()}
 
     # A wrapped position: a receipt token of some protocol (AssetData.Protocol) held on the wallet itself rather
     # than in a container. It belongs beside a staked one because it answers the same question - where the value is
@@ -251,7 +255,7 @@ class StakingListModel(QAbstractTableModel):
                              'address': account.address(), 'since': self._opened_at(account, asset),
                              'active': True, 'asset': asset, 'amount': holding['amount'], 'accrued': accrued,
                              'value': (holding['amount'] + accrued) * rate, 'accrued_value': accrued * rate,
-                             'source': '', 'account_id': account.id()})
+                             'source': '', 'account_id': account.id(), 'tag_id': account.tag().id()})
         return rows
 
     # When the oldest lot still held was acquired - the FIFO open date of the position. A wrapped position has no
@@ -285,7 +289,7 @@ class StakingListModel(QAbstractTableModel):
                              'currency_id': account.currency(), 'address': claim['source'], 'since': 0,
                              'active': True, 'asset': asset, 'amount': Decimal('0'), 'accrued': claim['amount'],
                              'value': claim['amount'] * rate, 'accrued_value': claim['amount'] * rate,
-                             'source': claim['source'], 'account_id': account_id})
+                             'source': claim['source'], 'account_id': account_id, 'tag_id': account.tag().id()})
         return rows
 
     def configureView(self):
@@ -294,6 +298,8 @@ class StakingListModel(QAbstractTableModel):
         self._float_delegate = FloatDelegate(2, allow_tail=False)
         self._accrued_value_delegate = FloatDelegate(2, allow_tail=False, empty_zero=True)
         self._timestamp_delegate = TimestampDelegate(date_only=True)
+        self._name_delegate = TaggedIconDelegate(self._view)
+        self._view.setItemDelegateForColumn(0, self._name_delegate)
         self._view.setItemDelegateForColumn(4, self._qty_delegate)
         self._view.setItemDelegateForColumn(5, self._qty_delegate)
         self._view.setItemDelegateForColumn(6, self._float_delegate)

@@ -110,8 +110,9 @@ everything carrying the tag, whatever category it was under.
 A tag can be put on an **account** too — add a *Tag* detail to it in **Data → Accounts**. That is how
 you split a long list of accounts into groups of your own (by the property important for you). Give the
 tag a picture — right-click it in the list above and choose **Icon** — and every account carrying it
-is marked with that picture in the [balances panel](04-main-window.md#the-pictures-beside-the-names)
-and in the [portfolio report](10-reports.md#asset-portfolio).
+is marked with that picture in the [balances panel](04-main-window.md#the-pictures-beside-the-names),
+the [portfolio report](10-reports.md#asset-portfolio) and the
+[staked positions report](10-reports.md#staked-positions).
 
 ## Repeating operations
 

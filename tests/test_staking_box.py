@@ -219,6 +219,40 @@ def test_staking_report_window_builds_and_selects(wallet):
     assert window.details_model.rowCount() == 1
 
 
+# A box row wears the tag mark of the wallet it was filled from, drawn before its own icon in the Name column
+def test_staking_report_marks_a_box_with_its_wallet_tag(wallet):
+    import os
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtCore import Qt, QBuffer, QIODevice
+    from PySide6.QtGui import QImage
+    from jal.constants import IconOwner, IconSource
+    from jal.db.icon import JalIcons
+    from jal.reports.reports import Reports
+    from jal.reports.staking import StakingReportWindow
+    from jal.widgets.delegates import TaggedIconDelegate, TAG_ICON_ROLE
+
+    JalStakingBox.create(JalAccount(WALLET), "stake.link", chain=AssetLocation.ETH_BLOCKCHAIN, address=POOL)
+    _pending_leg(WALLET, None, 60, d2t(210201), HASH_OUT, address=POOL)
+    TransferSettlement().settle_all()
+    Ledger().rebuild(from_timestamp=0)
+    tag_id = JalDB._exec("INSERT INTO tags (pid, tag) VALUES (0, 'Crypto')", commit=True).lastInsertId()
+    JalAccount(WALLET).set_tag(tag_id)
+    image = QImage(16, 16, QImage.Format_RGB32)
+    image.fill(Qt.red)
+    buffer = QBuffer()
+    buffer.open(QIODevice.WriteOnly)
+    image.save(buffer, "PNG")
+    JalIcons.store(IconOwner.Tag, tag_id, bytes(buffer.data()), IconSource.User)
+
+    window = StakingReportWindow(Reports(None, None))
+    window.updateReport()
+    model = window.boxes_model
+    assert model._data[0]['tag_id'] == tag_id
+    assert not model.data(model.index(0, 0), TAG_ICON_ROLE).isNull()
+    assert model.data(model.index(0, 1), TAG_ICON_ROLE) is None
+    assert isinstance(window.ui.ReportTableView.itemDelegateForColumn(0), TaggedIconDelegate)
+
+
 # The name a box carries is a guess: the dialog that creates one suggests the protocol the import recognized, and
 # this report is the only place that guess is ever seen - so it is the place it is corrected. What opens is the
 # account editor cut down to a name and an icon (AccountDialog.edit_name_only, tested in test_account_dialog.py):
