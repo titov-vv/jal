@@ -52,8 +52,7 @@ def account_row_icon(account: JalAccount) -> QIcon:
 # the two answer different questions and a row may need both. A null icon where there is nothing to draw, and that
 # is deliberately not a spacer: an untagged row gives the space back to its name instead of holding a column of
 # blanks for the few accounts that are tagged (unlike the identity icon, which lines a whole list up).
-def account_tag_icon(account: JalAccount) -> QIcon:
-    tag_id = account.tag().id()
+def account_tag_icon(tag_id: int) -> QIcon:
     return JalIcons.icon(IconOwner.Tag, tag_id, JalIcons.grid_size()) if tag_id else QIcon()
 
 

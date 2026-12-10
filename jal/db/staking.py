@@ -3,6 +3,7 @@ from jal.constants import BookAccount, PredefinedAccountType, AccountStatus, Acc
 from jal.db.db import JalDB
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.asset import JalAsset
+from jal.db.tag import JalTag
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -126,6 +127,14 @@ class JalStakingBox(JalDB):
             "SELECT DISTINCT withdrawal_account FROM transfers "
             "WHERE deposit_account=:box AND NOT withdrawal_account IS NULL", [(":box", self._id)])
         return [JalAccount(int(x)) for x in accounts]
+
+    # The tag 'account' is listed under: its own, or for an untagged box the one all its wallets share
+    @staticmethod
+    def listed_tag(account: JalAccount) -> JalTag:
+        if account.tag().id() or account.account_type() != PredefinedAccountType.Staking:
+            return account.tag()
+        tags = {x.tag().id() for x in JalStakingBox(account.id()).source_accounts()}
+        return JalTag(tags.pop()) if len(tags) == 1 else JalTag()
 
     # Timestamp of the first transfer that put an asset into the box, i.e. when staking started (0 if empty)
     def opened_at(self) -> int:

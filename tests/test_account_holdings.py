@@ -199,6 +199,69 @@ def test_only_the_wallet_a_box_was_filled_from_lists_it(wallet):
     assert INCLUDING not in [x.details()['header'] for x in _children(model._root)]
 
 
+# ----------------------------------------------------------------------------------------------------------------------
+# A box can't be tagged by hand, so lists show it under the tag of the wallet it was filled from
+def _new_tag(name: str) -> int:
+    return JalDB._exec("INSERT INTO tags (pid, tag) VALUES (0, :tag)", [(":tag", name)], commit=True).lastInsertId()
+
+
+def test_a_box_takes_the_tag_its_wallets_share(wallet):
+    box = _stake()
+    assert JalStakingBox.listed_tag(box.account()).id() == 0           # an untagged wallet gives nothing
+    crypto = _new_tag('Crypto')
+    JalAccount(WALLET).set_tag(crypto)
+    assert JalStakingBox.listed_tag(box.account()).id() == crypto
+    assert JalStakingBox.listed_tag(JalAccount(WALLET)).id() == crypto  # any other account answers its own tag
+    # A second wallet with another tag makes the owner ambiguous, so the box shows none
+    other = JalAccountCreator(currency_id=USD, number='', name='Other wallet', investing=1, organization=1, precision=18,
+                              account_type=PredefinedAccountType.Wallet, address='0x' + '3' * 40,
+                              chain=AssetLocation.ETH_BLOCKCHAIN).commit()
+    other.set_tag(_new_tag('Other'))
+    create_trades(other.id(), [(d2t(210102), d2t(210102), LINK, Decimal('1'), Decimal('10'), Decimal('0'))])
+    LedgerTransaction.create_new(LedgerTransaction.Transfer, {
+        'withdrawal_timestamp': d2t(210202), 'withdrawal_account': other.id(), 'withdrawal': '1',
+        'deposit_timestamp': d2t(210202), 'deposit_account': box.id(), 'deposit': '1', 'number': '', 'note': '',
+        'symbol_id': symbol_id_for(LINK)})
+    assert JalStakingBox.listed_tag(box.account()).id() == 0
+    # ... unless the box carries a tag of its own
+    box.account().set_tag(crypto)
+    assert JalStakingBox.listed_tag(box.account()).id() == crypto
+
+
+def test_the_portfolio_groups_a_box_under_its_wallet_tag(wallet):
+    box = _stake()
+    crypto = _new_tag('Crypto')
+    JalAccount(WALLET).set_tag(crypto)
+    groups = {x.details()['account_tag_id']: x for x in _children(_portfolio("account_tag_id;account_id")._root)}
+    assert list(groups) == [crypto]
+    assert {x.details()['account_id'] for x in _children(groups[crypto])} == {WALLET, box.id()}
+    # An account row carries the tag id its mark is drawn from
+    accounts = {x.details()['account_id']: x.details() for x in _children(_portfolio("account_id")._root)}
+    assert accounts[box.id()]['account_tag_id'] == crypto
+    assert accounts[box.id()]['account_tag'] == 'Crypto'
+
+
+def test_the_balances_list_marks_a_box_with_its_wallet_tag(wallet):
+    from jal.db.balances_model import BalancesModel
+    from jal.widgets.custom.treeview_with_footer import TreeViewWithFooter
+    box = _stake()
+    crypto = _new_tag('Crypto')
+    JalAccount(WALLET).set_tag(crypto)
+    parent = QWidget()
+    model = BalancesModel(TreeViewWithFooter(parent))
+    model._currency = USD
+    model.prepareData()
+    rows, pending = {}, [model._root]
+    while pending:
+        item = pending.pop()
+        pending += _children(item)
+        if not item.isGroup() and item.details().get('account'):
+            rows[item.details()['account']] = item.details()
+    assert (rows[box.id()]['tag_id'], rows[box.id()]['tag_name']) == (crypto, 'Crypto')
+    assert rows[WALLET]['tag_id'] == crypto
+    parent.deleteLater()
+
+
 def test_money_alone_is_not_a_position_list(wallet):
     create_trades(WALLET, [(d2t(210102), d2t(210102), LINK, Decimal('-100'), Decimal('12'), Decimal('0'))])
     Ledger().rebuild(from_timestamp=0)

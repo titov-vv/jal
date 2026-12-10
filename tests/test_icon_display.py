@@ -925,7 +925,7 @@ def test_a_tagged_account_wears_its_tag_mark_beside_its_own_icon(prepare_db):
 
     wallet, tag_id = _tagged_wallet()
 
-    mark = account_tag_icon(wallet)
+    mark = account_tag_icon(wallet.tag().id())
     assert isinstance(mark, QIcon) and not mark.isNull()
     assert _same_picture(mark, JalIcons.icon(IconOwner.Tag, tag_id, JalIcons.grid_size()))
     assert mark.availableSizes()[0].width() == JalIcons.grid_size()
@@ -944,7 +944,7 @@ def test_an_untagged_row_keeps_no_space_for_a_tag(prepare_db):
     for indent in (1, 0):
         JalSettings().setValue(JalIcons.INDENT_KEY, indent)
         JalIcons.invalidate_indent()
-        assert account_tag_icon(account).isNull()
+        assert account_tag_icon(account.tag().id()).isNull()
     JalSettings().setValue(JalIcons.INDENT_KEY, 1)
     JalIcons.invalidate_indent()
 
@@ -954,7 +954,7 @@ def test_an_untagged_row_keeps_no_space_for_a_tag(prepare_db):
 def test_a_tag_without_a_picture_marks_nothing(prepare_db):
     from jal.db.common_models import account_tag_icon
     wallet, _ = _tagged_wallet(with_picture=False)
-    assert account_tag_icon(wallet).isNull()
+    assert account_tag_icon(wallet.tag().id()).isNull()
 
 
 # Which is what puts the mark on the rows of the balances tree, on the role the delegate reads it from

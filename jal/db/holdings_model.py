@@ -63,6 +63,7 @@ class AssetTreeItem(AbstractTreeItem):
         self._data['account'] = child_data['account']
         self._data['asset'] = child_data['asset']
         self._data['country'] = child_data['country']
+        self._data['account_tag_id'] = child_data.get('account_tag_id', 0)
         self._data['account_tag'] = child_data['account_tag']
         self._data['portfolio'] = child_data.get('portfolio', '')
         self._data['paid'] += child_data['paid']
@@ -209,7 +210,7 @@ class HoldingsModel(ReportTreeModel):
         group = item.getGroup()
         if group is None or group[0] != 'account_id' or 'account_tag_id' in self._groups:
             return None
-        return account_tag_icon(JalAccount(item.details().get('account_id', 0)))
+        return account_tag_icon(item.details().get('account_tag_id', 0))
 
     # Both lines say the same kind of thing - HOW OLD the numbers behind this row are - and a row may need either or
     # both. The quote line appears only for a stale quote, while the on-chain one appears whenever a quantity was
@@ -312,6 +313,7 @@ class HoldingsModel(ReportTreeModel):
     def _account_records(self, account: JalAccount) -> list:
         account_status_names = AccountStatus()
         account_holdings = []
+        tag = JalStakingBox.listed_tag(account)
         assets = account.assets_list(self._date)
         rate = JalAsset(account.currency()).quote(self._date, self._currency)[1]
         for asset_data in assets:
@@ -344,8 +346,8 @@ class HoldingsModel(ReportTreeModel):
                 "asset_is_currency": False,
                 "country_id": asset.country().id(),
                 "country": asset.country().name(),
-                "account_tag_id": account.tag().id(),
-                "account_tag": account.tag().name() if account.tag().name() else self.tr("N/A"),
+                "account_tag_id": tag.id(),
+                "account_tag": tag.name() if tag.name() else self.tr("N/A"),
                 "status_id": account.status(),
                 "status": account_status_names.get_name(account.status()),
                 "since": since,
@@ -382,8 +384,8 @@ class HoldingsModel(ReportTreeModel):
                 "asset_is_currency": True,
                 "country_id": JalAsset(account.currency()).country().id(),
                 "country": JalAsset(account.currency()).country().name(),
-                "account_tag_id": account.tag().id(),
-                "account_tag": account.tag().name() if account.tag().name() else self.tr("N/A"),
+                "account_tag_id": tag.id(),
+                "account_tag": tag.name() if tag.name() else self.tr("N/A"),
                 "status_id": account.status(),
                 "status": account_status_names.get_name(account.status()),
                 "since": 0,

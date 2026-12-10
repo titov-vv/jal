@@ -12,6 +12,7 @@ from jal.db.clock import day_finish, today_finish
 from jal.db.asset import JalAsset
 from jal.db.account import JalAccount
 from jal.db.common_models import account_row_icon, account_tag_icon
+from jal.db.staking import JalStakingBox
 from jal.db.icon import JalIcons
 from jal.widgets.delegates import GridLinesDelegate, FloatDelegate, TaggedIconDelegate, TAG_ICON_ROLE
 from jal.widgets.icons import JalIcon
@@ -25,7 +26,7 @@ class AccountTreeItem(AbstractTreeItem):
         if data is None:
             self._data = {
                 "group": '', "group_icon": JalIcon.NONE, "subgroup": '', "subgroup_icon": JalIcon.NONE,
-                "icon_id": JalIcon.NONE, "folded": False, "tag_name": '', "account": 0, "account_name": '',
+                "icon_id": JalIcon.NONE, "folded": False, "tag_id": 0, "tag_name": '', "account": 0, "account_name": '',
                 "currency": 0, "currency_name": '', "value": Decimal('0'), "value_common": Decimal('0'),
                 "credit_limit": Decimal('0'), "reconciled": 0, "status": AccountStatus.Active, "font": "bold"
             }
@@ -148,7 +149,7 @@ class BalancesModel(ReportTreeModel):
             if role == TAG_ICON_ROLE and index.column() == self.fieldIndex('account_name'):
                 if item.isGroup():
                     return None
-                return account_tag_icon(JalAccount(item.details().get('account', 0)))
+                return account_tag_icon(item.details().get('tag_id', 0))
             if self._use_credit and index.column() == self.fieldIndex('value') and item.details()['credit_limit']:
                 if role == Qt.DecorationRole:
                     return JalIcon[JalIcon.WITH_CREDIT]
@@ -275,13 +276,15 @@ class BalancesModel(ReportTreeModel):
             rate = JalAsset(account.currency()).quote(self._date, self._currency)[1]
             if value != Decimal('0'):
                 foreground = account.is_foreground()
+                tag = JalStakingBox.listed_tag(account)
                 balances.append({
                     "group": account.type_name() if foreground else self.tr("Background"),
                     "group_icon": account.type_icon() if foreground else JalIcon.LIST,
                     "subgroup": '' if foreground else account.type_name(),
                     "subgroup_icon": JalIcon.NONE if foreground else account.type_icon(),
                     "folded": not foreground,
-                    "tag_name": account.tag().name(),
+                    "tag_id": tag.id(),
+                    "tag_name": tag.name(),
                     "account": account.id(),
                     "account_name": account.name(),
                     "currency": account.currency(),
