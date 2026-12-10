@@ -5170,72 +5170,77 @@ do you want to save them?</source>
         <translation>Не указан контрагент для: </translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="338"/>
+        <location filename="../db/ledger.py" line="339"/>
         <source>Processing order can&apos;t be built, ledger is left untouched</source>
         <translation>Невозможно построить порядок обработки, итоги оставлены без изменений</translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="349"/>
+        <location filename="../db/ledger.py" line="350"/>
         <source>Confirmation</source>
         <translation>Подтверждение</translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="350"/>
+        <location filename="../db/ledger.py" line="351"/>
         <source> operations require rebuild. Do you want to do it right now?</source>
         <translation> операций требуют перерасчета. Вы хотите выполнить его прямо сейчас?</translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="381"/>
+        <location filename="../db/ledger.py" line="382"/>
         <source>Interrupted by user</source>
         <translation>Прервано пользователем</translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="415"/>
+        <location filename="../db/ledger.py" line="428"/>
+        <source>Exception happened. Ledger was left as it was before the rebuild. Please correct errors listed in log</source>
+        <translation>Произошла ошибка. Итоги оставлены такими, какими были до пересчёта. Проверьте сообщения об ошибках</translation>
+    </message>
+    <message>
+        <location filename="../db/ledger.py" line="431"/>
         <source>Exception happened. Ledger is incomplete. Please correct errors listed in log</source>
         <translation>Произошла ошибка. Расчёт итогов не окончен. Проверьте сообщения об ошибках</translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="419"/>
+        <location filename="../db/ledger.py" line="435"/>
         <source>Ledger is incomplete, it stopped at </source>
         <translation>Пересчёт остатков не завершён, он остановился на </translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="422"/>
+        <location filename="../db/ledger.py" line="438"/>
         <source>Ledger is complete. Elapsed time: </source>
         <translation>Итоги рассчитаны. Затраченное время: </translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="423"/>
+        <location filename="../db/ledger.py" line="439"/>
         <source>, new frontier: </source>
         <translation>, новая граница: </translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="449"/>
+        <location filename="../db/ledger.py" line="465"/>
         <source>Open lots don&apos;t add up to the position, check the account precision: </source>
         <translation>Сумма открытых лотов не совпадает с полной позицией, проверьте выбранную точность счёта: </translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="470"/>
+        <location filename="../db/ledger.py" line="486"/>
         <source>Rebase residue could not be checked: </source>
         <translation>Не удалось проверить остаток переоценки: </translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="473"/>
+        <location filename="../db/ledger.py" line="489"/>
         <source>Absorption of rebase residues was interrupted by user</source>
         <translation>Учёт остатков переоценки был прерван пользователем</translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="480"/>
+        <location filename="../db/ledger.py" line="496"/>
         <source>Too many rebase residues in a row - the ledger was left incomplete</source>
         <translation>Слишком много остатков переоценки подряд - пересчёт остатков не завершён</translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="355"/>
+        <location filename="../db/ledger.py" line="356"/>
         <source>Leger is empty</source>
         <translation>Транзакции отсутствуют</translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="358"/>
+        <location filename="../db/ledger.py" line="359"/>
         <source>Re-building ledger since: </source>
         <translation>Пересчёт итогов с: </translation>
     </message>

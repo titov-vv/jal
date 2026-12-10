@@ -326,6 +326,7 @@ class Ledger(QObject, JalDB):
         self._cancelled = False
         self.stopped_by = None
         exception_happened = False
+        crashed = False           # an unexpected exception: the rebuild is rolled back
         incomplete_reason = ''    # Set if the rebuild stopped for a recoverable reason (see LedgerError below)
         last_timestamp = 0
         self.amounts.clear()
@@ -389,29 +390,44 @@ class Ledger(QObject, JalDB):
                     raise e
                 incomplete_reason = str(e)
             except Exception as e:
+                crashed = exception_happened = True
                 if "pytest" in sys.modules:  # Throw exception if we are in test mode or handle it if we are live
                     raise e
-                exception_happened = True
                 logging.error(f"{traceback.format_exc()}")  # Full log for anything unexpected
             finally:
                 self.show_progress.emit(False)
-            # Fill ledger totals values
-            # NOFIXME: Table 'ledger_totals' may be replaced by a view. But it will impact performance heavily as
-            # this view won't have indices for optimal performance
-            _ = self._exec(
-                "INSERT INTO ledger_totals"
-                "(otype, oid, timestamp, book_account, asset_id, account_id, amount_acc, value_acc) "
-                "SELECT otype, oid, timestamp, book_account, asset_id, account_id, amount_acc, value_acc "
-                "FROM ledger "
-                "WHERE id IN (SELECT MAX(id) FROM ledger WHERE timestamp >= :frontier "
-                "GROUP BY otype, oid, book_account, account_id, asset_id)", [(":frontier", frontier)])
-            JalSettings().setValue('RebuildDB', 0)
-        finally:   # what was written is kept in every outcome, as it was in autocommit
+            if not crashed:
+                # Fill ledger totals values
+                # NOFIXME: Table 'ledger_totals' may be replaced by a view. But it will impact performance heavily as
+                # this view won't have indices for optimal performance
+                _ = self._exec(
+                    "INSERT INTO ledger_totals"
+                    "(otype, oid, timestamp, book_account, asset_id, account_id, amount_acc, value_acc) "
+                    "SELECT otype, oid, timestamp, book_account, asset_id, account_id, amount_acc, value_acc "
+                    "FROM ledger "
+                    "WHERE id IN (SELECT MAX(id) FROM ledger WHERE timestamp >= :frontier "
+                    "GROUP BY otype, oid, book_account, account_id, asset_id)", [(":frontier", frontier)])
+                JalSettings().setValue('RebuildDB', 0)
+        except LedgerError:   # re-raised in test mode only; it keeps what was written
+            raise
+        except BaseException:
+            crashed = True
+            raise
+        finally:   # a crash is rolled back, a LedgerError or a cancel keeps what was written
             self.stop_statement_reuse()
             self.lots.forget()
             if own_transaction:
-                self.commit_transaction()
-        if exception_happened:
+                if crashed:
+                    self.rollback_transaction()
+                    self.amounts.clear()
+                    self.values.clear()
+                    PortfolioLots.forget()
+                else:
+                    self.commit_transaction()
+        if crashed and own_transaction:
+            logging.error(self.tr("Exception happened. Ledger was left as it was before the rebuild. "
+                                  "Please correct errors listed in log"))
+        elif exception_happened:
             logging.error(self.tr("Exception happened. Ledger is incomplete. Please correct errors listed in log"))
         elif incomplete_reason:
             # A warning and not an error - the ledger is incomplete but nothing went wrong and the user has a way

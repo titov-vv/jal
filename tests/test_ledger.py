@@ -15,8 +15,9 @@ from jal.db.ledger import Ledger, LedgerAmounts
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.asset import JalAsset
 from jal.db.peer import JalPeer
+from jal.db.settings import JalSettings
 from jal.db.operations import LedgerTransaction, LedgerError, AssetPayment, AssetIncome, CorporateAction, Transfer, \
-    Conversion, Swap, Bridge, ChainAction
+    Conversion, Swap, Bridge, ChainAction, Trade
 
 
 #-----------------------------------------------------------------------------------------------------------------------
@@ -861,3 +862,70 @@ def test_a_rebuild_inside_an_open_transaction_leaves_it_undecided(two_accounts_a
     JalDB().rollback_transaction()
     assert JalDB._read("SELECT COUNT(*) FROM trades") == 0
     assert JalDB._read("SELECT COUNT(*) FROM ledger") == 0
+
+
+# Every table a rebuild writes, row by row
+def _rebuilt_tables() -> dict:
+    return {table: JalDB._read_to_list(f"SELECT * FROM {table} ORDER BY id")
+            for table in ('ledger', 'ledger_totals', 'trades_opened', 'trades_closed')}
+
+
+# Replaces Trade.processLedger with one that raises 'error' from the 'n'-th trade processed on
+def _trade_fails_from(monkeypatch, n: int, error: Exception):
+    original = Trade.processLedger
+    calls = [0]
+
+    def failing(self, ledger):
+        calls[0] += 1
+        if calls[0] >= n:
+            raise error
+        original(self, ledger)
+    monkeypatch.setattr(Trade, 'processLedger', failing)
+
+
+# An unexpected exception rolls the rebuild back: the ledger, the lots and the RebuildDB flag stay as they were
+def test_a_crashed_rebuild_leaves_the_previous_ledger(two_accounts_and_an_asset, monkeypatch):
+    create_trades(1, [(_EARLIER, _EARLIER, 4, Decimal('10'), Decimal('100'), Decimal('0')),
+                      (_EARLIER + 60, _EARLIER + 60, 4, Decimal('-4'), Decimal('120'), Decimal('0'))])
+    Ledger().rebuild(from_timestamp=0)
+    before = _rebuilt_tables()
+    assert before['ledger'] and before['trades_opened'] and before['trades_closed']
+    JalSettings().setValue('RebuildDB', 1)
+    _trade_fails_from(monkeypatch, 2, RuntimeError("a bug"))
+
+    with pytest.raises(RuntimeError):
+        Ledger().rebuild(from_timestamp=0)
+
+    assert not JalDB._in_transaction
+    assert _rebuilt_tables() == before
+    assert JalSettings().getValue('RebuildDB') == 1
+
+
+# A LedgerError is an expected stop: what was written before it is kept, nothing after it
+def test_a_rebuild_stopped_by_a_ledger_error_keeps_what_it_wrote(two_accounts_and_an_asset, monkeypatch):
+    create_trades(1, [(_EARLIER, _EARLIER, 4, Decimal('10'), Decimal('100'), Decimal('0')),
+                      (_EARLIER + 60, _EARLIER + 60, 4, Decimal('-4'), Decimal('120'), Decimal('0'))])
+    Ledger().rebuild(from_timestamp=0)
+    _trade_fails_from(monkeypatch, 2, LedgerError("no quote"))
+
+    with pytest.raises(LedgerError):
+        Ledger().rebuild(from_timestamp=0)
+
+    assert not JalDB._in_transaction
+    assert JalDB._read("SELECT COUNT(*) FROM ledger WHERE timestamp=:ts", [(":ts", _EARLIER)]) > 0
+    assert JalDB._read("SELECT COUNT(*) FROM ledger WHERE timestamp=:ts", [(":ts", _EARLIER + 60)]) == 0
+    assert JalDB._read("SELECT COUNT(*) FROM trades_closed") == 0
+
+
+# A crash inside an editor's transaction rolls nothing back: the editor's pending edits stay pending
+def test_a_crashed_rebuild_inside_an_open_transaction_keeps_it_open(two_accounts_and_an_asset, monkeypatch):
+    JalDB().start_transaction()
+    create_trades(1, [(_EARLIER, _EARLIER, 4, Decimal('10'), Decimal('100'), Decimal('0'))])
+    _trade_fails_from(monkeypatch, 1, RuntimeError("a bug"))
+
+    with pytest.raises(RuntimeError):
+        Ledger().rebuild(from_timestamp=0)
+
+    assert JalDB._in_transaction
+    assert JalDB._read("SELECT COUNT(*) FROM trades") == 1
+    JalDB().rollback_transaction()

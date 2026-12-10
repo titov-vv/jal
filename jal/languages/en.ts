@@ -5163,72 +5163,77 @@ do you want to save them?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="338"/>
+        <location filename="../db/ledger.py" line="339"/>
         <source>Processing order can&apos;t be built, ledger is left untouched</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="349"/>
+        <location filename="../db/ledger.py" line="350"/>
         <source>Confirmation</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="350"/>
+        <location filename="../db/ledger.py" line="351"/>
         <source> operations require rebuild. Do you want to do it right now?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="381"/>
+        <location filename="../db/ledger.py" line="382"/>
         <source>Interrupted by user</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="415"/>
+        <location filename="../db/ledger.py" line="428"/>
+        <source>Exception happened. Ledger was left as it was before the rebuild. Please correct errors listed in log</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/ledger.py" line="431"/>
         <source>Exception happened. Ledger is incomplete. Please correct errors listed in log</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="419"/>
+        <location filename="../db/ledger.py" line="435"/>
         <source>Ledger is incomplete, it stopped at </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="422"/>
+        <location filename="../db/ledger.py" line="438"/>
         <source>Ledger is complete. Elapsed time: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="423"/>
+        <location filename="../db/ledger.py" line="439"/>
         <source>, new frontier: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="449"/>
+        <location filename="../db/ledger.py" line="465"/>
         <source>Open lots don&apos;t add up to the position, check the account precision: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="470"/>
+        <location filename="../db/ledger.py" line="486"/>
         <source>Rebase residue could not be checked: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="473"/>
+        <location filename="../db/ledger.py" line="489"/>
         <source>Absorption of rebase residues was interrupted by user</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="480"/>
+        <location filename="../db/ledger.py" line="496"/>
         <source>Too many rebase residues in a row - the ledger was left incomplete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="355"/>
+        <location filename="../db/ledger.py" line="356"/>
         <source>Leger is empty</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="358"/>
+        <location filename="../db/ledger.py" line="359"/>
         <source>Re-building ledger since: </source>
         <translation></translation>
     </message>
