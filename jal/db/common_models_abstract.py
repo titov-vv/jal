@@ -282,7 +282,7 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
         return QModelIndex()
 
     def parent(self, index):
-        if not index.isValid():
+        if not index.isValid() or self._filter_text:   # a filtered tree is a flat list
             return QModelIndex()
         child_id = index.internalId()
         parent_id = self._read(f"SELECT pid FROM {self._table} WHERE id=:id", [(":id", child_id)])
@@ -511,9 +511,13 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
     # find item by ID and return its index (caller is responsible for view operations, e.g. expanding parents)
     def locateItem(self, item_id):
         order_by = f"ORDER BY {self._sort_by}" if self._sort_by is not None else ''
+        if self._filter_text:   # the row in the flat list that index() shows in filter mode
+            siblings = self._filter_text
+        else:
+            siblings = f"pid IN (SELECT pid FROM {self._table} WHERE id=:id)"
         row = self._read(f"SELECT row_number FROM ("
-                         f"SELECT ROW_NUMBER() OVER ({order_by}) AS row_number, id, pid "
-                         f"FROM {self._table} WHERE pid IN (SELECT pid FROM {self._table} WHERE id=:id)) "
+                         f"SELECT ROW_NUMBER() OVER ({order_by}) AS row_number, id "
+                         f"FROM {self._table} WHERE {siblings}) "
                          f"WHERE id=:id", [(":id", item_id)])
         if row is None:
             return QModelIndex()

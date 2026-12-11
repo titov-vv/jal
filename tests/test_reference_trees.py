@@ -5,7 +5,7 @@ from jal.constants import PredefinedCategory
 from jal.db.db import JalDB
 from jal.db.settings import JalSettings
 from jal.db.common_models import CategoryTreeModel, TagTreeModel
-from jal.widgets.reference_dialogs import CategoryListDialog
+from jal.widgets.reference_dialogs import CategoryListDialog, TagsListDialog
 
 
 def test_tree_item_rename(prepare_db):
@@ -73,3 +73,22 @@ def test_pending_edit_is_not_committed_by_others(prepare_db):
     JalSettings().setValue('DlgGeometry_Categories', 'a window geometry')
     model.revertAll()
     assert JalDB()._read("SELECT name FROM categories WHERE id=:id", [(":id", added_id)]) is None
+
+
+# A filtered tree is a flat list: a picker reopened with its search text still set must highlight the item asked for
+def test_filtered_tree_locates_item_in_flat_list(prepare_db):
+    db = JalDB()
+    db._exec("INSERT INTO tags (pid, tag) VALUES (0, 'Parent')", commit=True)
+    parent_id = db._read("SELECT id FROM tags WHERE tag='Parent'")
+    db._exec("INSERT INTO tags (pid, tag) VALUES (:pid, 'Another child')", [(":pid", parent_id)], commit=True)
+    db._exec("INSERT INTO tags (pid, tag) VALUES (:pid, 'Zz child')", [(":pid", parent_id)], commit=True)
+    db._exec("INSERT INTO tags (pid, tag) VALUES (0, 'Zz other')", commit=True)
+    child_id = db._read("SELECT id FROM tags WHERE tag='Zz child'")
+
+    dialog = TagsListDialog(QWidget())
+    dialog.ui.SearchString.setText("Zz")
+    index = dialog.model.locateItem(child_id)
+    assert index.row() == 0                          # 'Zz child' heads the flat list, while in the tree it is second
+    assert not dialog.model.parent(index).isValid()
+    dialog.ui.TreeView.setCurrentIndex(index)
+    assert dialog.selected_id == child_id
