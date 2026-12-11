@@ -154,7 +154,7 @@ def restore_splitters(widget, prefix: str):
     for splitter in widget.findChildren(QSplitter):
         if not splitter.objectName():
             continue
-        state = JalSettings().getValue(prefix + splitter.objectName(), '')
+        state = JalSettings().getStr(prefix + splitter.objectName())
         if state:
             splitter.restoreState(base64.decodebytes(state.encode('utf-8')))
 

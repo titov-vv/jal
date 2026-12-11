@@ -18,11 +18,9 @@ from jal.widgets.preferences_dialog import PreferencesDialog
 def test_typed_settings_accessors(prepare_db):
     settings = JalSettings()
 
-    # A value that consists of digits only must stay a string - an API key is the case that matters here,
-    # as the untyped getValue() below reports it as an int.
+    # A value that consists of digits only must stay a string - an API key is the case that matters here
     settings.setValue('TestApiKey', '9876543210')
     assert settings.getStr('TestApiKey') == '9876543210'
-    assert settings.getValue('TestApiKey') == 9876543210      # Legacy behaviour, kept for existing callers
 
     settings.setValue('TestNumber', 42)
     assert settings.getInt('TestNumber') == 42
@@ -35,9 +33,8 @@ def test_typed_settings_accessors(prepare_db):
     settings.setValue('TestFlag', False)
     assert not settings.getBool('TestFlag')
 
-    # Defaults are returned for a key that doesn't exist. getValue() used to raise TypeError on int(None) here.
-    assert settings.getValue('NoSuchKey') is None
-    assert settings.getValue('NoSuchKey', 'fallback') == 'fallback'
+    # Defaults are returned for a key that doesn't exist
+    assert settings.getStr('NoSuchKey') == ''
     assert settings.getStr('NoSuchKey', 'fallback') == 'fallback'
     assert settings.getInt('NoSuchKey', 7) == 7
     assert settings.getBool('NoSuchKey', True)
@@ -117,7 +114,7 @@ def test_rebuild_dialog_remembers_range(prepare_db):
     # Only an accepted dialog stores the choice - a cancelled one leaves the previous one in place
     dialog.ui.AllRadioButton.setChecked(True)
     dialog.reject()
-    assert JalSettings().getValue(RebuildDialog.SETTINGS_KEY) is None
+    assert JalSettings().getStr(RebuildDialog.SETTINGS_KEY) == ''
 
     dialog.accept()
     assert JalSettings().getInt(RebuildDialog.SETTINGS_KEY) == RebuildDialog.RANGE_ALL

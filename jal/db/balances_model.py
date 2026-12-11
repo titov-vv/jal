@@ -98,9 +98,9 @@ class BalancesModel(ReportTreeModel):
         self._data = []
         self._currency = 0
         self._currency_name = ''
-        self._min_status = JalSettings().getValue("BalancesMinAccountStatus", AccountStatus.Background)
-        self._use_credit = JalSettings().getValue("UseAccountCreditLimit", True)
-        self._group_by_tag = JalSettings().getValue("GroupBalancesByTag", False)
+        self._min_status = JalSettings().getInt("BalancesMinAccountStatus", AccountStatus.Background)
+        self._use_credit = JalSettings().getBool("UseAccountCreditLimit", True)
+        self._group_by_tag = JalSettings().getBool("GroupBalancesByTag", False)
         self._date = today_finish()
         self._shown_account = 0
         self.bold_font = QFont()

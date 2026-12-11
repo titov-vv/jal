@@ -51,7 +51,7 @@ class ReceiptRuFNS(ReceiptAPI):
         self.web_session.headers['User-Agent'] = 'okhttp/4.2.2'
 
     def activate_session(self) -> bool:
-        self.session_id = JalSettings().getValue('RuTaxSessionId', default='')
+        self.session_id = JalSettings().getStr('RuTaxSessionId')
         if not self.session_id:
             self.__do_login()
         if not self.session_id:
@@ -84,8 +84,8 @@ class ReceiptRuFNS(ReceiptAPI):
         if not self.session_id:
             return False
         logging.info(ReceiptAPI.tr("Refreshing FNS session..."))
-        client_secret = JalSettings().getValue('RuTaxClientSecret')
-        refresh_token = JalSettings().getValue('RuTaxRefreshToken')
+        client_secret = JalSettings().getStr('RuTaxClientSecret')
+        refresh_token = JalSettings().getStr('RuTaxRefreshToken')
         self.web_session.headers['sessionId'] = self.session_id
         payload = '{' + f'"client_secret":"{client_secret}","refresh_token":"{refresh_token}"' + '}'
         response = self.web_session.post('https://irkkt-mobile.nalog.ru:8888/v2/mobile/users/refresh', data=payload)
@@ -108,7 +108,7 @@ class ReceiptRuFNS(ReceiptAPI):
     def __do_login(self):
         login_dialog = LoginFNS()
         if login_dialog.exec() == QDialog.Accepted:
-            self.session_id = JalSettings().getValue('RuTaxSessionId')
+            self.session_id = JalSettings().getStr('RuTaxSessionId')
 
     def query_slip(self):
         json_content = {}
@@ -261,7 +261,7 @@ class LoginFNS(QDialog):
             self.login_esia()
 
     def send_sms(self):
-        client_secret = JalSettings().getValue('RuTaxClientSecret')
+        client_secret = JalSettings().getStr('RuTaxClientSecret')
         self.phone_number = self.ui.PhoneNumberEdit.text().replace('-', '')
 
         payload = '{' + f'"client_secret":"{client_secret}","phone":"{self.phone_number}"' + '}'
@@ -274,7 +274,7 @@ class LoginFNS(QDialog):
     def login_sms(self):
         if not self.phone_number:
             return
-        client_secret = JalSettings().getValue('RuTaxClientSecret')
+        client_secret = JalSettings().getStr('RuTaxClientSecret')
         code = self.ui.CodeEdit.text()
 
         payload = '{' + f'"client_secret":"{client_secret}","code":"{code}","phone":"{self.phone_number}"' + '}'
@@ -292,7 +292,7 @@ class LoginFNS(QDialog):
         self.accept()
 
     def login_fns(self):
-        client_secret = JalSettings().getValue('RuTaxClientSecret')
+        client_secret = JalSettings().getStr('RuTaxClientSecret')
         inn = self.ui.InnEdit.text()
         password = self.ui.PasswordEdit.text()
 
@@ -321,7 +321,7 @@ class LoginFNS(QDialog):
 
     @Slot()
     def response_esia(self, auth_code, state):
-        client_secret = JalSettings().getValue('RuTaxClientSecret')
+        client_secret = JalSettings().getStr('RuTaxClientSecret')
         payload = '{' + f'"authorization_code": "{auth_code}", "client_secret": "{client_secret}", "state": "{state}"' \
                   + '}'
         response = self.web_session.post('https://irkkt-mobile.nalog.ru:8888/v2/mobile/users/esia/auth', data=payload)

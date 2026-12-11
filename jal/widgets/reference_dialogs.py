@@ -108,8 +108,8 @@ class ReferenceDataDialog(QDialog):
         self.model.dataChanged.connect(self.OnDataChanged)
         self.setFilter()
         self.setWindowTitle(self.dialog_window_name)
-        self.restoreGeometry(base64.decodebytes(JalSettings().getValue('DlgGeometry_' + self.dialog_window_name, '').encode('utf-8')))
-        self._view_header.restoreState(base64.decodebytes(JalSettings().getValue('DlgViewState_' + self.dialog_window_name, '').encode('utf-8')))
+        self.restoreGeometry(base64.decodebytes(JalSettings().getStr('DlgGeometry_' + self.dialog_window_name).encode('utf-8')))
+        self._view_header.restoreState(base64.decodebytes(JalSettings().getStr('DlgViewState_' + self.dialog_window_name).encode('utf-8')))
 
     @Slot()
     def onDataViewContextMenu(self, pos):

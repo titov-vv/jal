@@ -1186,7 +1186,7 @@ def test_the_balances_tree_clusters_the_accounts_of_one_tag(prepare_db):
     assert names() == ['Alpha', 'Bravo', 'Charlie', 'Delta']      # by account name alone
     model.groupByTag(True)
     assert names() == ['Bravo', 'Delta', 'Alpha', 'Charlie']      # by tag name first ('Card' before 'Cash'), then by account
-    assert JalSettings().getValue("GroupBalancesByTag", False)    # ... and the choice is remembered
+    assert JalSettings().getBool("GroupBalancesByTag", False)    # ... and the choice is remembered
     # The tree is still one level of account types deep - clustering is an order, not a grouping
     assert model.rowCount(model.index(-1, -1)) == 1
 

@@ -32,8 +32,8 @@ class SymbolListDialog(QDialog):
         self.selection_enabled = False
         self.model = SymbolsListModel(self)
         self.setup_ui()
-        self.restoreGeometry(base64.decodebytes(JalSettings().getValue('DlgGeometry_' + self.windowTitle(), '').encode('utf-8')))
-        self.ui.DataView.horizontalHeader().restoreState(base64.decodebytes(JalSettings().getValue('DlgViewState_' + self.windowTitle(), '').encode('utf-8')))
+        self.restoreGeometry(base64.decodebytes(JalSettings().getStr('DlgGeometry_' + self.windowTitle()).encode('utf-8')))
+        self.ui.DataView.horizontalHeader().restoreState(base64.decodebytes(JalSettings().getStr('DlgViewState_' + self.windowTitle()).encode('utf-8')))
 
         self.ui.AddBtn.setIcon(JalIcon[JalIcon.ADD])
         self.ui.EditBtn.setIcon(JalIcon[JalIcon.DETAILS])

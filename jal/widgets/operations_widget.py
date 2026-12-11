@@ -59,8 +59,8 @@ class OperationsWidget(MdiWidget):
         self.ui.OperationsCollapseBtn.setIcon(self.style().standardIcon(QStyle.SP_ArrowDown))
         self.ui.DetailsToggleBtn.setIcon(JalIcon[JalIcon.DETAILS])
 
-        self._panes = JalSettings().getValue("OperationPanes", self.SHOW_BOTH)
-        self.ui.DetailsToggleBtn.setChecked(bool(JalSettings().getValue("OperationDetailsVisible", True)))
+        self._panes = JalSettings().getInt("OperationPanes", self.SHOW_BOTH)
+        self.ui.DetailsToggleBtn.setChecked(JalSettings().getBool("OperationDetailsVisible", True))
 
         # Both keys work with the editor closed, when their buttons are hidden, so they open it first
         for button, key, slot in ((self.ui.NewOperationBtn, QKeySequence.New, self.new_operation_by_key),
@@ -484,12 +484,12 @@ class OperationsWidget(MdiWidget):
         # Create a menu item to show account balance with/without credit limit
         actionUseCreditLimit = QAction(self.tr("Use credit limits"), self)
         actionUseCreditLimit.setCheckable(True)
-        actionUseCreditLimit.setChecked(JalSettings().getValue("UseAccountCreditLimit", True))
+        actionUseCreditLimit.setChecked(JalSettings().getBool("UseAccountCreditLimit", True))
         actionUseCreditLimit.toggled.connect(self.ui.BalancesTreeView.model().useCreditLimits)
         contextMenu.addAction(actionUseCreditLimit)
         actionGroupByTag = QAction(self.tr("Group by tag"), self)
         actionGroupByTag.setCheckable(True)
-        actionGroupByTag.setChecked(JalSettings().getValue("GroupBalancesByTag", False))
+        actionGroupByTag.setChecked(JalSettings().getBool("GroupBalancesByTag", False))
         actionGroupByTag.toggled.connect(self.ui.BalancesTreeView.model().groupByTag)
         contextMenu.addAction(actionGroupByTag)
         contextMenu.addSeparator()

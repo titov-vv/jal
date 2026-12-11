@@ -898,7 +898,7 @@ def test_a_crashed_rebuild_leaves_the_previous_ledger(two_accounts_and_an_asset,
 
     assert not JalDB._in_transaction
     assert _rebuilt_tables() == before
-    assert JalSettings().getValue('RebuildDB') == 1
+    assert JalSettings().getInt('RebuildDB') == 1
 
 
 # A LedgerError is an expected stop: what was written before it is kept, nothing after it

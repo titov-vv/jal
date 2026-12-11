@@ -38,20 +38,6 @@ class JalSettings(JalDB):
         if path_type == JalDB.PATH_TEMPLATES:
             return app_path + Setup.EXPORT_PATH + os.sep + Setup.TEMPLATE_PATH + os.sep
 
-    #TODO Replace with new typed methods
-    # Legacy untyped accessor: it guesses the type of the value and returns an int whenever the stored text
-    # converts to one. Existing callers rely on that guess (a stored '1' is expected back as 1), so it stays,
-    # but it must not be used for a value whose type matters - an all-digit API key would come back as an int.
-    # Use getStr()/getInt()/getBool() below instead, they never guess.
-    def getValue(self, key, default=None):
-        value = self._read("SELECT value FROM settings WHERE name=:key", [(":key", key)])
-        if value is None:
-            return default   # The default is returned as it is: converting it here raised TypeError for None
-        try:
-            return int(value)   # Try to provide integer if conversion is possible
-        except ValueError:
-            return value
-
     # Typed accessors. Every value is stored as TEXT, so the type is decided by the caller and not by the
     # shape of the stored text. A value that doesn't convert is reported as the default rather than raising,
     # because a settings table edited by hand must never prevent the application from starting.
@@ -78,7 +64,7 @@ class JalSettings(JalDB):
 
     # Returns 2-letter language code that corresponds to current 'Language' settings in DB
     def getLanguage(self):
-        lang_id = self.getValue('Language', default=1)
+        lang_id = self.getInt('Language', 1)
         return self._read("SELECT language FROM languages WHERE id = :language_id", [(':language_id', lang_id)])
 
     # Set 'Language' setting in DB that corresponds to given 2-letter language code
@@ -88,7 +74,7 @@ class JalSettings(JalDB):
         self.setValue('Language', lang_id)
 
     def getRecentFolder(self, folder_type: int, default: str=''):
-        folder = self.getValue(self.__RECENT_PREFIX + self.__folders[folder_type])
+        folder = self.getStr(self.__RECENT_PREFIX + self.__folders[folder_type])
         if not folder:
             folder = QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation)
         if not folder:

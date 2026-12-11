@@ -154,7 +154,7 @@ class Ledger(QObject, JalDB):
     # A database can arrive without a sequence - a schema upgrade, a re-clocked file, a rebuild the user declined -
     # and until one is built no operation is listed at all.
     def refresh_sequence_if_missing(self):
-        if JalSettings().getValue('RebuildDB', 0) == 1 or self._read("SELECT seq_no FROM ledger_sequence LIMIT 1") is None:
+        if JalSettings().getInt('RebuildDB') == 1 or self._read("SELECT seq_no FROM ledger_sequence LIMIT 1") is None:
             self.refresh_sequence()
 
     @classmethod

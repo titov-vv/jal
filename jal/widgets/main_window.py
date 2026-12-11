@@ -55,8 +55,8 @@ class MainWindow(QMainWindow):
         self._repairing = False        # A rebase residue is being absorbed - see offerLedgerRepair()
         self.ui = Ui_JAL_MainWindow()
         self.ui.setupUi(self)
-        self.restoreGeometry(base64.decodebytes(JalSettings().getValue('WindowGeometry', '').encode('utf-8')))
-        self.restoreState(base64.decodebytes(JalSettings().getValue('WindowState', '').encode('utf-8')))
+        self.restoreGeometry(base64.decodebytes(JalSettings().getStr('WindowGeometry').encode('utf-8')))
+        self.restoreState(base64.decodebytes(JalSettings().getStr('WindowState').encode('utf-8')))
         restore_splitters(self, Setup.SPLITTER_STATE_PREFIX)
 
         self.ledger = Ledger()
@@ -163,8 +163,8 @@ class MainWindow(QMainWindow):
     @Slot()
     def afterShowEvent(self):
         # Display information message once if database contains any
-        if JalSettings().getValue('MessageOnce'):
-            messages = json.loads(JalSettings().getValue('MessageOnce'))
+        if JalSettings().getStr('MessageOnce'):
+            messages = json.loads(JalSettings().getStr('MessageOnce'))
             try:
                 message = messages[JalSettings().getLanguage()]   # Try to load language-specific message
             except KeyError:
@@ -172,7 +172,7 @@ class MainWindow(QMainWindow):
             QMessageBox().information(self, self.tr("Info"), message, QMessageBox.Ok)
             JalSettings().setValue('MessageOnce', '')   # Delete message if it was shown
         # Ask for database rebuild if flag is set
-        if JalSettings().getValue('RebuildDB', 0) == 1:
+        if JalSettings().getInt('RebuildDB') == 1:
             if QMessageBox().warning(self, self.tr("Confirmation"), self.tr("Database data may be inconsistent after recent update. Rebuild it now?"),
                                      QMessageBox.Yes, QMessageBox.No) == QMessageBox.Yes:
                 self.ledger.rebuild(from_timestamp=0)

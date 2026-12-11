@@ -60,7 +60,7 @@ def test_unknown_splitter_is_left_at_its_designed_sizes(parent):
 def test_unnamed_splitter_is_not_stored(parent):
     host, splitter = _host(parent, name='', sizes=(150, 250))
     save_splitters(host, Setup.SPLITTER_STATE_PREFIX)
-    assert JalSettings().getValue(Setup.SPLITTER_STATE_PREFIX, '') == ''
+    assert JalSettings().getStr(Setup.SPLITTER_STATE_PREFIX) == ''
 
 
 # The real thing: the operations window restores its own two splits when it is built, and saves them when it is
