@@ -183,6 +183,22 @@ def test_unfiltered_symbol_list_builds_valid_sql(prepare_db):
     assert model.rowCount() > 0
 
 
+# Search ignores case in any script and takes its text literally - SQLite LIKE folds ASCII letters only
+def test_symbol_search_ignores_case(prepare_db):
+    create_assets([('AAPL', 'Apple Inc.', 'US0378331005', 2, PredefinedAsset.Stock, 0),
+                   ('SBER', 'Сбербанк', 'RU0009029540', 1, PredefinedAsset.Stock, 0)])
+    model = SymbolsListModel()
+
+    def found(text):
+        model.setFilter(text=text)
+        return [model.record(row).value('symbol') for row in range(model.rowCount())]
+
+    assert found('aapl') == ['AAPL']                 # by ticker
+    assert found('СБЕР') == ['SBER']                 # by name, Cyrillic in another case
+    assert found("Apple's") == []                    # an apostrophe is text, not SQL
+    assert found('100%') == []                       # and so is a LIKE wildcard
+
+
 # ----------------------------------------------------------------------------------------------------------------------
 # A lookup by ticker has to resolve one unambiguous ASSET - which is not the same thing as one asset_symbol row.
 def test_asset_with_two_listings_is_found_by_its_ticker(prepare_db):

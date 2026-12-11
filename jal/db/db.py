@@ -387,6 +387,15 @@ class JalDB:
         query.finish()
         return result
 
+    # Returns SQL condition "column IN (...)" with 'key_field' values of 'table' rows whose 'text_field' contains 'text'.
+    # Matched in Python as SQLite LIKE ignores case for ASCII letters only.
+    @classmethod
+    def contains_condition(cls, column: str, table: str, key_field: str, text_field: str, text: str) -> str:
+        text = text.casefold()
+        rows = cls._read_to_list(f"SELECT {key_field}, {text_field} FROM {table}")
+        keys = [str(key) for key, value in rows if value is not None and text in str(value).casefold()]
+        return f"{column} IN ({','.join(keys)})"
+
     # ------------------------------------------------------------------------------------------------------------------
     # Empties every cache of database data (see jal/db/cache.py), whichever class it is called on
     @staticmethod

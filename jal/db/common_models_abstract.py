@@ -46,6 +46,9 @@ class BaseReferenceModelMixin:
     def column_meta(self) -> list[CmColumn]:
         return self._columns
 
+    def table(self) -> str:
+        return self._table
+
     @property
     def completion_model(self):
         return self._completion_model

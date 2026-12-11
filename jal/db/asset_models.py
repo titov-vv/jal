@@ -96,8 +96,8 @@ class SymbolsListModel(QSqlQueryModel, JalDB):
         if location_id is not None:
             filter_clauses.append(f"s.location_id={location_id}")
         if text:
-            filter_clauses.append("(s.symbol LIKE :text OR a.full_name LIKE :text)")
-            self._filter_params.append((":text", f"%{text}%"))
+            filter_clauses.append(f"({self.contains_condition('s.id', 'asset_symbol', 'id', 'symbol', text)} OR "
+                                  f"{self.contains_condition('s.asset_id', 'assets', 'id', 'full_name', text)})")
         self._filter_clause = ' AND '.join(filter_clauses)
         # The WHERE keyword may only appear when there is something to put after it - an unfiltered list is the
         # normal case (SymbolListDialog.set_parameters() passes no filter at all unless the caller supplied one),

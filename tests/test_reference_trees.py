@@ -1,11 +1,15 @@
+from PySide6.QtCore import QModelIndex
 from PySide6.QtWidgets import QMessageBox, QWidget
 
 from tests.fixtures import project_root, data_path, prepare_db
+from tests.helpers import create_quotes, d2t
 from jal.constants import PredefinedCategory
 from jal.db.db import JalDB
 from jal.db.settings import JalSettings
 from jal.db.common_models import CategoryTreeModel, TagTreeModel
-from jal.widgets.reference_dialogs import CategoryListDialog, TagsListDialog
+from jal.db.account import JalAccountCreator
+from jal.widgets.reference_dialogs import CategoryListDialog, TagsListDialog, AccountListDialog, \
+    QuotesListDialog
 
 
 def test_tree_item_rename(prepare_db):
@@ -92,3 +96,36 @@ def test_filtered_tree_locates_item_in_flat_list(prepare_db):
     assert not dialog.model.parent(index).isValid()
     dialog.ui.TreeView.setCurrentIndex(index)
     assert dialog.selected_id == child_id
+
+
+# Search ignores case in any script and takes its text literally - SQLite LIKE folds ASCII letters only
+def test_category_search_ignores_case(prepare_db):
+    JalDB()._exec("INSERT INTO categories (pid, name) VALUES (:pid, 'Продукты')",
+                  [(":pid", PredefinedCategory.Spending)], commit=True)
+    dialog = CategoryListDialog(QWidget())
+    dialog.ui.SearchString.setText("продук")
+    assert [dialog.model.getName(dialog.model.index(row, 0, QModelIndex()))
+            for row in range(dialog.model.rowCount(QModelIndex()))] == ['Продукты']
+    dialog.ui.SearchString.setText("nothing like it")
+    assert dialog.model.rowCount(QModelIndex()) == 0
+
+
+def test_account_search_takes_apostrophe_as_text(prepare_db):
+    JalAccountCreator(currency_id=2, number='U1', name="O'Brien bank").commit()
+    dialog = AccountListDialog(QWidget())
+    dialog.ui.SearchString.setText("o'br")
+    assert dialog.model.lastError().text() == ''
+    assert [dialog.model.record(row).value('name') for row in range(dialog.model.rowCount())] == ["O'Brien bank"]
+
+
+# The search by a field of another table, 'f_key-lookup_table-lookup_id-lookup_field'
+def test_quotes_search_by_symbol_ignores_case(prepare_db):
+    usd = JalDB()._read("SELECT asset_id FROM asset_symbol WHERE symbol='USD'")
+    eur = JalDB()._read("SELECT asset_id FROM asset_symbol WHERE symbol='EUR'")
+    create_quotes(usd, eur, [(d2t(250101), 0.95)])
+    create_quotes(eur, usd, [(d2t(250101), 1.05)])
+    dialog = QuotesListDialog(QWidget())
+    dialog.ui.SearchString.setText("usd")
+    assert dialog.model.lastError().text() == ''
+    assert dialog.model.rowCount() == 1
+    assert {dialog.model.record(row).value('asset_id') for row in range(dialog.model.rowCount())} == {usd}
