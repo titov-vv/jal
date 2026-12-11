@@ -350,11 +350,15 @@ class MainWindow(QMainWindow):
         about_box.setInformativeText(about_text)
         about_box.show()
 
+    # Everything but the Stop button is disabled meanwhile: this is what keeps a second long operation from starting
     def showProgressBar(self, visible=False):
         self.ProgressBar.setVisible(visible)
         self.CancelButton.setVisible(visible)
         self.ui.centralwidget.setEnabled(not visible)
         self.ui.MainMenu.setEnabled(not visible)
+        for window in self.ui.windowArea.windows():
+            if window.isWindow():   # A floating window is not a child of the central widget
+                window.setEnabled(not visible)
 
     # Downloads the token allow-/block- lists that back the unknown/spam token policy.
     # Normally lists are refreshed lazily, this menu entry re-downloads all of them on demand.
@@ -456,7 +460,7 @@ class MainWindow(QMainWindow):
             if isinstance(window, OperationsWidget):
                 window.refresh_operations()
 
-    # Counts the operations in flight instead of following each signal directly, because they can nest.
+    # The guard of long operations: each emits show_progress(True/False) around itself, counted here as they can nest
     @Slot(bool)
     def onToggleProgressDisplay(self, visible):
         self._operations_running += 1 if visible else -1
