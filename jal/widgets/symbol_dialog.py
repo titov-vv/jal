@@ -4,7 +4,7 @@ from PySide6.QtCore import Qt, Slot, QDateTime, QTimeZone, QLocale
 from PySide6.QtSql import QSqlRelation
 from PySide6.QtWidgets import QDialog, QDataWidgetMapper, QStyledItemDelegate, QComboBox, QLineEdit, QMessageBox, QHeaderView
 from jal.ui.ui_symbol_edit_dlg import Ui_SymbolDialog
-from jal.constants import PredefinedAsset, AssetData, IconOwner, SymbolId, AssetLocation
+from jal.constants import PredefinedAsset, AssetData, IconOwner, SymbolId, AssetLocation, YesNo
 from jal.db.db import JalDB
 from jal.db.asset import JalAsset
 from jal.db.symbol import JalSymbol
@@ -23,7 +23,7 @@ from jal.widgets.helpers import set_grids_metrics, DateFormat, restore_dialog_la
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Compound delegate for the 'asset_data' grid: column 'datatype' picks an AssetData attribute, column 'value' shows
-# an editor that depends on the type registered for the currently selected attribute (str/int/float/date/tag/currency).
+# an editor that depends on the type registered for the currently selected attribute (see AssetData).
 class AssetAttributeDelegate(KbSafeItemDelegate):
     def __init__(self, key_column, value_column, tag_model_class, tag_dialog_class, parent=None):
         super().__init__(parent=parent)
@@ -54,6 +54,10 @@ class AssetAttributeDelegate(KbSafeItemDelegate):
         elif datatype_of == "tag":
             editor = ReferenceSelectorWidget(aParent, validate=False)
             editor.setup_selector(self._tag_model_class, self._tag_dialog_class, aParent)
+            return editor
+        elif datatype_of == "bool":
+            editor = QComboBox(aParent)
+            YesNo().load2combo(editor)
             return editor
         elif datatype_of == "currency":
             editor = QComboBox(aParent)
@@ -92,6 +96,11 @@ class AssetAttributeDelegate(KbSafeItemDelegate):
                 editor.selected_id = int(raw)
             except (TypeError, ValueError):
                 editor.selected_id = 0
+        elif datatype_of == "bool":
+            try:
+                editor.setCurrentIndex(max(editor.findData(int(raw)), 0))
+            except (TypeError, ValueError):
+                editor.setCurrentIndex(editor.findData(YesNo.No))
         elif datatype_of == "currency":
             try:
                 editor.setCurrentIndex(max(editor.findData(int(raw)), 0))
@@ -111,7 +120,7 @@ class AssetAttributeDelegate(KbSafeItemDelegate):
                                       QMessageBox.Ok)
                 return
             model.setData(index, datatype)
-            model.setData(index.sibling(index.row(), self._value), '')  # Reset value on type change
+            model.setData(index.sibling(index.row(), self._value), model.initial_value(datatype))
             return
         datatype_of = self._value_type(index)
         if datatype_of == "str":
@@ -124,7 +133,7 @@ class AssetAttributeDelegate(KbSafeItemDelegate):
             model.setData(index, str(editor.dateTime().toSecsSinceEpoch()))
         elif datatype_of == "tag":
             model.setData(index, str(editor.selected_id))
-        elif datatype_of == "currency":
+        elif datatype_of in ("bool", "currency"):
             model.setData(index, str(editor.currentData()))
         else:
             assert False, f"Unknown asset attribute type '{datatype_of}'"
@@ -376,6 +385,12 @@ class SymbolDialog(QDialog):
         if twin:
             QMessageBox().warning(self, self.tr("Wrong data"),
                                   self.tr("Two active symbols can't share a ticker, currency and location: ") + twin,
+                                  QMessageBox.Ok)
+            return
+        empty = self._data_model.empty_attributes()
+        if empty:
+            QMessageBox().warning(self, self.tr("Wrong data"),
+                                  self.tr("Fill in or remove the attributes without a value: ") + ", ".join(empty),
                                   QMessageBox.Ok)
             return
         # Grid models are OnManualSubmit - pending cell edits must be written out explicitly here.

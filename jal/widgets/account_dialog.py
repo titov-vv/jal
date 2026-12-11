@@ -133,7 +133,7 @@ class AccountAttributeDelegate(KbSafeItemDelegate):
                                       QMessageBox.Ok)
                 return
             model.setData(index, datatype)
-            model.setData(index.sibling(index.row(), self._value), '')  # Reset value on attribute-type change
+            model.setData(index.sibling(index.row(), self._value), model.initial_value(datatype))
             return
         datatype_of = self._value_type(index)
         if datatype_of == "str":
@@ -363,6 +363,9 @@ class AccountDialog(QDialog):
         name = self._model.data(self._model.index(0, self._model.fieldIndex("name")), Qt.EditRole)
         if not name:
             return self._warn(self.tr("Account name can't be empty"))
+        empty = [] if self.ui.DetailsFrame.isHidden() else self._data_model.empty_attributes()
+        if empty:
+            return self._warn(self.tr("Fill in or remove the attributes without a value: ") + ", ".join(empty))
         account_type = self._model.data(self._model.index(0, self._model.fieldIndex("account_type")), Qt.EditRole)
         try:
             account_type = int(account_type)

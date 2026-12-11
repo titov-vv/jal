@@ -233,6 +233,10 @@ class AbstractReferenceListModel(BaseReferenceModelMixin, QSqlRelationalTableMod
 # (owner_id, datatype) is unique in such a table, so a new row can't simply take the default attribute type - it is
 # given the first type that the owner doesn't have yet instead, and adding is refused when all of them are in use.
 class AttributeListModel(AbstractReferenceListModel):
+    # Value a row starts with when it gets the given attribute type: "No" for a yes/no attribute, empty otherwise
+    def initial_value(self, datatype) -> str:
+        return '0' if self._types.get_type(datatype) == "bool" else ''
+
     # Attribute types present in the model, the row given as 'skip_row' excluded
     def _used_types(self, skip_row=-1) -> list:
         column = self.fieldIndex("datatype")
@@ -246,6 +250,7 @@ class AttributeListModel(AbstractReferenceListModel):
                                   self.tr("All possible attributes are present already"), QMessageBox.Ok)
             return
         self._default_values['datatype'] = free[0]
+        self._default_values['value'] = self.initial_value(free[0])
         super().addElement(index, in_group)
 
     # True if some row other than 'skip_row' already keeps an attribute of the given type. The same uniqueness has
@@ -253,6 +258,17 @@ class AttributeListModel(AbstractReferenceListModel):
     # check can't live in setData(), which the model itself calls while it fills a newly inserted row in.
     def is_type_used(self, datatype, skip_row=-1) -> bool:
         return datatype in self._used_types(skip_row)
+
+    # Names of the attributes that have no value yet, the ones the application maintains itself excluded
+    def empty_attributes(self) -> list:
+        type_column, value_column = self.fieldIndex("datatype"), self.fieldIndex("value")
+        names = []
+        for row in range(self.rowCount()):
+            datatype = self.data(self.index(row, type_column), Qt.EditRole)
+            value = self.data(self.index(row, value_column), Qt.EditRole)
+            if (value is None or value == '') and not self._types.is_internal(datatype):
+                names.append(self._types.get_name(datatype))
+        return names
 
 
 # ----------------------------------------------------------------------------------------------------------------------

@@ -10,7 +10,7 @@ from jal.db.icon import JalIcons
 from jal.db.symbol import JalSymbol
 from jal.db.tag import JalTag
 from jal.widgets.helpers import DateFormat
-from jal.constants import CmColumn, CmWidth, AssetData, IconOwner, SymbolId, AssetLocation
+from jal.constants import CmColumn, CmWidth, AssetData, IconOwner, SymbolId, AssetLocation, YesNo
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -231,7 +231,7 @@ class AssetDataModel(AttributeListModel):
         ]
         super().__init__("asset_data", columns, parent)
         self._types = AssetData()
-        self.set_default_values({'datatype': AssetData.ExpiryDate, 'value': ''})
+        self.set_default_values({'value': ''})
 
     # Displays translated attribute name and value formatted according to its type
     def data(self, index, role=Qt.DisplayRole):
@@ -252,6 +252,8 @@ class AssetDataModel(AttributeListModel):
                 return datetime.fromtimestamp(int(value), tz=timezone.utc).strftime(DateFormat.date())
             elif datatype_of == "float":
                 return f"{Decimal(value):.2f}"
+            elif datatype_of == "bool":
+                return YesNo().get_name(int(value))
             elif datatype_of == "tag":
                 return JalTag(int(value)).name()
             elif datatype_of == "currency":

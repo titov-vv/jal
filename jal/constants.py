@@ -466,7 +466,7 @@ class AssetData(PredefinedList, QObject):
             self.ExpiryDate: "date",
             self.PrincipalValue: "float",
             self.CoinGeckoId: "str",
-            self.Rebasing: "int",
+            self.Rebasing: "bool",
             self.Decimals: "int",
             self.Protocol: "str",
             self.PeggedTo: "currency"
@@ -559,6 +559,19 @@ class AccountData(PredefinedList, QObject):
         cut = AccountData()
         cut._names = {k: v for k, v in self._names.items() if k in types}
         return cut
+
+
+# Value of a yes/no attribute, as it is stored
+class YesNo(PredefinedList, QObject):
+    No = 0
+    Yes = 1
+
+    def __init__(self):
+        super().__init__()
+        self._names = {
+            self.No: self.tr("No"),
+            self.Yes: self.tr("Yes")
+        }
 
 
 # Statement products whose file names no account: the account they go into carries one of these as AccountData.ImportId

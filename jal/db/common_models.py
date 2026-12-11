@@ -157,7 +157,7 @@ class AccountDataModel(AttributeListModel):
         ]
         super().__init__("account_data", columns, parent)
         self._types = AccountData()
-        self.set_default_values({'datatype': AccountData.Number, 'value': ''})
+        self.set_default_values({'value': ''})
 
     # Displays translated attribute name and value formatted according to its type
     def data(self, index, role=Qt.DisplayRole):
