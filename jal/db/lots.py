@@ -288,11 +288,16 @@ class LotEngine:
             lots += 1
         return matched, basis, lots
 
-    # Steps over 'lots' for 'qty': (lot, taken, left). A difference within LOT_QTY_TOLERANCE is a rounding crumb of
+    # The difference from 'qty' that is a rounding crumb rather than a real quantity
+    @staticmethod
+    def tolerance(qty: Decimal) -> Decimal:
+        return max(abs(qty) * Decimal(Setup.LOT_QTY_TOLERANCE), Decimal(Setup.LOT_QTY_CRUMB))
+
+    # Steps over 'lots' for 'qty': (lot, taken, left). A difference within tolerance() is a rounding crumb of
     # the account precision and counts as the same number, so it neither aborts a rebuild nor leaves a dust lot.
     @staticmethod
     def _walk(lots, qty: Decimal):
-        tolerance = qty * Decimal(Setup.LOT_QTY_TOLERANCE)
+        tolerance = LotEngine.tolerance(qty)
         taken = Decimal('0')
         for lot in lots:
             held = lot.open_qty()

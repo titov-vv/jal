@@ -59,6 +59,9 @@ class Setup:
     # between the rounding of a quantity adjustment (~1E-28 of the amount, the precision of the decimal context) and
     # the smallest difference that may be real (one unit of an 18-decimals token, ~1E-22 of a four-digit amount).
     LOT_QTY_TOLERANCE = '1E-25'
+    # Absolute floor of that tolerance: a crumb of a bigger amount may surface in a tiny disposal; below one unit
+    # of an 18-decimals token, so never a real quantity
+    LOT_QTY_CRUMB = '1E-20'
     # Bounds on the quantity a rebasing receipt token may be found to have gained without announcing it, which is
     # what AssetIncome.RebaseAdjustment books (see RebaseResidue.absorb()). The shortage has to pass BOTH.
     # The relative one is the real gate and needs no quote: the residue is the truncation of a scaled balance, some

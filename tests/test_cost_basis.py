@@ -78,6 +78,18 @@ def test_a_crumb_short_lot_covers_the_quantity(funded):
     assert basis['complete'] is True
 
 
+# A crumb left in a lot by the rounding of a bigger amount covers a disposal far smaller than that amount
+def test_a_crumb_of_a_bigger_amount_covers_a_tiny_quantity(funded):
+    create_trades(WALLET, [(d2t(210102), d2t(210102), USDT, Decimal('0.00000135999999999999999999'), 1.0, 0.0),
+                           (d2t(210103), d2t(210103), USDT, Decimal('0.00001'), 1.0, 0.0)])
+    Ledger().rebuild(from_timestamp=0)
+
+    basis = _basis(Decimal('0.00001136'))
+
+    assert basis['qty'] == Decimal('0.00001136') and basis['short'] == Decimal('0')
+    assert basis['lots'] == 2
+
+
 # The lots as they stood at the moment asked about, not as they stand now: an operation is booked where it belongs
 # in time, and what was bought after it is not there to pay for it.
 def test_only_the_lots_of_that_moment_are_counted(funded):

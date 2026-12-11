@@ -459,7 +459,7 @@ class Ledger(QObject, JalDB):
         while query.next():
             account_id, asset_id, amount = self._read_record(query, cast=[int, int, Decimal])
             held = lots[(account_id, asset_id)]
-            if abs(held - amount) <= abs(amount) * Decimal(Setup.LOT_QTY_TOLERANCE):
+            if abs(held - amount) <= LotEngine.tolerance(amount):
                 continue
             account = JalAccount(account_id)
             logging.warning(self.tr("Open lots don't add up to the position, check the account precision: ")
