@@ -18,7 +18,7 @@ from jal.db.ledger import Ledger
 from jal.db.account import JalAccountCreator
 from jal.db.operations import LedgerTransaction, AssetPayment, ChainAction, Swap, Conversion, Transfer, Bridge
 from jal.db.operations_model import OperationsModel, group_operation_parts
-from jal.widgets.delegates import transaction_link
+from jal.widgets.delegates import transaction_link, FEE_VALUE_ROLE
 
 
 # One of every operation that has a fee part, each carrying a transaction hash, plus a stand-alone gas payment.
@@ -299,3 +299,53 @@ def test_fees_of_simultaneous_operations_stay_under_their_own_operation():
     assert [(x['oid'], x['opart']) for x in group_operation_parts(sequence)] == \
            [(1, 0), (1, 2), (2, 0), (2, 2), (3, 0), (3, 2), (4, 0)]
     assert group_operation_parts([]) == []
+
+
+# A fee row is valued at the quote of its own day, in the currency of its account: a day without one gets nothing,
+# never the last rate before it. Other rows get no value at all.
+def test_a_fee_row_shows_its_value_of_that_day(prepare_db_fifo):
+    JalAccountCreator(currency_id=2, number='U2', name='Other', investing=1, organization=1).commit()
+    create_stocks([('A', 'Asset A'), ('B', 'Asset B'), ('GAS', 'Native coin')], currency_id=2)  # 4, 5 and 6
+    create_quotes(4, 2, [(d2t(220201), 150.0), (d2t(220207), 150.0)])
+    create_quotes(6, 2, [(d2t(220201), 3.0), (d2t(220204), 0.000004)])   # swap and bridge days only
+    _ledger_with_every_fee(gas_symbol=6, asset=4)
+    Ledger().rebuild(from_timestamp=0)
+    model = OperationsModel(QTableView())
+    model.setDateRange(0, d2t(220301))
+    values = {}
+    for row in range(model.rowCount()):
+        odata = model._data[row]
+        operation = LedgerTransaction.get_operation(odata['otype'], odata['oid'], odata['opart'])
+        text = model.data(model.index(row, 2), FEE_VALUE_ROLE)
+        if not operation.is_fee_row():
+            assert operation.fee_value() is None and text == '', operation.name()
+            continue
+        values[operation.type()] = values.get(operation.type(), []) + [(operation.fee_value(), text)]
+    assert values[LedgerTransaction.Swap] == [((Decimal('1.5'), 'USD'), "≈ 1.50 USD"), (None, '')]
+    assert values[LedgerTransaction.Conversion] == [(None, '')]          # the day after the quote: stale, not shown
+    assert values[LedgerTransaction.Transfer] == [(None, '')]
+    assert values[LedgerTransaction.Bridge] == [((Decimal('0.000002'), 'USD'), "≈ 0.0₅20 USD")]
+    assert values[LedgerTransaction.ChainAction] == [(None, '')]
+    view, _, _ = _table(d2t(220301))
+    view.resize(900, 700)
+    assert not view.grab().isNull()
+    view.selectRow(1)   # the swap's fee
+    assert not view.grab().isNull()
+
+
+# A fee paid in the account's own currency is money already and gets no second value
+def test_a_money_fee_row_shows_no_value(prepare_db_fifo):
+    JalAccountCreator(currency_id=2, number='U2', name='Other', investing=1, organization=1).commit()
+    create_stocks([('A', 'Asset A')], currency_id=2)   # 4
+    create_trades(1, [(d2t(220101), d2t(220101), 4, 10.0, 100.0, 0.0)])
+    LedgerTransaction.create_new(LedgerTransaction.Transfer, {
+        'withdrawal_timestamp': d2t(220203), 'withdrawal_account': 1, 'withdrawal': Decimal('5'),
+        'deposit_timestamp': d2t(220203), 'deposit_account': 2, 'deposit': Decimal('5'), 'symbol_id': 4,
+        'fee_account': 1, 'fee': Decimal('2')})
+    Ledger().rebuild(from_timestamp=0)
+    model = OperationsModel(QTableView())
+    model.setDateRange(0, d2t(220301))
+    fees = [LedgerTransaction.get_operation(x['otype'], x['oid'], x['opart']) for x in model._data]
+    fees = [x for x in fees if x.is_fee_row()]
+    assert len(fees) == 1
+    assert fees[0].fee_value() is None

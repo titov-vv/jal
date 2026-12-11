@@ -3,7 +3,7 @@ from decimal import Decimal, InvalidOperation
 from PySide6.QtWidgets import (QApplication, QWidget, QStyle, QStyledItemDelegate, QStyleOptionViewItem,
                                QLineEdit, QDateTimeEdit, QTreeView, QComboBox)
 from PySide6.QtCore import Qt, QModelIndex, QEvent, QLocale, QDateTime, QDate, QRect, QTime, QTimeZone
-from PySide6.QtGui import QDoubleValidator, QBrush, QIcon, QKeyEvent, QPalette, QGuiApplication
+from PySide6.QtGui import QDoubleValidator, QBrush, QFont, QIcon, QKeyEvent, QPalette, QGuiApplication
 from PySide6.QtSql import QSqlQueryModel, QSqlRelationalDelegate
 from jal.constants import IconOwner, Setup
 from jal.widgets.reference_selector import ReferenceSelectorWidget
@@ -528,6 +528,7 @@ class TaggedIconDelegate(GridLinesDelegate):
 TRANSACTION_ROLE = Qt.UserRole + 102
 TAX_OVERRIDE_ROLE = Qt.UserRole + 103   # True for a row whose operation has a tax treatment override
 PORTFOLIO_ROLE = Qt.UserRole + 104      # The portfolio (tag) id of a row's operation, 0 for none
+FEE_VALUE_ROLE = Qt.UserRole + 105      # Text of a fee row's market value in its account's currency, '' for none
 
 
 # The mark of a portfolio: its tag's picture, or the tag glyph for a tag that has none
@@ -555,7 +556,7 @@ def transaction_link(index) -> tuple:
 # as it is; every next one loses what it repeats - the time, the number and an account equal to the one above - and
 # is tied to the first one by a line, with its own icon moved aside. Its notes are drawn as secondary text.
 # A tax treatment override puts the tax glyph at the right end of the notes, a portfolio its tag at the right end
-# of the account.
+# of the account; a fee's market value is drawn right-aligned in the notes as secondary text.
 class TransactionTieDelegate(GridLinesDelegate):
     def initStyleOption(self, option, index):
         super().initStyleOption(option, index)
@@ -563,6 +564,10 @@ class TransactionTieDelegate(GridLinesDelegate):
             option.icon = JalIcon[JalIcon.TAX]
             option.features |= QStyleOptionViewItem.HasDecoration
             option.decorationPosition = QStyleOptionViewItem.Right
+        if index.column() == 2 and index.data(FEE_VALUE_ROLE):   # notes give way to the fee value
+            room = self._text_rect(option).width() - option.fontMetrics.horizontalAdvance(
+                index.data(FEE_VALUE_ROLE) + "  ")
+            option.text = option.fontMetrics.elidedText(option.text, Qt.ElideRight, max(room, 0))
         if index.column() == 1 and index.data(PORTFOLIO_ROLE):
             option.icon = portfolio_icon(index.data(PORTFOLIO_ROLE))
             option.features |= QStyleOptionViewItem.HasDecoration
@@ -584,6 +589,8 @@ class TransactionTieDelegate(GridLinesDelegate):
 
     def paint(self, painter, option, index):
         super().paint(painter, option, index)
+        if index.column() == 2 and index.data(FEE_VALUE_ROLE):
+            self._paint_fee_value(painter, option, index)
         if index.column() != 0:
             return
         above, below, _ = transaction_link(index)
@@ -616,6 +623,30 @@ class TransactionTieDelegate(GridLinesDelegate):
             icon = index.data(Qt.DecorationRole)
             if isinstance(icon, QIcon) and not icon.isNull():
                 icon.paint(painter, icon_rect.translated(shift, 0), Qt.AlignCenter, item_icon_mode(option))
+        painter.restore()
+
+    # The area the style puts a cell's text in, less the margins it keeps inside it
+    def _text_rect(self, option) -> QRect:
+        widget = option.widget
+        style = widget.style() if widget is not None else QApplication.style()
+        margin = style.pixelMetric(QStyle.PM_FocusFrameHMargin, None, widget) + 1
+        return style.subElementRect(QStyle.SE_ItemViewItemText, option, widget).adjusted(margin, 0, -margin, 0)
+
+    # Not struck through on a failed operation: the fee was paid all the same
+    def _paint_fee_value(self, painter, option, index):
+        own = QStyleOptionViewItem(option)
+        self.initStyleOption(own, index)
+        font = QFont(own.font)
+        font.setStrikeOut(False)
+        painter.save()
+        painter.setFont(font)
+        if not (option.state & QStyle.State_Enabled):
+            painter.setPen(option.palette.color(QPalette.Disabled, QPalette.Text))
+        elif option.state & QStyle.State_Selected:
+            painter.setPen(option.palette.highlightedText().color())
+        else:
+            painter.setPen(Theme.text(Meaning.MUTED))
+        painter.drawText(self._text_rect(own), int(Qt.AlignRight | Qt.AlignVCenter), index.data(FEE_VALUE_ROLE))
         painter.restore()
 
 

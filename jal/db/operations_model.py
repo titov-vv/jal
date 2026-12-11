@@ -3,7 +3,7 @@ from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QHeaderView
 from jal.constants import Setup
 from jal.db.ledger import Ledger
-from jal.db.helpers import localize_decimal
+from jal.db.helpers import localize_decimal, localize_compact_amount
 from jal.db.operations import LedgerTransaction
 from jal.db.tax_override import JalTaxOverride
 from jal.db.portfolio import JalPortfolio
@@ -11,7 +11,7 @@ from jal.db.tag import JalTag
 from jal.db.clock import today_finish
 from jal.widgets.helpers import ts2dt, restore_columns, grid_row_height
 from jal.widgets.delegates import ColoredAmountsDelegate, TickerIconsDelegate, TransactionTieDelegate, \
-    long_fraction, ROW_LINES_ROLE, TRANSACTION_ROLE, TAX_OVERRIDE_ROLE, PORTFOLIO_ROLE
+    long_fraction, ROW_LINES_ROLE, TRANSACTION_ROLE, TAX_OVERRIDE_ROLE, PORTFOLIO_ROLE, FEE_VALUE_ROLE
 from jal.widgets.theme import Theme, Meaning
 from jal.db.cache import UniversalCache
 
@@ -86,6 +86,8 @@ class OperationsModel(QAbstractTableModel):
             return odata['oid'] in self._overridden
         if role == PORTFOLIO_ROLE:
             return self._portfolios.get(odata['oid'], 0)
+        if role == FEE_VALUE_ROLE:
+            return self._cache.get_data(self._fetch_fee_value, (row,))
         if role == ROW_LINES_ROLE:
             # How tall this row was made, in lines - so that a column holding fewer values than that puts them on
             # the first lines instead of in the middle of the height the other columns asked for.
@@ -133,6 +135,11 @@ class OperationsModel(QAbstractTableModel):
     def _fetch_column_text(self, row_id: int, column_id: int):
         operation = self._cache.get_data(self._fetch_single_row_safe_for_deleted, (row_id,)) # Tuple is required
         return self.data_text(operation, column_id)
+
+    def _fetch_fee_value(self, row_id: int) -> str:
+        operation = self._cache.get_data(self._fetch_single_row_safe_for_deleted, (row_id,))
+        value = operation.fee_value() if operation is not None else None
+        return f"≈ {localize_compact_amount(value[0])} {value[1]}" if value is not None else ''
 
     def data_text(self, operation: LedgerTransaction, column):
         if column == 0:

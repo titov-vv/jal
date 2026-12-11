@@ -390,6 +390,25 @@ class LedgerTransaction(JalDB):
     def value_currency_icons(self) -> list:
         return []
 
+    # Market value of a fee row's asset in its account's currency as (value, currency symbol); None for a fee in that
+    # currency or without a quote of the operation's own day.
+    def fee_value(self):
+        if not self.is_fee_row() or self._account is None:
+            return None
+        amounts = self.value_change()
+        listings = self.value_currency_icons()
+        if len(amounts) != 1 or len(listings) != 1 or amounts[0] is None or not amounts[0].is_finite() \
+                or not amounts[0] or not listings[0]:
+            return None
+        asset = JalSymbol(listings[0]).asset()
+        currency = JalAsset(self._account.currency())
+        if asset.id() == currency.id():
+            return None
+        moment, rate = asset.quote(self.timestamp(), currency.id(), report_missing=False)
+        if not rate or ts2d(moment) != ts2d(self.timestamp(), self.timestamp_is_day()):
+            return None
+        return -amounts[0] * rate, currency.symbol()
+
     def reconciled(self) -> bool:
         return self._reconciled
 
