@@ -501,12 +501,12 @@ class FeeCarrier:
             "mandatory": False, "validation": False, "children": True, "append_on_duplicate": True,
             "child_table": "fees", "child_pid": "operation_id", "child_index": "idx",
             "child_fields": {
-                "operation_id": {"mandatory": True, "validation": True},
-                "idx": {"mandatory": False, "validation": False},
-                "account_id": {"mandatory": True, "validation": True},
-                "symbol_id": {"mandatory": False, "validation": True, "default": None},
-                "amount": {"mandatory": True, "validation": True},
-                "kind": {"mandatory": False, "validation": True, "default": FeeKind.Commission}
+                "operation_id": {"type": int, "mandatory": True, "validation": True},
+                "idx": {"type": int, "mandatory": False, "validation": False},
+                "account_id": {"type": int, "mandatory": True, "validation": True},
+                "symbol_id": {"type": int, "mandatory": False, "validation": True, "default": None},
+                "amount": {"type": Decimal, "mandatory": True, "validation": True},
+                "kind": {"type": int, "mandatory": False, "validation": True, "default": FeeKind.Commission}
             }
         }
     }
@@ -639,22 +639,22 @@ class IncomeSpending(LedgerTransaction):
     LedgerRank = 1
     _dump_assets = ('currency',)   # 'alt_currency_id' is selected as 'currency'
     _db_fields = {
-        "timestamp": {"mandatory": True, "validation": False},
-        "account_id": {"mandatory": True, "validation": False},
-        "peer_id": {"mandatory": True, "validation": False},
-        "alt_currency_id": {"mandatory": False, "validation": False},
-        "note": {"mandatory": False, "validation": False},
-        "number": {"mandatory": False, "validation": False},
+        "timestamp": {"type": int, "mandatory": True, "validation": False},
+        "account_id": {"type": int, "mandatory": True, "validation": False},
+        "peer_id": {"type": int, "mandatory": True, "validation": False},
+        "alt_currency_id": {"type": int, "mandatory": False, "validation": False},
+        "note": {"type": str, "mandatory": False, "validation": False},
+        "number": {"type": str, "mandatory": False, "validation": False},
         "lines": {
             "mandatory": True, "validation": False, "children": True, "non_empty": True,
             "child_table": "action_details", "child_pid": "pid",
             "child_fields": {
-                "pid": {"mandatory": True, "validation": False},
-                "category_id": {"mandatory": True, "validation": False},
-                "tag_id": {"mandatory": False, "validation": False},
-                "amount": {"mandatory": True, "validation": False},
-                "amount_alt": {"mandatory": False, "validation": False},
-                "note": {"mandatory": False, "validation": False}
+                "pid": {"type": int, "mandatory": True, "validation": False},
+                "category_id": {"type": int, "mandatory": True, "validation": False},
+                "tag_id": {"type": int, "mandatory": False, "validation": False},
+                "amount": {"type": Decimal, "mandatory": True, "validation": False},
+                "amount_alt": {"type": Decimal, "mandatory": False, "validation": False},
+                "note": {"type": str, "mandatory": False, "validation": False}
             }
         }
     }
@@ -925,7 +925,7 @@ class AssetPaymentBase(FeeCarrier, LedgerTransaction):
 
     def update_tax(self, new_tax: Decimal) -> None:
         _ = self._exec(f"UPDATE {self._db_table} SET tax=:tax WHERE oid=:oid",
-                       [(":oid", self._oid), (":tax", new_tax)], commit=True)
+                       [(":oid", self._oid), (":tax", self.typed_value(Decimal, new_tax))], commit=True)
 
     # The value part and the tax part are drawn and posted under their own numbers, so each of them answers for
     # itself; the fee is a row of its own, named by the subclass-independent block above.
@@ -999,17 +999,17 @@ class AssetPayment(AssetPaymentBase):
     _db_table = "asset_payments"
     _otype = LedgerTransaction.AssetPayment
     _db_fields = {
-        "timestamp": {"mandatory": True, "validation": True},
-        "timestamp_day_only": {"mandatory": False, "validation": False},
-        "ex_date": {"mandatory": False, "validation": False},
+        "timestamp": {"type": int, "mandatory": True, "validation": True},
+        "timestamp_day_only": {"type": bool, "mandatory": False, "validation": False},
+        "ex_date": {"type": int, "mandatory": False, "validation": False},
         # Payments stored before 2026 have an empty one, so the re-import check treats an empty stored value as the same payment rather than as a different one.
-        "number": {"mandatory": False, "validation": True, "default": '', "matches_empty": True},
-        "type": {"mandatory": True, "validation": True},
-        "account_id": {"mandatory": True, "validation": True},
-        "symbol_id": {"mandatory": True, "validation": True},
-        "amount": {"mandatory": True, "validation": True},
-        "tax": {"mandatory": False, "validation": False},
-        "note": {"mandatory": False, "validation": True},
+        "number": {"type": str, "mandatory": False, "validation": True, "default": '', "matches_empty": True},
+        "type": {"type": int, "mandatory": True, "validation": True},
+        "account_id": {"type": int, "mandatory": True, "validation": True},
+        "symbol_id": {"type": int, "mandatory": True, "validation": True},
+        "amount": {"type": Decimal, "mandatory": True, "validation": True},
+        "tax": {"type": Decimal, "mandatory": False, "validation": False},
+        "note": {"type": str, "mandatory": False, "validation": True},
         **FeeCarrier.FEE_CHILD
     }
 
@@ -1125,17 +1125,17 @@ class AssetIncome(AssetPaymentBase):
     _otype = LedgerTransaction.AssetIncome
     _extra_columns = ('price',)   # The price a grant was made at, which only a source can state
     _db_fields = {
-        "timestamp": {"mandatory": True, "validation": True},
-        "timestamp_day_only": {"mandatory": False, "validation": False},
-        "ex_date": {"mandatory": False, "validation": False},
-        "number": {"mandatory": False, "validation": True, "default": '', "matches_empty": True},
-        "type": {"mandatory": True, "validation": True},
-        "account_id": {"mandatory": True, "validation": True},
-        "symbol_id": {"mandatory": True, "validation": True},
-        "amount": {"mandatory": True, "validation": True},
-        "tax": {"mandatory": False, "validation": False},
-        "price": {"mandatory": False, "validation": False},
-        "note": {"mandatory": False, "validation": True},
+        "timestamp": {"type": int, "mandatory": True, "validation": True},
+        "timestamp_day_only": {"type": bool, "mandatory": False, "validation": False},
+        "ex_date": {"type": int, "mandatory": False, "validation": False},
+        "number": {"type": str, "mandatory": False, "validation": True, "default": '', "matches_empty": True},
+        "type": {"type": int, "mandatory": True, "validation": True},
+        "account_id": {"type": int, "mandatory": True, "validation": True},
+        "symbol_id": {"type": int, "mandatory": True, "validation": True},
+        "amount": {"type": Decimal, "mandatory": True, "validation": True},
+        "tax": {"type": Decimal, "mandatory": False, "validation": False},
+        "price": {"type": Decimal, "mandatory": False, "validation": False},
+        "note": {"type": str, "mandatory": False, "validation": True},
         **FeeCarrier.FEE_CHILD
     }
 
@@ -1292,14 +1292,14 @@ class Trade(FeeCarrier, LedgerTransaction):
     LedgerRank = 4
     _dump_timestamps = ('settlement',)
     _db_fields = {
-        "timestamp": {"mandatory": True, "validation": True},
-        "settlement": {"mandatory": False, "validation": False},
-        "number": {"mandatory": False, "validation": True, "default": ''},
-        "account_id": {"mandatory": True, "validation": True},
-        "symbol_id": {"mandatory": True, "validation": True},
-        "qty": {"mandatory": True, "validation": True},
-        "price": {"mandatory": True, "validation": True},
-        "note": {"mandatory": False, "validation": False},
+        "timestamp": {"type": int, "mandatory": True, "validation": True},
+        "settlement": {"type": int, "mandatory": False, "validation": False},
+        "number": {"type": str, "mandatory": False, "validation": True, "default": ''},
+        "account_id": {"type": int, "mandatory": True, "validation": True},
+        "symbol_id": {"type": int, "mandatory": True, "validation": True},
+        "qty": {"type": Decimal, "mandatory": True, "validation": True},
+        "price": {"type": Decimal, "mandatory": True, "validation": True},
+        "note": {"type": str, "mandatory": False, "validation": False},
         **FeeCarrier.FEE_CHILD
     }
     FeeFields = {'fee': 'amount'}
@@ -1525,18 +1525,19 @@ class Swap(FeeCarrier, LedgerTransaction):
     _otype = LedgerTransaction.Swap
     LedgerRank = 7
     _db_fields = {
-        "timestamp": {"mandatory": True, "validation": True},
-        "tx_hash": {"mandatory": False, "validation": True, "default": ''},
-        "account_id": {"mandatory": True, "validation": True},
-        "out_symbol_id": {"mandatory": True, "validation": True},
-        "out_qty": {"mandatory": True, "validation": True},
-        "in_timestamp": {"mandatory": False, "validation": True, "default": None},
-        "in_account_id": {"mandatory": False, "validation": True, "default": None},
-        "in_symbol_id": {"mandatory": True, "validation": True},
-        "in_qty": {"mandatory": True, "validation": True},
-        "in_tx_hash": {"mandatory": False, "validation": True, "default": ''},
-        "note": {"mandatory": False, "validation": False},
-        "treatment": {"mandatory": False, "validation": False, "default": SwapTreatment.Auto},   # a choice, not identity
+        "timestamp": {"type": int, "mandatory": True, "validation": True},
+        "tx_hash": {"type": str, "mandatory": False, "validation": True, "default": ''},
+        "account_id": {"type": int, "mandatory": True, "validation": True},
+        "out_symbol_id": {"type": int, "mandatory": True, "validation": True},
+        "out_qty": {"type": Decimal, "mandatory": True, "validation": True},
+        "in_timestamp": {"type": int, "mandatory": False, "validation": True, "default": None},
+        "in_account_id": {"type": int, "mandatory": False, "validation": True, "default": None},
+        "in_symbol_id": {"type": int, "mandatory": True, "validation": True},
+        "in_qty": {"type": Decimal, "mandatory": True, "validation": True},
+        "in_tx_hash": {"type": str, "mandatory": False, "validation": True, "default": ''},
+        "note": {"type": str, "mandatory": False, "validation": False},
+        # a choice, not identity
+        "treatment": {"type": int, "mandatory": False, "validation": False, "default": SwapTreatment.Auto},
         **FeeCarrier.FEE_CHILD
     }
     PART_PROFIT = Profit    # Apart from the legs: reports rebuild an operation from its posting part
@@ -1875,20 +1876,20 @@ class Transfer(FeeCarrier, LedgerTransaction):
     _otype = LedgerTransaction.Transfer
     LedgerRank = 5
     _db_fields = {
-        "withdrawal_timestamp": {"mandatory": True, "validation": True},
-        "withdrawal_account": {"mandatory": False, "validation": True, "default": None},
-        "withdrawal": {"mandatory": True, "validation": True,},
-        "deposit_timestamp": {"mandatory": True, "validation": True},
-        "deposit_account": {"mandatory": False, "validation": True, "default": None},
+        "withdrawal_timestamp": {"type": int, "mandatory": True, "validation": True},
+        "withdrawal_account": {"type": int, "mandatory": False, "validation": True, "default": None},
+        "withdrawal": {"type": Decimal, "mandatory": True, "validation": True,},
+        "deposit_timestamp": {"type": int, "mandatory": True, "validation": True},
+        "deposit_account": {"type": int, "mandatory": False, "validation": True, "default": None},
         # An asset transfer's 'deposit' is a cost basis, not a part of the movement, so it is no duplicate key there
-        "deposit": {"mandatory": True, "validation": True, "ignored_with": "symbol_id"},
-        "number": {"mandatory": False, "validation": True, "default": ''},
+        "deposit": {"type": Decimal, "mandatory": True, "validation": True, "ignored_with": "symbol_id"},
+        "number": {"type": str, "mandatory": False, "validation": True, "default": ''},
         # The address of the end that has no account. It is descriptive, not part of the identity of the movement:
         # the two sightings of one transfer name each other's addresses, so making it a validation field would make
         # two records of one movement look like two movements (the same reason 'note' isn't one).
-        "counterparty_address": {"mandatory": False, "validation": False, "default": None},
-        "symbol_id": {"mandatory": False, "validation": True, "default": None},
-        "note": {"mandatory": False, "validation": False},
+        "counterparty_address": {"type": str, "mandatory": False, "validation": False, "default": None},
+        "symbol_id": {"type": int, "mandatory": False, "validation": True, "default": None},
+        "note": {"type": str, "mandatory": False, "validation": False},
         **FeeCarrier.FEE_CHILD
     }
 
@@ -2534,23 +2535,23 @@ class CorporateAction(LedgerTransaction):
     _otype = LedgerTransaction.CorporateAction
     LedgerRank = 3
     _db_fields = {
-        "timestamp": {"mandatory": True, "validation": True},
-        "timestamp_day_only": {"mandatory": False, "validation": False},
-        "number": {"mandatory": False, "validation": True, "default": ''},
-        "account_id": {"mandatory": True, "validation": True},
-        "type": {"mandatory": True, "validation": True},
-        "symbol_id": {"mandatory": True, "validation": True},
-        "qty": {"mandatory": True, "validation": True},
-        "note": {"mandatory": False, "validation": False},
+        "timestamp": {"type": int, "mandatory": True, "validation": True},
+        "timestamp_day_only": {"type": bool, "mandatory": False, "validation": False},
+        "number": {"type": str, "mandatory": False, "validation": True, "default": ''},
+        "account_id": {"type": int, "mandatory": True, "validation": True},
+        "type": {"type": int, "mandatory": True, "validation": True},
+        "symbol_id": {"type": int, "mandatory": True, "validation": True},
+        "qty": {"type": Decimal, "mandatory": True, "validation": True},
+        "note": {"type": str, "mandatory": False, "validation": False},
         "outcome": {
             "mandatory": True, "validation": False, "children": True,
             "child_table": "asset_action_results", "child_pid": "action_id",
             "child_fields": {
-                "action_id": {"mandatory": True, "validation": False},
-                "symbol_id": {"mandatory": True, "validation": False},
-                "qty": {"mandatory": True, "validation": False},
-                "value_share": {"mandatory": True, "validation": False},
-                "keep_date": {"mandatory": False, "validation": False}
+                "action_id": {"type": int, "mandatory": True, "validation": False},
+                "symbol_id": {"type": int, "mandatory": True, "validation": False},
+                "qty": {"type": Decimal, "mandatory": True, "validation": False},
+                "value_share": {"type": Decimal, "mandatory": True, "validation": False},
+                "keep_date": {"type": int, "mandatory": False, "validation": False}
             }
         }
     }
@@ -2835,14 +2836,14 @@ class Conversion(FeeCarrier, LedgerTransaction):
     _otype = LedgerTransaction.Conversion
     LedgerRank = 6
     _db_fields = {
-        "timestamp": {"mandatory": True, "validation": True},
-        "account_id": {"mandatory": True, "validation": True},
-        "tx_hash": {"mandatory": False, "validation": True, "default": ''},
-        "out_symbol_id": {"mandatory": True, "validation": True},
-        "out_qty": {"mandatory": True, "validation": True},
-        "in_symbol_id": {"mandatory": True, "validation": True},
-        "in_qty": {"mandatory": True, "validation": True},
-        "note": {"mandatory": False, "validation": False},
+        "timestamp": {"type": int, "mandatory": True, "validation": True},
+        "account_id": {"type": int, "mandatory": True, "validation": True},
+        "tx_hash": {"type": str, "mandatory": False, "validation": True, "default": ''},
+        "out_symbol_id": {"type": int, "mandatory": True, "validation": True},
+        "out_qty": {"type": Decimal, "mandatory": True, "validation": True},
+        "in_symbol_id": {"type": int, "mandatory": True, "validation": True},
+        "in_qty": {"type": Decimal, "mandatory": True, "validation": True},
+        "note": {"type": str, "mandatory": False, "validation": False},
         **FeeCarrier.FEE_CHILD
     }
     PART_FEE = Fee          # The fee posts into the part it is drawn as - see FeeCarrier.PART_FEE
@@ -3050,17 +3051,17 @@ class Bridge(FeeCarrier, LedgerTransaction):
     _otype = LedgerTransaction.Bridge
     LedgerRank = 8
     _db_fields = {
-        "out_timestamp": {"mandatory": True, "validation": True},
-        "out_account_id": {"mandatory": True, "validation": True},
-        "out_symbol_id": {"mandatory": True, "validation": True},
-        "out_qty": {"mandatory": True, "validation": True},
-        "out_tx_hash": {"mandatory": False, "validation": True, "default": ''},
-        "in_timestamp": {"mandatory": False, "validation": True, "default": None},
-        "in_account_id": {"mandatory": False, "validation": True, "default": None},
-        "in_symbol_id": {"mandatory": False, "validation": True, "default": None},
-        "in_qty": {"mandatory": False, "validation": True, "default": None},
-        "in_tx_hash": {"mandatory": False, "validation": True, "default": ''},
-        "note": {"mandatory": False, "validation": False},
+        "out_timestamp": {"type": int, "mandatory": True, "validation": True},
+        "out_account_id": {"type": int, "mandatory": True, "validation": True},
+        "out_symbol_id": {"type": int, "mandatory": True, "validation": True},
+        "out_qty": {"type": Decimal, "mandatory": True, "validation": True},
+        "out_tx_hash": {"type": str, "mandatory": False, "validation": True, "default": ''},
+        "in_timestamp": {"type": int, "mandatory": False, "validation": True, "default": None},
+        "in_account_id": {"type": int, "mandatory": False, "validation": True, "default": None},
+        "in_symbol_id": {"type": int, "mandatory": False, "validation": True, "default": None},
+        "in_qty": {"type": Decimal, "mandatory": False, "validation": True, "default": None},
+        "in_tx_hash": {"type": str, "mandatory": False, "validation": True, "default": ''},
+        "note": {"type": str, "mandatory": False, "validation": False},
         **FeeCarrier.FEE_CHILD
     }
     PART_FEE = Fee          # The fee posts into the part it is drawn as - see FeeCarrier.PART_FEE
@@ -3395,13 +3396,13 @@ class ChainAction(FeeCarrier, LedgerTransaction):
     # part of it - the importer recognises two of the six events today and will be taught the rest, and a finer answer
     # to "what was this" must not make a second copy of a record that is already stored.
     _db_fields = {
-        "timestamp": {"mandatory": True, "validation": True},
-        "timestamp_day_only": {"mandatory": False, "validation": False},
-        "number": {"mandatory": False, "validation": True, "default": '', "matches_empty": True},
-        "type": {"mandatory": True, "validation": False},
-        "account_id": {"mandatory": True, "validation": True},
-        "symbol_id": {"mandatory": False, "validation": False, "default": None},
-        "note": {"mandatory": False, "validation": False},
+        "timestamp": {"type": int, "mandatory": True, "validation": True},
+        "timestamp_day_only": {"type": bool, "mandatory": False, "validation": False},
+        "number": {"type": str, "mandatory": False, "validation": True, "default": '', "matches_empty": True},
+        "type": {"type": int, "mandatory": True, "validation": False},
+        "account_id": {"type": int, "mandatory": True, "validation": True},
+        "symbol_id": {"type": int, "mandatory": False, "validation": False, "default": None},
+        "note": {"type": str, "mandatory": False, "validation": False},
         **FeeCarrier.FEE_CHILD
     }
     FeeFields = {'fee': 'amount', 'fee_symbol_id': 'symbol_id', 'fee_account': 'account_id', 'fee_kind': 'kind'}

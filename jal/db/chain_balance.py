@@ -32,7 +32,7 @@ class JalChainBalance(JalDB):
         self._exec("INSERT OR REPLACE INTO chain_balances(timestamp, account_id, asset_id, amount) "
                    "VALUES(:timestamp, :account_id, :asset_id, :amount)",
                    [(":timestamp", int(timestamp)), (":account_id", account_id), (":asset_id", asset_id),
-                    (":amount", str(amount))], commit=True)
+                    (":amount", Decimal(str(amount)))], commit=True)
 
     # The most recent measurement for (account, asset) that is not newer than 'timestamp', as
     # {'timestamp', 'amount'}, or None when the chain was never read for it.

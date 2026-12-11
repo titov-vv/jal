@@ -34,7 +34,8 @@ class JalReceivable(JalDB):
         self._exec("INSERT OR REPLACE INTO receivables(timestamp, account_id, asset_id, source, amount, pending) "
                    "VALUES(:timestamp, :account_id, :asset_id, :source, :amount, :pending)",
                    [(":timestamp", int(timestamp)), (":account_id", account_id), (":asset_id", asset_id),
-                    (":source", source), (":amount", str(amount)), (":pending", str(pending))], commit=True)
+                    (":source", source), (":amount", Decimal(str(amount))),
+                    (":pending", Decimal(str(pending)))], commit=True)
 
     # The most recent reading of (account, asset, source) that is not newer than 'timestamp', as
     # {'timestamp', 'amount', 'pending'}, or None when this claim was never read.

@@ -1,11 +1,12 @@
 from typing import Union
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from enum import auto
 import os
 import sys
 import re
 import logging
 import functools
+import numbers
 import importlib
 import sqlparse
 from configparser import ConfigParser, Error as ConfigError
@@ -574,8 +575,8 @@ class JalDB:
 
     # Verify that 'data' contains no more fields than described in 'fields'
     # Next it checks that 'data' has all fields described with 'mandatory'=True in 'fields'
-    # and that a list of children marked 'non_empty' holds at least one of them
-    # TODO Add datatype validation
+    # and that a list of children marked 'non_empty' holds at least one of them.
+    # Every value is brought to the 'type' of its field in place - see typed_value()
     def validate_operation_data(self, table_name, fields, data):
         if 'id' in data:
             data.pop('id')
@@ -587,6 +588,44 @@ class JalDB:
                 raise KeyError(f"Mandatory field '{field}' for table '{table_name}' is missing in {data}")
             if fields[field].get('non_empty') and not data.get(field):
                 raise ValueError(f"Field '{field}' for table '{table_name}' is empty in {data}")
+            if field not in data or fields[field].get('children'):
+                continue
+            try:
+                data[field] = self.typed_value(fields[field]['type'], data[field], fields[field]['mandatory'])
+            except ValueError as e:
+                raise ValueError(f"Field '{field}' for table '{table_name}': {e} in {data}")
+
+    # Returns 'value' as 'kind' (int, bool, str or Decimal) or raises ValueError.
+    # An amount becomes Decimal whatever it came as, so that _exec() stores it in the canonical spelling that
+    # locate_operation() compares as text. None, and '' for an amount, are "no value" and pass where not mandatory.
+    @staticmethod
+    def typed_value(kind, value, mandatory: bool = True):
+        if value is None or (kind is Decimal and value == ''):
+            if mandatory:
+                raise ValueError("a value is missing")
+            return value
+        if kind is Decimal:
+            amount = None
+            if isinstance(value, Decimal):
+                amount = value
+            elif isinstance(value, (numbers.Integral, float, str)) and not isinstance(value, bool):
+                try:
+                    amount = Decimal(str(value))   # through str: Decimal(float) would keep the binary expansion
+                except InvalidOperation:
+                    pass
+            if amount is None or not amount.is_finite():
+                raise ValueError(f"{type(value).__name__} '{value}' is not an amount")
+            return amount
+        if isinstance(value, numbers.Integral):   # also a numpy integer from pandas
+            if kind is int:
+                return int(value)
+            if kind is bool and value in (0, 1):
+                return bool(value)
+            if kind is str and not isinstance(value, bool):
+                return str(value)
+        if kind is str and isinstance(value, str):
+            return value
+        raise ValueError(f"{type(value).__name__} '{value}' is not {kind.__name__}")
 
     # Returns oid if given operation is present in 'table_name' already and 0 if not
     # Check happens based on field values that marked with 'validation'=True in 'fields' dict
