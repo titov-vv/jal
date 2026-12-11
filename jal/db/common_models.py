@@ -1,4 +1,3 @@
-from decimal import Decimal, InvalidOperation
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtSql import QSqlRelation
@@ -13,9 +12,7 @@ from jal.db.country import JalCountry
 from jal.db.common_models_abstract import AbstractReferenceListModel, AttributeListModel, SqlTreeModel
 from jal.db.peer import JalPeer
 from jal.db.residence import JalResidence
-from jal.db.tag import JalTag
 from jal.db.token_blacklist import JalTokenBlacklist
-from jal.widgets.helpers import ts2d
 from jal.widgets.icons import JalIcon, chain_icon
 
 
@@ -159,49 +156,30 @@ class AccountDataModel(AttributeListModel):
         self._types = AccountData()
         self.set_default_values({'value': ''})
 
-    # Displays translated attribute name and value formatted according to its type
     def data(self, index, role=Qt.DisplayRole):
-        if role == Qt.DisplayRole and index.isValid():
-            if index.column() == self.fieldIndex("datatype"):
-                return self._types.get_name(super().data(index, role))
-            if index.column() == self.fieldIndex("value"):
-                datatype = super().data(index.sibling(index.row(), self.fieldIndex("datatype")), role)
-                return self._format_value(datatype, super().data(index, role))
         if role == Qt.DecorationRole and index.isValid() and index.column() == self.fieldIndex("value"):
-            datatype = super().data(index.sibling(index.row(), self.fieldIndex("datatype")), Qt.DisplayRole)
+            datatype = super().data(index.sibling(index.row(), self.fieldIndex("datatype")), Qt.EditRole)
             # The two attributes that name something with a picture of its own - chain and tag
             if datatype == AccountData.Chain:
                 try:
-                    return chain_icon(int(super().data(index, Qt.DisplayRole)))
+                    return chain_icon(int(super().data(index, Qt.EditRole)))
                 except (TypeError, ValueError):
                     return None
             if datatype == AccountData.Tag:
                 try:
-                    return JalIcons.icon(IconOwner.Tag, int(super().data(index, Qt.DisplayRole)), JalIcons.grid_size())
+                    return JalIcons.icon(IconOwner.Tag, int(super().data(index, Qt.EditRole)), JalIcons.grid_size())
                 except (TypeError, ValueError):
                     return None
         return super().data(index, role)
 
-    def _format_value(self, datatype, value):
-        datatype_of = self._types.get_type(datatype)
-        try:
-            if datatype_of == "str" or datatype_of == "int":
-                return value
-            elif datatype_of == "float":
-                return f"{Decimal(value):.2f}"
-            elif datatype_of == "country":
-                return JalCountry(int(value)).name()
-            elif datatype_of == "chain":
-                return AssetLocation().get_name(int(value))
-            elif datatype_of == "date":
-                return ts2d(int(value))
-            elif datatype_of == "tag":
-                return JalTag(int(value)).name()
-            elif datatype_of == "import_id":
-                return ImportIdentity().get_name(int(value))
-        except (ValueError, InvalidOperation, TypeError):
-            return ''
-        return value
+    def _format_own(self, datatype_of, value):
+        if datatype_of == "country":
+            return JalCountry(int(value)).name()
+        if datatype_of == "chain":
+            return AssetLocation().get_name(int(value))
+        if datatype_of == "import_id":
+            return ImportIdentity().get_name(int(value))
+        return None
 
 
 # ----------------------------------------------------------------------------------------------------------------------

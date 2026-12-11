@@ -1,5 +1,3 @@
-from datetime import datetime, timezone
-from decimal import Decimal, InvalidOperation
 from PySide6.QtCore import Qt, QModelIndex
 from PySide6.QtSql import QSqlQueryModel, QSqlTableModel
 from PySide6.QtWidgets import QCompleter, QMessageBox
@@ -8,9 +6,7 @@ from jal.db.common_models_abstract import AbstractReferenceListModel, AttributeL
 from jal.db.asset import JalAsset
 from jal.db.icon import JalIcons
 from jal.db.symbol import JalSymbol
-from jal.db.tag import JalTag
-from jal.widgets.helpers import DateFormat
-from jal.constants import CmColumn, CmWidth, AssetData, IconOwner, SymbolId, AssetLocation, YesNo
+from jal.constants import CmColumn, CmWidth, AssetData, IconOwner, SymbolId, AssetLocation
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -233,31 +229,5 @@ class AssetDataModel(AttributeListModel):
         self._types = AssetData()
         self.set_default_values({'value': ''})
 
-    # Displays translated attribute name and value formatted according to its type
-    def data(self, index, role=Qt.DisplayRole):
-        if role == Qt.DisplayRole and index.isValid():
-            if index.column() == self.fieldIndex("datatype"):
-                return self._types.get_name(super().data(index, role))
-            if index.column() == self.fieldIndex("value"):
-                datatype = super().data(index.sibling(index.row(), self.fieldIndex("datatype")), role)
-                return self._format_value(datatype, super().data(index, role))
-        return super().data(index, role)
-
-    def _format_value(self, datatype, value):
-        datatype_of = self._types.get_type(datatype)
-        try:
-            if datatype_of == "str" or datatype_of == "int":
-                return value
-            elif datatype_of == "date":
-                return datetime.fromtimestamp(int(value), tz=timezone.utc).strftime(DateFormat.date())
-            elif datatype_of == "float":
-                return f"{Decimal(value):.2f}"
-            elif datatype_of == "bool":
-                return YesNo().get_name(int(value))
-            elif datatype_of == "tag":
-                return JalTag(int(value)).name()
-            elif datatype_of == "currency":
-                return JalAsset(int(value)).symbol()
-        except (ValueError, InvalidOperation, TypeError):
-            return ''
-        return value
+    def _format_own(self, datatype_of, value):
+        return JalAsset(int(value)).symbol() if datatype_of == "currency" else None

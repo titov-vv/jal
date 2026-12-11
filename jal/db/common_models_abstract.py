@@ -1,11 +1,14 @@
 import logging
+from decimal import Decimal, InvalidOperation
 from PySide6.QtCore import Qt, QAbstractItemModel, QModelIndex, QMimeData, QByteArray, QDataStream, QIODevice
 from PySide6.QtSql import QSqlTableModel, QSqlRelationalTableModel
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QMessageBox, QCompleter
 from jal.db.db import JalDB, JalSqlError
 from jal.db.icon import JalIcons
-from jal.constants import Setup, CmColumn
+from jal.db.tag import JalTag
+from jal.widgets.helpers import ts2d
+from jal.constants import Setup, CmColumn, YesNo
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -258,6 +261,38 @@ class AttributeListModel(AbstractReferenceListModel):
     # check can't live in setData(), which the model itself calls while it fills a newly inserted row in.
     def is_type_used(self, datatype, skip_row=-1) -> bool:
         return datatype in self._used_types(skip_row)
+
+    # Displays translated attribute name and value formatted according to its type
+    def data(self, index, role=Qt.DisplayRole):
+        if role == Qt.DisplayRole and index.isValid():
+            if index.column() == self.fieldIndex("datatype"):
+                return self._types.get_name(super().data(index, role))
+            if index.column() == self.fieldIndex("value"):
+                datatype = super().data(index.sibling(index.row(), self.fieldIndex("datatype")), role)
+                return self._format_value(datatype, super().data(index, role))
+        return super().data(index, role)
+
+    # Text of a value of a type of the subclass' own, None for the types handled here
+    def _format_own(self, datatype_of, value):
+        return None
+
+    def _format_value(self, datatype, value):
+        datatype_of = self._types.get_type(datatype)
+        try:
+            text = self._format_own(datatype_of, value)
+            if text is not None:
+                return text
+            if datatype_of == "float":
+                return f"{Decimal(value):.2f}"
+            if datatype_of == "bool":
+                return YesNo().get_name(int(value))
+            if datatype_of == "date":
+                return ts2d(int(value))
+            if datatype_of == "tag":
+                return JalTag(int(value)).name()
+        except (ValueError, InvalidOperation, TypeError):
+            return ''
+        return value
 
     # Names of the attributes that have no value yet, the ones the application maintains itself excluded
     def empty_attributes(self) -> list:

@@ -1,157 +1,67 @@
 import logging
-from decimal import Decimal, InvalidOperation
-from PySide6.QtCore import Qt, Slot, QLocale, QDate, QDateTime, QTime, QTimeZone
-from PySide6.QtWidgets import QDialog, QDataWidgetMapper, QComboBox, QLineEdit, QMessageBox, QHeaderView
+from PySide6.QtCore import Qt, Slot
+from PySide6.QtWidgets import QDialog, QDataWidgetMapper, QComboBox, QMessageBox, QHeaderView
 from jal.ui.ui_account_edit_dlg import Ui_AccountDialog
 from jal.constants import AccountData, IconOwner, PredefinedAccountType, AccountStatus, PredefinedAgents, AssetLocation, \
     ImportIdentity
 from jal.db.db import JalDB
-from jal.db.helpers import localize_decimal
 from jal.db.clock import local_datetime
 from jal.db.account import JalAccountCreator
 from jal.db.asset import JalAsset
 from jal.db.common_models import AccountRecordModel, AccountDataModel, PeerTreeModel
 from jal.db.token_blacklist import normalize_address, is_valid_address
 from jal.widgets.custom.db_lookup_combobox import DbLookupComboBox
-from jal.widgets.delegates import DateTimeEditWithReset, KbSafeItemDelegate
-from jal.widgets.reference_selector import ReferenceSelectorWidget
+from jal.widgets.delegates import AttributeDelegate
 from jal.widgets.icons import JalIcon
 from jal.widgets.helpers import set_grids_metrics, DateFormat, restore_dialog_layout, save_dialog_layout
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Compound delegate for the account details grid (mirrors SymbolDialog's AssetAttributeDelegate): the 'datatype'
-# column picks an AccountData attribute, the 'value' column shows an editor that depends on the picked attribute's
-# type (str/int/float/date/country/chain/tag).
-class AccountAttributeDelegate(KbSafeItemDelegate):
+# Attribute delegate of the account details grid; adds the 'country', 'chain' and 'import_id' attributes
+class AccountAttributeDelegate(AttributeDelegate):
     def __init__(self, key_column, value_column, tag_model_class, tag_dialog_class, parent=None):
-        super().__init__(parent=parent)
-        self._key = key_column
-        self._value = value_column
-        self._types = AccountData()
-        self._tag_model_class = tag_model_class
-        self._tag_dialog_class = tag_dialog_class
+        super().__init__(AccountData(), key_column, value_column, tag_model_class, tag_dialog_class, parent=parent)
 
-    def _value_type(self, index):
-        type_idx = index.model().data(index.sibling(index.row(), self._key), role=Qt.EditRole)
-        return self._types.get_type(type_idx)
-
-    # Returns the attribute type of the row the given index belongs to
-    def _row_datatype(self, index):
-        return index.model().data(index.sibling(index.row(), self._key), role=Qt.EditRole)
-
-    def createEditor(self, aParent, option, index):
-        # Attributes maintained by the application are shown but never edited by hand - returning no editor
-        # makes both cells of such a row read-only.
-        if AccountData.is_internal(self._row_datatype(index)):
-            return None
-        if index.column() == self._key:
-            editor = QComboBox(aParent)
-            self._types.load2combo(editor)
-            return editor
-        datatype_of = self._value_type(index)
+    def _own_editor(self, datatype_of, parent):
         if datatype_of == "country":
-            editor = DbLookupComboBox(aParent)
+            editor = DbLookupComboBox(parent)
             editor.setKeyField("id")
             editor.setTable("countries_ext")
             editor.setField("name")
             return editor
         if datatype_of == "chain":
-            editor = QComboBox(aParent)
+            editor = QComboBox(parent)
             locations = AssetLocation()
             for location_id in AssetLocation.BLOCKCHAINS:   # Only blockchains, not the exchanges of the same list
                 editor.addItem(locations.get_name(location_id), userData=location_id)
             return editor
         if datatype_of == "import_id":
-            editor = QComboBox(aParent)
+            editor = QComboBox(parent)
             ImportIdentity().load2combo(editor)
             return editor
-        if datatype_of == "tag":
-            editor = ReferenceSelectorWidget(aParent, validate=False)
-            editor.setup_selector(self._tag_model_class, self._tag_dialog_class, aParent)
-            return editor
-        if datatype_of == "date":
-            editor = DateTimeEditWithReset(aParent)
-            # An attribute of type 'date' states a day, which is the same day on every clock - so it is edited and
-            # stored on none (see is_day_marker), and AccountDataModel reads it back the same way.
-            editor.setTimeZone(QTimeZone(QTimeZone.UTC))
-            editor.setDisplayFormat(DateFormat.date(qt=True))
-            return editor
-        assert datatype_of in ("str", "int", "float"), f"Unknown account attribute type '{datatype_of}'"
-        return QLineEdit(aParent)  # str / int / float share a plain line editor
+        return None
 
-    def setEditorData(self, editor, index):
-        if index.column() == self._key:
-            editor.setCurrentIndex(editor.findData(index.model().data(index, Qt.EditRole)))
-            return
-        datatype_of = self._value_type(index)
-        raw = index.model().data(index, Qt.EditRole)
-        if datatype_of == "str":
-            editor.setText(raw if raw else '')
-        elif datatype_of == "int":
-            try:
-                editor.setText(str(int(raw)))
-            except (TypeError, ValueError):
-                editor.setText('0')
-        elif datatype_of == "float":
-            try:
-                amount = Decimal(raw)
-            except (InvalidOperation, TypeError):
-                amount = Decimal('0')
-            editor.setText(localize_decimal(amount))
-        elif datatype_of == "country":
+    def _set_own_editor(self, editor, datatype_of, raw) -> bool:
+        if datatype_of == "country":
             try:
                 editor.setKey(int(raw))
             except (TypeError, ValueError):
                 editor.setKey(0)
-        elif datatype_of in ("chain", "import_id"):
+            return True
+        if datatype_of in ("chain", "import_id"):
             try:
                 editor.setCurrentIndex(editor.findData(int(raw)))
             except (TypeError, ValueError):
                 editor.setCurrentIndex(0)
-        elif datatype_of == "tag":
-            try:
-                editor.selected_id = int(raw)
-            except (TypeError, ValueError):
-                editor.selected_id = 0
-        elif datatype_of == "date":
-            try:
-                editor.setDateTime(QDateTime.fromSecsSinceEpoch(int(raw), QTimeZone(QTimeZone.UTC)))
-            except (TypeError, ValueError):   # A row that has just been given this type carries no date yet
-                editor.setDateTime(QDateTime(QDate.currentDate(), QTime(0, 0), QTimeZone(QTimeZone.UTC)))
-        else:
-            assert False, f"Unknown account attribute type '{datatype_of}'"
+            return True
+        return False
 
-    def setModelData(self, editor, model, index):
-        if index.column() == self._key:
-            datatype = editor.currentData()
-            # An attribute type may be present only once, so a type another row already has is refused here: left
-            # to the database it would only surface as a failed submit, when the dialog is being closed by 'OK'.
-            if model.is_type_used(datatype, skip_row=index.row()):
-                QMessageBox().warning(None, self.tr("Attribute not changed"),
-                                      self.tr("This attribute is already present: ") + self._types.get_name(datatype),
-                                      QMessageBox.Ok)
-                return
-            model.setData(index, datatype)
-            model.setData(index.sibling(index.row(), self._value), model.initial_value(datatype))
-            return
-        datatype_of = self._value_type(index)
-        if datatype_of == "str":
-            model.setData(index, editor.text())
-        elif datatype_of == "int":
-            model.setData(index, str(QLocale().toInt(editor.text())[0]))
-        elif datatype_of == "float":
-            model.setData(index, str(QLocale().toDouble(editor.text())[0]))
-        elif datatype_of == "country":
-            model.setData(index, str(editor.getKey()))
-        elif datatype_of in ("chain", "import_id"):
-            model.setData(index, str(editor.currentData()))
-        elif datatype_of == "tag":
-            model.setData(index, str(editor.selected_id))
-        elif datatype_of == "date":
-            model.setData(index, str(editor.dateTime().toSecsSinceEpoch()))
-        else:
-            assert False, f"Unknown account attribute type '{datatype_of}'"
+    def _own_value(self, editor, datatype_of):
+        if datatype_of == "country":
+            return str(editor.getKey())
+        if datatype_of in ("chain", "import_id"):
+            return str(editor.currentData())
+        return None
 
 
 # ----------------------------------------------------------------------------------------------------------------------

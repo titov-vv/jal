@@ -42,32 +42,19 @@
 <context>
     <name>AbstractReferenceListModel</name>
     <message>
-        <location filename="../db/common_models_abstract.py" line="185"/>
+        <location filename="../db/common_models_abstract.py" line="188"/>
         <source>Data are incomplete</source>
         <translation>Данные неполные</translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="186"/>
+        <location filename="../db/common_models_abstract.py" line="189"/>
         <source>Column has no valid value: </source>
         <translation>Неверное значение в столбце: </translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="192"/>
+        <location filename="../db/common_models_abstract.py" line="195"/>
         <source>Submit failed: </source>
         <translation>Ошибка записи: </translation>
-    </message>
-</context>
-<context>
-    <name>AccountAttributeDelegate</name>
-    <message>
-        <location filename="../widgets/account_dialog.py" line="131"/>
-        <source>Attribute not changed</source>
-        <translation>Атрибут не изменён</translation>
-    </message>
-    <message>
-        <location filename="../widgets/account_dialog.py" line="132"/>
-        <source>This attribute is already present: </source>
-        <translation>Такой атрибут уже задан: </translation>
     </message>
 </context>
 <context>
@@ -248,12 +235,12 @@
 <context>
     <name>AccountDataModel</name>
     <message>
-        <location filename="../db/common_models.py" line="155"/>
+        <location filename="../db/common_models.py" line="152"/>
         <source>Attribute</source>
         <translation>Атрибут</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="156"/>
+        <location filename="../db/common_models.py" line="153"/>
         <source>Value</source>
         <translation>Значение</translation>
     </message>
@@ -321,57 +308,57 @@
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="../widgets/account_dialog.py" line="202"/>
+        <location filename="../widgets/account_dialog.py" line="112"/>
         <source>Account data</source>
         <translation>Данные счёта</translation>
     </message>
     <message>
-        <location filename="../widgets/account_dialog.py" line="260"/>
+        <location filename="../widgets/account_dialog.py" line="170"/>
         <source>Reconciled @</source>
         <translation>Сверен @</translation>
     </message>
     <message>
-        <location filename="../widgets/account_dialog.py" line="290"/>
+        <location filename="../widgets/account_dialog.py" line="200"/>
         <source>Failed to create new account: </source>
         <translation>Невозможно создать новый счёт: </translation>
     </message>
     <message>
-        <location filename="../widgets/account_dialog.py" line="339"/>
+        <location filename="../widgets/account_dialog.py" line="249"/>
         <source>Incomplete data</source>
         <translation>Неполные данные</translation>
     </message>
     <message>
-        <location filename="../widgets/account_dialog.py" line="348"/>
+        <location filename="../widgets/account_dialog.py" line="258"/>
         <source>A wallet account requires attribute: </source>
         <translation>Счёт типа &quot;кошелёк&quot; требует атрибут:</translation>
     </message>
     <message>
-        <location filename="../widgets/account_dialog.py" line="352"/>
+        <location filename="../widgets/account_dialog.py" line="262"/>
         <source>A wallet account requires a valid blockchain</source>
         <translation>Счёт типа &quot;кошелёк&quot; требует указания блокчейна</translation>
     </message>
     <message>
-        <location filename="../widgets/account_dialog.py" line="359"/>
+        <location filename="../widgets/account_dialog.py" line="269"/>
         <source>This is not a valid address of the selected blockchain: </source>
         <translation>Недопустимый адрес для выбранного блокчейна: </translation>
     </message>
     <message>
-        <location filename="../widgets/account_dialog.py" line="365"/>
+        <location filename="../widgets/account_dialog.py" line="275"/>
         <source>Account name can&apos;t be empty</source>
         <translation>Имя счёта не может быть пустым</translation>
     </message>
     <message>
-        <location filename="../widgets/account_dialog.py" line="368"/>
+        <location filename="../widgets/account_dialog.py" line="278"/>
         <source>Fill in or remove the attributes without a value: </source>
         <translation>Заполните или удалите атрибуты без значения: </translation>
     </message>
     <message>
-        <location filename="../widgets/account_dialog.py" line="386"/>
+        <location filename="../widgets/account_dialog.py" line="296"/>
         <source> submit failed: </source>
         <translation> ошибка записи: </translation>
     </message>
     <message>
-        <location filename="../widgets/account_dialog.py" line="389"/>
+        <location filename="../widgets/account_dialog.py" line="299"/>
         <source>Account submit failed: </source>
         <translation>Невозможно записать счёт: </translation>
     </message>
@@ -440,47 +427,47 @@
 <context>
     <name>AccountListModel</name>
     <message>
-        <location filename="../db/common_models.py" line="73"/>
+        <location filename="../db/common_models.py" line="70"/>
         <source>Name</source>
         <translation>Наименование</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="74"/>
+        <location filename="../db/common_models.py" line="71"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="76"/>
+        <location filename="../db/common_models.py" line="73"/>
         <source>Invest.</source>
         <translation>Инвест.</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="79"/>
+        <location filename="../db/common_models.py" line="76"/>
         <source>Type</source>
         <translation>Тип</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="77"/>
+        <location filename="../db/common_models.py" line="74"/>
         <source>Reconciled @</source>
         <translation>Сверен @</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="75"/>
+        <location filename="../db/common_models.py" line="72"/>
         <source>Status</source>
         <translation>Статус</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="78"/>
+        <location filename="../db/common_models.py" line="75"/>
         <source>Bank/Broker</source>
         <translation>Банк/Брокер</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="115"/>
+        <location filename="../db/common_models.py" line="112"/>
         <source>Warning</source>
         <translation>Предупреждение</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="115"/>
+        <location filename="../db/common_models.py" line="112"/>
         <source>All transactions related with this account will be deleted.
 Do you want to delete the account anyway?</source>
         <translation>Все транзакции связанные с этим счётом будут удалены.
@@ -490,37 +477,37 @@ Do you want to delete the account anyway?</source>
 <context>
     <name>AccountRecordModel</name>
     <message>
-        <location filename="../db/common_models.py" line="132"/>
+        <location filename="../db/common_models.py" line="129"/>
         <source>Name</source>
         <translation>Наименование</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="133"/>
+        <location filename="../db/common_models.py" line="130"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="134"/>
+        <location filename="../db/common_models.py" line="131"/>
         <source>Status</source>
         <translation>Статус</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="135"/>
+        <location filename="../db/common_models.py" line="132"/>
         <source>Investing</source>
         <translation>Инвестиционный</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="136"/>
+        <location filename="../db/common_models.py" line="133"/>
         <source>Reconciled @</source>
         <translation>Сверен @</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="137"/>
+        <location filename="../db/common_models.py" line="134"/>
         <source>Bank/Broker</source>
         <translation>Банк/Брокер</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="138"/>
+        <location filename="../db/common_models.py" line="135"/>
         <source>Type</source>
         <translation>Тип</translation>
     </message>
@@ -706,19 +693,6 @@ Do you want to delete the account anyway?</source>
     </message>
 </context>
 <context>
-    <name>AssetAttributeDelegate</name>
-    <message>
-        <location filename="../widgets/symbol_dialog.py" line="118"/>
-        <source>Attribute not changed</source>
-        <translation>Атрибут не изменён</translation>
-    </message>
-    <message>
-        <location filename="../widgets/symbol_dialog.py" line="119"/>
-        <source>This attribute is already present: </source>
-        <translation>Такой атрибут уже задан: </translation>
-    </message>
-</context>
-<context>
     <name>AssetData</name>
     <message>
         <location filename="../constants.py" line="457"/>
@@ -759,12 +733,12 @@ Do you want to delete the account anyway?</source>
 <context>
     <name>AssetDataModel</name>
     <message>
-        <location filename="../db/asset_models.py" line="229"/>
+        <location filename="../db/asset_models.py" line="225"/>
         <source>Attribute</source>
         <translation>Атрибут</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="230"/>
+        <location filename="../db/asset_models.py" line="226"/>
         <source>Value</source>
         <translation>Значение</translation>
     </message>
@@ -1201,17 +1175,17 @@ Do you want to delete the account anyway?</source>
 <context>
     <name>AssetRecordModel</name>
     <message>
-        <location filename="../db/asset_models.py" line="166"/>
+        <location filename="../db/asset_models.py" line="162"/>
         <source>Type</source>
         <translation>Тип</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="167"/>
+        <location filename="../db/asset_models.py" line="163"/>
         <source>Name</source>
         <translation>Наименование</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="168"/>
+        <location filename="../db/asset_models.py" line="164"/>
         <source>Country</source>
         <translation>Страна</translation>
     </message>
@@ -1219,32 +1193,32 @@ Do you want to delete the account anyway?</source>
 <context>
     <name>AssetSymbolsModel</name>
     <message>
-        <location filename="../db/asset_models.py" line="181"/>
+        <location filename="../db/asset_models.py" line="177"/>
         <source>Symbol</source>
         <translation>Символ</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="182"/>
+        <location filename="../db/asset_models.py" line="178"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="183"/>
+        <location filename="../db/asset_models.py" line="179"/>
         <source>Location</source>
         <translation>Место</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="184"/>
+        <location filename="../db/asset_models.py" line="180"/>
         <source>Act.</source>
         <translation>Акт.</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="195"/>
+        <location filename="../db/asset_models.py" line="191"/>
         <source>Row not added</source>
         <translation>Строка не добавлена</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="196"/>
+        <location filename="../db/asset_models.py" line="192"/>
         <source>Please fill in the previously added symbol before adding a new one</source>
         <translation>Перед добавлением нового, пожалуйста, заполните данные предыдущего символа</translation>
     </message>
@@ -1385,14 +1359,27 @@ Do you want to delete the account anyway?</source>
     </message>
 </context>
 <context>
+    <name>AttributeDelegate</name>
+    <message>
+        <location filename="../widgets/delegates.py" line="239"/>
+        <source>Attribute not changed</source>
+        <translation>Атрибут не изменён</translation>
+    </message>
+    <message>
+        <location filename="../widgets/delegates.py" line="240"/>
+        <source>This attribute is already present: </source>
+        <translation>Такой атрибут уже задан: </translation>
+    </message>
+</context>
+<context>
     <name>AttributeListModel</name>
     <message>
-        <location filename="../db/common_models_abstract.py" line="249"/>
+        <location filename="../db/common_models_abstract.py" line="252"/>
         <source>Row not added</source>
         <translation>Строка не добавлена</translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="250"/>
+        <location filename="../db/common_models_abstract.py" line="253"/>
         <source>All possible attributes are present already</source>
         <translation>Все возможные атрибуты уже добавлены</translation>
     </message>
@@ -2158,28 +2145,28 @@ Do you want to delete the account anyway?</source>
 <context>
     <name>CategoryTreeModel</name>
     <message>
-        <location filename="../db/common_models.py" line="248"/>
+        <location filename="../db/common_models.py" line="226"/>
         <source>Name</source>
         <translation>Наименование</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="251"/>
+        <location filename="../db/common_models.py" line="229"/>
         <source>New category</source>
         <translation>Новая категория</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="256"/>
-        <location filename="../db/common_models.py" line="259"/>
+        <location filename="../db/common_models.py" line="234"/>
+        <location filename="../db/common_models.py" line="237"/>
         <source>Warning</source>
         <translation>Предупреждение</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="256"/>
+        <location filename="../db/common_models.py" line="234"/>
         <source>You can&apos;t delete a predefined category.</source>
         <translation>Вы не можете удалить предопределённую категорию</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="259"/>
+        <location filename="../db/common_models.py" line="237"/>
         <source>Category or one of its subcategories are in use.
 All related transactions will be deleted together with the category.
 Do you want to delete the category anyway?</source>
@@ -7133,38 +7120,38 @@ This looks like the quantity a rebasing position gained without reporting it, wh
 <context>
     <name>PeerTreeModel</name>
     <message>
-        <location filename="../db/common_models.py" line="211"/>
+        <location filename="../db/common_models.py" line="189"/>
         <source>Name</source>
         <translation>Наименование</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="212"/>
+        <location filename="../db/common_models.py" line="190"/>
         <source>Location</source>
         <translation>Место</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="213"/>
+        <location filename="../db/common_models.py" line="191"/>
         <source>Docs count</source>
         <translation>Кол-во документов</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="216"/>
+        <location filename="../db/common_models.py" line="194"/>
         <source>New peer</source>
         <translation>Новый контрагент</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="232"/>
-        <location filename="../db/common_models.py" line="235"/>
+        <location filename="../db/common_models.py" line="210"/>
+        <location filename="../db/common_models.py" line="213"/>
         <source>Warning</source>
         <translation>Предупреждение</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="232"/>
+        <location filename="../db/common_models.py" line="210"/>
         <source>You can&apos;t delete a predefined peer.</source>
         <translation>Вы не можете удалить предопределённого контрагента.</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="235"/>
+        <location filename="../db/common_models.py" line="213"/>
         <source>Peer or one of its child peers are in use.
 All related transactions will be deleted together with the peer.
 Do you want to delete the peer anyway?</source>
@@ -8764,22 +8751,22 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>QuotesListModel</name>
     <message>
-        <location filename="../db/common_models.py" line="283"/>
+        <location filename="../db/common_models.py" line="261"/>
         <source>Date</source>
         <translation>Дата</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="284"/>
+        <location filename="../db/common_models.py" line="262"/>
         <source>Asset</source>
         <translation>Актив</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="285"/>
+        <location filename="../db/common_models.py" line="263"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="286"/>
+        <location filename="../db/common_models.py" line="264"/>
         <source>Quote</source>
         <translation>Котировка</translation>
     </message>
@@ -9371,22 +9358,22 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>ResidenceListModel</name>
     <message>
-        <location filename="../db/common_models.py" line="300"/>
+        <location filename="../db/common_models.py" line="278"/>
         <source>Date</source>
         <translation>Дата</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="301"/>
+        <location filename="../db/common_models.py" line="279"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="302"/>
+        <location filename="../db/common_models.py" line="280"/>
         <source>Country</source>
         <translation>Страна</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="303"/>
+        <location filename="../db/common_models.py" line="281"/>
         <source>Timezone</source>
         <translation>Часовой пояс</translation>
     </message>
@@ -9727,27 +9714,27 @@ Merge anyway?</source>
 <context>
     <name>SqlTreeModel</name>
     <message>
-        <location filename="../db/common_models_abstract.py" line="382"/>
+        <location filename="../db/common_models_abstract.py" line="417"/>
         <source>Name is empty</source>
         <translation>Наименование пустое</translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="382"/>
+        <location filename="../db/common_models_abstract.py" line="417"/>
         <source>An item can&apos;t be left without a name.</source>
         <translation>Элемент не может не иметь имени.</translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="384"/>
+        <location filename="../db/common_models_abstract.py" line="419"/>
         <source>Name is not unique</source>
         <translation>Имя не уникально</translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="385"/>
+        <location filename="../db/common_models_abstract.py" line="420"/>
         <source>This name is already given to: </source>
         <translation>Это наименование уже используется: </translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="459"/>
+        <location filename="../db/common_models_abstract.py" line="494"/>
         <source>New</source>
         <translation>Новый</translation>
     </message>
@@ -12223,7 +12210,7 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
     </message>
     <message>
         <location filename="../ui/symbol_edit_dlg.ui" line="264"/>
-        <location filename="../widgets/symbol_dialog.py" line="186"/>
+        <location filename="../widgets/symbol_dialog.py" line="92"/>
         <source>Symbols</source>
         <translation>Символы</translation>
     </message>
@@ -12249,7 +12236,7 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
     </message>
     <message>
         <location filename="../ui/symbol_edit_dlg.ui" line="381"/>
-        <location filename="../widgets/symbol_dialog.py" line="187"/>
+        <location filename="../widgets/symbol_dialog.py" line="93"/>
         <source>Identifiers</source>
         <translation>Идентификаторы</translation>
     </message>
@@ -12259,73 +12246,73 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
         <translation>Добавить новый идентификатор</translation>
     </message>
     <message>
-        <location filename="../widgets/symbol_dialog.py" line="188"/>
+        <location filename="../widgets/symbol_dialog.py" line="94"/>
         <source>Asset data</source>
         <translation>Данные ЦБ</translation>
     </message>
     <message>
-        <location filename="../widgets/symbol_dialog.py" line="270"/>
+        <location filename="../widgets/symbol_dialog.py" line="176"/>
         <source>Failed to create new asset: </source>
         <translation>Ошибка создания новой ЦБ: </translation>
     </message>
     <message>
-        <location filename="../widgets/symbol_dialog.py" line="308"/>
+        <location filename="../widgets/symbol_dialog.py" line="214"/>
         <source>Failed to add symbol: </source>
         <translation>Ошибка добавления символа: </translation>
     </message>
     <message>
-        <location filename="../widgets/symbol_dialog.py" line="330"/>
+        <location filename="../widgets/symbol_dialog.py" line="236"/>
         <source>No symbol selected</source>
         <translation>Не выбран символ</translation>
     </message>
     <message>
-        <location filename="../widgets/symbol_dialog.py" line="331"/>
+        <location filename="../widgets/symbol_dialog.py" line="237"/>
         <source>Please select a symbol to add an identifier to it</source>
         <translation>Пожалуйста, выберите символ для добавления идентификатора</translation>
     </message>
     <message>
-        <location filename="../widgets/symbol_dialog.py" line="386"/>
-        <location filename="../widgets/symbol_dialog.py" line="392"/>
+        <location filename="../widgets/symbol_dialog.py" line="292"/>
+        <location filename="../widgets/symbol_dialog.py" line="298"/>
         <source>Wrong data</source>
         <translation>Неверные данные</translation>
     </message>
     <message>
-        <location filename="../widgets/symbol_dialog.py" line="387"/>
+        <location filename="../widgets/symbol_dialog.py" line="293"/>
         <source>Two active symbols can&apos;t share a ticker, currency and location: </source>
         <translation>Два активных символа не могут иметь одинаковые тикер, валюту и место: </translation>
     </message>
     <message>
-        <location filename="../widgets/symbol_dialog.py" line="393"/>
+        <location filename="../widgets/symbol_dialog.py" line="299"/>
         <source>Fill in or remove the attributes without a value: </source>
         <translation>Заполните или удалите атрибуты без значения: </translation>
     </message>
     <message>
-        <location filename="../widgets/symbol_dialog.py" line="401"/>
+        <location filename="../widgets/symbol_dialog.py" line="307"/>
         <source> submit failed: </source>
         <translation> ошибка записи: </translation>
     </message>
     <message>
-        <location filename="../widgets/symbol_dialog.py" line="404"/>
+        <location filename="../widgets/symbol_dialog.py" line="310"/>
         <source>Asset submit failed: </source>
         <translation>Ошибка записи ЦБ: </translation>
     </message>
     <message>
-        <location filename="../widgets/symbol_dialog.py" line="420"/>
+        <location filename="../widgets/symbol_dialog.py" line="326"/>
         <source>Wrappings with lending interest inside: </source>
         <translation>Обёрток с процентами по лендингу внутри: </translation>
     </message>
     <message>
-        <location filename="../widgets/symbol_dialog.py" line="421"/>
+        <location filename="../widgets/symbol_dialog.py" line="327"/>
         <source>Interest in total: </source>
         <translation>Всего процентов: </translation>
     </message>
     <message>
-        <location filename="../widgets/symbol_dialog.py" line="422"/>
+        <location filename="../widgets/symbol_dialog.py" line="328"/>
         <source>Book it apart as &apos;Lending interest&apos;?</source>
         <translation>Учесть их отдельно как «Проценты по лендингу»?</translation>
     </message>
     <message>
-        <location filename="../widgets/symbol_dialog.py" line="423"/>
+        <location filename="../widgets/symbol_dialog.py" line="329"/>
         <source>Lending interest</source>
         <translation>Проценты по лендингу</translation>
     </message>
@@ -12411,12 +12398,12 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>SymbolIdentifiersModel</name>
     <message>
-        <location filename="../db/asset_models.py" line="214"/>
+        <location filename="../db/asset_models.py" line="210"/>
         <source>Type</source>
         <translation>Тип</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="215"/>
+        <location filename="../db/asset_models.py" line="211"/>
         <source>Value</source>
         <translation>Значение</translation>
     </message>
@@ -12474,33 +12461,33 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>SymbolsListModel</name>
     <message>
-        <location filename="../db/asset_models.py" line="22"/>
+        <location filename="../db/asset_models.py" line="18"/>
         <source>Symbol</source>
         <translation>Символ</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="23"/>
+        <location filename="../db/asset_models.py" line="19"/>
         <source>Asset</source>
         <translation>Актив</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="24"/>
+        <location filename="../db/asset_models.py" line="20"/>
         <source>Asset type</source>
         <translation>Тип ЦБ</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="25"/>
-        <location filename="../db/asset_models.py" line="26"/>
+        <location filename="../db/asset_models.py" line="21"/>
+        <location filename="../db/asset_models.py" line="22"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="27"/>
+        <location filename="../db/asset_models.py" line="23"/>
         <source>Location</source>
         <translation>Место</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="28"/>
+        <location filename="../db/asset_models.py" line="24"/>
         <source>Name</source>
         <translation>Наименование</translation>
     </message>
@@ -12560,12 +12547,12 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>TagTreeModel</name>
     <message>
-        <location filename="../db/common_models.py" line="272"/>
+        <location filename="../db/common_models.py" line="250"/>
         <source>Tag</source>
         <translation>Метка</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="275"/>
+        <location filename="../db/common_models.py" line="253"/>
         <source>New tag</source>
         <translation>Новая метка</translation>
     </message>
@@ -13062,7 +13049,7 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>TimestampDelegate</name>
     <message>
-        <location filename="../widgets/delegates.py" line="184"/>
+        <location filename="../widgets/delegates.py" line="318"/>
         <source>&lt;invalid&gt;</source>
         <translation>&lt;неверное&gt;</translation>
     </message>
@@ -13078,27 +13065,27 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>TokenBlacklistModel</name>
     <message>
-        <location filename="../db/common_models.py" line="327"/>
+        <location filename="../db/common_models.py" line="305"/>
         <source>Chain</source>
         <translation>Блокчейн</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="328"/>
+        <location filename="../db/common_models.py" line="306"/>
         <source>Address</source>
         <translation>Адрес</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="329"/>
+        <location filename="../db/common_models.py" line="307"/>
         <source>Token</source>
         <translation>Токен</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="330"/>
+        <location filename="../db/common_models.py" line="308"/>
         <source>Added @</source>
         <translation>Добавлено @</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="331"/>
+        <location filename="../db/common_models.py" line="309"/>
         <source>Auto</source>
         <translation>Авто</translation>
     </message>

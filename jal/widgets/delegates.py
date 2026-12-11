@@ -1,11 +1,11 @@
 from zoneinfo import available_timezones
 from decimal import Decimal, InvalidOperation
 from PySide6.QtWidgets import (QApplication, QWidget, QStyle, QStyledItemDelegate, QStyleOptionViewItem,
-                               QLineEdit, QDateTimeEdit, QTreeView, QComboBox)
+                               QLineEdit, QDateTimeEdit, QTreeView, QComboBox, QMessageBox)
 from PySide6.QtCore import Qt, QModelIndex, QEvent, QLocale, QDateTime, QDate, QRect, QTime, QTimeZone
 from PySide6.QtGui import QDoubleValidator, QBrush, QFont, QIcon, QKeyEvent, QPalette, QGuiApplication
 from PySide6.QtSql import QSqlQueryModel, QSqlRelationalDelegate
-from jal.constants import IconOwner, Setup
+from jal.constants import IconOwner, Setup, YesNo
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 from jal.db.clock import local_datetime, local_time, local_zone, window_bound
 from jal.db.helpers import is_day_marker, localize_decimal, localize_compact_amount, delocalize_decimal, format_decimal
@@ -127,6 +127,140 @@ class KbSafeEditorMixin:
 # The delegates an in-cell editor of jal descends from instead of the Qt classes
 class KbSafeItemDelegate(KbSafeEditorMixin, QStyledItemDelegate):
     pass
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Compound delegate of an attribute grid ('asset_data', 'account_data'): the 'datatype' column picks an attribute of
+# 'types', the 'value' column shows an editor for the picked attribute's type. A subclass adds the types of its owner
+# through _own_editor(), _set_own_editor() and _own_value().
+class AttributeDelegate(KbSafeItemDelegate):
+    def __init__(self, types, key_column, value_column, tag_model_class, tag_dialog_class, parent=None):
+        super().__init__(parent=parent)
+        self._types = types
+        self._key = key_column
+        self._value = value_column
+        self._tag_model_class = tag_model_class
+        self._tag_dialog_class = tag_dialog_class
+
+    def _row_datatype(self, index):
+        return index.model().data(index.sibling(index.row(), self._key), role=Qt.EditRole)
+
+    def _value_type(self, index):
+        return self._types.get_type(self._row_datatype(index))
+
+    # Editor for a type of the subclass' own, None for the types handled here
+    def _own_editor(self, datatype_of, parent):
+        return None
+
+    # Loads a value into an editor of the subclass' own, False for the types handled here
+    def _set_own_editor(self, editor, datatype_of, raw) -> bool:
+        return False
+
+    # Value of an editor of the subclass' own as it is stored, None for the types handled here
+    def _own_value(self, editor, datatype_of):
+        return None
+
+    def createEditor(self, aParent, option, index):
+        # Attributes maintained by the application are shown but never edited: no editor makes the row read-only
+        if self._types.is_internal(self._row_datatype(index)):
+            return None
+        if index.column() == self._key:
+            editor = QComboBox(aParent)
+            self._types.load2combo(editor)
+            return editor
+        assert index.column() == self._value, "AttributeDelegate is bound to an unexpected column"
+        datatype_of = self._value_type(index)
+        editor = self._own_editor(datatype_of, aParent)
+        if editor is not None:
+            return editor
+        if datatype_of in ("str", "int", "float"):
+            return QLineEdit(aParent)
+        if datatype_of == "bool":
+            editor = QComboBox(aParent)
+            YesNo().load2combo(editor)
+            return editor
+        if datatype_of == "date":
+            editor = DateTimeEditWithReset(aParent)
+            # A date attribute states a day, which is the same day on every clock - so it is edited on none
+            editor.setTimeZone(QTimeZone(QTimeZone.UTC))
+            editor.setDisplayFormat(DateFormat.date(qt=True))
+            return editor
+        if datatype_of == "tag":
+            editor = ReferenceSelectorWidget(aParent, validate=False)
+            editor.setup_selector(self._tag_model_class, self._tag_dialog_class, aParent)
+            return editor
+        assert False, f"Unknown attribute type '{datatype_of}'"
+
+    def setEditorData(self, editor, index):
+        if index.column() == self._key:
+            editor.setCurrentIndex(editor.findData(index.model().data(index, Qt.EditRole)))
+            return
+        datatype_of = self._value_type(index)
+        raw = index.model().data(index, Qt.EditRole)
+        if self._set_own_editor(editor, datatype_of, raw):
+            return
+        if datatype_of == "str":
+            editor.setText(raw if raw else '')
+        elif datatype_of == "int":
+            try:
+                editor.setText(str(int(raw)))
+            except (TypeError, ValueError):
+                editor.setText('0')
+        elif datatype_of == "float":
+            try:
+                amount = Decimal(raw)
+            except (InvalidOperation, TypeError):
+                amount = Decimal('0')
+            editor.setText(localize_decimal(amount))
+        elif datatype_of == "bool":
+            try:
+                editor.setCurrentIndex(max(editor.findData(int(raw)), 0))
+            except (TypeError, ValueError):
+                editor.setCurrentIndex(editor.findData(YesNo.No))
+        elif datatype_of == "date":
+            try:
+                editor.setDateTime(QDateTime.fromSecsSinceEpoch(int(raw), QTimeZone(QTimeZone.UTC)))
+            except (TypeError, ValueError):   # A row that has just been given this type carries no date yet
+                editor.setDateTime(QDateTime(QDate.currentDate(), QTime(0, 0), QTimeZone(QTimeZone.UTC)))
+        elif datatype_of == "tag":
+            try:
+                editor.selected_id = int(raw)
+            except (TypeError, ValueError):
+                editor.selected_id = 0
+        else:
+            assert False, f"Unknown attribute type '{datatype_of}'"
+
+    def setModelData(self, editor, model, index):
+        if index.column() == self._key:
+            datatype = editor.currentData()
+            # An attribute type may be present only once, so a type another row already has is refused here: left
+            # to the database it would only surface as a failed submit, when the dialog is being closed by 'OK'.
+            if model.is_type_used(datatype, skip_row=index.row()):
+                QMessageBox().warning(None, self.tr("Attribute not changed"),
+                                      self.tr("This attribute is already present: ") + self._types.get_name(datatype),
+                                      QMessageBox.Ok)
+                return
+            model.setData(index, datatype)
+            model.setData(index.sibling(index.row(), self._value), model.initial_value(datatype))
+            return
+        datatype_of = self._value_type(index)
+        value = self._own_value(editor, datatype_of)
+        if value is not None:
+            model.setData(index, value)
+        elif datatype_of == "str":
+            model.setData(index, editor.text())
+        elif datatype_of == "int":
+            model.setData(index, str(QLocale().toInt(editor.text())[0]))
+        elif datatype_of == "float":
+            model.setData(index, str(QLocale().toDouble(editor.text())[0]))
+        elif datatype_of == "bool":
+            model.setData(index, str(editor.currentData()))
+        elif datatype_of == "date":
+            model.setData(index, str(editor.dateTime().toSecsSinceEpoch()))
+        elif datatype_of == "tag":
+            model.setData(index, str(editor.selected_id))
+        else:
+            assert False, f"Unknown attribute type '{datatype_of}'"
 
 
 class KbSafeRelationalDelegate(KbSafeEditorMixin, QSqlRelationalDelegate):
