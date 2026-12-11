@@ -1124,8 +1124,8 @@ class StatementIBKR(StatementXML):
                 if tax['source'] != 'STANDALONE':
                     logging.warning(self.tr("Unexpected tax source: ") + f"{ts2dt(tax['timestamp'])}, '{tax['source']}': {tax['description']}")
                 tax['id'] = self._next_id(JSF.ASSET_PAYMENTS)
-                tax['type'] = JSF.PAYMENT_FEE
-                self.drop_extra_fields(tax, ["source", "number"])
+                tax['type'] = JSF.PAYMENT_TRANSACTION_TAX   # its 'tradeId' is the tax's own transaction id
+                self.drop_extra_fields(tax, ["source"])
                 self._data[JSF.ASSET_PAYMENTS].append(tax)
                 cnt += 1
         logging.info(self.tr("Transaction taxes loaded: ") + f"{cnt} ({len(taxes)})")

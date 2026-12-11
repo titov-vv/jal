@@ -740,6 +740,23 @@ class TaxReport:
         operations = JalCategory(category_id).get_operations(self.period_begin - ZONE_SPAN, self.period_end + ZONE_SPAN)
         return [x for x in operations if self.in_period(self._moment(x.timestamp()))]
 
+    # Note for a transaction tax charged apart from its trade: names the trade if it is the only one of that asset on
+    # that day (UTC), as nothing in the statement links the two.
+    def transaction_tax_note(self, payment) -> str:
+        day = payment.timestamp() - payment.timestamp() % 86400
+        query = JalDB._exec("SELECT t.number FROM trades AS t JOIN asset_symbol AS s ON s.id=t.symbol_id "
+                            "WHERE t.account_id=:account AND s.asset_id=:asset "
+                            "AND t.timestamp>=:begin AND t.timestamp<:end",
+                            [(":account", payment.account_id()), (":asset", payment.asset().id()),
+                             (":begin", day), (":end", day + 86400)])
+        numbers = []
+        while query.next():
+            numbers.append(query.value(0))
+        date = datetime.fromtimestamp(day, tz=timezone.utc).strftime('%d.%m.%Y')
+        if len(numbers) == 1 and numbers[0]:
+            return self.texts['transaction_tax_trade'].format(number=numbers[0], date=date)
+        return self.texts['transaction_tax_no_trade'].format(date=date)
+
     # The day that puts a trade into a year: its settlement, or its trade date where the source gave no settlement.
     # A jurisdiction that reads the trade date overrides this.
     def trade_date(self, operation) -> int:

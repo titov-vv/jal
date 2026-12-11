@@ -125,6 +125,29 @@ def test_fees_sheet(prepare_db_taxes):
     assert report['Not covered'] == []
 
 
+
+# A transaction tax charged apart from its trade stays on the fees sheet and tells which trade it belongs to
+def test_fees_sheet_transaction_tax(prepare_db_taxes):
+    create_assets([("SNY", "Sanofi ADR", "US80105N1054", 2, PredefinedAsset.Stock, 'fr')])   # ID 4
+    create_quotes(2, 3, [(d2t(240101), 0.9)])
+    create_trades(1, [(dt2t(2405101530), d2t(240514), 4, 2, 42.43, 0.35, '2350814523'),
+                      (dt2t(2406031500), d2t(240605), 4, 1, 44.12, 0.35, '2397547045'),
+                      (dt2t(2406031600), d2t(240605), 4, 1, 44.15, 0.35, '2397547046')])
+    for day, amount in ((240510, '-0.249018'), (240603, '-0.1347')):
+        LedgerTransaction.create_new(LedgerTransaction.AssetPayment, {
+            'timestamp': d2t(day), 'type': AssetPayment.TransactionTax, 'account_id': 1, 'symbol_id': symbol_id_for(4),
+            'amount': amount, 'tax': '0', 'number': str(day), 'note': 'French Transaction Tax'})
+    Ledger().rebuild(from_timestamp=0)
+
+    report = TaxesPortugal().prepare_tax_report(2024, 1)
+    rows = [(x['fee_type'], x['amount'], x['note']) for x in report['Fees'][:-1]]
+    assert rows == [
+        ("Transaction tax", Decimal('0.249018'), "Charged apart from its trade: move it by hand into the fee of trade "
+                                                 "#2350814523 of 10.05.2024 (or contact the developer for an automation)"),
+        ("Transaction tax", Decimal('0.1347'), "Charged apart from its trade: move it by hand into the fee of its trade "
+                                               "of 03.06.2024 (or contact the developer for an automation)")]   # 2 trades
+
+
 # Crypto income is listed at its quote for information; without a quote it shows 0 and says so
 def test_crypto_income_without_quote(prepare_db_taxes):
     create_assets([("SOL", "Solana", "", 2, PredefinedAsset.Crypto, 0), ("NEW", "No quote coin", "", 2, PredefinedAsset.Crypto, 0)])

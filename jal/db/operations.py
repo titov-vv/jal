@@ -976,6 +976,7 @@ class AssetPayment(AssetPaymentBase):
     AssetFee = 3   # A charge or a tax that belongs to the asset itself and has no kind of its own below
     DepositaryFee = 4       # A depositary's charge for holding a receipt - an ADR fee
     PositionFinancing = 5   # The cost of keeping a position open - a CFD borrow fee
+    TransactionTax = 6      # A tax on a trade that the broker charged apart from it, with no link to that trade
     _db_table = "asset_payments"
     _otype = LedgerTransaction.AssetPayment
     _db_fields = {
@@ -1001,7 +1002,8 @@ class AssetPayment(AssetPaymentBase):
             AssetPayment.BondInterest: LedgerTransaction.tr("Bond Interest"),
             AssetPayment.AssetFee: LedgerTransaction.tr("Asset fee/tax"),
             AssetPayment.DepositaryFee: LedgerTransaction.tr("Depositary fee"),
-            AssetPayment.PositionFinancing: LedgerTransaction.tr("Position financing")
+            AssetPayment.PositionFinancing: LedgerTransaction.tr("Position financing"),
+            AssetPayment.TransactionTax: LedgerTransaction.tr("Transaction tax")
         }
 
     @classmethod
@@ -1011,7 +1013,8 @@ class AssetPayment(AssetPaymentBase):
             AssetPayment.BondInterest: JalIcon.BOND_INTEREST,
             AssetPayment.AssetFee: JalIcon.FEE,
             AssetPayment.DepositaryFee: JalIcon.FEE,
-            AssetPayment.PositionFinancing: JalIcon.FEE
+            AssetPayment.PositionFinancing: JalIcon.FEE,
+            AssetPayment.TransactionTax: JalIcon.FEE
         }
 
     def _subject_text(self) -> str:
@@ -1034,7 +1037,8 @@ class AssetPayment(AssetPaymentBase):
         BondInterest: _income_or_cost,
         AssetFee: TaxStatus.BaseImpacting,
         DepositaryFee: TaxStatus.BaseImpacting,
-        PositionFinancing: TaxStatus.BaseImpacting
+        PositionFinancing: TaxStatus.BaseImpacting,
+        TransactionTax: TaxStatus.BaseImpacting
     }
 
     def taxable(self) -> int:
@@ -1051,7 +1055,8 @@ class AssetPayment(AssetPaymentBase):
                     AssetPayment.BondInterest: PredefinedCategory.Interest,
                     AssetPayment.AssetFee: PredefinedCategory.Fees,
                     AssetPayment.DepositaryFee: PredefinedCategory.Fees,
-                    AssetPayment.PositionFinancing: PredefinedCategory.Fees}[self._subtype]
+                    AssetPayment.PositionFinancing: PredefinedCategory.Fees,
+                    AssetPayment.TransactionTax: PredefinedCategory.Fees}[self._subtype]
         operation_value = (self._amount - self._tax)
         if operation_value > Decimal('0'):
             credit_returned = ledger.returnCredit(self, self._account.id(), operation_value)

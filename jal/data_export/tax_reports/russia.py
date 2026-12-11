@@ -131,6 +131,11 @@ class TaxesRussia(TaxReport):
         'fee_depositary': "Депозитарная комиссия",
         'fee_financing': "Плата за финансирование позиции",
         'fee_asset': "Прочая комиссия или налог по активу",
+        'fee_transaction_tax': "Налог на операцию с ценными бумагами",
+        'transaction_tax_trade': "Удержан отдельно от сделки: перенесите его вручную в комиссию сделки #{number} от "
+                                 "{date} (или обратитесь к разработчику за автоматизацией)",
+        'transaction_tax_no_trade': "Удержан отдельно от сделки: перенесите его вручную в комиссию его сделки от {date} "
+                                    "(или обратитесь к разработчику за автоматизацией)",
         'fee_broker': "Комиссия брокера",
         'short_open': "Короткая позиция на 31 декабря: доход от продажи отражён в году продажи без расхода на "
                       "приобретение; покупка в следующем году к вычету не принимается",
@@ -161,6 +166,7 @@ class TaxesRussia(TaxReport):
         (LedgerTransaction.AssetPayment, AssetPayment.AssetFee): "Комиссия или налог по активу",
         (LedgerTransaction.AssetPayment, AssetPayment.DepositaryFee): "Депозитарная комиссия",
         (LedgerTransaction.AssetPayment, AssetPayment.PositionFinancing): "Плата за финансирование позиции",
+        (LedgerTransaction.AssetPayment, AssetPayment.TransactionTax): "Налог на операцию с ценными бумагами",
         (LedgerTransaction.AssetIncome, AssetIncome.StockDividend): "Дивиденд ценными бумагами",
         (LedgerTransaction.AssetIncome, AssetIncome.StockVesting): "Вестинг ценных бумаг",
         (LedgerTransaction.AssetIncome, AssetIncome.StakingReward): "Вознаграждение за стейкинг",
@@ -658,7 +664,7 @@ class TaxesRussia(TaxReport):
         self.add_header(self.texts['fees_choice'])
         fees_report = []
         kinds = ((AssetPayment.DepositaryFee, 'fee_depositary'), (AssetPayment.PositionFinancing, 'fee_financing'),
-                 (AssetPayment.AssetFee, 'fee_asset'))
+                 (AssetPayment.TransactionTax, 'fee_transaction_tax'), (AssetPayment.AssetFee, 'fee_asset'))
         for subtype, kind in kinds:
             payments = AssetPayment.get_list(self.account.id(), subtype=subtype)
             payments = [x for x in payments if self.in_period(self._moment(x.timestamp(), x.timestamp_is_day()))]
@@ -675,7 +681,7 @@ class TaxesRussia(TaxReport):
                     'rate': rate,
                     'amount': amount,
                     'amount_rub': round(amount * rate, 2),
-                    'note': ''
+                    'note': self.transaction_tax_note(payment) if subtype == AssetPayment.TransactionTax else ''
                 })
                 self.mark_printed(payment)
         fee_operations = self.category_operations(PredefinedCategory.Fees)

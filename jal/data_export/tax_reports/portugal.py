@@ -146,6 +146,11 @@ class TaxesPortugal(TaxReport):
         'fee_depositary': "Depositary fee",
         'fee_financing': "Position financing",
         'fee_asset': "Other asset fee or tax",
+        'fee_transaction_tax': "Transaction tax",
+        'transaction_tax_trade': "Charged apart from its trade: move it by hand into the fee of trade #{number} of "
+                                 "{date} (or contact the developer for an automation)",
+        'transaction_tax_no_trade': "Charged apart from its trade: move it by hand into the fee of its trade of {date} "
+                                    "(or contact the developer for an automation)",
         'fee_broker': "Broker fee",
         'home_codes': "No codes: the account is with a Portuguese bank or broker, whose income comes pre-filled",
         'quadro_94a': "Declared in Anexo J, quadro 9.4A: no code, the quadro is the classification",
@@ -171,6 +176,7 @@ class TaxesPortugal(TaxReport):
         (LedgerTransaction.AssetPayment, AssetPayment.AssetFee): "Asset fee or tax",
         (LedgerTransaction.AssetPayment, AssetPayment.DepositaryFee): "Depositary fee",
         (LedgerTransaction.AssetPayment, AssetPayment.PositionFinancing): "Position financing",
+        (LedgerTransaction.AssetPayment, AssetPayment.TransactionTax): "Transaction tax",
         (LedgerTransaction.AssetIncome, AssetIncome.StockDividend): "Stock dividend",
         (LedgerTransaction.AssetIncome, AssetIncome.StockVesting): "Stock vesting",
         (LedgerTransaction.AssetIncome, AssetIncome.StakingReward): "Staking reward",
@@ -472,7 +478,7 @@ class TaxesPortugal(TaxReport):
         self.add_header(self.texts['fees_unlinked'])
         fees_report = []
         kinds = ((AssetPayment.DepositaryFee, 'fee_depositary'), (AssetPayment.PositionFinancing, 'fee_financing'),
-                 (AssetPayment.AssetFee, 'fee_asset'))
+                 (AssetPayment.TransactionTax, 'fee_transaction_tax'), (AssetPayment.AssetFee, 'fee_asset'))
         for subtype, kind in kinds:
             payments = AssetPayment.get_list(self.account.id(), subtype=subtype)
             payments = [x for x in payments if self.in_period(self._moment(x.timestamp(), x.timestamp_is_day()))]
@@ -489,7 +495,7 @@ class TaxesPortugal(TaxReport):
                     'rate': rate,
                     'amount': amount,
                     'amount_eur': round(amount * rate, 2),
-                    'note': ''
+                    'note': self.transaction_tax_note(payment) if subtype == AssetPayment.TransactionTax else ''
                 })
                 self.mark_printed(payment)
         operations = [x for x in self.category_operations(PredefinedCategory.Fees) if x.account_id() == self.account.id()]

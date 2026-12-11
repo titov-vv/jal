@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from tests.fixtures import project_root, data_path, prepare_db, prepare_db_taxes
 from jal.data_import.broker_statements.ibkr import StatementIBKR
-from tests.helpers import d2t, create_assets, create_quotes, create_dividends, create_coupons, create_trades, \
+from tests.helpers import d2t, dt2t, create_assets, create_quotes, create_dividends, create_coupons, create_trades, \
     create_actions, create_corporate_actions, create_stock_dividends, json_decimal2float, save_test_xls_report, \
     nth_operation, symbol_id_for, create_swaps, check_ndfl3_export
 from jal.constants import PredefinedAsset, PredefinedCategory, AssetLocation, SymbolId
@@ -167,6 +167,23 @@ def test_taxes_rus_bonds(tmp_path, project_root, data_path, prepare_db_taxes):
     assert tax_report == report
 
     # save_test_xls_report(tmp_path, tax_report)
+
+
+# A transaction tax charged apart from its trade stays on the fees sheet and tells which trade it belongs to
+def test_fees_sheet_transaction_tax(prepare_db_taxes):
+    create_assets([("SNY", "Sanofi ADR", "US80105N1054", 2, PredefinedAsset.Stock, 'fr')])   # ID 4
+    create_quotes(2, 1, [(d2t(240101), 90.0)])
+    create_trades(1, [(dt2t(2405101530), d2t(240514), 4, 2, 42.43, 0.35, '2350814523')])
+    LedgerTransaction.create_new(LedgerTransaction.AssetPayment, {
+        'timestamp': d2t(240510), 'type': AssetPayment.TransactionTax, 'account_id': 1, 'symbol_id': symbol_id_for(4),
+        'amount': '-0.249018', 'tax': '0', 'number': '10233867550', 'note': 'French Transaction Tax'})
+    Ledger().rebuild(from_timestamp=0)
+
+    report = TaxesRussia().prepare_tax_report(2024, 1)
+    rows = [(x['fee_type'], x['amount'], x['amount_rub'], x['note']) for x in report['Комиссии'][:-1]]
+    assert rows == [("Налог на операцию с ценными бумагами", Decimal('0.249018'), Decimal('22.41'),
+                     "Удержан отдельно от сделки: перенесите его вручную в комиссию сделки #2350814523 от 10.05.2024 "
+                     "(или обратитесь к разработчику за автоматизацией)")]
 
 
 def test_taxes_stock_vesting(data_path, prepare_db_taxes):
