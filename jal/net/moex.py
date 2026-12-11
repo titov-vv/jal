@@ -66,8 +66,7 @@ class MOEX:
             return {}
         request = WebRequest(WebRequest.GET, "https://iss.moex.com/iss/securities.json",
                              params={'q': search_value, 'iss.meta': 'off', 'limit': '10'})
-        while not request.wait():
-            QApplication.processEvents()
+        WebRequest.wait_for(request)
         moex_search_data = json.loads(request.data())
         securities = moex_search_data['securities']
         data = []
@@ -83,8 +82,7 @@ class MOEX:
     def __lookup_futures(self, name, base_asset) -> dict:
         request = WebRequest(WebRequest.GET, "https://iss.moex.com/iss/statistics/engines/futures/markets/forts/series.json",
                              params={'asset_code': base_asset, 'show_expired': '1'})
-        while not request.wait():
-            QApplication.processEvents()
+        WebRequest.wait_for(request)
         moex_search_data = json.loads(request.data())
         futures = moex_search_data['series']
         key_col = futures['columns'].index('name')
@@ -142,8 +140,7 @@ class MOEX:
         if not asset_code:
             return asset
         request = WebRequest(WebRequest.GET, f"https://iss.moex.com/iss/securities/{asset_code}.json")
-        while not request.wait():
-            QApplication.processEvents()
+        WebRequest.wait_for(request)
         moex_data = json.loads(request.data())
         boards = [dict(zip(moex_data['boards']['columns'], x)) for x in moex_data['boards']['data']]
         if not boards:

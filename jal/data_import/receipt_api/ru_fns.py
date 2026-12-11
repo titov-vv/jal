@@ -6,7 +6,7 @@ import time
 from urllib import parse
 from decimal import Decimal
 from PySide6.QtCore import Qt, Signal, Slot, QUrl, QDateTime
-from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox
+from PySide6.QtWidgets import QDialog, QDialogButtonBox
 from PySide6.QtWebEngineCore import QWebEngineUrlRequestInterceptor, QWebEngineProfile, QWebEnginePage
 from jal.data_import.receipt_api.receipt_api import ReceiptAPI
 from jal.db.clock import local_zone
@@ -174,14 +174,12 @@ class ReceiptRuFNS(ReceiptAPI):
         params = {'vyp3CaptchaToken': '', 'page': '', 'query': inn, 'region': region_list,
                   'PreventChromeAutocomplete': ''}
         request = WebRequest(WebRequest.POST, "https://egrul.nalog.ru/", params=params)
-        while not request.wait():
-            QApplication.processEvents()
+        WebRequest.wait_for(request)
         token_data = json.loads(request.data())
         if 't' not in token_data:
             return inn
         request = WebRequest(WebRequest.GET, "https://egrul.nalog.ru/search-result/" + token_data['t'])
-        while not request.wait():
-            QApplication.processEvents()
+        WebRequest.wait_for(request)
         result = json.loads(request.data())
         try:
             return result['rows'][0]['c']   # Return short name if exists

@@ -16,6 +16,7 @@ from jal.db.icon import JalIcons
 from jal.db.symbol import JalSymbol
 from jal.net.asset_icons import icon_url, eip55_address, coingecko_icons_urls, parse_coingecko_icons
 from jal.net.downloader import QuoteDownloader
+from jal.net.web_request import WebRequest
 
 PNG = b'\x89PNG\r\n\x1a\n' + b'fake image data'
 
@@ -35,6 +36,7 @@ def _png_image(size: int = 256) -> bytes:
 def _fake_web_request(answers: dict, log: list):
     class FakeRequest:
         GET = 1     # WebRequest.GET, the operation the downloader asks for
+        wait_for = staticmethod(WebRequest.wait_for)   # the real wait, over this stand-in
 
         def __init__(self, _operation, url, binary=False, expected_errors=()):
             log.append(url)

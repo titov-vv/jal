@@ -12,7 +12,7 @@ import re
 import json
 import struct
 from PySide6.QtCore import Qt, QObject, Signal, Slot, QDate
-from PySide6.QtWidgets import QApplication, QDialog, QListWidgetItem
+from PySide6.QtWidgets import QDialog, QListWidgetItem
 
 from jal.ui.ui_quotes_update_dlg import Ui_UpdateQuotesDlg
 from jal.constants import AssetLocation, IconOwner, IconSource, PredefinedAsset, SymbolId
@@ -265,15 +265,9 @@ class QuoteDownloader(QObject):
     def on_cancel(self):
         self._cancelled = True
 
-    # this method waits for completion of downloading process or for user interrupt (in this case exception is raised)
+    # Waits for self._request to complete; raises KeyboardInterrupt if the user pressed 'Stop' meanwhile
     def _wait_for_event(self):
-        while not self._request.wait():
-            QApplication.processEvents()
-            if self._cancelled:
-                # An interrupted request can't be stopped and is simply let go of: WebRequest keeps every request
-                # that is still running, so this one lives on until it ends by itself - see WebRequest.wait_for_all()
-                self._request = None
-                raise KeyboardInterrupt
+        WebRequest.wait_for(self._request, lambda: self._cancelled)
 
     def showQuoteDownloadDialog(self, parent):
         dialog = QuotesUpdateDialog(parent)
@@ -308,7 +302,7 @@ class QuoteDownloader(QObject):
     def download_chain_balances(self, sources_list) -> None:
         timestamp = now_ts()
         try:
-            reader = ChainBalanceReader()
+            reader = ChainBalanceReader(cancelled=lambda: self._cancelled)
             count = reader.read_staking_boxes(timestamp, locations=sources_list)
             count += reader.read_rebasing_assets(timestamp, locations=sources_list)
             count += reader.read_receivables(timestamp, locations=sources_list)
@@ -902,8 +896,7 @@ class QuoteDownloader(QObject):
     @staticmethod
     def Coinbase_GetCurrencyList() -> list:
         request = WebRequest(WebRequest.GET, "https://api.coinbase.com/v2/currencies/crypto")
-        while not request.wait():
-            QApplication.processEvents()
+        WebRequest.wait_for(request)
         result_data = json.loads(request.data())
         data = result_data['data']
         assets = [{'symbol': x['code'], 'name': x['name']} for x in data if x['type'] == 'crypto']

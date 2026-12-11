@@ -16,6 +16,7 @@ from jal.net.downloader import QuoteDownloader, llama_coin_key, llama_coin_keys,
 import jal.net.moex
 import jal.net.downloader
 from jal.net.moex import MOEX
+from jal.net.web_request import WebRequest
 from jal.data_import.receipt_api.ru_fns import ReceiptRuFNS
 
 
@@ -33,6 +34,7 @@ def moex_recorded(data_path, monkeypatch):
 
     class RecordedRequest:
         GET = 1
+        wait_for = staticmethod(WebRequest.wait_for)   # the real wait, over this stand-in
 
         def __init__(self, _operation, url, params=None):
             query = '&'.join(f"{k}={v}" for k, v in sorted(params.items())) if params else ''
@@ -589,6 +591,7 @@ def test_Yahoo_unknown_ticker_is_skipped(prepare_db, monkeypatch):
 
     class RecordedRequest:
         GET = 1
+        wait_for = staticmethod(WebRequest.wait_for)   # the real wait, over this stand-in
 
         def __init__(self, _operation, url, params=None):
             self._answer = answers[url.rsplit('/', 1)[-1]]
@@ -629,6 +632,7 @@ def test_Yahoo_restores_prices_as_traded(prepare_db, monkeypatch):
 
     class RecordedRequest:
         GET = 1
+        wait_for = staticmethod(WebRequest.wait_for)   # the real wait, over this stand-in
 
         def __init__(self, _operation, _url, params=None):
             sent.update(params)

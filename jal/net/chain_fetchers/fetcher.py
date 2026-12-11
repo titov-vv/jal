@@ -2,7 +2,6 @@ import logging
 from decimal import Decimal, DecimalException
 
 from PySide6.QtCore import QObject, Signal
-from PySide6.QtWidgets import QApplication
 
 from jal.constants import AssetLocation, AccountData, PredefinedAccountType, TransferMark
 from jal.data_import.statement import Statement, JSF, Statement_ImportError
@@ -12,6 +11,7 @@ from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.settings import JalSettings
 from jal.db.token_blacklist import normalize_address
+from jal.net.web_request import WebRequest
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -136,20 +136,14 @@ class ChainFetcher(Statement):
     def cancel(self) -> None:
         self._cancelled = True
 
-    # Waits for a WebRequest to finish while keeping the application responsive. A plain QThread.wait() would block
-    # the GUI thread for the whole request, and a wallet with a long history takes many of them - the window would
-    # look frozen throughout. Waiting in short slices and processing events between them keeps it alive without
-    # spinning (see WebRequest.wait()). Mirrors QuoteDownloader._wait_for_event().
+    # Waits for a WebRequest to finish while keeping the application responsive (see WebRequest.wait_for()).
     #
     # This is also where a fetch stopped by the user ends, and the reason it may only end here: everything _fetch()
     # does is read the chain and build self._data in memory, so a fetch abandoned between two pages has written
     # nothing anywhere and simply leaves the wallet as it was, to be fetched again from the same cursor next time.
     # The request that was being waited for is not stopped - it can't be - and is left to WebRequest to see out.
     def _wait_for(self, request) -> None:
-        while not request.wait():
-            QApplication.processEvents()
-            if self._cancelled:
-                raise KeyboardInterrupt
+        WebRequest.wait_for(request, lambda: self._cancelled)
 
     # Counts one more page read from the API and reports it via page_fetched - called by each chain's paging helper
     # right after a page comes back, whichever of possibly several endpoints it came from (see the callers).

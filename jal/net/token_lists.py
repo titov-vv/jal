@@ -2,7 +2,6 @@ import json
 import logging
 from datetime import datetime, timezone
 from PySide6.QtCore import QObject, Signal, Slot
-from PySide6.QtWidgets import QApplication
 from jal.constants import Setup, AssetLocation, TokenList, TokenListKind
 from jal.db.db import JalDB
 from jal.db.token_blacklist import normalize_address, is_tron_address
@@ -171,15 +170,10 @@ class TokenListProvider(QObject, JalDB):
     def was_cancelled(self) -> bool:
         return self._cancelled
 
-    # Waits for the download to complete, keeping the UI responsive. Raises KeyboardInterrupt if the user
-    # pressed 'Stop' meanwhile - the request it gives up on is not stopped (it can't be) but simply let go of:
-    # WebRequest keeps every request that is still running - see WebRequest.wait_for_all().
+    # Downloads 'url', keeping the UI responsive. Raises KeyboardInterrupt if the user pressed 'Stop' meanwhile.
     def _http_get(self, url: str) -> bytes:
         request = WebRequest(WebRequest.GET, url)
-        while not request.wait():
-            QApplication.processEvents()
-            if self._cancelled:
-                raise KeyboardInterrupt
+        WebRequest.wait_for(request, lambda: self._cancelled)
         return request.data()
 
     # True if any known list covers the given chain, i.e. refresh() can ever fill its cache

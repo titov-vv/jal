@@ -222,3 +222,23 @@ def test_the_phases_after_a_stopped_one_stay_silent(prepare_db, monkeypatch, cap
         fetchers._audit_swaps()
 
     assert caplog.records == []
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# The on-chain balance reading that ends a quote download stops on 'Stop' too
+def test_balance_reader_stops_while_waiting(project_root, monkeypatch):
+    import jal.net.chain_balances as chain_balances
+
+    class _SlowGet(_SlowRequest):
+        GET = POST_JSON = None
+        wait_for = staticmethod(chain_balances.WebRequest.wait_for)
+
+        def __init__(self, *args, **kwargs):
+            super().__init__()
+
+        def data(self):
+            return ''
+    monkeypatch.setattr(chain_balances, "WebRequest", _SlowGet)
+    with pytest.raises(KeyboardInterrupt):
+        chain_balances.ChainBalanceReader(cancelled=lambda: True)._get("https://example.org/", {})
+    assert chain_balances.ChainBalanceReader()._get("https://example.org/", {}) is None   # nobody stopped it

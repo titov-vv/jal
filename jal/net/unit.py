@@ -103,8 +103,7 @@ class UnitResolver(RouteResolver):
 
     def _get_json(self, operation, url: str, params: dict = None):
         request = WebRequest(operation, url, params=params)
-        while not request.wait():
-            QApplication.processEvents()   # keeps the GUI alive, like ChainFetcher._wait_for()
+        WebRequest.wait_for(request)
         answer = request.data()
         if not answer:
             return None

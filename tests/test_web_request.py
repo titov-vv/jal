@@ -39,7 +39,7 @@ def test_one_session_per_source():
 
 # ----------------------------------------------------------------------------------------------------------------------
 # A local server: /cookie sets a cookie, /echo returns the Cookie header it got, /slow holds the answer for a moment
-# and counts how many requests it serves at once
+# and counts how many requests it serves at once, /hang holds it for longer
 class _Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         server = self.server
@@ -49,6 +49,9 @@ class _Handler(BaseHTTPRequestHandler):
             body = 'set'
         elif self.path == '/echo':
             body = self.headers.get('Cookie', '') + '|' + self.headers.get('X-Test', '')
+        elif self.path == '/hang':
+            time.sleep(2.0)
+            body = 'late'
         else:
             with server.guard:
                 server.active += 1
@@ -109,3 +112,25 @@ def test_one_request_at_a_time_per_source(project_root, local_server):
     assert [x.data() for x in requests_] == ['slow'] * 4
     assert first.peak == 1 and second.peak == 1
     assert time.monotonic() - started < 1.0       # two sources side by side: ~0.6 s, not ~1.2 s
+
+
+# wait_for() returns once the request has ended
+def test_wait_for_returns_the_answer(project_root, local_server):
+    _server, base = local_server()
+    request = WebRequest(WebRequest.GET, base + '/echo')
+    WebRequest.wait_for(request, lambda: False)
+    assert request.data() == '|'
+
+
+# A stopped wait raises, and the next request to the same source doesn't queue behind the one given up on
+def test_stop_frees_the_source(project_root, local_server):
+    _server, base = local_server()
+    hanging = WebRequest(WebRequest.GET, base + '/hang')
+    with pytest.raises(KeyboardInterrupt):
+        WebRequest.wait_for(hanging, lambda: True)
+    started = time.monotonic()
+    assert _get(base + '/echo').data() == '|'
+    assert time.monotonic() - started < 1.0       # not the ~2 s the abandoned request still holds its lock for
+    assert hanging.isRunning()
+    WebRequest.wait_for_all()
+    assert hanging.data() == 'late'               # the abandoned request still ends by itself

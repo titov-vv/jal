@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 import requests
 from requests.adapters import HTTPAdapter
 from requests.exceptions import Timeout, RequestException
-from PySide6.QtCore import QThread, QMutex, QDeadlineTimer
+from PySide6.QtCore import QThread, QDeadlineTimer, QCoreApplication
 from jal import __version__
 
 
@@ -77,7 +77,6 @@ class WebRequest(QThread):
     # reads with red lines that say nothing went wrong. The result is '' either way - an expected error is still no data.
     def __init__(self, operation, url, params=None, headers=None, binary=False, expected_errors=()):
         super().__init__()
-        self._mutex = QMutex()
         self._data = ''
         self._status = 0
         self._operation = operation
@@ -86,14 +85,17 @@ class WebRequest(QThread):
         self._headers = headers
         self._binary = binary
         self._expected_errors = expected_errors
+        # Translated here because tr() is not safe on the worker thread
+        self._texts = {'failed': self.tr("Request failed"), 'timeout': self.tr("Timeout"), 'error': self.tr("Error"),
+                       'status': self.tr("Failed")}
+        self._source = self._source_of(url)
+        self._session, self._source_lock = self._session_for(url)
         # Requests that have ended are forgotten here rather than by the thread that ends them: run() executes in the
         # request's own thread and must not touch a list the GUI thread reads. Nothing is lost by the delay - whoever
         # asked for a request holds it by itself for as long as it needs the answer.
-        self._session, self._source_lock = self._session_for(url)
         WebRequest._running_requests = [x for x in WebRequest._running_requests if x.isRunning()]
         WebRequest._running_requests.append(self)
-        if not self.isRunning():
-            self.start()
+        self.start()
 
     # Waits for every request that is still running, and must be called before the application quits - a QThread
     # destroyed while running aborts the process. It is idempotent and cheap when there is nothing to wait for,
@@ -105,60 +107,66 @@ class WebRequest(QThread):
             request.wait(cls.FOREVER)
         cls._running_requests = []
 
+    # The request's fields are written before start() and its results read after wait() returned True, both points
+    # where Qt orders memory between the threads, so no lock is needed around them
     def run(self):
-        self._mutex.lock()
-        url = self._url
-        operation = self._operation
-        params = self._params
-        headers = self._headers
-        binary = self._binary
-        expected_errors = self._expected_errors
-        self._mutex.unlock()
         # Nothing may leave run(): an exception thrown out of a Python override of QThread::run() is reported by
         # PySide to stderr and nowhere else - it never reaches the log window the user actually reads - and it
         # leaves the result at its initial value, which the caller can't tell from a request that returned nothing.
         # _request() already answers every failure it expects with (0, ''); this covers the ones it doesn't.
         try:
-            status, result = self._request(operation, url, params=params, headers=headers, binary=binary,
-                                           expected_errors=expected_errors)
+            status, result = self._request(self._operation, self._url, params=self._params, headers=self._headers,
+                                           binary=self._binary, expected_errors=self._expected_errors)
         except Exception as e:
-            logging.error(self.tr("Request failed") + f", URL {url}\n{e}")
+            logging.error(self._texts['failed'] + f", URL {self._url}\n{e}")
             status, result = 0, ''
-        self._mutex.lock()
         self._data = result
         self._status = status
-        self._mutex.unlock()
 
     # Waits for the request to finish, returning True if it did and False if the deadline ran out first.
     # QThread.wait() waits forever unless told otherwise; here the default is one POLL_INTERVAL_MS slice instead,
-    # because that is what every caller wants of it - a waiting loop that processes GUI events between the slices:
-    #     while not request.wait():
-    #         QApplication.processEvents()
-    # Pass WebRequest.FOREVER to wait for the real end of the request (nothing is processed meanwhile).
+    # the one wait_for() processes GUI events between. Pass WebRequest.FOREVER to wait for the real end of the request.
     def wait(self, deadline=POLL_INTERVAL_MS) -> bool:
         return super().wait(deadline)
 
+    # Waits for 'request' to finish while keeping the GUI alive, see wait(). Raises KeyboardInterrupt as soon as
+    # 'cancelled()' turns true; the request is then let go of, as it can't be stopped - see abandon().
+    @staticmethod
+    def wait_for(request, cancelled=None) -> None:
+        while not request.wait():
+            QCoreApplication.processEvents()
+            if cancelled is not None and cancelled():
+                if isinstance(request, WebRequest):   # tests pass stand-ins
+                    request.abandon()
+                raise KeyboardInterrupt
+
     def data(self):
-        self._mutex.lock()
-        data = self._data
-        self._mutex.unlock()
-        return data
+        return self._data
 
     # HTTP status code the server answered with. It is 0 if no answer was received at all (timeout, no connection),
     # which lets a caller tell "the server says there is no such thing" from "nobody was asked" - the result is ''
     # in both cases, but only the first one is an answer worth remembering.
     def status(self) -> int:
-        self._mutex.lock()
-        status = self._status
-        self._mutex.unlock()
-        return status
+        return self._status
+
+    # Lets go of a request its caller gave up on while it may still run. It keeps its session and lock to the end,
+    # and its source gets fresh ones, so the next request there doesn't wait behind it.
+    def abandon(self) -> None:
+        if self.isRunning() and WebRequest._sessions.get(self._source) is self._session:
+            del WebRequest._sessions[self._source]
+            del WebRequest._source_locks[self._source]
+
+    # The source (scheme + host) 'url' belongs to
+    @staticmethod
+    def _source_of(url: str) -> str:
+        parts = urlsplit(url)
+        return f"{parts.scheme}://{parts.netloc}".lower()
 
     # The session and the lock of the source 'url' belongs to, created on its first request. Cookies are never kept,
     # as with a fresh session per request.
     @classmethod
     def _session_for(cls, url: str) -> tuple:
-        parts = urlsplit(url)
-        source = f"{parts.scheme}://{parts.netloc}".lower()
+        source = cls._source_of(url)
         if source not in cls._sessions:
             session = requests.Session()
             session.cookies.set_policy(DefaultCookiePolicy(allowed_domains=[]))
@@ -182,13 +190,13 @@ class WebRequest(QThread):
                 else:
                     assert False
         except Timeout:
-            logging.error(self.tr("Timeout") + f" URL {url}")
+            logging.error(self._texts['timeout'] + f" URL {url}")
             return 0, ''
         # Every error 'requests' raises by design derives from RequestException - a refused or dropped connection,
         # a TLS failure, too many redirects, a malformed url. They are all "no answer was received", which is what
         # a status of 0 stands for.
         except RequestException as e:
-            logging.error(self.tr("Error") + f", URL {url}\n{e}")
+            logging.error(self._texts['error'] + f", URL {url}\n{e}")
             return 0, ''
         if response.status_code == 200:
             if binary:
@@ -199,5 +207,5 @@ class WebRequest(QThread):
             logging.debug(f"Expected [{response.status_code}] URL {url}\n{response.text}")
             return response.status_code, ''
         else:
-            logging.error(self.tr("Failed") + f" [{response.status_code}] URL {url}\n{response.text}")
+            logging.error(self._texts['status'] + f" [{response.status_code}] URL {url}\n{response.text}")
             return response.status_code, ''

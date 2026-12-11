@@ -94,24 +94,19 @@ _MAX_TOKEN_DECIMALS = 36
 # (AssetData.Rebasing) is the other, and it is deliberately not implemented here yet - the box readers write nothing
 # to the ledger and cannot stop a rebuild, while the aToken track needs a realization rule to go with it.
 class ChainBalanceReader(JalDB):
-    def __init__(self):
+    # 'cancelled' is the caller's Stop flag, checked while a request is waited for
+    def __init__(self, cancelled=None):
         super().__init__()
+        self._cancelled = cancelled
         self._storage = JalChainBalance()
         self._receivables = JalReceivable()
 
     def tr(self, text):
         return QApplication.translate("ChainBalanceReader", text)
 
-    # Waits for a request while keeping the application responsive, exactly as the fetchers and the quote downloader
-    # do - waiting for the whole request in one go would freeze the window instead (see WebRequest.wait()).
-    @staticmethod
-    def _wait_for(request) -> None:
-        while not request.wait():
-            QApplication.processEvents()
-
     def _post(self, url: str, request: dict):
         web_request = WebRequest(WebRequest.POST_JSON, url, params=request)
-        self._wait_for(web_request)
+        WebRequest.wait_for(web_request, self._cancelled)
         try:
             return json.loads(web_request.data(), parse_float=Decimal)
         except (json.JSONDecodeError, TypeError):
@@ -119,7 +114,7 @@ class ChainBalanceReader(JalDB):
 
     def _get(self, url: str, params: dict):
         web_request = WebRequest(WebRequest.GET, url, params=params)
-        self._wait_for(web_request)
+        WebRequest.wait_for(web_request, self._cancelled)
         try:
             return json.loads(web_request.data(), parse_float=Decimal)
         except (json.JSONDecodeError, TypeError):
