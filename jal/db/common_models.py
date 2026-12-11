@@ -58,13 +58,16 @@ def account_tag_icon(tag_id: int) -> QIcon:
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Every account picker in the application is built on this model, so hiding an account type here hides it everywhere
-# at once. 'include_hidden' is the single opt-in, used by the Deposits window - the only place that manages accounts
-# of a hidden type (see PredefinedAccountType._HIDDEN).
+# at once (see PredefinedAccountType._HIDDEN). 'account_type' narrows the list and its completer to that one type,
+# hidden or not - the way a deposit or staking box is picked.
 class AccountListModel(AbstractReferenceListModel):
-    def __init__(self, parent=None, include_hidden: bool = False):
+    def __init__(self, parent=None, account_type: int = None):
         hidden = ','.join(str(int(x)) for x in PredefinedAccountType.hidden_types())
         # Assigned before the base constructor runs, because that one selects the table straight away
-        self._baseline_filter = '' if include_hidden else f"accounts.account_type NOT IN ({hidden})"
+        if account_type is None:
+            self._baseline_filter = f"accounts.account_type NOT IN ({hidden})"
+        else:
+            self._baseline_filter = f"accounts.account_type={int(account_type)}"
         columns = [
             CmColumn("id", '', hide=True),
             CmColumn("name", self.tr("Name"), width=CmWidth.WIDTH_STRETCH, sort=True, icon=True),
@@ -80,6 +83,7 @@ class AccountListModel(AbstractReferenceListModel):
                                  'account_type': PredefinedAccountType.Cash})
         self.setRelation(self.fieldIndex("currency_id"), QSqlRelation("currencies", "id", "symbol"))
         self.setFilter('')   # applies the baseline filter above (setFilter() re-selects the model)
+        self.completion_model.setFilter(self._baseline_filter)
 
     # The baseline filter is AND-ed into whatever the caller asks for, so no caller can accidentally show an account
     # of a hidden type by setting a filter of its own.

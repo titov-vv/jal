@@ -69,19 +69,10 @@ class TransferAssignDialog(QDialog):
         form = QGridLayout()
         form.addWidget(QLabel(self.tr("Arrived at:") if self._sending() else self.tr("Sent from:")), 0, 0)
         self._account = ReferenceSelectorWidget(self)
-        # A staking box is hidden from every picker, so the chooser is asked for the hidden types and then narrowed
-        # to that one: the box is what this mode assigns to, and a deposit box is not something a chain movement
-        # ever ends in.
-        dialog_args = {'include_hidden': staking}
-        if staking:
-            # The list the "..." button opens is a model of its own, and it rebuilds its filter from its own search
-            # and grouping state on every open - so the narrowing has to go through the one condition that survives
-            # that (see ReferenceDataDialog.setFilter), not through a filter set once on the model.
-            dialog_args.update(filter_field="accounts.account_type", filter_value=PredefinedAccountType.Staking)
+        # A staking box is hidden from every picker, so in this mode the chooser offers staking boxes alone
+        narrowing = {'account_type': PredefinedAccountType.Staking} if staking else {}
         self._account.setup_selector(AccountListModel, AccountListDialog, self,
-                                     model_args={'include_hidden': staking}, dialog_args=dialog_args)
-        if staking:
-            self._narrow_to_boxes()
+                                     model_args=narrowing, dialog_args=narrowing)
         form.addWidget(self._account, 0, 1)
         self._account_currency = QLabel()
         form.addWidget(self._account_currency, 0, 2)
@@ -184,16 +175,10 @@ class TransferAssignDialog(QDialog):
                                      chain=self._chain_of(self._leg), address=self._leg['address'] or '', parent=self)
         if not dialog.exec():
             return
-        self._narrow_to_boxes()   # setting a filter re-selects the model, which is what makes the new box show up
+        self._account.model().select()                    # the new box shows up in the list and its completer
+        self._account.model().completion_model.select()
         self._account.selected_id = dialog.box.id()
         self._choice_changed()    # setting the selector from code emits nothing, so the choice is re-read by hand
-
-    # Both models the selector reads - the list it shows and the plain one its name field completes on - narrowed to
-    # staking boxes alone
-    def _narrow_to_boxes(self) -> None:
-        box_only = f"accounts.account_type={PredefinedAccountType.Staking}"
-        self._account.model().setFilter(box_only)
-        self._account.model().completion_model.setFilter(box_only)
 
     # The protocol a custody import named in the leg's description, or '' when it named none. The registry's own
     # names are matched rather than the sentence around them: that sentence is translated and differs between the

@@ -50,8 +50,6 @@ class ReferenceDataDialog(QDialog):
         self.selection_enabled = False
         self.group_id = None
         self.group_field = None
-        self.filter_field = None
-        self._filter_value = ''
         self.toggle_state = False
         self.toggle_field = None
         # The lowest value of 'toggle_field' the un-toggled list shows. The comparison is '>=' so that an ordinal
@@ -218,7 +216,7 @@ class ReferenceDataDialog(QDialog):
     def exec(self, enable_selection=False, selected=0):
         self.selection_enabled = enable_selection
         self._setup_dialog_buttons()
-        self.setFilter()             # TODO Check filters, if it work correctly
+        self.setFilter()             # re-reads the list, which may have changed since the last open
         if self.selection_enabled:
             item_index = self.model.locateItem(selected)
             if self.tree_view and item_index.isValid():
@@ -227,7 +225,6 @@ class ReferenceDataDialog(QDialog):
         res = super().exec()
         if res:
             self.selection_done.emit(self.selected_id)
-        self.resetFilter()
         return res
 
     # expand all parent tree items so that item at given index becomes visible in self._view
@@ -354,15 +351,6 @@ class ReferenceDataDialog(QDialog):
         self.ui.CommitBtn.setEnabled(False)
         self.ui.RevertBtn.setEnabled(False)
 
-    def setFilterValue(self, filter_value):
-        if self.filter_field is None:
-            return
-        self._filter_value = filter_value
-        self.setFilter()
-
-    def resetFilter(self):
-        self.model.setFilter("")
-
     def setFilter(self):
         conditions = []
         if self.search_text and self.search_field is not None:
@@ -382,11 +370,6 @@ class ReferenceDataDialog(QDialog):
 
         if self.group_id:
             conditions.append(f"{self.group_field}={self.group_id}")
-
-        if self.filter_field is not None and self._filter_value:
-            conditions.append(f"{self.filter_field} = {self._filter_value}")
-            # completion model needs only this filter, others are for dialog
-            self.model.completion_model.setFilter(f"{self.filter_field} = {self._filter_value}")
 
         if self.toggle_field:
             if not self.toggle_state:
@@ -438,19 +421,12 @@ class ReferenceDataDialog(QDialog):
 
 # ----------------------------------------------------------------------------------------------------------------------
 class AccountListDialog(ReferenceDataDialog):
-    # 'include_hidden' opens the dialog on the account types the user never picks by hand (a deposit or a staking
-    # box). It exists for the one caller that assigns a transfer leg TO such a box, and is meant to be used together
-    # with 'filter_field'/'filter_value' narrowing the list to the single type that caller means - see
-    # TransferAssignDialog. The narrowing is given here, and not set on the dialog afterwards, because the dialog is
-    # built by the selector widget on the first click of its "..." button - there is no instance to configure before.
-    def __init__(self, parent=None, include_hidden: bool = False, filter_field: str = None, filter_value=None):
+    # 'account_type' narrows the list to that one type, hidden or not (see AccountListModel)
+    def __init__(self, parent=None, account_type: int = None):
         super().__init__(parent=parent, window_title=self.tr("Accounts"))
-        self.model = AccountListModel(self, include_hidden=include_hidden)
+        self.model = AccountListModel(self, account_type=account_type)
         self.ui.DataView.setModel(self.model)
         self.setup_ui()
-        if filter_field is not None:
-            self.filter_field = filter_field
-            self.setFilterValue(filter_value)
 
     def setup_ui(self):
         self.search_field = "accounts.name"

@@ -17,15 +17,9 @@ class ImportAccountDialog(QDialog):
         label.setWordWrap(True)
         layout.addWidget(label)
         self._account = ReferenceSelectorWidget(self)
-        dialog_args = {'include_hidden': box}
-        if box:   # the filter of the "..." list has to survive its re-filtering, see TransferAssignDialog
-            dialog_args.update(filter_field="accounts.account_type", filter_value=PredefinedAccountType.Deposit)
+        narrowing = {'account_type': PredefinedAccountType.Deposit} if box else {}
         self._account.setup_selector(AccountListModel, AccountListDialog, self,
-                                     model_args={'include_hidden': box}, dialog_args=dialog_args)
-        if box:
-            box_only = f"accounts.account_type={PredefinedAccountType.Deposit}"
-            self._account.model().setFilter(box_only)
-            self._account.model().completion_model.setFilter(box_only)
+                                     model_args=narrowing, dialog_args=narrowing)
         layout.addWidget(self._account)
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel, self)
         buttons.accepted.connect(self.accept)

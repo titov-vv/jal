@@ -7,7 +7,9 @@ from tests.helpers import d2t, create_actions, operation_id
 from jal.constants import BookAccount, PredefinedCategory, PredefinedAccountType
 from jal.db.ledger import Ledger, LedgerAmounts
 from jal.db.account import JalAccount, JalAccountCreator
+from PySide6.QtWidgets import QWidget
 from jal.db.common_models import AccountListModel
+from jal.widgets.reference_dialogs import AccountListDialog
 from jal.db.deposit import JalDepositBox
 from jal.db.operations import LedgerTransaction, Transfer
 from jal.widgets.icons import JalIcon
@@ -48,10 +50,22 @@ def test_deposit_box_is_a_hidden_account(prepare_bank_account):
     shown = [model.getId(model.index(row, 0)) for row in range(model.rowCount())]
     assert box.id() not in shown and 1 in shown
 
-    # The single opt-in, for a view that manages deposits rather than picking an account
-    unfiltered = AccountListModel(include_hidden=True)
-    shown = [unfiltered.getId(unfiltered.index(row, 0)) for row in range(unfiltered.rowCount())]
-    assert box.id() in shown
+    # A picker narrowed to deposit boxes lists them alone, and so does its completer
+    boxes = AccountListModel(account_type=PredefinedAccountType.Deposit)
+    assert [boxes.getId(boxes.index(row, 0)) for row in range(boxes.rowCount())] == [box.id()]
+    completion = boxes.completion_model
+    assert [completion.record(row).value('id') for row in range(completion.rowCount())] == [box.id()]
+
+    # The completer of an ordinary picker doesn't offer it either
+    completion = model.completion_model
+    shown = [completion.record(row).value('id') for row in range(completion.rowCount())]
+    assert box.id() not in shown and 1 in shown
+
+    # The narrowing survives the dialog's own re-filtering by search text and account group
+    dialog = AccountListDialog(QWidget(), account_type=PredefinedAccountType.Deposit)
+    dialog.ui.SearchString.setText("Deposit")
+    dialog.ui.SearchString.setText("")
+    assert [dialog.model.getId(dialog.model.index(row, 0)) for row in range(dialog.model.rowCount())] == [box.id()]
 
 
 # Putting money in, earning interest on it and taking it back out - the whole life of a deposit, made of ordinary
