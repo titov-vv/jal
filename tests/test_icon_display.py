@@ -809,6 +809,68 @@ def test_a_theme_change_drops_the_painted_icons(prepare_db):
     JalIcons.invalidate_cache()
 
 
+# A 64px picture drawn by the given painter function on transparency
+def _drawn(draw) -> bytes:
+    from PySide6.QtGui import QPainter
+    image = QImage(64, 64, QImage.Format_ARGB32)
+    image.fill(Qt.transparent)
+    painter = QPainter(image)
+    painter.setRenderHint(QPainter.Antialiasing)
+    draw(painter)
+    painter.end()
+    buffer = QBuffer()
+    buffer.open(QIODevice.WriteOnly)
+    image.save(buffer, "PNG")
+    return bytes(buffer.data())
+
+
+def _lock(painter):           # a black cut-out with a coloured body, the shape of a hardware-wallet tag
+    painter.fillRect(16, 8, 32, 48, Qt.black)
+    painter.fillRect(22, 26, 20, 24, QColor("#4C9275"))
+
+
+def _house(painter):          # a black cut-out whose only light parts are small highlights
+    painter.fillRect(16, 8, 32, 48, Qt.black)
+    painter.fillRect(26, 20, 12, 12, Qt.white)
+
+
+def _ring(painter):           # a round logo: a dark disc with a white ring
+    from PySide6.QtGui import QPen
+    painter.setPen(Qt.NoPen)
+    painter.setBrush(QColor("#1A1A1A"))
+    painter.drawEllipse(0, 0, 64, 64)
+    painter.setPen(QPen(Qt.white, 4))
+    painter.setBrush(Qt.NoBrush)
+    painter.drawEllipse(12, 12, 40, 40)
+
+
+def _dark_square(painter):    # an opaque dark square with a small light logo inside
+    painter.fillRect(0, 0, 64, 64, QColor("#101010"))
+    painter.fillRect(24, 24, 16, 16, Qt.white)
+
+
+def test_a_cutout_that_mostly_dissolves_gets_a_plate(prepare_db):
+    from PySide6.QtWidgets import QApplication
+    accounts = {}
+    for number, draw in enumerate((_lock, _house, _ring, _dark_square)):
+        accounts[draw] = JalAccountCreator(currency_id=2, number=f'C{number}', name=f'Mark {number}', organization=1).commit()
+        JalIcons.store(IconOwner.Account, accounts[draw].id(), _drawn(draw), IconSource.User)
+    size = JalIcons.grid_size()
+    plated = lambda draw: _is_plated(JalIcons.icon(IconOwner.Account, accounts[draw].id(), size), size)
+
+    QApplication.setPalette(_dark_palette())
+    JalIcons.invalidate_cache()
+    assert plated(_lock)               # the coloured body shows, the black outline doesn't
+    assert plated(_house)              # a few highlights are not the picture
+    assert not plated(_ring)           # a round logo is not a cut-out: its disc reads as background
+    assert not plated(_dark_square)    # ... nor is a square one
+
+    QApplication.setPalette(_light_palette())
+    JalIcons.invalidate_cache()
+    assert not any(plated(draw) for draw in accounts)
+    JalIcons.invalidate_cache()
+
+
 # ----------------------------------------------------------------------------------------------------------------------
 # No source publishes a logo of a currency, so a listing of one wears the sign of its ticker instead: a glyph of
 # the package named money_<ticker>.ico, drawn in the palette's colour like every other glyph.

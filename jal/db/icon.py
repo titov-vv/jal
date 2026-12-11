@@ -54,10 +54,14 @@ class JalIcons(JalDB):
     # 'Told from the ground' is not lightness alone: an orange logo on white has a WCAG contrast of 2.2 and is
     # perfectly visible, because the eye separates it by COLOUR. Both are therefore allowed to count as ink, and
     # that is what keeps every saturated logo off the plate - measured over the live collection at the size a row
-    # paints, 6 pictures of 202 need one on a dark row and none does on a light one.
+    # paints, 14 pictures of 201 need one on a dark row and none does on a light one.
     _INK_CONTRAST = 3.0        # WCAG ratio at which ink is told from its ground by lightness
     _INK_DISTANCE = 90         # ... or by colour, across the RGB cube (of 441)
     _INK_MINIMUM = 0.02        # less ink than this share of the box and there is nothing to see at all
+    # A cut-out (opaque over less of its box than a round logo's ~0.79) that shows less than half of itself is
+    # plated too: a black lock with a coloured body loses its outline on a dark row even though the body shows.
+    _CUTOUT_OPAQUE = 0.7       # below this opaque share of the box a picture is a cut-out
+    _CUTOUT_SHOWING = 0.5      # ... and needs a plate when less than this share of its opaque part is ink
 
     # Whether a row whose element has no icon still keeps the space one would take. With it the names of a list
     # start at one and the same place whether or not the thing they name carries a logo; without it a column of
@@ -250,11 +254,13 @@ class JalIcons(JalDB):
         area = image.width() * image.height()
         if not area:
             return True
-        ink = 0
+        ink = opaque = 0
         for y in range(image.height()):
             for x in range(image.width()):
                 pixel = image.pixelColor(x, y)
                 weight = pixel.alphaF()
+                if weight >= 0.5:
+                    opaque += 1
                 blended = QColor(round(pixel.red() * weight + ground.red() * (1 - weight)),
                                  round(pixel.green() * weight + ground.green() * (1 - weight)),
                                  round(pixel.blue() * weight + ground.blue() * (1 - weight)))
@@ -262,7 +268,9 @@ class JalIcons(JalDB):
                             + (blended.blue() - ground.blue()) ** 2) ** 0.5
                 if _contrast(blended, ground) >= cls._INK_CONTRAST or distance >= cls._INK_DISTANCE:
                     ink += 1
-        return ink / area >= cls._INK_MINIMUM
+        if ink / area < cls._INK_MINIMUM:
+            return False
+        return not (opaque < cls._CUTOUT_OPAQUE * area and ink < cls._CUTOUT_SHOWING * opaque)
 
     # The same picture on a plate of the ground's opposite, rounded so that it reads as a chip rather than a patch.
     # The picture keeps its size - the plate is the box the row already reserved, and the row does not grow.
