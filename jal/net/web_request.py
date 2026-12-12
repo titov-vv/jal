@@ -3,6 +3,7 @@ import os
 import platform
 import ssl
 import threading
+import time
 from enum import auto
 from http.cookiejar import DefaultCookiePolicy
 from urllib.parse import urlsplit
@@ -16,6 +17,11 @@ from jal import __version__
 # Hosts whose certificate chain ends in a root that the standard CA bundle lacks, with that root shipped in net/certs
 EXTRA_ROOTS = {
     "https://iss.moex.com/": "russian_trusted_root_ca.pem"   # MOEX: Russian Trusted Root CA, valid to Feb 2032
+}
+
+# Minimum time in seconds between the starts of two requests to one source (scheme + host), for APIs that limit the rate
+MIN_REQUEST_GAP = {
+    "https://api.etherscan.io": 0.4      # Etherscan free tier: 3 calls per second
 }
 
 
@@ -70,6 +76,7 @@ class WebRequest(QThread):
     # run at a time. Both are created from the GUI thread only, like the list above.
     _sessions = {}
     _source_locks = {}
+    _last_starts = {}    # source -> time.monotonic() its last request was sent at, written under the source's lock
 
     # 'expected_errors' lists the HTTP status codes that are an ANSWER rather than a failure for this request, and are
     # therefore logged as debug instead of as an error. An API asked "do you know this transaction?" replies 404 for
@@ -177,10 +184,20 @@ class WebRequest(QThread):
             cls._source_locks[source] = threading.Lock()
         return cls._sessions[source], cls._source_locks[source]
 
+    # Sleeps until MIN_REQUEST_GAP has passed since the last request to this source was sent; runs in the worker thread
+    def _keep_gap(self) -> None:
+        gap = MIN_REQUEST_GAP.get(self._source, 0)
+        if gap:
+            delay = WebRequest._last_starts.get(self._source, 0) + gap - time.monotonic()
+            if delay > 0:
+                time.sleep(delay)
+        WebRequest._last_starts[self._source] = time.monotonic()
+
     def _request(self, operation, url, params=None, headers=None, binary=False, expected_errors=()):
         timeout = (self.CONNECT_TIMEOUT, self.READ_TIMEOUT)
         try:
             with self._source_lock:
+                self._keep_gap()
                 if operation == WebRequest.GET:
                     response = self._session.get(url, params=params, headers=headers, timeout=timeout)
                 elif operation == WebRequest.POST:

@@ -661,12 +661,25 @@ def test_no_decimals_means_no_balance(evm_wallet, monkeypatch, decimals):
     assert JalChainBalance().latest(EVM_WALLET, ATOKEN, NOW) is None
 
 
-def test_a_failed_balance_call_stores_nothing(evm_wallet, monkeypatch):
+def test_a_failed_balance_call_stores_nothing(evm_wallet, monkeypatch, caplog):
     _flag_rebasing(ATOKEN)
     _fake_evm(monkeypatch, status='0', balance='Max rate limit reached')
 
     assert ChainBalanceReader().read_rebasing_assets(NOW) == 0
     assert JalChainBalance().latest(EVM_WALLET, ATOKEN, NOW) is None
+    assert "Etherscan: Max rate limit reached" in caplog.text    # the provider's reason is logged
+
+
+# An eth_call the provider refused logs its reason; a reverted call is an answer and logs none
+@pytest.mark.parametrize("answer, logged", [
+    ({'status': '0', 'message': 'NOTOK', 'result': 'Max calls per sec rate limit reached (3/sec)'}, True),
+    ({'jsonrpc': '2.0', 'id': 1, 'error': {'code': 3, 'message': 'execution reverted'}}, False),
+])
+def test_a_refused_eth_call_logs_the_reason(prepare_db, monkeypatch, caplog, answer, logged):
+    monkeypatch.setattr(ChainBalanceReader, "_get", lambda self, url, params: answer)
+    chain = ChainBalanceReader._evm_chains()[AssetLocation.ETH_BLOCKCHAIN]
+    assert ChainBalanceReader()._eth_call(chain, '0x' + '1' * 40, '0x99248ea7', 'key') == ''
+    assert ("rate limit reached (3/sec)" in caplog.text) == logged
 
 
 # An asset flagged but with no contract on the chain the wallet is on cannot be asked about, and is passed over

@@ -385,10 +385,16 @@ class ChainBalanceReader(JalDB):
     def _eth_call(self, chain, contract: str, data: str, api_key: str) -> str:
         answer = self._get(chain.api_root, {"chainid": chain.chain_id, "module": "proxy", "action": "eth_call",
                                             "to": contract, "data": data, "tag": "latest", "apikey": api_key})
+        self._log_refusal(chain, answer)
         result = answer.get('result') if isinstance(answer, dict) else None
         if not isinstance(result, str) or not result.startswith('0x') or len(result) < 3:
             return ''
         return result
+
+    # Logs the provider's own reason when it refused a request (a rate limit, a bad key) instead of answering it
+    def _log_refusal(self, chain, answer) -> None:
+        if isinstance(answer, dict) and str(answer.get('status', '')) == '0' and isinstance(answer.get('result'), str):
+            logging.warning(self.tr("Blockchain API refused the request: ") + f"{chain.api_name}: {answer['result']}")
 
     # Decimals of a token, asked of the contract once and remembered for good (AssetData.Decimals).
     #
@@ -639,6 +645,7 @@ class ChainBalanceReader(JalDB):
                                             "contractaddress": contract, "address": account.address(),
                                             "tag": "latest", "apikey": api_key})
         if not isinstance(answer, dict) or str(answer.get('status', '0')) != '1':
+            self._log_refusal(chain, answer)
             logging.warning(self.tr("Could not read the balance of ") + f"{asset.symbol()} @ {account.name()}")
             return None
         try:

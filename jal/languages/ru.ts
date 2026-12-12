@@ -2330,166 +2330,171 @@ Do you want to delete the category anyway?</source>
         <translation>Баланс в блокчейне не прочитан - кошелёк не является участником пула: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="420"/>
+        <location filename="../net/chain_balances.py" line="397"/>
+        <source>Blockchain API refused the request: </source>
+        <translation>API блокчейна отклонил запрос: </translation>
+    </message>
+    <message>
+        <location filename="../net/chain_balances.py" line="426"/>
         <source>Could not read the decimals of token </source>
         <translation>Не удалось прочитать количество знаков после запятой токена </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="425"/>
+        <location filename="../net/chain_balances.py" line="431"/>
         <source>Unreadable decimals of token </source>
         <translation>Нечитаемое количество знаков после запятой токена </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="428"/>
-        <location filename="../net/chain_balances.py" line="1133"/>
+        <location filename="../net/chain_balances.py" line="434"/>
+        <location filename="../net/chain_balances.py" line="1140"/>
         <source>Implausible decimals of token </source>
         <translation>Неправдоподобное количество знаков после запятой токена </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="491"/>
-        <location filename="../net/chain_balances.py" line="582"/>
-        <location filename="../net/chain_balances.py" line="633"/>
+        <location filename="../net/chain_balances.py" line="497"/>
+        <location filename="../net/chain_balances.py" line="588"/>
+        <location filename="../net/chain_balances.py" line="639"/>
         <source>On-chain balance not read - the API key isn&apos;t set: </source>
         <translation>Ончейн-баланс не прочитан - не указан ключ API: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="499"/>
+        <location filename="../net/chain_balances.py" line="505"/>
         <source>On-chain balance not read - the pool does not stake this asset: </source>
         <translation>Ончейн-баланс не прочитан - пул не стейкает этот актив: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="518"/>
+        <location filename="../net/chain_balances.py" line="524"/>
         <source>Could not read the stake.link position of </source>
         <translation>Не удалось прочитать позицию stake.link счёта </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="523"/>
+        <location filename="../net/chain_balances.py" line="529"/>
         <source>Unreadable stake.link position of </source>
         <translation>Нечитаемая позиция stake.link счёта </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="537"/>
+        <location filename="../net/chain_balances.py" line="543"/>
         <source>Could not read the stake.link distribution of </source>
         <translation>Не удалось прочитать распределение stake.link контракта </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="542"/>
-        <location filename="../net/chain_balances.py" line="550"/>
+        <location filename="../net/chain_balances.py" line="548"/>
+        <location filename="../net/chain_balances.py" line="556"/>
         <source>Unreadable stake.link distribution of </source>
         <translation>Нечитаемое распределение stake.link контракта </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="558"/>
+        <location filename="../net/chain_balances.py" line="564"/>
         <source>stake.link distribution didn&apos;t match the published root, or couldn&apos;t be read: </source>
         <translation>Распределение stake.link не совпало с опубликованным корнем или не было прочитано: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="590"/>
+        <location filename="../net/chain_balances.py" line="596"/>
         <source>Could not read the Aave v4 position of </source>
         <translation>Не удалось прочитать позицию Aave v4: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="642"/>
+        <location filename="../net/chain_balances.py" line="649"/>
         <source>Could not read the balance of </source>
         <translation>Не удалось прочитать баланс </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="647"/>
+        <location filename="../net/chain_balances.py" line="654"/>
         <source>Unreadable balance of </source>
         <translation>Нечитаемый баланс </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="829"/>
-        <location filename="../net/chain_balances.py" line="1007"/>
+        <location filename="../net/chain_balances.py" line="836"/>
+        <location filename="../net/chain_balances.py" line="1014"/>
         <source>Claimable rewards not read - the API key isn&apos;t set: </source>
         <translation>API ключ не указан, ожидающие награды не прочитаны: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="835"/>
+        <location filename="../net/chain_balances.py" line="842"/>
         <source>Could not read the reward token of </source>
         <translation>Невозможно прочитать награду из </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="841"/>
-        <location filename="../net/chain_balances.py" line="875"/>
-        <location filename="../net/chain_balances.py" line="906"/>
-        <location filename="../net/chain_balances.py" line="932"/>
-        <location filename="../net/chain_balances.py" line="986"/>
+        <location filename="../net/chain_balances.py" line="848"/>
+        <location filename="../net/chain_balances.py" line="882"/>
+        <location filename="../net/chain_balances.py" line="913"/>
+        <location filename="../net/chain_balances.py" line="939"/>
+        <location filename="../net/chain_balances.py" line="993"/>
         <source>Could not read the claimable rewards of </source>
         <translation>Невозможно прочитать накопленную награду из </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="868"/>
+        <location filename="../net/chain_balances.py" line="875"/>
         <source>Claimable rewards not read: </source>
         <translation>Ожидающие награды не прочитаны: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="880"/>
+        <location filename="../net/chain_balances.py" line="887"/>
         <source>Claimable rewards not read - the wallet holds no ADA: </source>
         <translation>Ожидающие награды не прочитаны - в кошельке нет ADA: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="912"/>
+        <location filename="../net/chain_balances.py" line="919"/>
         <source>Claimable rewards not read - the wallet holds no DOT: </source>
         <translation>Доступные к получению награды не прочитаны - в кошельке нет DOT: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="940"/>
+        <location filename="../net/chain_balances.py" line="947"/>
         <source>Claimable rewards not read - unknown token </source>
         <translation>Ожидающие награды не прочитаны - неизвестный токен </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="994"/>
+        <location filename="../net/chain_balances.py" line="1001"/>
         <source>Unexpected answer from Merkl for account </source>
         <translation>Неожиданный ответ от Merkl для счёта </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1017"/>
+        <location filename="../net/chain_balances.py" line="1024"/>
         <source>Could not read the Merkl distribution root on </source>
         <translation>Невозможно прочитать корневой элемент Merkl в </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1023"/>
+        <location filename="../net/chain_balances.py" line="1030"/>
         <source>Unreadable claimable reward for account </source>
         <translation>Нечитаемая накопленная награда для счёта </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1068"/>
+        <location filename="../net/chain_balances.py" line="1075"/>
         <source>Could not read the token a claimable reward pays out: </source>
         <translation>Невозможно прочитать, каким токеном выплачивается накопленная награда: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1078"/>
+        <location filename="../net/chain_balances.py" line="1085"/>
         <source>Claimable reward didn&apos;t match the published root: </source>
         <translation>Накопленная награда не совпадает с опубликованным корневым элементом: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1084"/>
+        <location filename="../net/chain_balances.py" line="1091"/>
         <source>Could not read what has already been claimed of </source>
         <translation>Невозможно прочитать, что уже было списано с </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1105"/>
+        <location filename="../net/chain_balances.py" line="1112"/>
         <source>A claimable reward pays out a token of other decimals: </source>
         <translation>Накопленная награда выплачивается токеном с другим количеством знаков после запятой: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1152"/>
+        <location filename="../net/chain_balances.py" line="1159"/>
         <source>Couldn&apos;t read the ticker of a claimable reward token: </source>
         <translation>Невозможно прочитать символ списанного токена награды: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1158"/>
+        <location filename="../net/chain_balances.py" line="1165"/>
         <source>New asset created for a claimable reward: </source>
         <translation>Новый актив был создан для списанной награды: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1161"/>
+        <location filename="../net/chain_balances.py" line="1168"/>
         <source>The ledger has no currency this venue is quoted in: </source>
         <translation>В базе нет валюты, в которой котируется эта площадка: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1165"/>
+        <location filename="../net/chain_balances.py" line="1172"/>
         <source>Couldn&apos;t create an asset for a claimable reward: </source>
         <translation>Невозможно создать актив для списанной награды: </translation>
     </message>
@@ -14515,22 +14520,22 @@ The asset stays in the account it arrived on, at a cost basis of zero, and the l
 <context>
     <name>WebRequest</name>
     <message>
-        <location filename="../net/web_request.py" line="89"/>
+        <location filename="../net/web_request.py" line="96"/>
         <source>Request failed</source>
         <translation>Ошибка при запросе</translation>
     </message>
     <message>
-        <location filename="../net/web_request.py" line="89"/>
+        <location filename="../net/web_request.py" line="96"/>
         <source>Timeout</source>
         <translation>Таймаут</translation>
     </message>
     <message>
-        <location filename="../net/web_request.py" line="89"/>
+        <location filename="../net/web_request.py" line="96"/>
         <source>Error</source>
         <translation>Ошибка</translation>
     </message>
     <message>
-        <location filename="../net/web_request.py" line="90"/>
+        <location filename="../net/web_request.py" line="97"/>
         <source>Failed</source>
         <translation>Неуспешно</translation>
     </message>

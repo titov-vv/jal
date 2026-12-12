@@ -6,7 +6,7 @@ import pytest
 import requests
 
 from tests.fixtures import project_root
-from jal.net.web_request import EXTRA_ROOTS, ExtraRootAdapter, WebRequest
+from jal.net.web_request import EXTRA_ROOTS, MIN_REQUEST_GAP, ExtraRootAdapter, WebRequest
 
 ROOT_CN = 'Russian Trusted Root CA'
 
@@ -112,6 +112,21 @@ def test_one_request_at_a_time_per_source(project_root, local_server):
     assert [x.data() for x in requests_] == ['slow'] * 4
     assert first.peak == 1 and second.peak == 1
     assert time.monotonic() - started < 1.0       # two sources side by side: ~0.6 s, not ~1.2 s
+
+
+# Requests to a rate-limited source start at least MIN_REQUEST_GAP apart; other sources aren't slowed
+def test_min_gap_between_requests(project_root, local_server, monkeypatch):
+    _limited, limited_url = local_server()
+    _free, free_url = local_server()
+    monkeypatch.setitem(MIN_REQUEST_GAP, limited_url, 0.3)
+    started = time.monotonic()
+    for _ in range(4):
+        assert _get(limited_url + '/echo').data() == '|'
+    assert time.monotonic() - started >= 0.9      # three gaps after the first request
+    started = time.monotonic()
+    for _ in range(4):
+        assert _get(free_url + '/echo').data() == '|'
+    assert time.monotonic() - started < 0.5
 
 
 # wait_for() returns once the request has ended
