@@ -19,9 +19,9 @@ class ImportDialogs(ImportQuestions):
         return QMessageBox().question(None, title, text, QMessageBox.Yes, QMessageBox.No) == QMessageBox.Yes
 
     def ask_token_action(self, name: str, ticker: str, chain: str, address: str, options: list, suggested: int,
-                         cross_chain: set) -> tuple:
+                         cross_chain: set, occupied: set) -> tuple:
         dialog = SelectTokenActionDialog(name, ticker, chain, address, options, suggested=suggested,
-                                         cross_chain=cross_chain)
+                                         cross_chain=cross_chain, occupied=occupied)
         if dialog.exec() != QDialog.Accepted:
             return Statement.TOKEN_CREATE_NEW, 0   # closing the dialog never silently merges or discards
         mapping = {SelectTokenActionDialog.Merge: Statement.TOKEN_MERGE,

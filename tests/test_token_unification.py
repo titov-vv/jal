@@ -12,6 +12,8 @@ from jal.db.db import JalDB
 from jal.db.token_blacklist import JalTokenBlacklist
 from jal.net.chain_fetchers.hyperliquid import HyperliquidFetcher
 from jal.net.chain_fetchers.tron import TronFetcher
+from jal.net.chain_fetchers.ethereum import EthereumFetcher
+from jal.net.chain_fetchers.fetcher import ChainFetcher
 
 # The same stablecoin lives on several chains under identical ticker but with an unrelated contract on each chain.
 USD = 2
@@ -348,3 +350,65 @@ def test_a_token_needs_its_venue_currency_in_the_ledger(prepare_db):
     statement, token = _fetch_tron_token('USDT')
     with pytest.raises(Statement_ImportError, match="The ledger has no currency this venue is quoted in"):
         statement.import_into_db()
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# A merge target that already lists the token's ticker on the token's chain under another contract can't take it:
+# one listing holds one address, so the merge would leave the new contract unrecorded and be asked about again.
+OTHER_ETH_USDT = "0x" + "5" * 40
+
+
+def _eth_statement_with_usdt():
+    statement = EthereumFetcher()
+    statement._account = JalAccount(1)
+    statement._data = {JSF.ACCOUNTS: [], JSF.ASSETS: [], JSF.TRANSFERS: []}
+    token = ChainFetcher._token_asset_id(statement, 'USDT', 'Tether USD', address=OTHER_ETH_USDT)   # no chain calls
+    return statement, token
+
+
+def _record_question(statement, answer):
+    asked = []
+
+    def ask(name, ticker, chain, address, options, suggested, cross_chain, occupied):
+        asked.append({'options': [x[0] for x in options], 'cross_chain': cross_chain, 'occupied': occupied})
+        return answer
+    statement.questions.ask_token_action = ask
+    return asked
+
+
+def test_a_target_listing_the_ticker_under_another_contract_is_occupied(known_usdt):
+    statement, token = _eth_statement_with_usdt()
+    asked = _record_question(statement, (Statement.TOKEN_CREATE_NEW, 0))
+    statement.match_db_ids()
+
+    assert asked == [{'options': [known_usdt.id()], 'cross_chain': set(), 'occupied': {known_usdt.id()}}]
+    assert statement.mapped_id(JSF.ASSETS, token) == 0
+
+
+def test_a_merge_into_an_occupied_target_is_refused(known_usdt):
+    statement, token = _eth_statement_with_usdt()
+    statement.questions.token_action = (Statement.TOKEN_MERGE, known_usdt.id())
+
+    with pytest.raises(Statement_ImportError):
+        statement.match_db_ids()
+    assert statement.mapped_id(JSF.ASSETS, token) == 0
+    assert JalSymbol.find_by_identifier(SymbolId.ETH_ADDRESS, OTHER_ETH_USDT).id() == 0
+
+
+# ... while the same ticker on another chain, or a listing that has no address yet, still takes it
+def test_a_target_on_another_chain_or_without_an_address_is_not_occupied(known_usdt):
+    statement, _token = _tron_statement_with_usdt()
+    asked = _record_question(statement, (Statement.TOKEN_CREATE_NEW, 0))
+    statement.match_db_ids()
+    assert asked[0]['occupied'] == set()
+
+    creator = JalAssetCreator(PredefinedAsset.Crypto, 'Bare Tether')
+    creator.add_symbol('USDT', USD, location_id=AssetLocation.ETH_BLOCKCHAIN)
+    bare = creator.commit()
+    statement, token = _eth_statement_with_usdt()
+    asked = _record_question(statement, (Statement.TOKEN_MERGE, bare.id()))
+    statement.match_db_ids()
+    assert asked[0]['occupied'] == {known_usdt.id()}
+    assert statement.mapped_id(JSF.ASSETS, token) == bare.id()
+    statement.import_into_db()
+    assert JalSymbol.find_by_identifier(SymbolId.ETH_ADDRESS, OTHER_ETH_USDT).asset().id() == bare.id()

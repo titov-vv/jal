@@ -100,7 +100,15 @@ class ChainFetcher(Statement):
                                          "currency": self.currency_id(JalAsset(account.currency()).symbol())})
         self.set_mapped_id(JSF.ACCOUNTS, 1, account.id())
         self._new_cursor = self._fetch()
+        self._drop_unused_tokens()
         return self._data
+
+    # Drops tokens no operation uses, e.g. a reward wrapper that passed through the wallet within its claim
+    def _drop_unused_tokens(self) -> None:
+        used = self._used_symbol_ids()
+        self._data[JSF.ASSETS] = [asset for asset in self._data[JSF.ASSETS]
+                                  if not any(s.get('address') for s in asset[JSF.SYMBOLS])
+                                  or any(s['id'] in used for s in asset[JSF.SYMBOLS])]
 
     # Stores what fetch() collected and advances the sync cursor. Returns the totals reported by import_into_db().
     def import_fetched(self) -> dict:

@@ -2509,17 +2509,17 @@ Do you want to delete the category anyway?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetcher.py" line="115"/>
+        <location filename="../net/chain_fetchers/fetcher.py" line="123"/>
         <source>cross-chain transactions awaiting matching</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetcher.py" line="274"/>
+        <location filename="../net/chain_fetchers/fetcher.py" line="282"/>
         <source>held for the wallet - to be merged with its counter-leg or converted</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetcher.py" line="280"/>
+        <location filename="../net/chain_fetchers/fetcher.py" line="288"/>
         <source>arriving leg - to be merged with its pending sending half</source>
         <translation></translation>
     </message>
@@ -9551,62 +9551,62 @@ Unchecked: it is acquired on the date of this corporate action.</source>
 <context>
     <name>SelectTokenActionDialog</name>
     <message>
-        <location filename="../widgets/token_select.py" line="34"/>
+        <location filename="../widgets/token_select.py" line="38"/>
         <source>New crypto token</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/token_select.py" line="37"/>
+        <location filename="../widgets/token_select.py" line="41"/>
         <source>A token found on-chain isn&apos;t one this database knows:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/token_select.py" line="41"/>
+        <location filename="../widgets/token_select.py" line="45"/>
         <source>Chain</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/token_select.py" line="41"/>
+        <location filename="../widgets/token_select.py" line="45"/>
         <source>Address</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/token_select.py" line="47"/>
+        <location filename="../widgets/token_select.py" line="51"/>
         <source>Merge it into this existing asset, if it is one you already have:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/token_select.py" line="49"/>
+        <location filename="../widgets/token_select.py" line="53"/>
         <source>Search by name or ticker...</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/token_select.py" line="57"/>
+        <location filename="../widgets/token_select.py" line="61"/>
         <source>Merge</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/token_select.py" line="58"/>
+        <location filename="../widgets/token_select.py" line="62"/>
         <source>Create new asset</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/token_select.py" line="59"/>
+        <location filename="../widgets/token_select.py" line="63"/>
         <source>Discard (blacklist)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/token_select.py" line="80"/>
+        <location filename="../widgets/token_select.py" line="84"/>
         <source> (similar ticker)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/token_select.py" line="103"/>
+        <location filename="../widgets/token_select.py" line="110"/>
         <source>Merge across chains?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/token_select.py" line="104"/>
+        <location filename="../widgets/token_select.py" line="111"/>
         <source>This token is on {chain}, and the asset you are merging it into is listed on another chain.
 
 Both would then share one price series. That is correct for a token that holds the same value on every chain (USDT, USDC, a bridged coin).
@@ -9615,6 +9615,18 @@ It is WRONG for a token whose value accrues per chain - a lending or vault recei
 
 Merge anyway?</source>
         <translation></translation>
+    </message>
+    <message>
+        <location filename="../widgets/token_select.py" line="123"/>
+        <source>Can&apos;t merge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/token_select.py" line="124"/>
+        <source>This asset is already listed as {ticker} on {chain} under another contract address, and one listing holds one contract.
+
+Choose another asset, create a new one or discard the token.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -9997,438 +10009,443 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>Statement</name>
     <message>
-        <location filename="../data_import/statement.py" line="411"/>
+        <location filename="../data_import/statement.py" line="415"/>
         <source>Failed to read JSON from file: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="413"/>
+        <location filename="../data_import/statement.py" line="417"/>
         <source>Failed to read file: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="418"/>
+        <location filename="../data_import/statement.py" line="422"/>
         <source>Unsupported db_ids domain: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="778"/>
+        <location filename="../data_import/statement.py" line="813"/>
         <source>Statement is not a valid JSF document</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="785"/>
+        <location filename="../data_import/statement.py" line="820"/>
         <source>Invalid statement section: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="788"/>
+        <location filename="../data_import/statement.py" line="823"/>
         <source>Invalid asset record: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="862"/>
+        <location filename="../data_import/statement.py" line="897"/>
         <source>Statement period starts before last recorded operation for the account </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="863"/>
+        <location filename="../data_import/statement.py" line="898"/>
         <source>Continue import?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="884"/>
+        <location filename="../data_import/statement.py" line="919"/>
         <source>Can&apos;t create asset: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="897"/>
+        <location filename="../data_import/statement.py" line="932"/>
         <source>Unmatched currency for symbol: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1029"/>
+        <location filename="../data_import/statement.py" line="1064"/>
         <source>Invalid category for income/spending: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1056"/>
+        <location filename="../data_import/statement.py" line="1091"/>
         <source>Unmatched symbol for transfer: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1076"/>
+        <location filename="../data_import/statement.py" line="1111"/>
         <source>Both ends of a transfer are unknown: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1205"/>
+        <location filename="../data_import/statement.py" line="1240"/>
         <source>Unmatched symbol for trade: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1294"/>
+        <location filename="../data_import/statement.py" line="1329"/>
         <source>Unmatched symbol for payment: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1383"/>
-        <location filename="../data_import/statement.py" line="1389"/>
+        <location filename="../data_import/statement.py" line="1418"/>
+        <location filename="../data_import/statement.py" line="1424"/>
         <source>Unmatched symbol for corporate action: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1606"/>
+        <location filename="../data_import/statement.py" line="1641"/>
         <source>Can&apos;t resolve an exact symbol for: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="994"/>
+        <location filename="../data_import/statement.py" line="1029"/>
         <source>Unmatched currency for account: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="453"/>
+        <location filename="../data_import/statement.py" line="457"/>
         <source>Kept as two assets, as their FIGIs differ: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="475"/>
+        <location filename="../data_import/statement.py" line="479"/>
         <source>Symbol change</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="476"/>
+        <location filename="../data_import/statement.py" line="480"/>
         <source>Is this the same security under a new name? &apos;No&apos; keeps two assets.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="480"/>
+        <location filename="../data_import/statement.py" line="484"/>
         <source>Asset name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="481"/>
+        <location filename="../data_import/statement.py" line="485"/>
         <source>Rename the asset?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="839"/>
+        <location filename="../data_import/statement.py" line="874"/>
         <source>incomes/spendings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="839"/>
+        <location filename="../data_import/statement.py" line="874"/>
         <source>transfers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="840"/>
+        <location filename="../data_import/statement.py" line="875"/>
         <source>trades</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="840"/>
+        <location filename="../data_import/statement.py" line="875"/>
         <source>swaps</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="840"/>
+        <location filename="../data_import/statement.py" line="875"/>
         <source>bridges</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="841"/>
+        <location filename="../data_import/statement.py" line="876"/>
         <source>conversions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="841"/>
+        <location filename="../data_import/statement.py" line="876"/>
         <source>asset payments</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="842"/>
+        <location filename="../data_import/statement.py" line="877"/>
         <source>asset incomes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="842"/>
+        <location filename="../data_import/statement.py" line="877"/>
         <source>corporate actions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="843"/>
+        <location filename="../data_import/statement.py" line="878"/>
         <source>chain actions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="846"/>
+        <location filename="../data_import/statement.py" line="881"/>
         <source>Operations imported (new / already present): </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="818"/>
+        <location filename="../data_import/statement.py" line="853"/>
         <source>Operation times corrected from the statement: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="752"/>
+        <location filename="../data_import/statement.py" line="619"/>
+        <source>Token can&apos;t be merged into an asset that lists the same ticker on this chain under another contract: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../data_import/statement.py" line="787"/>
         <source>Several accounts are marked with the same import ID: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="758"/>
+        <location filename="../data_import/statement.py" line="793"/>
         <source>No account is chosen for the import: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="761"/>
+        <location filename="../data_import/statement.py" line="796"/>
         <source>The account chosen for the import is in another currency: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="765"/>
+        <location filename="../data_import/statement.py" line="800"/>
         <source>The account chosen for the import is marked for another one: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="772"/>
+        <location filename="../data_import/statement.py" line="807"/>
         <source>No account is marked to receive these statement rows yet: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="773"/>
+        <location filename="../data_import/statement.py" line="808"/>
         <source>Choose it - it will be marked with this import ID for the next imports.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="848"/>
+        <location filename="../data_import/statement.py" line="883"/>
         <source>Statement brought no operations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="905"/>
+        <location filename="../data_import/statement.py" line="940"/>
         <source>Trading venue isn&apos;t known to JAL, its listings are kept without one: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="910"/>
+        <location filename="../data_import/statement.py" line="945"/>
         <source>The ledger has no currency this venue is quoted in: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="978"/>
+        <location filename="../data_import/statement.py" line="1013"/>
         <source>New listing, venue unknown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="979"/>
-        <location filename="../data_import/statement.py" line="985"/>
+        <location filename="../data_import/statement.py" line="1014"/>
+        <location filename="../data_import/statement.py" line="1020"/>
         <source>Trading venue</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="980"/>
+        <location filename="../data_import/statement.py" line="1015"/>
         <source>The statement doesn&apos;t say where this was traded: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="985"/>
+        <location filename="../data_import/statement.py" line="1020"/>
         <source>Is this listing traded on </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1013"/>
+        <location filename="../data_import/statement.py" line="1048"/>
         <source>Can&apos;t create account: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1020"/>
+        <location filename="../data_import/statement.py" line="1055"/>
         <source>Unmatched account for income/spending: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1050"/>
+        <location filename="../data_import/statement.py" line="1085"/>
         <source>Unmatched account for transfer: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1061"/>
+        <location filename="../data_import/statement.py" line="1096"/>
         <source>Impossible to convert asset type in transfer: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1095"/>
+        <location filename="../data_import/statement.py" line="1130"/>
         <source>Unmatched fee symbol for transfer: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1122"/>
+        <location filename="../data_import/statement.py" line="1157"/>
         <source>Transfer crosses currencies and is stored at zero cost basis, state it in the transfer: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1188"/>
+        <location filename="../data_import/statement.py" line="1223"/>
         <source>transfers that could not be settled with the leg already stored</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1190"/>
+        <location filename="../data_import/statement.py" line="1225"/>
         <source>Transfer was not settled and was not stored, its leg stays pending: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1202"/>
+        <location filename="../data_import/statement.py" line="1237"/>
         <source>Unmatched account for trade: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1221"/>
+        <location filename="../data_import/statement.py" line="1256"/>
         <source>Unmatched account for swap: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1225"/>
+        <location filename="../data_import/statement.py" line="1260"/>
         <source>Unmatched symbol for swap: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1243"/>
+        <location filename="../data_import/statement.py" line="1278"/>
         <source>Unmatched account for bridge: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1246"/>
+        <location filename="../data_import/statement.py" line="1281"/>
         <source>Unmatched symbol for bridge: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1269"/>
+        <location filename="../data_import/statement.py" line="1304"/>
         <source>Unmatched account for conversion: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1273"/>
+        <location filename="../data_import/statement.py" line="1308"/>
         <source>Unmatched symbol for conversion: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1290"/>
+        <location filename="../data_import/statement.py" line="1325"/>
         <source>Unmatched account for payment: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1301"/>
+        <location filename="../data_import/statement.py" line="1336"/>
         <source>Unmatched fee symbol for payment: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1306"/>
+        <location filename="../data_import/statement.py" line="1341"/>
         <source>Unmatched fee account for payment: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1349"/>
+        <location filename="../data_import/statement.py" line="1384"/>
         <source>Unsupported payment type: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1380"/>
+        <location filename="../data_import/statement.py" line="1415"/>
         <source>Unmatched account for corporate action: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1395"/>
+        <location filename="../data_import/statement.py" line="1430"/>
         <source>Unsupported corporate action: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1409"/>
+        <location filename="../data_import/statement.py" line="1444"/>
         <source>Multiple accounts found: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1432"/>
+        <location filename="../data_import/statement.py" line="1467"/>
         <source>Asset id not found</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1441"/>
-        <location filename="../data_import/statement.py" line="1449"/>
+        <location filename="../data_import/statement.py" line="1476"/>
+        <location filename="../data_import/statement.py" line="1484"/>
         <source>Symbol id not found: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1458"/>
-        <location filename="../data_import/statement.py" line="1475"/>
-        <location filename="../data_import/statement.py" line="1527"/>
+        <location filename="../data_import/statement.py" line="1493"/>
+        <location filename="../data_import/statement.py" line="1510"/>
+        <location filename="../data_import/statement.py" line="1562"/>
         <source>Multiple match for </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1487"/>
+        <location filename="../data_import/statement.py" line="1522"/>
         <source>Multiple currency match for </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1500"/>
+        <location filename="../data_import/statement.py" line="1535"/>
         <source>Can&apos;t find exact symbol for asset: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1539"/>
+        <location filename="../data_import/statement.py" line="1574"/>
         <source>Asset found in the database is listed under several tickers, it can&apos;t be matched by one: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1565"/>
+        <location filename="../data_import/statement.py" line="1600"/>
         <source>Can&apos;t find asset on moex.com: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1569"/>
+        <location filename="../data_import/statement.py" line="1604"/>
         <source>Unsupported asset type from moex.com: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1574"/>
+        <location filename="../data_import/statement.py" line="1609"/>
         <source>Unknown online search source: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1577"/>
+        <location filename="../data_import/statement.py" line="1612"/>
         <source>Can&apos;t locate asset in statement data: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="864"/>
+        <location filename="../data_import/statement.py" line="899"/>
         <source>Statement import was cancelled</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="782"/>
-        <location filename="../data_import/statement.py" line="852"/>
+        <location filename="../data_import/statement.py" line="817"/>
+        <location filename="../data_import/statement.py" line="887"/>
         <source>Statement period is invalid</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="426"/>
+        <location filename="../data_import/statement.py" line="430"/>
         <source>Some sections are not supported: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="291"/>
+        <location filename="../data_import/statement.py" line="295"/>
         <source>Debug information is saved in </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="293"/>
+        <location filename="../data_import/statement.py" line="297"/>
         <source>Failed to write statement dump into: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="861"/>
+        <location filename="../data_import/statement.py" line="896"/>
         <source>Confirmation</source>
         <translation></translation>
     </message>

@@ -17,18 +17,22 @@ from jal.widgets.helpers import center_window
 #
 # 'cross_chain' holds the ids of those candidates that are listed on a chain this token isn't on. Merging into one
 # of them is confirmed separately - see _on_merge() for why that case deserves a question of its own.
+# 'occupied' holds the ids of those that already list this ticker on this chain under another contract; a merge into
+# one of them is refused.
 #
 # The outcome is read from .action / .target_asset_id after exec().
 class SelectTokenActionDialog(QDialog):
     Merge, CreateNew, Discard = 1, 2, 3
 
     def __init__(self, name: str, ticker: str, chain: str, address: str, candidates: list, suggested: int = 0,
-                 cross_chain: set = None):
+                 cross_chain: set = None, occupied: set = None):
         super().__init__()
         self.action = self.CreateNew
         self._candidates = candidates
         self._suggested = suggested
         self._cross_chain = cross_chain if cross_chain else set()
+        self._occupied = occupied if occupied else set()
+        self._ticker = ticker
         self._chain = chain
         self.target_asset_id = candidates[0][0] if candidates else 0
         self.setWindowTitle(self.tr("New crypto token"))
@@ -89,6 +93,9 @@ class SelectTokenActionDialog(QDialog):
         self.target_asset_id = self.candidate_combo.currentData()
         if not self.target_asset_id:
             self.action = self.CreateNew   # nothing is selected to merge into, so there is nothing to merge
+        elif self.target_asset_id in self._occupied:
+            self._refuse_occupied()
+            return
         elif self.target_asset_id in self._cross_chain and not self._confirm_cross_chain():
             return   # the dialog stays open so that another target - or another action - can be chosen
         self.accept()
@@ -110,6 +117,13 @@ class SelectTokenActionDialog(QDialog):
                     "Merge anyway?").format(chain=self._chain),
             QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
         return answer == QMessageBox.Yes
+
+    def _refuse_occupied(self) -> None:
+        QMessageBox().warning(
+            self, self.tr("Can't merge"),
+            self.tr("This asset is already listed as {ticker} on {chain} under another contract address, and one "
+                    "listing holds one contract.\n\nChoose another asset, create a new one or discard the token.")
+            .format(ticker=self._ticker, chain=self._chain))
 
     def _on_create(self):
         self.action = self.CreateNew

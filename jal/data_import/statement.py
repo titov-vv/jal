@@ -137,9 +137,10 @@ class ImportQuestions:
         return self.rename
 
     # Returns (Statement.TOKEN_*, target asset id); 'options' are (asset id, label) pairs, the first 'suggested' ones
-    # offered first, and 'cross_chain' the ids among them already listed on another chain
+    # offered first, 'cross_chain' the ids among them already listed on another chain and 'occupied' those that
+    # can't take the token at all
     def ask_token_action(self, name: str, ticker: str, chain: str, address: str, options: list, suggested: int,
-                         cross_chain: set) -> tuple:
+                         cross_chain: set, occupied: set) -> tuple:
         return self.token_action
 
     def ask_import_account(self, identity: int, text: str, box: bool) -> int:
@@ -165,6 +166,9 @@ class Statement(QObject):   # derived from QObject to have proper string transla
     PRICE_PRECISION = 28   # The width _derived_price() keeps its quotient at, in SIGNIFICANT digits.
 
     currency_substitutions = {}
+    # Operation sections whose records reference symbols, see _operation_symbol_ids()
+    _SYMBOL_SECTIONS = (JSF.TRANSFERS, JSF.SWAPS, JSF.BRIDGES, JSF.CONVERSIONS, JSF.ASSET_PAYMENTS, JSF.TRADES,
+                        JSF.CORP_ACTIONS)
     # The zone whose wall clock this source's timestamps are readings of. It is a property of the SOURCE rather than of
     # the file, so every module states its own here and the reading is turned once, at the boundary, into the instant
     # JAL stores - see _moment() below.
@@ -611,6 +615,10 @@ class Statement(QObject):   # derived from QObject to have proper string transla
     def _resolve_cross_chain_token(self, asset: dict, addressed: list) -> None:
         action, target = self.select_token_action(asset, addressed, self._crypto_ticker_candidates(addressed))
         if action == self.TOKEN_MERGE and target:
+            if target in self._occupied_merge_targets(addressed, [target]):
+                raise Statement_ImportError(self.tr("Token can't be merged into an asset that lists the same ticker "
+                                                    "on this chain under another contract: ")
+                                            + f"{addressed[0]['symbol']} {addressed[0]['address']}")
             self.set_mapped_id(JSF.ASSETS, asset['id'], target)
         elif action == self.TOKEN_DISCARD:
             self._discard_token(asset, addressed)
@@ -659,7 +667,26 @@ class Statement(QObject):   # derived from QObject to have proper string transla
         return self.questions.ask_token_action(asset.get('name', ''), token['symbol'],
                                                AssetLocation().get_name(token['location']), token['address'], options,
                                                len(suggested),
-                                               self._cross_chain_merge_targets(addressed, suggested + rest))
+                                               self._cross_chain_merge_targets(addressed, suggested + rest),
+                                               self._occupied_merge_targets(addressed, suggested + rest))
+
+    # The candidates whose live listing of this ticker and currency on the token's chain already holds another
+    # contract address: a listing holds one, so the token's address could never be stored there
+    def _occupied_merge_targets(self, addressed: list, candidates: list) -> set:
+        occupied = set()
+        for token in addressed:
+            id_type = AssetLocation.address_id_of(token['location'])
+            if id_type is None:
+                continue
+            currency = self.mapped_id(JSF.ASSETS, token['currency'])
+            for asset_id in candidates:
+                for symbol_id in JalAsset(asset_id).active_symbol_ids():
+                    listing = JalSymbol(symbol_id)
+                    if listing.location() == token['location'] and listing.identifier(id_type) \
+                            and listing.symbol().casefold() == token['symbol'].casefold() \
+                            and (not currency or listing.currency() == currency):
+                        occupied.add(asset_id)
+        return occupied
 
     # The candidates that are already listed on a chain this token isn't on, so that merging into one of them would
     # put two chains under a single asset - and therefore under a single quote series, because quotes are keyed by
@@ -701,12 +728,18 @@ class Statement(QObject):   # derived from QObject to have proper string transla
 
     # Removes every operation that references any of the given symbol ids from all operation sections.
     def _drop_operations_referencing(self, symbol_ids: set) -> None:
-        for section in (JSF.TRANSFERS, JSF.SWAPS, JSF.BRIDGES, JSF.CONVERSIONS, JSF.ASSET_PAYMENTS,
-                        JSF.TRADES, JSF.CORP_ACTIONS):
+        for section in self._SYMBOL_SECTIONS:
             if section not in self._data:
                 continue
             self._data[section] = [operation for operation in self._data[section]
                                    if not (self._operation_symbol_ids(section, operation) & symbol_ids)]
+
+    # Symbol ids referenced by any operation of this statement, a gas record's subject included
+    def _used_symbol_ids(self) -> set:
+        used = {symbol_id for section in self._SYMBOL_SECTIONS for operation in self._data.get(section, [])
+                for symbol_id in self._operation_symbol_ids(section, operation)}
+        used.update(x['subject'] for x in self._data.get(JSF.ASSET_PAYMENTS, []) if x.get('subject') is not None)
+        return used
 
     # Returns the set of symbol ids referenced by an operation of the given section.
     @staticmethod
@@ -726,6 +759,8 @@ class Statement(QObject):   # derived from QObject to have proper string transla
                 symbol_ids.add(operation['fee_symbol'])
         elif section in (JSF.ASSET_PAYMENTS, JSF.TRADES):
             symbol_ids.add(operation['symbol'])
+            if operation.get('fee_symbol') is not None:
+                symbol_ids.add(operation['fee_symbol'])
         elif section == JSF.CORP_ACTIONS:
             symbol_ids.add(operation['symbol'])
             symbol_ids.update(item['symbol'] for item in operation.get('outcome', []))

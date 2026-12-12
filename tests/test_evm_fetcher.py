@@ -1082,6 +1082,61 @@ def test_reward_claimed_for_the_wallet_by_somebody_else_is_still_a_reward(eth_wa
     assert fetcher.skipped() == {}
 
 
+# A Merkl "(wrapped)" reward passes through the wallet within its claim and only the token it unwraps into stays.
+# The wrapper is used by no operation, so it isn't put into the statement and the import asks nothing about it.
+MERKL_DISTRIBUTOR = "0x3ef3d8ba38ebe18db133cec108f4d14ce00dd9ae"
+USDG_CONTRACT = "0xe343167631d89b6ffc58b88d6b7fb0228795491d"
+USDG_WRAPPER = "0xdf464440fc5e93b44998c0a7444e5211efdf2b1e"
+ZERO_ADDRESS = "0x" + "0" * 40
+
+
+def _wrapped_claim(tx_hash, block, burned):
+    return {"txlist": [_tx(tx_hash, block, WALLET, MERKL_DISTRIBUTOR, method='0x71ee95c0')],
+            "tokentx": [_token_tx(tx_hash, block, MERKL_DISTRIBUTOR, WALLET, 7500780, contract=USDG_WRAPPER,
+                                  symbol='USDG', name='Global Dollar (wrapped)'),
+                        _token_tx(tx_hash, block, WALLET, ZERO_ADDRESS, burned, contract=USDG_WRAPPER,
+                                  symbol='USDG', name='Global Dollar (wrapped)'),
+                        _token_tx(tx_hash, block, USDG_WRAPPER, WALLET, burned, contract=USDG_CONTRACT,
+                                  symbol='USDG', name='Global Dollar')]}
+
+
+def _usdg_asset() -> int:
+    creator = JalAssetCreator(PredefinedAsset.Crypto, 'Global Dollar')
+    symbol_id = creator.add_symbol('USDG', 2, AssetLocation.ETH_BLOCKCHAIN)
+    creator.add_identifier(symbol_id, SymbolId.ETH_ADDRESS, USDG_CONTRACT)
+    return creator.commit().id()
+
+
+def test_a_wrapper_passing_through_a_claim_is_not_imported(eth_wallet, monkeypatch):
+    usdg = _usdg_asset()
+    fetcher, data = _drive(eth_wallet, monkeypatch, _wrapped_claim("0xe1" + "0" * 62, 100, 7500780))
+
+    addresses = [s.get('address') for a in data[JSF.ASSETS] for s in a[JSF.SYMBOLS]]
+    assert USDG_WRAPPER not in addresses and USDG_CONTRACT in addresses
+    rewards = _payments(data, JSF.PAYMENT_STAKING_REWARD)
+    assert [p['amount'] for p in rewards] == [Decimal('7.50078')]
+
+    asked = []
+    monkeypatch.setattr(fetcher, "select_token_action", lambda asset, addressed, candidates: asked.append(addressed))
+    fetcher.import_fetched()
+    assert asked == []
+    assert JalSymbol.find_by_identifier(SymbolId.ETH_ADDRESS, USDG_WRAPPER).id() == 0
+    usdg_symbol = JalSymbol.find_by_identifier(SymbolId.ETH_ADDRESS, USDG_CONTRACT)
+    assert usdg_symbol.asset().id() == usdg
+    assert usdg_symbol.identifiers() == {SymbolId.ETH_ADDRESS: USDG_CONTRACT}
+
+
+# ... while a wrapper that stays in the wallet is a holding and is still asked about
+def test_a_wrapper_kept_by_the_wallet_is_imported(eth_wallet, monkeypatch):
+    _usdg_asset()
+    fetcher, data = _drive(eth_wallet, monkeypatch, _wrapped_claim("0xe2" + "0" * 62, 100, 7000000))
+
+    addresses = [s.get('address') for a in data[JSF.ASSETS] for s in a[JSF.SYMBOLS]]
+    assert USDG_WRAPPER in addresses
+    rewards = _payments(data, JSF.PAYMENT_STAKING_REWARD)
+    assert sorted(p['amount'] for p in rewards) == [Decimal('0.50078'), Decimal('7')]
+
+
 # ... but only when the payer is a registered REWARD contract. An unknown address pushing a token into the wallet is
 # an ordinary receive (or an airdrop), and it must keep landing as the plain transfer it always was.
 def test_an_unregistered_payer_is_still_a_plain_incoming_transfer(eth_wallet, monkeypatch):
