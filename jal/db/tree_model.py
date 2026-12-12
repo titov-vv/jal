@@ -11,6 +11,7 @@ class AbstractTreeItem:
         self._parent = parent
         self._children = []
         self._group = group
+        self._data = {}
 
     def setParent(self, parent: AbstractTreeItem):
         self._parent = parent
@@ -41,8 +42,40 @@ class AbstractTreeItem:
             return 0
         return self._parent.childIndex(self)
 
-    def details(self, **kwargs):
-        raise NotImplementedError("To be defined in derived class")
+    def details(self):
+        return self._data
+
+    # assigns group value if this tree item is a group item
+    def setGroupValue(self, value):
+        if self._group:
+            self._data[self._group] = value
+
+    # returns (group_field_name, group_value) if item is a group item, otherwise returns None
+    def getGroup(self):
+        if self._group:
+            return self._group, self._data[self._group]
+        else:
+            return None
+
+    # True for a model whose rows with an empty value skip that grouping level instead of forming a group of their own
+    SKIP_EMPTY_GROUP = False
+
+    # returns an element of tree that will provide right group parent for 'item' with given 'group_fields'
+    def getGroupLeaf(self, group_fields: list, item: AbstractTreeItem) -> AbstractTreeItem:
+        if not group_fields:
+            return self
+        group_name = group_fields[0]
+        if self.SKIP_EMPTY_GROUP and item.details()[group_name] == '':
+            return self.getGroupLeaf(group_fields[1:], item)
+        group_item = None
+        for child in self._children:
+            if child.details()[group_name] == item.details()[group_name]:
+                group_item = child
+        if group_item is None:
+            group_item = type(item)(None, parent=self, group=group_name)   # the item's class, as a root may subclass it
+            group_item.setGroupValue(item.details()[group_name])
+            self._children.append(group_item)
+        return group_item.getGroupLeaf(group_fields[1:], item)
 
     # Update current group data after new child with child_data was added into the group
     def updateGroupDetails(self, child_data):

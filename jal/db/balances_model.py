@@ -21,6 +21,9 @@ from jal.widgets.theme import Theme, Meaning
 
 # ----------------------------------------------------------------------------------------------------------------------
 class AccountTreeItem(AbstractTreeItem):
+    # The background bucket is grouped one level deeper than the account types beside it, with no empty rows for the rest
+    SKIP_EMPTY_GROUP = True
+
     def __init__(self, data=None, parent=None, group=''):
         super().__init__(parent, group)
         if data is None:
@@ -46,43 +49,9 @@ class AccountTreeItem(AbstractTreeItem):
     def _afterParentGroupUpdate(self, group_data):
         pass
 
-    def details(self):
-        return self._data
-
-    # assigns group value if this tree item is a group item
-    def setGroupValue(self, value):
-        if self._group:
-            self._data[self._group] = value
-
-    def getGroup(self):
-        if self._group:
-            return self._group, self._data[self._group]
-        else:
-            return None
-
     # The background group opens folded.
     def isFolded(self) -> bool:
         return self.isGroup() and self._data['folded']
-
-    def getGroupLeaf(self, group_fields: list, item: AccountTreeItem) -> AccountTreeItem:  # FIXME: similar code in Holdings model - need to combine and simplify
-        if group_fields:
-            group_item = None
-            group_name = group_fields[0]
-            # A row with nothing to say at this level does not take it. That is what lets the background bucket be
-            # grouped one level deeper than the account types beside it, without every other account gaining an
-            # empty row of its own.
-            if item.details()[group_name] == '':
-                return self.getGroupLeaf(group_fields[1:], item)
-            for child in self._children:
-                if child.details()[group_name] == item.details()[group_name]:
-                    group_item = child
-            if group_item is None:
-                group_item = AccountTreeItem(None, parent=self, group=group_name)
-                group_item.setGroupValue(item.details()[group_name])
-                self._children.append(group_item)
-            return group_item.getGroupLeaf(group_fields[1:], item)
-        else:
-            return self
 
 
 # ----------------------------------------------------------------------------------------------------------------------

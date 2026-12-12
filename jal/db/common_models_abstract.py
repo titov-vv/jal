@@ -317,6 +317,9 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
         self._drag_and_drop = False  # This is required to prevent deletion of initial element after drag&drop movement
         self._filter_text = ''
 
+    def _order_by(self) -> str:
+        return f"ORDER BY {self._sort_by}" if self._sort_by is not None else ''
+
     def index(self, row, column, parent=None):
         if parent is None:
             return QModelIndex()
@@ -324,7 +327,7 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
             parent_id = self.ROOT_PID
         else:
             parent_id = parent.internalId()
-        order_by = f"ORDER BY {self._sort_by}" if self._sort_by is not None else ''
+        order_by = self._order_by()
         if not self._filter_text:
             child_id = self._read(f"SELECT id FROM {self._table} WHERE pid=:pid {order_by} LIMIT 1 OFFSET :row_n",
                                   [(":pid", parent_id), (":row_n", row)])
@@ -342,7 +345,7 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
         parent_id = self._read(f"SELECT pid FROM {self._table} WHERE id=:id", [(":id", child_id)])
         if parent_id == self.ROOT_PID:
             return QModelIndex()
-        order_by = f"ORDER BY {self._sort_by}" if self._sort_by is not None else ''
+        order_by = self._order_by()
         row = self._read(f"SELECT row_number FROM ("
                          f"SELECT ROW_NUMBER() OVER ({order_by}) AS row_number, id, pid "
                          f"FROM {self._table} WHERE pid IN (SELECT pid FROM {self._table} WHERE id=:id)) "
@@ -531,7 +534,7 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
 
         self.beginRemoveRows(parent, row, row + count - 1)
         self.start_transaction()
-        order_by = f"ORDER BY {self._sort_by}" if self._sort_by is not None else ''  # FIXME - this line repeats several times over the class - refactor
+        order_by = self._order_by()
         query = self._exec(f"SELECT id FROM {self._table} WHERE pid=:pid {order_by} LIMIT :row_c OFFSET :row_n",
                            [(":pid", parent_id), (":row_c", count), (":row_n", row)])
         while query.next():
@@ -564,7 +567,7 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
 
     # find item by ID and return its index (caller is responsible for view operations, e.g. expanding parents)
     def locateItem(self, item_id):
-        order_by = f"ORDER BY {self._sort_by}" if self._sort_by is not None else ''
+        order_by = self._order_by()
         if self._filter_text:   # the row in the flat list that index() shows in filter mode
             siblings = self._filter_text
         else:

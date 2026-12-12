@@ -86,41 +86,12 @@ class AssetTreeItem(AbstractTreeItem):
     def _afterParentGroupUpdate(self, group_data):
         self._data['share'] = Decimal('100') * self._data['value_common'] / group_data['value_common'] if group_data['value_common'] else Decimal('0')
 
-    def details(self):
-        return self._data
-
-    # assigns group value if this tree item is a group item
-    def setGroupValue(self, value):
-        if self._group:
-            self._data[self._group] = value
-
-    def getGroup(self):
-        if self._group:
-            return self._group, self._data[self._group]
-        else:
-            return None
-
     # The group of background accounts opens folded: its subtotal is the whole of what a reader normally wants from
     # it, and the positions under it are the ones that were crowding this report out.
     def isFolded(self) -> bool:
         group = self.getGroup()
         return group is not None and group[0] == 'status_id' and group[1] == AccountStatus.Background
 
-    # returns an element of tree that will provide right group parent for 'item' with given 'group_fields'
-    def getGroupLeaf(self, group_fields: list, item: AssetTreeItem) -> AssetTreeItem:
-        if group_fields:
-            group_item = None
-            group_name = group_fields[0]
-            for child in self._children:
-                if child.details()[group_name] == item.details()[group_name]:
-                    group_item = child
-            if group_item is None:
-                group_item = AssetTreeItem(None, parent=self, group=group_name)
-                group_item.setGroupValue(item.details()[group_name])
-                self._children.append(group_item)
-            return group_item.getGroupLeaf(group_fields[1:], item)
-        else:
-            return self
 
 # ----------------------------------------------------------------------------------------------------------------------
 class HoldingsModel(ReportTreeModel):

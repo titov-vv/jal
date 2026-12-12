@@ -39,32 +39,6 @@ class PendingLegTreeItem(AbstractTreeItem):
     def _afterParentGroupUpdate(self, group_data):
         pass
 
-    def details(self):
-        return self._data
-
-    def setGroupValue(self, value):
-        if self._group:
-            self._data[self._group] = value
-
-    def getGroup(self):
-        return (self._group, self._data[self._group]) if self._group else None
-
-    # The item a leg belongs under, creating the headings it needs on the way - the shape every grouped report here
-    # is built with (see TradeTreeItem/AssetTreeItem). With no grouping asked for this is the root itself, and the
-    # list stays the flat worklist it has always been.
-    def getGroupLeaf(self, group_fields: list, item: PendingLegTreeItem) -> PendingLegTreeItem:
-        if not group_fields:
-            return self
-        group_name = group_fields[0]
-        group_item = None
-        for child in self._children:
-            if child.details()[group_name] == item.details()[group_name]:
-                group_item = child
-        if group_item is None:
-            group_item = PendingLegTreeItem(None, parent=self, group=group_name)
-            group_item.setGroupValue(item.details()[group_name])
-            self._children.append(group_item)
-        return group_item.getGroupLeaf(group_fields[1:], item)
 
 
 # ----------------------------------------------------------------------------------------------------------------------

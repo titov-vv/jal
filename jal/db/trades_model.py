@@ -71,37 +71,6 @@ class TradeTreeItem(AbstractTreeItem):
     def _afterParentGroupUpdate(self, group_data):
         pass
 
-    def details(self):
-        return self._data
-
-    # assigns group value if this tree item is a group item
-    def setGroupValue(self, value):
-        if self._group:
-            self._data[self._group] = value
-
-    # returns (group_field_name, group_value) if item is a group item, otherwise returns None
-    def getGroup(self):
-        if self._group:
-            return self._group, self._data[self._group]
-        else:
-            return None
-
-    # returns an element of tree that will provide right group parent for 'item' with given 'group_fields'
-    def getGroupLeaf(self, group_fields: list, item: TradeTreeItem) -> TradeTreeItem:
-        if group_fields:
-            group_item = None
-            group_name = group_fields[0]
-            for child in self._children:
-                if child.details()[group_name] == item.details()[group_name]:
-                    group_item = child
-            if group_item is None:
-                group_item = TradeTreeItem(None, parent=self, group=group_name)
-                group_item.setGroupValue(item.details()[group_name])
-                self._children.append(group_item)
-            return group_item.getGroupLeaf(group_fields[1:], item)
-        else:
-            return self
-
 
 # ----------------------------------------------------------------------------------------------------------------------
 class ClosedTradesModel(ReportTreeModel):

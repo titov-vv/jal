@@ -41,7 +41,7 @@ class JalPeer(JalDB):
         return False
 
     # Returns a list of JalPeers objects that represent child peers of the current peer
-    def get_child_peers(self) -> list:   # FIXME - the code is similar to JalCategory.get_child_categories()
+    def get_child_peers(self) -> list:
         children = []
         query = self._exec("SELECT id FROM agents WHERE pid=:peer_id", [(":peer_id", self._id)])
         while query.next():
