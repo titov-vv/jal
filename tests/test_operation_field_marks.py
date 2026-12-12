@@ -2,13 +2,17 @@ import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
-from PySide6.QtGui import QPalette
+from decimal import Decimal
+from PySide6.QtCore import QLocale
+from PySide6.QtGui import QPalette, QStandardItemModel
 from PySide6.QtWidgets import QApplication, QMessageBox, QWidget, QLineEdit
 
 from tests.fixtures import project_root, data_path, prepare_db, prepare_db_fifo
 from tests.helpers import create_stocks, symbol_id_for
 from jal.db.db import JalDB
-from jal.db.helpers import reads_as_decimal, is_positive
+from jal.constants import JalGlobals
+from jal.db.helpers import reads_as_decimal, is_positive, delocalize_decimal, localize_decimal
+from jal.widgets.delegates import FloatDelegate
 from jal.widgets.field_marks import mark_invalid, is_marked
 from jal.widgets.theme import Theme, Meaning
 from jal.widgets.reference_selector import ReferenceSelectorWidget
@@ -54,6 +58,57 @@ def test_amount_text_reading():
     assert reads_as_decimal('') and reads_as_decimal(' ') and reads_as_decimal('12') and reads_as_decimal('-0.5')
     assert not reads_as_decimal('abc') and not reads_as_decimal('nan') and not reads_as_decimal('inf')
     assert is_positive('1E+1') and not is_positive('0') and not is_positive(None) and not is_positive('x')
+
+
+@pytest.fixture
+def locale_of():
+    saved = QLocale()
+
+    def switch(language, country):
+        QLocale.setDefault(QLocale(language, country))
+        JalGlobals.init_values()
+    yield switch
+    QLocale.setDefault(saved)
+    JalGlobals.init_values()
+
+
+# A group separator counts only between groups of three digits of the integer part; spaces count as one
+@pytest.mark.parametrize("language, country, readable, unreadable", [
+    (QLocale.English, QLocale.UnitedStates,
+     {'1,234.5': '1234.5', '-1,234,567': '-1234567', '1 234.5': '1234.5', '1.5': '1.5'},
+     ['1,5', '12,34', ',5', '1,2,3.4', '1.234,5', '1,234,56', '1234,567']),
+    (QLocale.Russian, QLocale.Russia,
+     {'1,5': '1.5', '1 234,5': '1234.5', '1\xa0234,5': '1234.5', '1.5': '1.5'},
+     ['12 34', '1 23,4', '1,2 34']),
+    (QLocale.German, QLocale.Germany,
+     {'1.234,5': '1234.5', '1,5': '1.5', '1 234,5': '1234.5'},
+     ['1.5', '12.34,5', '.5']),
+])
+def test_group_separators(locale_of, language, country, readable, unreadable):
+    locale_of(language, country)
+    for text, value in readable.items():
+        assert reads_as_decimal(text), text
+        assert delocalize_decimal(text) == Decimal(value), text
+    for text in unreadable:
+        assert not reads_as_decimal(text), text
+        assert delocalize_decimal(text) == Decimal('0'), text
+    for value in (Decimal('1234567.891'), Decimal('-1000'), Decimal('0.5')):
+        assert delocalize_decimal(localize_decimal(value, 3)) == value       # what the app shows reads back
+
+
+# A grid cell given text that doesn't read keeps its value instead of taking a zero
+def test_grid_cell_keeps_value_on_unreadable_text(locale_of, qapp_parent):
+    locale_of(QLocale.English, QLocale.UnitedStates)
+    model = QStandardItemModel(1, 1)
+    model.setData(model.index(0, 0), '7')
+    delegate = FloatDelegate(2, parent=qapp_parent)
+    editor = QLineEdit(qapp_parent)
+    editor.setText('1,5')
+    delegate.setModelData(editor, model, model.index(0, 0))
+    assert model.data(model.index(0, 0)) == '7'
+    editor.setText('1,500')
+    delegate.setModelData(editor, model, model.index(0, 0))
+    assert Decimal(model.data(model.index(0, 0))) == Decimal('1500')
 
 
 # A mark paints the field and taking it away gives the field back its inherited colors

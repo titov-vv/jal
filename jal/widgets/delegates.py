@@ -447,6 +447,8 @@ class FloatDelegate(GridLinesDelegate):
         editor.setText(formatted_text)
 
     def setModelData(self, editor, model, index):
+        if not reads_as_decimal(editor.text()):   # the cell keeps its value rather than taking a zero
+            return
         model.setData(index, format_decimal(delocalize_decimal(editor.text(), percent=self._percent)))
 
     def initStyleOption(self, option, index):

@@ -64,7 +64,9 @@ def localize_decimal(value: Decimal, precision: int = None, percent: bool = Fals
         else:
             formatted_number = formatted_number.rstrip('0')
             formatted_number = formatted_number[:-1] if formatted_number[-1]=='.' else formatted_number
-    formatted_number = formatted_number.replace(',', JalGlobals().number_group_separator).replace('.', JalGlobals().number_decimal_point)
+    # in one pass: where '.' groups thousands, replacing in turn would turn the groups into decimal points
+    separators = str.maketrans({',': JalGlobals().number_group_separator, '.': JalGlobals().number_decimal_point})
+    formatted_number = formatted_number.translate(separators)
     return formatted_number
 
 
@@ -115,19 +117,33 @@ def localize_compact_amount(value: Decimal, precision: int = Setup.DEFAULT_ACCOU
     return prefix + '0' + JalGlobals().number_decimal_point + '0' + zeros_text + str(significant)
 
 
-def _delocalized_text(value: str) -> str:
-    number_text = value.replace(' ', '')
-    number_text = number_text.replace(QLocale().groupSeparator(), '')
-    return number_text.replace(QLocale().decimalPoint(), '.')
+# The text with Python's decimal point and no group separators, or None when a group separator stands anywhere but
+# between groups of three digits of the integer part - '1,5' is not 15 where ',' groups thousands. Spaces count as
+# group separators.
+def _delocalized_text(value: str):
+    group = QLocale().groupSeparator()
+    text = value.strip()
+    for space in (' ', '\xa0', '\u202f'):
+        text = text.replace(space, group)
+    integer, point, fraction = text.partition(QLocale().decimalPoint())
+    if group in fraction:
+        return None
+    if group in integer:
+        sign = integer[:1] if integer[:1] in ('-', '+') else ''
+        groups = integer[len(sign):].split(group)
+        if not 1 <= len(groups[0]) <= 3 or any(len(x) != 3 for x in groups[1:]):
+            return None
+        integer = sign + ''.join(groups)
+    return integer + ('.' if point else '') + fraction
 
 
 # Make number not locale-specific - i.e. replace decimal separator with '.' and remove any thousand separators
-# Divide value by 100 if 'percent' is True
+# Divide value by 100 if 'percent' is True. A text that doesn't read as a number gives 0, see reads_as_decimal()
 def delocalize_decimal(value: str, percent: bool = False) -> Decimal:
     number_text = _delocalized_text(value)
     try:
         number = Decimal(number_text)
-    except InvalidOperation:
+    except (InvalidOperation, TypeError):
         number = Decimal('0')
     if percent:
         number /= Decimal('100')
@@ -145,6 +161,8 @@ def is_positive(value) -> bool:
 # True if delocalize_decimal() reads the text as a finite number; an empty text reads as zero
 def reads_as_decimal(value: str) -> bool:
     number_text = _delocalized_text(value)
+    if number_text is None:
+        return False
     if not number_text:
         return True
     try:
