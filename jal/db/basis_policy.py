@@ -2,8 +2,6 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Optional
 from enum import Enum, auto
-import jal.db.operations
-from jal.constants import SwapTreatment
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -53,7 +51,7 @@ class BasisPolicy:
 # JAL's own rules: a sale swap is a disposal, other exchanges carry the lot and its date, FIFO by acquisition date
 class JalPolicy(BasisPolicy):
     def treatment(self, operation) -> Treatment:
-        if isinstance(operation, jal.db.operations.Swap) and operation.treatment() == SwapTreatment.Sale:
+        if operation.is_sale_swap():
             return Treatment(Basis.DISPOSAL, Clock.RESTART)
         return Treatment(Basis.CARRY, Clock.KEEP)
 

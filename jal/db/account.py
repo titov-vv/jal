@@ -391,6 +391,13 @@ class JalAccount(JalDB):
     def is_foreground(self) -> bool:
         return self._record.status >= AccountStatus.Active
 
+    # The accounts that ever transferred into this one
+    def transfer_sources(self) -> list:
+        accounts = self._read_to_list(
+            "SELECT DISTINCT withdrawal_account FROM transfers "
+            "WHERE deposit_account=:account AND NOT withdrawal_account IS NULL", [(":account", self._id)])
+        return [JalAccount(int(x)) for x in accounts]
+
     # Date the account was opened, 0 if it isn't known
     def opened_on(self) -> int:
         return self._record.opened_on

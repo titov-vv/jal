@@ -52,3 +52,30 @@ def test_application_import_chain():
         cwd=ROOT_DIR, env=env, capture_output=True, text=True,
     )
     assert result.returncode == 0, f"Application import chain failed:\n{result.stderr}"
+
+
+# Each module of jal.db imported first, on an empty jal module cache: a cycle that works only in one load order fails
+FIRST_IMPORT_SCRIPT = """
+import importlib, pkgutil, sys, traceback
+import jal.db
+names = [f"jal.db.{x.name}" for x in pkgutil.iter_modules(jal.db.__path__)]
+failed = []
+for name in names:
+    for loaded in [x for x in sys.modules if x == 'jal' or x.startswith('jal.')]:
+        del sys.modules[loaded]
+    try:
+        importlib.import_module(name)
+    except Exception:
+        failed.append(f"{name}: {traceback.format_exc(limit=-1).strip()}")
+print("\\n".join(failed))
+sys.exit(1 if failed else 0)
+"""
+
+
+def test_db_modules_import_in_any_order():
+    env = dict(os.environ)
+    env['QT_QPA_PLATFORM'] = 'offscreen'
+    env['PYTHONPATH'] = ROOT_DIR
+    result = subprocess.run([sys.executable, '-c', FIRST_IMPORT_SCRIPT], cwd=ROOT_DIR, env=env,
+                            capture_output=True, text=True)
+    assert result.returncode == 0, f"Modules that fail to import first:\n{result.stdout}{result.stderr}"

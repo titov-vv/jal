@@ -123,10 +123,7 @@ class JalStakingBox(JalDB):
     # A container box normally answers with exactly one account; the list is not narrowed to one here because a
     # caller that CARES whether there is more than one has to be able to see that for itself.
     def source_accounts(self) -> list:
-        accounts = self._read_to_list(
-            "SELECT DISTINCT withdrawal_account FROM transfers "
-            "WHERE deposit_account=:box AND NOT withdrawal_account IS NULL", [(":box", self._id)])
-        return [JalAccount(int(x)) for x in accounts]
+        return self._account.transfer_sources()
 
     # The tag 'account' is listed under: its own, or for an untagged box the one all its wallets share
     @staticmethod

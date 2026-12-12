@@ -114,8 +114,7 @@ class JalChainBalance(JalDB):
     # The accounts that matter are this one and - when it is a staking box - the wallets that fill it, because the
     # unassigned leg of a stake sits on the WALLET while the quantity it is missing is the box's.
     def _has_pending_leg(self, account_id: int, asset_id: int, timestamp: int) -> bool:
-        import jal.db.staking
-        accounts = {account_id} | {x.id() for x in jal.db.staking.JalStakingBox(account_id).source_accounts()}
+        accounts = {account_id} | {x.id() for x in jal.db.account.JalAccount(account_id).transfer_sources()}
         placeholders = ', '.join(str(int(x)) for x in accounts)
         count = self._read(
             "SELECT COUNT(*) FROM transfers t JOIN asset_symbol s ON s.id=t.symbol_id "

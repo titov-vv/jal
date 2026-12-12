@@ -360,6 +360,10 @@ class LedgerTransaction(JalDB):
     def is_failed(self) -> bool:
         return False
 
+    # True for a swap booked as a sale
+    def is_sale_swap(self) -> bool:
+        return False
+
     # A hash or a statement number identifies the TRANSACTION, and the fee is one of the things that transaction did,
     # not a transaction of its own. The operation it belongs to prints the number on its own row right above.
     def number(self):
@@ -1629,6 +1633,9 @@ class Swap(FeeCarrier, LedgerTransaction):
 
     def treatment(self) -> int:
         return Swap.resolve_treatment(self._stored_treatment, self._out_asset, self._in_asset)
+
+    def is_sale_swap(self) -> bool:
+        return self.treatment() == SwapTreatment.Sale
 
     # The result the sale booked, read back from the ledger (in the source account currency)
     def _profit(self) -> Decimal:
