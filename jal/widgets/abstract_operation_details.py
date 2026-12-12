@@ -1,5 +1,5 @@
 import logging
-from PySide6.QtCore import Qt, Slot, Signal
+from PySide6.QtCore import Qt, Slot, Signal, QEvent
 from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import QWidget, QDataWidgetMapper, QMessageBox
 from PySide6.QtSql import QSqlTableModel
@@ -7,6 +7,8 @@ from jal.db.db import JalDB, JalModel
 from jal.db.operations import LedgerTransaction
 from jal.db.tax_override import JalTaxOverride
 from jal.widgets.icons import JalIcon
+from jal.widgets.delegates import WidgetMapperDelegateBase
+from jal.widgets.field_marks import mark_invalid
 from jal.widgets.helpers import set_grids_metrics, set_date_formats, assign_shortcut
 
 
@@ -30,6 +32,8 @@ class AbstractOperationDetails(QWidget):
         self.name = self.name = self.ui.main_label.text()
         self.operation_type = None
         self.fee_widget = None
+        self._marked = []          # fields the last refused save marked invalid
+        self._refusing = False
 
         self.ui.commit_button.setIcon(JalIcon[JalIcon.OK])
         self.ui.revert_button.setIcon(JalIcon[JalIcon.CANCEL])
@@ -52,6 +56,11 @@ class AbstractOperationDetails(QWidget):
         self.model.beforeInsert.connect(self.assignOperationId)
         self.ui.commit_button.clicked.connect(self.saveChanges)
         self.ui.revert_button.clicked.connect(self.revertChanges)
+
+    # Sets the mapper delegate; an amount it couldn't read makes the operation modified, as an edit would
+    def _set_delegate(self, delegate: WidgetMapperDelegateBase):
+        self.mapper.setItemDelegate(delegate)
+        delegate.unreadable.connect(lambda: self.onDataChange(None, None, None))
 
     # Binds the fee block of this editor to the fee of the operation. 'kinds' are the FeeKind values the operation
     # may be charged in and 'account_may_differ' whether the fee can be borne by an account that is not its own -
@@ -77,6 +86,7 @@ class AbstractOperationDetails(QWidget):
         record.setValue("oid", JalDB().allocate_operation_id(self.operation_type))
 
     def set_id(self, oid):
+        self._clear_marks()
         if self.fee_widget is not None:
             self.fee_widget.set_operation(oid)   # the child rows first, as CorporateActionWidget filters its results
         self.model.setFilter(f"oid={oid}")
@@ -118,6 +128,8 @@ class AbstractOperationDetails(QWidget):
 
     @Slot()
     def onDataChange(self, _index_start, _index_stop, _role):
+        if not self._refusing:   # the message box takes the focus, and the mapper commits on a focus loss
+            self._clear_marks()
         self.modified = True
         self.ui.commit_button.setEnabled(True)
         self.ui.revert_button.setEnabled(True)
@@ -125,21 +137,68 @@ class AbstractOperationDetails(QWidget):
     @Slot()
     def saveChanges(self):
         oid = self.model.data(self.model.index(0, self.model.fieldIndex("oid")))   # None for a new operation
-        if self._validated_fee() and self._validated() and self._save():
+        self._clear_marks()
+        if self._validated_fee() and self._validated_amounts() and self._validated() and self._save():
             self._remove_misfit_decisions(oid)
             self._show_tax_decisions(oid or 0)
             self.dbUpdated.emit()
 
     # The fee validates itself - the editor only reports what its widget says is wrong with it
     def _validated_fee(self) -> bool:
-        error = self.fee_widget.validation_error() if self.fee_widget is not None else ''
+        if self.fee_widget is None:
+            return True
+        error, editor = self.fee_widget.validation_problem()
         if error:
-            QMessageBox().warning(self, self.tr("Incomplete data"), error, QMessageBox.Ok)
-            return False
+            return self._refuse(error, *([editor] if editor is not None else []))
+        return True
+
+    # Every amount field of the mapper holds a number - text that isn't one never reached the model
+    def _validated_amounts(self) -> bool:
+        delegate = self.mapper.itemDelegate()
+        if not isinstance(delegate, WidgetMapperDelegateBase):
+            return True
+        record = self.model.record()
+        for column in range(record.count()):
+            editor = self.mapper.mappedWidgetAt(column)
+            if editor is not None and delegate.is_unreadable(delegate.delegate_for(record.fieldName(column)), editor):
+                return self._refuse(self.tr("The marked field should hold a number"), editor)
         return True
 
     def _validated(self):   # May be used in descendant classes
         return True
+
+    # Marks the fields that are wrong, puts the cursor into the first one and tells why the operation isn't saved
+    def _refuse(self, message: str, *widgets, title: str = '') -> bool:
+        self._refusing = True
+        try:
+            if widgets:
+                widgets[0].setFocus()
+            for widget in widgets:
+                mark_invalid(widget)
+            self._marked.extend(widgets)
+            QMessageBox().warning(self, title if title else self.tr("Incomplete data"), message, QMessageBox.Ok)
+        finally:
+            self._refusing = False
+        return False
+
+    # Puts the cursor into the cell of a table that breaks a rule
+    @staticmethod
+    def _point_at(view, row: int, field: str):
+        model = view.model()
+        view.setCurrentIndex(model.index(row, model.fieldIndex(field)))
+        view.setFocus()
+
+    def _clear_marks(self):
+        for widget in self._marked:
+            mark_invalid(widget, False)
+        self._marked = []
+
+    # A theme switch changes the color a mark is painted with
+    def changeEvent(self, event):
+        if event.type() == QEvent.ApplicationPaletteChange:
+            for widget in self._marked:
+                mark_invalid(widget)
+        super().changeEvent(event)
 
     # In a transaction, because saving a new operation writes two rows: the root one that assignOperationId() takes
     # the id from, and the operation itself. A submit that fails would otherwise leave the root row behind.
@@ -167,7 +226,10 @@ class AbstractOperationDetails(QWidget):
 
     @Slot()
     def revertChanges(self):
+        self._clear_marks()
         self.model.revertAll()
+        if self.model.rowCount():   # an amount editor may hold text that never reached the model
+            self.mapper.revert()
         if self.fee_widget is not None:
             self.fee_widget.revert()
         self.modified = False
@@ -178,6 +240,7 @@ class AbstractOperationDetails(QWidget):
         if self.modified:
             self.revertChanges()
             logging.warning(self.tr("Unsaved changes were reverted to create new operation"))
+        self._clear_marks()
         self.model.setFilter(f"{self.table_name}.oid = 0")
         if self.fee_widget is not None:
             self.fee_widget.set_operation(0)
@@ -195,6 +258,7 @@ class AbstractOperationDetails(QWidget):
         return new_record
 
     def copyNew(self):
+        self._clear_marks()
         row = self.mapper.currentIndex()
         new_record = self.copyToNew(row)
         self.model.setFilter(f"{self.table_name}.oid = 0")

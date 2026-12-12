@@ -2,7 +2,7 @@ import logging
 from decimal import Decimal
 
 from PySide6.QtCore import Qt, Slot, QByteArray
-from PySide6.QtWidgets import QMessageBox, QHeaderView
+from PySide6.QtWidgets import QHeaderView
 from PySide6.QtSql import QSqlTableModel
 from PySide6.QtGui import QFont
 from jal.ui.widgets.ui_income_spending_operation import Ui_IncomeSpendingOperation
@@ -50,7 +50,7 @@ class IncomeSpendingWidget(AbstractOperationDetails):
         self.model.beforeInsert.connect(self.before_record_insert)
         self.model.beforeUpdate.connect(self.before_record_update)
 
-        self.mapper.setItemDelegate(IncomeSpendingWidgetDelegate(self.mapper))
+        self._set_delegate(IncomeSpendingWidgetDelegate(self.mapper))
 
         self.details_model = DetailsModel(self.ui.details_table, "action_details")
         self.details_model.setEditStrategy(QSqlTableModel.OnManualSubmit)
@@ -119,17 +119,17 @@ class IncomeSpendingWidget(AbstractOperationDetails):
 
     def _validated(self):
         fields = db_row2dict(self.model, 0)
-        if not fields['account_id'] or not fields['peer_id']:
-            return False
+        selectors = {self.ui.account_widget: fields['account_id'], self.ui.peer_widget: fields['peer_id']}
+        if empty := [widget for widget, value in selectors.items() if not value]:
+            return self._refuse(self.tr("Please choose an account and a peer"), *empty)
         if not self.details_model.rowCount():
-            QMessageBox().warning(self, self.tr("Incomplete data"), self.tr("Operation contains no details"), QMessageBox.Ok)
-            return False
+            self.ui.details_table.setFocus()
+            return self._refuse(self.tr("Operation contains no details"))
         for row in range(self.details_model.rowCount()):
             fields = db_row2dict(self.details_model, row)
             if fields['category_id'] is None or fields['category_id'] == 0:
-                QMessageBox().warning(self, self.tr("Incomplete data"),
-                                      self.tr("Category isn't set for '{}' (Amount: {})".format(fields['note'], fields['amount'])), QMessageBox.Ok)
-                return False
+                self._point_at(self.ui.details_table, row, "category_id")
+                return self._refuse(self.tr("Category isn't set for '{}' (Amount: {})".format(fields['note'], fields['amount'])))
         return True
 
     def _save(self):
@@ -157,7 +157,10 @@ class IncomeSpendingWidget(AbstractOperationDetails):
 
     @Slot()
     def revertChanges(self):
+        self._clear_marks()
         self.model.revertAll()
+        if self.model.rowCount():   # an amount editor may hold text that never reached the model
+            self.mapper.revert()
         self.details_model.revertAll()
         self.modified = False
         self.ui.commit_button.setEnabled(False)

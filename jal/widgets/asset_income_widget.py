@@ -1,6 +1,5 @@
 from decimal import Decimal
 from PySide6.QtCore import Slot, QStringListModel, QByteArray
-from PySide6.QtWidgets import QMessageBox
 from jal.ui.widgets.ui_asset_income_operation import Ui_AssetIncomeOperation
 from jal.widgets.abstract_operation_details import AbstractOperationDetails
 from jal.widgets.helpers import set_visible_retaining_size
@@ -41,7 +40,7 @@ class AssetIncomeWidget(AbstractOperationDetails):
         set_visible_retaining_size(self.ui.price_label, False)
         set_visible_retaining_size(self.ui.price_edit, False)
 
-        self.mapper.setItemDelegate(AssetIncomeWidgetDelegate(self.mapper))
+        self._set_delegate(AssetIncomeWidgetDelegate(self.mapper))
 
         self.ui.account_widget.changed.connect(self.mapper.submit)
         self.ui.account_widget.changed.connect(self.fee_account_changed)
@@ -92,15 +91,12 @@ class AssetIncomeWidget(AbstractOperationDetails):
     def _validated(self):
         fields = db_row2dict(self.model, 0)
         if not fields['type']:
-            QMessageBox().warning(self, self.tr("Incomplete data"), self.tr("Please set a type of the income."), QMessageBox.Ok)
-            return False
+            return self._refuse(self.tr("Please set a type of the income."), self.ui.type)
         # The value granted shares were received at is what their whole cost basis rests on.
         # A zero is refused beside an empty one: nobody was ever granted shares worth nothing.
         if fields['type'] in (AssetIncome.StockDividend, AssetIncome.StockVesting):
             if not fields['price'] or Decimal(fields['price']) <= Decimal('0'):
-                QMessageBox().warning(self, self.tr("Incomplete data"),
-                                      self.tr("Please set the price the stock was granted at."), QMessageBox.Ok)
-                return False
+                return self._refuse(self.tr("Please set the price the stock was granted at."), self.ui.price_edit)
         return True
 
     def prepareNew(self, account_id):

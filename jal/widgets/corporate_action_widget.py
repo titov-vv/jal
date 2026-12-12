@@ -2,7 +2,7 @@ import logging
 from decimal import Decimal
 
 from PySide6.QtCore import Qt, Slot, QStringListModel, QByteArray, QPersistentModelIndex
-from PySide6.QtWidgets import QMessageBox, QHeaderView
+from PySide6.QtWidgets import QHeaderView
 from PySide6.QtSql import QSqlTableModel
 from PySide6.QtGui import QFont
 from jal.ui.widgets.ui_corporate_action_operation import Ui_CorporateActionOperation
@@ -62,7 +62,7 @@ class CorporateActionWidget(AbstractOperationDetails):
                                              self.tr("Write-off")])
         self.ui.type.setModel(self.combo_model)
 
-        self.mapper.setItemDelegate(CorporateActionWidgetDelegate(self.mapper))
+        self._set_delegate(CorporateActionWidgetDelegate(self.mapper))
 
         self.results_model = ResultsModel(self.ui.results_table, "asset_action_results", self._keeps_date)
         self.results_model.setEditStrategy(QSqlTableModel.OnManualSubmit)
@@ -127,22 +127,25 @@ class CorporateActionWidget(AbstractOperationDetails):
         fields = db_row2dict(self.model, 0)
         results = [db_row2dict(self.results_model, x) for x in range(self.results_model.rowCount()) if not self.results_model.row_is_deleted(x)]
         # Validate that number of result records is correct for a given action type
+        rows = [x for x in range(self.results_model.rowCount()) if not self.results_model.row_is_deleted(x)]
         if len(results) == 0 and fields['type'] not in CorporateAction.NoResults:
-            QMessageBox().warning(self, self.tr("Wrong data"), self.tr("You can't have zero results unless it is Delisting or Write-off"), QMessageBox.Ok)
-            return False
+            self.ui.results_table.setFocus()
+            return self._refuse(self.tr("You can't have zero results unless it is Delisting or Write-off"),
+                                title=self.tr("Wrong data"))
         if fields['type'] in constraints and constraints[fields['type']][0] != len(results):
-            QMessageBox().warning(self, self.tr("Wrong data"), constraints[fields['type']][1], QMessageBox.Ok)
-            return False
+            self.ui.results_table.setFocus()
+            return self._refuse(constraints[fields['type']][1], title=self.tr("Wrong data"))
         # Split should have the same asset before and after the operation
         if fields['type'] == CorporateAction.Split and \
                 JalSymbol(fields['symbol_id']).asset().id() != JalSymbol(results[0]['symbol_id']).asset().id():
-            QMessageBox().warning(self, self.tr("Wrong data"), self.tr("You can't change asset during Split"), QMessageBox.Ok)
-            return False
+            self._point_at(self.ui.results_table, rows[0], "symbol_id")
+            return self._refuse(self.tr("You can't change asset during Split"), self.ui.symbol_widget,
+                                title=self.tr("Wrong data"))
         # Everything after corporate action should add up to 100% of initial asset value
         total_share = sum([Decimal(x['value_share']) for x in results])
         if fields['type'] not in CorporateAction.NoResults and total_share != Decimal('1'):
-            QMessageBox().warning(self, self.tr("Incomplete data"), self.tr("Total results share doesn't sum up to 100%"), QMessageBox.Ok)
-            return False
+            self._point_at(self.ui.results_table, rows[0], "value_share")
+            return self._refuse(self.tr("Total results share doesn't sum up to 100%"))
         return True
 
     def _save(self):

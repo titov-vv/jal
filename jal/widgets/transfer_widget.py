@@ -1,7 +1,6 @@
 from decimal import Decimal, InvalidOperation
 
 from PySide6.QtCore import Slot, QByteArray
-from PySide6.QtWidgets import QMessageBox
 from jal.ui.widgets.ui_transfer_operation import Ui_TransferOperation
 from jal.widgets.abstract_operation_details import AbstractOperationDetails
 from jal.widgets.helpers import set_visible_retaining_size
@@ -52,7 +51,7 @@ class TransferWidget(AbstractOperationDetails):
         # A transfer is charged in money or in on-chain gas, and by an account that is not always one of
         # its legs - three stored transfers are charged to a third one.
         super()._init_fees([FeeKind.Commission, FeeKind.Gas], account_may_differ=True, precision=2)
-        self.mapper.setItemDelegate(TransferWidgetDelegate(self.mapper))
+        self._set_delegate(TransferWidgetDelegate(self.mapper))
 
         # Editors of the two stacked widgets that write the same model field. Only the one on the visible page may
         # stay mapped - see _map_value_widget() for why.
@@ -136,9 +135,8 @@ class TransferWidget(AbstractOperationDetails):
                 self.model.setData(self.model.index(0, self.model.fieldIndex(field)), None)
                 empty += 1
         if empty == 2:
-            QMessageBox().warning(self, self.tr("Incomplete data"),
-                                  self.tr("At least one account of the transfer must be chosen"), QMessageBox.Ok)
-            return False
+            return self._refuse(self.tr("At least one account of the transfer must be chosen"),
+                                self.ui.from_account_widget, self.ui.to_account_widget)
         if not empty:
             # An address stands for the end that has no account, so a transfer naming both of them has no such end left to describe.
             self.model.setData(self.model.index(0, self.model.fieldIndex("counterparty_address")), None)
@@ -150,9 +148,7 @@ class TransferWidget(AbstractOperationDetails):
     def _validated_transfer_type(self, fields) -> bool:
         if self.ui.TransferTypeCombo.currentIndex() == self.ASSET_TRANSFER:
             if fields['symbol_id'] in (None, '', '0', 0):
-                QMessageBox().warning(self, self.tr("Incomplete data"),
-                                      self.tr("An asset isn't chosen for the asset transfer"), QMessageBox.Ok)
-                return False
+                return self._refuse(self.tr("An asset isn't chosen for the asset transfer"), self.ui.symbol_widget)
             return True
         self.model.setData(self.model.index(0, self.model.fieldIndex("symbol_id")), None)
         return True

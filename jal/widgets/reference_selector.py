@@ -17,6 +17,7 @@ class ReferenceSelectorWidget(QWidget):
         self.completer = None
         self.p_selected_id = 0
         self._validate = validate
+        self._invalid = False      # marked by the editor that refused its value
         self._model = None
         self._dialog_params = {}
         self._dialog = None
@@ -129,6 +130,10 @@ class ReferenceSelectorWidget(QWidget):
         self._validate = validate
         self._update_view()
 
+    def set_invalid(self, invalid: bool):
+        self._invalid = invalid
+        self._update_view()
+
     def on_button_clicked(self):
         ref_point = self.mapToGlobal(self.name.geometry().bottomLeft())
         self.selection_dialog().dialog_requested(self.selected_id, ref_point, self._dialog_params)
@@ -160,10 +165,10 @@ class ReferenceSelectorWidget(QWidget):
         if decoration is not None:
             self.icon.setPixmap(decoration.pixmap(JalIcons.grid_size()))
 
-    # Highlights input field with red color if widget has invalid value.
+    # Highlights input field with red color if widget is empty or was marked invalid.
     def _update_view(self):
         palette = QPalette(QApplication.palette(self.name))
-        if self._validate and not self.p_selected_id:
+        if (self._validate and not self.p_selected_id) or self._invalid:
             palette.setColor(QPalette.Base, Theme.fill(Meaning.NEGATIVE))
         self.name.setPalette(palette)
 

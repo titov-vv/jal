@@ -2,13 +2,14 @@ from zoneinfo import available_timezones
 from decimal import Decimal, InvalidOperation
 from PySide6.QtWidgets import (QApplication, QWidget, QStyle, QStyledItemDelegate, QStyleOptionViewItem,
                                QLineEdit, QDateTimeEdit, QTreeView, QComboBox, QMessageBox)
-from PySide6.QtCore import Qt, QModelIndex, QEvent, QLocale, QDateTime, QDate, QRect, QTime, QTimeZone
+from PySide6.QtCore import Qt, QModelIndex, QEvent, QLocale, QDateTime, QDate, QRect, QTime, QTimeZone, Signal
 from PySide6.QtGui import QDoubleValidator, QBrush, QFont, QIcon, QKeyEvent, QPalette, QGuiApplication
 from PySide6.QtSql import QSqlQueryModel, QSqlRelationalDelegate
 from jal.constants import IconOwner, Setup, YesNo
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 from jal.db.clock import local_datetime, local_time, local_zone, window_bound
-from jal.db.helpers import is_day_marker, localize_decimal, localize_compact_amount, delocalize_decimal, format_decimal
+from jal.db.helpers import is_day_marker, localize_decimal, localize_compact_amount, delocalize_decimal, format_decimal, \
+    reads_as_decimal
 from jal.db.account import JalAccount
 from jal.db.icon import JalIcons
 from jal.db.asset import JalAsset
@@ -63,6 +64,8 @@ def draw_item_panel(painter, option):
 # Base class to provide different delegates for WidgetDataMappers in operations widgets
 # Separate delegate class is subclassed for every operation widget with own definition of self.delegates for columns
 class WidgetMapperDelegateBase(QStyledItemDelegate):
+    unreadable = Signal()   # an amount editor holds text that isn't a number; it was left out of the model
+
     def __init__(self, parent=None):
         super().__init__(parent=parent)
 
@@ -76,11 +79,16 @@ class WidgetMapperDelegateBase(QStyledItemDelegate):
 
     def get_delegate(self, index):
         column_name = index.model().record().fieldName(index.column())
-        try:
-            delegate = self.delegates[column_name]
-        except KeyError:
-            delegate = self.default
-        return delegate
+        return self.delegate_for(column_name)
+
+    def delegate_for(self, field_name: str):
+        return self.delegates.get(field_name, self.default)
+
+    # An amount editor whose text isn't a number keeps it, for the save to refuse, rather than storing a zero
+    @staticmethod
+    def is_unreadable(delegate, editor) -> bool:
+        return isinstance(delegate, FloatDelegate) and isinstance(editor, QLineEdit) \
+            and not reads_as_decimal(editor.text())
 
     def paint(self, painter, option, index):
         delegate = self.get_delegate(index)
@@ -96,6 +104,9 @@ class WidgetMapperDelegateBase(QStyledItemDelegate):
 
     def setModelData(self, editor, model, index):
         delegate = self.get_delegate(index)
+        if self.is_unreadable(delegate, editor):
+            self.unreadable.emit()
+            return
         delegate.setModelData(editor, model, index)
 
 

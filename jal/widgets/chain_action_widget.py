@@ -1,5 +1,4 @@
 from PySide6.QtCore import Slot, QStringListModel, QByteArray
-from PySide6.QtWidgets import QMessageBox
 from jal.ui.widgets.ui_chain_action_operation import Ui_ChainActionOperation
 from jal.widgets.abstract_operation_details import AbstractOperationDetails
 from jal.widgets.delegates import WidgetMapperDelegateBase
@@ -34,7 +33,7 @@ class ChainActionWidget(AbstractOperationDetails):
         self.combo_model = QStringListModel([names[x] for x in sorted(names)])   # index == ChainAction subtype
         self.ui.type.setModel(self.combo_model)
 
-        self.mapper.setItemDelegate(ChainActionWidgetDelegate(self.mapper))
+        self._set_delegate(ChainActionWidgetDelegate(self.mapper))
 
         self.ui.account_widget.changed.connect(self.mapper.submit)
         self.ui.account_widget.changed.connect(self.fee_account_changed)
@@ -60,8 +59,7 @@ class ChainActionWidget(AbstractOperationDetails):
     def _validated(self):
         fields = db_row2dict(self.model, 0)
         if not fields['type']:
-            QMessageBox().warning(self, self.tr("Incomplete data"), self.tr("Please set what the event was."), QMessageBox.Ok)
-            return False
+            return self._refuse(self.tr("Please set what the event was."), self.ui.type)
         return True
 
     def prepareNew(self, account_id):

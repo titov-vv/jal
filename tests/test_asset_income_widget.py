@@ -14,7 +14,9 @@ from jal.db.db import JalDB
 from jal.db.account import JalAccountCreator
 from jal.db.operations import AssetIncome
 from jal.db.operations import LedgerTransaction
+from jal.db.helpers import delocalize_decimal
 from jal.widgets.asset_income_widget import AssetIncomeWidget
+from jal.widgets.field_marks import is_marked
 
 ACCOUNT = 1
 AAPL = 4
@@ -46,7 +48,7 @@ def test_stock_dividend_price_is_editable(account):
     assert nth_operation(LedgerTransaction.AssetIncome, 1).price() == Decimal('123.4567')
 
 
-# A non-numeric price becomes a zero, which validation refuses - shares granted for nothing is not a valid input.
+# A non-numeric price stays out of the model, and the save is refused with the price field marked
 def test_stock_dividend_price_is_validated(account, monkeypatch):
     monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: QMessageBox.Ok)
     create_stock_dividends([(AssetIncome.StockDividend, d2t(210101), ACCOUNT, AAPL, Decimal('10'), 2,
@@ -57,8 +59,21 @@ def test_stock_dividend_price_is_validated(account, monkeypatch):
 
     widget.ui.price_edit.setText('not a price')
     widget.mapper.submit()
-    assert Decimal(widget.model.record(0).value("price")) == Decimal('0')
-    assert not widget._validated()
+    assert Decimal(widget.model.record(0).value("price")) == Decimal('100')
+    assert widget.modified
+    widget.saveChanges()
+    assert is_marked(widget.ui.price_edit)
+    assert JalDB._read("SELECT price FROM asset_incomes WHERE oid=1") == '1E+2'
+
+    widget.ui.price_edit.setText('0')        # a zero reads, but no shares are granted for nothing
+    widget.mapper.submit()
+    assert not is_marked(widget.ui.price_edit)
+    widget.saveChanges()
+    assert is_marked(widget.ui.price_edit)
+
+    widget.revertChanges()
+    assert not is_marked(widget.ui.price_edit)
+    assert Decimal(delocalize_decimal(widget.ui.price_edit.text())) == Decimal('100')
 
 
 

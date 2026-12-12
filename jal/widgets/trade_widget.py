@@ -1,3 +1,4 @@
+from decimal import Decimal, InvalidOperation
 from PySide6.QtCore import Slot
 from jal.ui.widgets.ui_trade_operation import Ui_TradeOperation
 from jal.widgets.abstract_operation_details import AbstractOperationDetails
@@ -7,7 +8,7 @@ from jal.widgets.assets_dialogs import SymbolListDialog
 from jal.db.operations import LedgerTransaction, FeeKind
 from jal.db.common_models import AccountListModel
 from jal.db.asset_models import SymbolsListModel
-from jal.db.helpers import now_ts
+from jal.db.helpers import db_row2dict, now_ts
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -31,7 +32,7 @@ class TradeWidget(AbstractOperationDetails):
         super()._init_db("trades")
         super()._init_fees([FeeKind.Commission], precision=2)   # a trade is charged in the money of its account
 
-        self.mapper.setItemDelegate(TradeWidgetDelegate(self.mapper))
+        self._set_delegate(TradeWidgetDelegate(self.mapper))
 
         self.ui.account_widget.changed.connect(self.mapper.submit)
         self.ui.account_widget.changed.connect(self.fee_account_changed)
@@ -57,6 +58,21 @@ class TradeWidget(AbstractOperationDetails):
     def fee_account_changed(self):
         self.fee_widget.set_fee_account(self._fee_payer())
 
+    # A zero price is valid - shares may come for nothing
+    def _validated(self):
+        fields = db_row2dict(self.model, 0)
+        if fields['account_id'] in (0, '0', '', None):
+            return self._refuse(self.tr("An account isn't chosen for the trade"), self.ui.account_widget)
+        if fields['symbol_id'] in (0, '0', '', None):
+            return self._refuse(self.tr("A symbol isn't chosen for the trade"), self.ui.symbol_widget)
+        try:
+            zero_qty = Decimal(fields['qty']) == Decimal('0')
+        except (InvalidOperation, TypeError):
+            zero_qty = True
+        if zero_qty:
+            return self._refuse(self.tr("Trade quantity can't be zero"), self.ui.qty_edit)
+        return True
+
     def prepareNew(self, account_id):
         new_record = super().prepareNew(account_id)
         new_record.setValue("timestamp", now_ts())
@@ -66,7 +82,7 @@ class TradeWidget(AbstractOperationDetails):
         new_record.setValue("symbol_id", 0)
         new_record.setValue("qty", '0')
         new_record.setValue("price", '0')
-        new_record.setValue("note", None)
+        new_record.setValue("note", '')   # trades.note is NOT NULL
         return new_record
 
     def copyToNew(self, row):

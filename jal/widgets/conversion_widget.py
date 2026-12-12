@@ -1,14 +1,12 @@
-from decimal import Decimal, InvalidOperation
 
 from PySide6.QtCore import Qt, Slot, QByteArray
-from PySide6.QtWidgets import QMessageBox
 from jal.ui.widgets.ui_conversion_operation import Ui_ConversionOperation
 from jal.widgets.abstract_operation_details import AbstractOperationDetails
 from jal.widgets.delegates import WidgetMapperDelegateBase
 from jal.widgets.reference_dialogs import AccountListDialog
 from jal.widgets.assets_dialogs import SymbolListDialog
 from jal.db.operations import LedgerTransaction, FeeKind
-from jal.db.helpers import db_row2dict, now_ts
+from jal.db.helpers import db_row2dict, now_ts, is_positive
 from jal.db.symbol import JalSymbol
 from jal.db.common_models import AccountListModel
 from jal.db.asset_models import SymbolsListModel
@@ -37,7 +35,7 @@ class ConversionWidget(AbstractOperationDetails):
 
         super()._init_db("conversions")
         super()._init_fees([FeeKind.Gas], precision=2)   # on-chain gas, burned in a coin of the chain
-        self.mapper.setItemDelegate(ConversionWidgetDelegate(self.mapper))
+        self._set_delegate(ConversionWidgetDelegate(self.mapper))
 
         self.ui.account_widget.changed.connect(self.mapper.submit)
         self.ui.account_widget.changed.connect(self.fee_account_changed)
@@ -66,20 +64,15 @@ class ConversionWidget(AbstractOperationDetails):
     def _validated(self):
         fields = db_row2dict(self.model, 0)
         if fields['account_id'] == 0 or fields['account_id'] == '0':
-            QMessageBox().warning(self, self.tr("Incomplete data"), self.tr("An account isn't chosen for the wrapping"), QMessageBox.Ok)
-            return False
-        if fields['out_symbol_id'] in (0, '0') or fields['in_symbol_id'] in (0, '0'):
-            QMessageBox().warning(self, self.tr("Incomplete data"), self.tr("Both converted and received symbols should be set"), QMessageBox.Ok)
-            return False
+            return self._refuse(self.tr("An account isn't chosen for the wrapping"), self.ui.account_widget)
+        symbols = {self.ui.out_symbol_widget: fields['out_symbol_id'], self.ui.in_symbol_widget: fields['in_symbol_id']}
+        if empty := [widget for widget, value in symbols.items() if value in (0, '0')]:
+            return self._refuse(self.tr("Both converted and received symbols should be set"), *empty)
         if JalSymbol(int(fields['out_symbol_id'])).asset().id() == JalSymbol(int(fields['in_symbol_id'])).asset().id():
-            QMessageBox().warning(self, self.tr("Incomplete data"), self.tr("Can't wrap an asset into itself"), QMessageBox.Ok)
-            return False
-        try:
-            if Decimal(fields['out_qty']) <= Decimal('0') or Decimal(fields['in_qty']) <= Decimal('0'):
-                raise InvalidOperation
-        except (InvalidOperation, TypeError):
-            QMessageBox().warning(self, self.tr("Incomplete data"), self.tr("Wrapping quantities should be positive"), QMessageBox.Ok)
-            return False
+            return self._refuse(self.tr("Can't wrap an asset into itself"), *symbols)
+        quantities = {self.ui.out_qty: fields['out_qty'], self.ui.in_qty: fields['in_qty']}
+        if wrong := [widget for widget, value in quantities.items() if not is_positive(value)]:
+            return self._refuse(self.tr("Wrapping quantities should be positive"), *wrong)
         return True
 
     def prepareNew(self, account_id):

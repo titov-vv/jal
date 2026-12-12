@@ -115,12 +115,16 @@ def localize_compact_amount(value: Decimal, precision: int = Setup.DEFAULT_ACCOU
     return prefix + '0' + JalGlobals().number_decimal_point + '0' + zeros_text + str(significant)
 
 
+def _delocalized_text(value: str) -> str:
+    number_text = value.replace(' ', '')
+    number_text = number_text.replace(QLocale().groupSeparator(), '')
+    return number_text.replace(QLocale().decimalPoint(), '.')
+
+
 # Make number not locale-specific - i.e. replace decimal separator with '.' and remove any thousand separators
 # Divide value by 100 if 'percent' is True
 def delocalize_decimal(value: str, percent: bool = False) -> Decimal:
-    number_text = value.replace(' ', '')
-    number_text = number_text.replace(QLocale().groupSeparator(), '')
-    number_text = number_text.replace(QLocale().decimalPoint(), '.')
+    number_text = _delocalized_text(value)
     try:
         number = Decimal(number_text)
     except InvalidOperation:
@@ -128,6 +132,25 @@ def delocalize_decimal(value: str, percent: bool = False) -> Decimal:
     if percent:
         number /= Decimal('100')
     return number
+
+
+# True if a stored amount is a number above zero
+def is_positive(value) -> bool:
+    try:
+        return Decimal(value) > Decimal('0')
+    except (InvalidOperation, TypeError):
+        return False
+
+
+# True if delocalize_decimal() reads the text as a finite number; an empty text reads as zero
+def reads_as_decimal(value: str) -> bool:
+    number_text = _delocalized_text(value)
+    if not number_text:
+        return True
+    try:
+        return Decimal(number_text).is_finite()
+    except InvalidOperation:
+        return False
 
 # -------------------------------------------------------------------------------------------------------------------
 # Return a row from the model in form of {"field_name": value} dictionary

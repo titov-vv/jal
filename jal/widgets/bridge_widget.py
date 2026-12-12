@@ -1,14 +1,13 @@
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
 from PySide6.QtCore import Qt, Slot, QByteArray
-from PySide6.QtWidgets import QMessageBox
 from jal.ui.widgets.ui_bridge_operation import Ui_BridgeOperation
 from jal.widgets.abstract_operation_details import AbstractOperationDetails
 from jal.widgets.delegates import WidgetMapperDelegateBase
 from jal.widgets.reference_dialogs import AccountListDialog
 from jal.widgets.assets_dialogs import SymbolListDialog
 from jal.db.operations import LedgerTransaction, FeeKind
-from jal.db.helpers import db_row2dict, now_ts
+from jal.db.helpers import db_row2dict, now_ts, is_positive
 from jal.db.symbol import JalSymbol
 from jal.db.common_models import AccountListModel
 from jal.db.asset_models import SymbolsListModel
@@ -44,7 +43,7 @@ class BridgeWidget(AbstractOperationDetails):
 
         super()._init_db("bridges")
         super()._init_fees([FeeKind.Gas], precision=2)   # on-chain gas, burned in a coin of the chain
-        self.mapper.setItemDelegate(BridgeWidgetDelegate(self.mapper))
+        self._set_delegate(BridgeWidgetDelegate(self.mapper))
 
         self.ui.from_account_widget.changed.connect(self.mapper.submit)
         self.ui.from_account_widget.changed.connect(self.fee_account_changed)
@@ -82,17 +81,11 @@ class BridgeWidget(AbstractOperationDetails):
     def _validated(self):
         fields = db_row2dict(self.model, 0)
         if self._empty(fields['out_account_id']):
-            QMessageBox().warning(self, self.tr("Incomplete data"), self.tr("A sending account should be set for the bridge"), QMessageBox.Ok)
-            return False
+            return self._refuse(self.tr("A sending account should be set for the bridge"), self.ui.from_account_widget)
         if self._empty(fields['out_symbol_id']):
-            QMessageBox().warning(self, self.tr("Incomplete data"), self.tr("A sent symbol should be set for the bridge"), QMessageBox.Ok)
-            return False
-        try:
-            if Decimal(fields['out_qty']) <= Decimal('0'):
-                raise InvalidOperation
-        except (InvalidOperation, TypeError):
-            QMessageBox().warning(self, self.tr("Incomplete data"), self.tr("Bridge quantities should be positive"), QMessageBox.Ok)
-            return False
+            return self._refuse(self.tr("A sent symbol should be set for the bridge"), self.ui.out_symbol_widget)
+        if not is_positive(fields['out_qty']):
+            return self._refuse(self.tr("Bridge quantities should be positive"), self.ui.out_qty)
         # An empty arriving leg is a valid state: the bridge stays a pending half until the asset arrives on the other
         # chain and the user adopts the transfer it came as (see jal/db/bridge_matcher.py). Its fields are stored NULL.
         if self._empty(fields['in_account_id']) and self._empty(fields['in_symbol_id']) and self._empty(fields['in_qty']):
@@ -100,27 +93,22 @@ class BridgeWidget(AbstractOperationDetails):
                 self.model.setData(self.model.index(0, self.model.fieldIndex(field)), None)
             self.model.setData(self.model.index(0, self.model.fieldIndex("in_tx_hash")), '')
             return True
-        if self._empty(fields['in_account_id']) or self._empty(fields['in_symbol_id']):
-            QMessageBox().warning(self, self.tr("Incomplete data"), self.tr("Both the account and the symbol should be set for a received asset (leave the whole leg empty if it hasn't arrived yet)"), QMessageBox.Ok)
-            return False
+        leg = {self.ui.to_account_widget: fields['in_account_id'], self.ui.in_symbol_widget: fields['in_symbol_id']}
+        if empty := [widget for widget, value in leg.items() if self._empty(value)]:
+            return self._refuse(self.tr("Both the account and the symbol should be set for a received asset (leave the whole leg empty if it hasn't arrived yet)"),
+                                *empty)
         if fields['out_account_id'] == fields['in_account_id']:
-            QMessageBox().warning(self, self.tr("Incomplete data"), self.tr("Bridge should move the asset between two different accounts"), QMessageBox.Ok)
-            return False
+            return self._refuse(self.tr("Bridge should move the asset between two different accounts"),
+                                self.ui.to_account_widget, self.ui.from_account_widget)
         if JalSymbol(int(fields['out_symbol_id'])).asset().id() != JalSymbol(int(fields['in_symbol_id'])).asset().id():
-            QMessageBox().warning(self, self.tr("Incomplete data"), self.tr("Bridge should move the same asset between accounts (use swap operation to exchange assets)"), QMessageBox.Ok)
-            return False
+            return self._refuse(self.tr("Bridge should move the same asset between accounts (use swap operation to exchange assets)"),
+                                self.ui.in_symbol_widget, self.ui.out_symbol_widget)
         if int(fields['in_timestamp']) < int(fields['out_timestamp']):
-            QMessageBox().warning(self, self.tr("Incomplete data"), self.tr("Bridge can't receive the asset before it was sent"), QMessageBox.Ok)
-            return False
-        try:
-            if Decimal(fields['in_qty']) <= Decimal('0'):
-                raise InvalidOperation
-            if Decimal(fields['in_qty']) > Decimal(fields['out_qty']):
-                QMessageBox().warning(self, self.tr("Incomplete data"), self.tr("Bridge can't receive more asset than was sent"), QMessageBox.Ok)
-                return False
-        except (InvalidOperation, TypeError):
-            QMessageBox().warning(self, self.tr("Incomplete data"), self.tr("Bridge quantities should be positive"), QMessageBox.Ok)
-            return False
+            return self._refuse(self.tr("Bridge can't receive the asset before it was sent"), self.ui.in_timestamp)
+        if not is_positive(fields['in_qty']):
+            return self._refuse(self.tr("Bridge quantities should be positive"), self.ui.in_qty)
+        if Decimal(fields['in_qty']) > Decimal(fields['out_qty']):
+            return self._refuse(self.tr("Bridge can't receive more asset than was sent"), self.ui.in_qty)
         return True
 
     def prepareNew(self, account_id):

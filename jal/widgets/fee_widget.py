@@ -8,6 +8,7 @@ from jal.constants import PredefinedAsset
 from jal.db.account import JalAccount
 from jal.db.asset_models import SymbolsListModel
 from jal.db.common_models import AccountListModel
+from jal.db.helpers import reads_as_decimal
 from jal.db.operations import FeeKind
 from jal.db.symbol import JalSymbol
 from jal.db.view_model import JalViewModel
@@ -145,19 +146,30 @@ class FeeWidget(QWidget):
     # fee has a non-zero amount, gas is paid in a crypto asset, and a fee is collected from an account with an
     # organization (see FeeCarrier.processFee).
     def validation_error(self) -> str:
-        for fee in self.fees():
+        return self.validation_problem()[0]
+
+    # The same, with the control of the shown fee that holds the wrong value, or None
+    def validation_problem(self) -> tuple:
+        account = self.account if self._account_may_differ else None
+        fees = self.fees()
+        if fees and not reads_as_decimal(self.amount.text()):    # such a text never reached the model
+            return self.tr("A fee amount should be a number"), self.amount
+        for i, fee in enumerate(fees):
+            shown = i == 0      # the widget shows the first fee that isn't detached
             if not fee['amount']:
-                return self.tr("A fee is attached to the operation, but its amount is empty")
+                return self.tr("A fee is attached to the operation, but its amount is empty"), \
+                    self.amount if shown else None
             if fee['symbol_id']:
                 if JalSymbol(fee['symbol_id']).asset().type() != PredefinedAsset.Crypto:
-                    return self.tr("A fee may be paid in a crypto asset only")
+                    return self.tr("A fee may be paid in a crypto asset only"), self.symbol if shown else None
             elif self._is_asset_kind(fee['kind']):
-                return self.tr("An asset isn't chosen to pay the gas in")
+                return self.tr("An asset isn't chosen to pay the gas in"), self.symbol if shown else None
             if not fee['account_id']:
-                return self.tr("An account isn't chosen for fee collection from")
+                return self.tr("An account isn't chosen for fee collection from"), account if shown else None
             if not JalAccount(fee['account_id']).organization():
-                return self.tr("Can't collect fee from an account without organization assigned")
-        return ''
+                return self.tr("Can't collect fee from an account without organization assigned"), \
+                    account if shown else None
+        return '', None
 
     # Stamps every row with the operation it belongs to and writes them. Called from INSIDE the parent's own
     # transaction in its _save() - the widget owns the rows and never the transaction.

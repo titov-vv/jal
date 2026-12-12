@@ -1,5 +1,4 @@
 from PySide6.QtCore import Slot, QStringListModel, QByteArray
-from PySide6.QtWidgets import QMessageBox
 from jal.ui.widgets.ui_asset_payment_operation import Ui_AssetPaymentOperation
 from jal.widgets.abstract_operation_details import AbstractOperationDetails
 from jal.widgets.delegates import WidgetMapperDelegateBase
@@ -36,7 +35,7 @@ class AssetPaymentWidget(AbstractOperationDetails):
         names = AssetPayment.subtype_names()
         self.combo_model = QStringListModel([names[x] for x in sorted(names)])   # index == AssetPayment subtype
         self.ui.type.setModel(self.combo_model)
-        self.mapper.setItemDelegate(AssetPaymentWidgetDelegate(self.mapper))
+        self._set_delegate(AssetPaymentWidgetDelegate(self.mapper))
 
         self.ui.account_widget.changed.connect(self.mapper.submit)
         self.ui.account_widget.changed.connect(self.fee_account_changed)
@@ -75,8 +74,7 @@ class AssetPaymentWidget(AbstractOperationDetails):
     def _validated(self):
         fields = db_row2dict(self.model, 0)
         if not fields['type']:
-            QMessageBox().warning(self, self.tr("Incomplete data"), self.tr("Please set a type of the dividend."), QMessageBox.Ok)
-            return False
+            return self._refuse(self.tr("Please set a type of the dividend."), self.ui.type)
         return True
 
     def prepareNew(self, account_id):
