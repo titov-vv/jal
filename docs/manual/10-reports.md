@@ -164,12 +164,14 @@ Movements that know only one of their ends — mostly from blockchain fetches an
 
 ![The unsettled transfers report](img/report_unsettled.png)
 
-Each row is money or an asset "in transit". The buttons and the right-click menu let you say what it
-really was: an account of yours, a staked position, the other leg of a movement already recorded, a
-swap, a bridge, or dust to be written off. See [chapter 8](08-crypto.md#transfers-with-one-end-missing).
+Sent legs are on the left — money or an asset "in transit", totalled below — and arrived legs on the
+right, already counted in the account they landed on. Pick a leg on one side to rank the other side
+against it, pick its counterpart, and press **Match**, **Swap**, **Bridge** or **Refund** below the
+lists. A leg without a counterpart is settled from the buttons above: **Assign** an account of yours
+or a staked position, or write it off as **Dust**. **Save…** writes both lists, one
+sheet each. See [chapter 8](08-crypto.md#transfers-with-one-end-missing).
 
-Money sent to or received from a person never finds a second account. **Payment…** (or *Record as a
-  spending or an income…* in the menu) asks for a peer, a category and a note for that category and
+Money sent to or received from a person never finds a second account. **Payment…** asks for a peer, a category and a note for that category and
 replaces the leg by a spending when the money left and by an income when it arrived. The description of
 the transfer becomes the note of the operation, and a fee of the transfer becomes a *Fees* line of it.
 

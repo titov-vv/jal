@@ -1,20 +1,20 @@
 from functools import partial
 
-from PySide6.QtCore import Qt, Slot, QObject, QModelIndex, QPoint
+from PySide6.QtCore import Qt, Slot, QObject, QModelIndex, QEvent
 from PySide6.QtWidgets import QDialog, QMenu, QMessageBox
 from jal.ui.reports.ui_unsettled_transfers_report import Ui_UnsettledTransfersWidget
 from jal.reports.reports import Reports, ReportSection
+from jal.db.bridge_matcher import BridgeMatcher
 from jal.db.clock import now_dt
 from jal.db.asset import JalAsset
+from jal.db.operations import Transfer
 from jal.db.pending_transfers_model import PendingTransfersModel
 from jal.db.transfer_settlement import TransferSettlement
-from jal.widgets.bridge_convert_dialog import BridgeConvertDialog
 from jal.widgets.bridge_match_dialog import BridgeMatchDialog
+from jal.widgets.leg_pairing import (TransferPairing, SwapPairing, BridgePairing, RefundPairing, HalfBridgePairing,
+                                     same_transaction)
 from jal.widgets.mdi import MdiWidget
-from jal.widgets.refund_convert_dialog import RefundConvertDialog
-from jal.widgets.swap_convert_dialog import SwapConvertDialog
 from jal.widgets.transfer_assign_dialog import TransferAssignDialog
-from jal.widgets.transfer_match_dialog import TransferMatchDialog
 from jal.widgets.transfer_payment_dialog import TransferPaymentDialog
 from jal.widgets.helpers import set_grids_metrics
 
@@ -35,6 +35,9 @@ class UnsettledTransfersReport(QObject):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# Sent legs on the left, arrived legs on the right. A leg selected on one side ranks the other against it; a leg
+# selected on each side is a pair, which the buttons under the panels make one operation. Single-leg actions act on
+# the leg selected last.
 class UnsettledTransfersReportWindow(MdiWidget):
     def __init__(self, parent: Reports, settings: dict = None):
         super().__init__(parent.mdi_area())
@@ -44,17 +47,36 @@ class UnsettledTransfersReportWindow(MdiWidget):
         self._parent = parent
         self.name = self.tr("Unsettled transfers")
 
-        self.transfers_model = PendingTransfersModel(self.ui.ReportTreeView)
-        self.ui.ReportTreeView.setModel(self.transfers_model)
-        self.ui.ReportTreeView.setContextMenuPolicy(Qt.CustomContextMenu)
-        # The list is a worklist rather than a statement, so its order is a question the user asks of it ("the
-        # oldest leg", "the largest amount still in flight") rather than a property of the data. The indicator is
-        # set to the order the model builds by default, so the header doesn't claim a different one.
-        self.ui.ReportTreeView.setSortingEnabled(True)
-        self.ui.ReportTreeView.sortByColumn(self.transfers_model.fieldIndex('timestamp'), Qt.AscendingOrder)
-        # The chooser is filled from the model, so what it offers and the headings that come out of it are one list
+        self.sent_model = PendingTransfersModel(self.ui.SentTreeView, Transfer.Outgoing)
+        self.arrived_model = PendingTransfersModel(self.ui.ArrivedTreeView, Transfer.Incoming)
+        for view, model in ((self.ui.SentTreeView, self.sent_model), (self.ui.ArrivedTreeView, self.arrived_model)):
+            view.setModel(model)
+            # A worklist is sorted by the question asked of it; the indicator starts at the model's own order
+            view.setSortingEnabled(True)
+            view.sortByColumn(model.fieldIndex('timestamp'), Qt.AscendingOrder)
+            view.installEventFilter(self)
+        self._active = self.ui.SentTreeView      # the panel the single-leg actions act on
+        self._reranking = False
+        # Each pair button and the operations it performs; a half-bridge completes through its own matcher
+        self._pair_buttons = {
+            self.ui.MatchButton: [TransferPairing()],
+            self.ui.SwapButton: [SwapPairing(), HalfBridgePairing(BridgeMatcher.SWAP)],
+            self.ui.BridgeButton: [BridgePairing(), HalfBridgePairing(BridgeMatcher.BRIDGE)],
+            self.ui.RefundButton: [RefundPairing()]}
+        self._pairings = [p for pairings in self._pair_buttons.values() for p in pairings]
+        self._half_alone = False
+        self._fits = {}          # pair button -> the pairing it would commit for the selected pair
+        # Assign and Dust each act in two ways, chosen from their drop-downs
+        assign_menu = QMenu(self.ui.AssignButton)
+        self._assign_account = assign_menu.addAction(self.tr("An account..."), self.assignAccount)
+        self._assign_box = assign_menu.addAction(self.tr("A staked position..."), self.assignStakingBox)
+        self.ui.AssignButton.setMenu(assign_menu)
+        dust_menu = QMenu(self.ui.DustButton)
+        self._dust_one = dust_menu.addAction(self.tr("This arrival..."), self.writeOffAsDust)
+        self._dust_all = dust_menu.addAction('', self.writeOffPoisoning)
+        self.ui.DustButton.setMenu(dust_menu)
         self.ui.GroupCombo.addItem(self.tr("Nothing"), '')
-        for field, name in self.transfers_model.groupings():
+        for field, name in self.sent_model.groupings():
             self.ui.GroupCombo.addItem(name, field)
 
         self.ui.ReportDate.setDate(now_dt().date())
@@ -71,46 +93,32 @@ class UnsettledTransfersReportWindow(MdiWidget):
         self.ui.GroupCombo.currentIndexChanged.connect(self.updateReport)
         self.ui.UnsolicitedCheck.stateChanged.connect(self.updateReport)
         self.ui.SettleButton.pressed.connect(self.settleAll)
-        self.ui.MatchButton.pressed.connect(self.matchLegs)
-        self.ui.AssignButton.pressed.connect(self.assignAccount)
-        self.ui.SwapButton.pressed.connect(self.convertToSwap)
-        self.ui.BridgeButton.pressed.connect(self.convertToBridge)
-        self.ui.DustButton.pressed.connect(self.writeOffAsDust)
         self.ui.PaymentButton.pressed.connect(self.convertToPayment)
         self.ui.LegendButton.pressed.connect(self.showLegend)
-        self.ui.ReportTreeView.doubleClicked.connect(self.matchLegAt)
-        self.ui.ReportTreeView.customContextMenuRequested.connect(self.onContextMenu)
-        # Assigning and converting into a swap act on the row that is selected, so without one there is nothing for
-        # either button to do. Matching is different - it opens on the whole list and needs no row at all.
-        self.ui.ReportTreeView.selectionModel().selectionChanged.connect(self.onSelectionChanged)
-        self.ui.AssignButton.setEnabled(False)
-        self.ui.SwapButton.setEnabled(False)
-        self.ui.BridgeButton.setEnabled(False)
-        self.ui.DustButton.setEnabled(False)
-        self.ui.PaymentButton.setEnabled(False)
-        self.ui.SaveButton.pressed.connect(partial(self._parent.save_report, self.name, self.ui.ReportTreeView.model()))
+        for button in self._pair_buttons:
+            button.pressed.connect(partial(self.pairSelected, button))
+        self.ui.BasisBox.edited.connect(self.updateButtons)
+        for view in (self.ui.SentTreeView, self.ui.ArrivedTreeView):
+            view.selectionModel().selectionChanged.connect(partial(self.onSelectionChanged, view))
+        self.ui.SaveButton.pressed.connect(self.saveReport)
 
-    # The list is a read of the 'transfers' table, so everything that writes one leaves it stale - not only the
-    # settlements started from here, but an import that brings in the missing counterpart, an operation edited in the
-    # main window, a transfer deleted. What all of those have in common is the ledger rebuild that follows them, and
-    # this is what the main window calls on every open report when it happens (MdiWidget.refresh).
+    # Called by the main window after every ledger rebuild: the legs under the report may have changed anywhere
     def refresh(self):
         self.updateReport(reload=True)
-        self.updateRowButtons()
 
-    # 'reload' is for the case the parameters below can't express: the list is the same list, shown for the same date
-    # in the same currency, and what changed is the data under it (see _settled)
+    # 'reload' re-reads the legs under unchanged parameters (see _settled)
     @Slot()
     def updateReport(self, reload: bool = False):
         grouping = self.ui.GroupCombo.currentData() or ''   # None while the chooser is still being filled
-        # A flat list needs no expanders, and showing them would indent every row for nothing
-        self.ui.ReportTreeView.setRootIsDecorated(bool(grouping))
-        self.ui.ReportTreeView.model().updateView(currency_id=self.ui.ReportCurrencyCombo.selected_id,
-                                                  date=self.ui.ReportDate.date(),
-                                                  with_basis_gaps=self.ui.BasisGapsCheck.isChecked(),
-                                                  filter_text=self.ui.FilterEdit.text(), grouping=grouping,
-                                                  hide_unsolicited=self.ui.UnsolicitedCheck.isChecked(),
-                                                  update=reload)
+        for view in (self.ui.SentTreeView, self.ui.ArrivedTreeView):
+            view.model().set_anchor(None, [])      # rebuilding a list drops its selection, and so the anchor
+            view.setRootIsDecorated(bool(grouping))    # a flat list needs no expanders
+            view.model().updateView(currency_id=self.ui.ReportCurrencyCombo.selected_id,
+                                    date=self.ui.ReportDate.date(),
+                                    with_basis_gaps=self.ui.BasisGapsCheck.isChecked(),
+                                    filter_text=self.ui.FilterEdit.text(), grouping=grouping,
+                                    hide_unsolicited=self.ui.UnsolicitedCheck.isChecked(), update=reload)
+        self.updateButtons()
 
     # Runs the settlements that need nobody's judgement: the legs that one and the same transaction hash pairs, and
     # the legs that name an address an account of the user's holds. Both act on PROOF rather than on a resemblance,
@@ -127,26 +135,125 @@ class UnsettledTransfersReportWindow(MdiWidget):
         if settled:
             message = self.tr("Transfers settled: ") + f"{settled}"
         else:
-            message = self.tr("Nothing could be settled on its own - what is left needs Match or Assign.")
+            message = self.tr("Nothing could be settled on its own - what is left needs a pair chosen or an account "
+                              "assigned.")
         QMessageBox().information(self, self.name, message)
 
-    # Opens the two-panel matcher. This report is the worklist the matcher works through, which is why it is opened
-    # from here - settling is a batch job rather than something done to one operation at a time.
-    @Slot()
-    def matchLegs(self):
-        self._match(0)
+    # Makes the selected pair the operation of the pressed button
+    def pairSelected(self, button):
+        if button is self.ui.BridgeButton and self._half_alone:
+            self.matchBridge()
+            return
+        pairing = self._fits.get(button)
+        sent, arrived = self._pair()
+        if pairing is None or sent is None:
+            return
+        basis = self.ui.BasisBox.value() if isinstance(pairing, TransferPairing) else None
+        if not pairing.confirm(self, sent, arrived, basis):
+            return
+        refusal = pairing.commit(sent['oid'], arrived['oid'], basis)
+        if refusal:
+            QMessageBox().warning(self, self.name, self.tr("Legs are not paired: ") + refusal)
+            self.refresh()
+            return
+        self._settled(True)
 
-    # ... and a double-click opens it with the leg that was clicked already chosen in its panel
-    @Slot(QModelIndex)
-    def matchLegAt(self, index):
-        if self._pending_oid(index):
-            self._match(self._pending_oid(index))
+    # A leg selected on one side ranks the other side against it - unless that side is itself ranked against this
+    # one, so a click never reorders the list the anchor was chosen in
+    def onSelectionChanged(self, view, _selected=None, _deselected=None):
+        if self._reranking:
+            return
+        self._active = view
+        other = self._other(view)
+        if not view.model().anchored():
+            selected = self._selected_leg(other)
+            self._reranking = True
+            other.model().set_anchor(self._selected_leg(view), self._pairings)
+            if selected is not None:
+                self._select_leg(other, selected)
+            self._reranking = False
+        self.updateButtons()
+
+    # Enter presses Match when Match is what the pair can be
+    def eventFilter(self, watched, event):
+        if event.type() == QEvent.KeyPress and event.key() in (Qt.Key_Return, Qt.Key_Enter) \
+                and watched in (self.ui.SentTreeView, self.ui.ArrivedTreeView) and self.ui.MatchButton.isEnabled():
+            self.pairSelected(self.ui.MatchButton)
+            return True
+        return super().eventFilter(watched, event)
+
+    def updateButtons(self):
+        self.updateRowButtons()
+        self.updatePairButtons()
+
+    # Whether the leg selected last is one the single-leg actions can act on
+    def updateRowButtons(self):
+        oid = self._active_oid()
+        self.ui.AssignButton.setEnabled(bool(oid))
+        # Only an ARRIVAL can be unsolicited: what the user sent, the user sent
+        self._dust_one.setEnabled(bool(oid and not TransferSettlement().refusal_to_mark_dust(oid)))
+        poisoned = len(self.arrived_model.poisoning_oids())
+        self._dust_all.setText(self.tr("All poisoning arrivals") + f" ({poisoned})...")
+        self._dust_all.setEnabled(bool(poisoned))
+        self.ui.DustButton.setEnabled(self._dust_one.isEnabled() or self._dust_all.isEnabled())
+        self.ui.PaymentButton.setEnabled(bool(oid and not TransferSettlement().refusal_to_convert_to_income_spending(oid)))
+
+    # Which operations the selected pair can become: a button per operation, its tooltip saying why not
+    def updatePairButtons(self):
+        sent, arrived = self._pair()
+        self._fits = {}
+        results, refused = [], []
+        for button, pairings in self._pair_buttons.items():
+            reasons = []
+            for pairing in (p for p in pairings if sent is not None and p.applies_to(sent)):
+                refusal = pairing.refusal(sent['oid'], arrived['oid'])
+                if refusal:
+                    reasons.append(refusal)
+                else:
+                    self._fits[button] = pairing
+                    break
+            fit = self._fits.get(button)
+            if fit is not None:
+                notes, _emphasize = fit.marks(sent, arrived)
+                results.append('\n'.join([fit.result_text(sent, arrived)] + notes))
+            elif reasons:
+                refused.append(f"{pairings[0].name()}: " + "; ".join(reasons))
+            button.setToolTip('\n'.join(reasons) if fit is None and reasons else '')
+        # A half-bridge alone opens the cross-chain matcher, which also finds arrivals not listed here
+        half = self._selected_leg(self.ui.SentTreeView)
+        self._half_alone = bool(sent is None and half is not None and half.get('half', False)
+                                and self._selected_leg(self.ui.ArrivedTreeView) is None)
+        match = self._fits.get(self.ui.MatchButton)
+        self.ui.BasisBox.set_pair(sent, arrived,
+                                  match is not None and match.needs_basis(sent['oid'], arrived['oid']))
+        for button in self._pair_buttons:
+            missing = button is self.ui.MatchButton and self.ui.BasisBox.missing()
+            button.setEnabled(button in self._fits and not missing)
+        if self._half_alone:
+            self.ui.BridgeButton.setEnabled(True)
+            self.ui.BridgeButton.setToolTip(self.tr("Find the arrival of this cross-chain send"))
+            text = self.tr("Select its arrival on the right, or press Bridge to look for it - whoever routed the "
+                           "send is asked too.")
+        elif sent is None:
+            text = self.tr("Select a leg on each side to pair them.")
+        elif results:
+            text = '\n'.join(results)
+        else:
+            text = self.tr("These two can't be paired: ") + '\n'.join(refused)
+        if sent is not None and same_transaction(sent, arrived):
+            text = self.tr("Same transaction: ") + sent['number'] + '\n' + text
+        self.ui.PairStatus.setText(text)
+
+    @Slot()
+    def saveReport(self):
+        self._parent.save_report(self.name, [(self.tr("Sent"), self.sent_model),
+                                             (self.tr("Arrived"), self.arrived_model)])
 
     # Names the account at the missing end of the selected leg - the settlement for a counterpart that will never be
     # imported, and so has nothing to be matched against
     @Slot()
     def assignAccount(self):
-        oid = self._pending_oid(self.ui.ReportTreeView.currentIndex())
+        oid = self._active_oid()
         if not oid:
             return
         dialog = TransferAssignDialog(oid, parent=self)
@@ -158,44 +265,10 @@ class UnsettledTransfersReportWindow(MdiWidget):
     # from the ordinary chooser and because this is where a position is usually met for the first time.
     @Slot()
     def assignStakingBox(self):
-        oid = self._pending_oid(self.ui.ReportTreeView.currentIndex())
+        oid = self._active_oid()
         if not oid:
             return
         dialog = TransferAssignDialog(oid, parent=self, staking=True)
-        dialog.exec()
-        self._settled(dialog.changed)
-
-    # Replaces the selected leg and the one it was exchanged with by the single Swap operation the two always were -
-    # for the pairs that are not a transfer at all, and that no settlement can therefore ever pair (see
-    # SwapConvertDialog).
-    @Slot()
-    def convertToSwap(self):
-        oid = self._pending_oid(self.ui.ReportTreeView.currentIndex())
-        if not oid:
-            return
-        dialog = SwapConvertDialog(oid, parent=self)
-        dialog.exec()
-        self._settled(dialog.changed)
-
-    # Replaces the selected leg and the arrival it crossed chains as by the single Bridge operation the two are. The
-    # move whose send the fetcher DID recognize never gets here - it is a pending half-bridge already, and the bridge
-    # matcher completes it (see matchBridge) - so this is for the one that was imported as two plain transfers.
-    @Slot()
-    def convertToBridge(self):
-        oid = self._pending_oid(self.ui.ReportTreeView.currentIndex())
-        if not oid:
-            return
-        dialog = BridgeConvertDialog(oid, parent=self)
-        dialog.exec()
-        self._settled(dialog.changed)
-
-    # Replaces the selected leg and the refund it came back as by one failed transaction (see RefundConvertDialog)
-    @Slot()
-    def convertToRefund(self):
-        oid = self._pending_oid(self.ui.ReportTreeView.currentIndex())
-        if not oid:
-            return
-        dialog = RefundConvertDialog(oid, parent=self)
         dialog.exec()
         self._settled(dialog.changed)
 
@@ -203,27 +276,19 @@ class UnsettledTransfersReportWindow(MdiWidget):
     # no account will ever be found for it
     @Slot()
     def convertToPayment(self):
-        oid = self._pending_oid(self.ui.ReportTreeView.currentIndex())
+        oid = self._active_oid()
         if not oid:
             return
         dialog = TransferPaymentDialog(oid, parent=self)
         dialog.exec()
         self._settled(dialog.changed)
 
-    # Completes a pending half-bridge listed here, with the same dialog the Operations list opens on it
-    @Slot()
-    def matchBridge(self):
-        oid = self._pending_bridge_oid(self.ui.ReportTreeView.currentIndex())
-        if not oid:
-            return
-        self._settled(BridgeMatchDialog(oid, self).exec() == QDialog.Accepted)
-
     # Writes off a leg that arrived from nowhere. It asks first, and names what is about to happen, because this is
     # the one action here that decides an arrival was never a transfer at all - the coins stay in the account, but
     # nothing will look for the other end of them again.
     @Slot()
     def writeOffAsDust(self):
-        oid = self._pending_oid(self.ui.ReportTreeView.currentIndex())
+        oid = self._active_oid()
         if not oid:
             return
         refusal = TransferSettlement().refusal_to_mark_dust(oid)
@@ -250,7 +315,7 @@ class UnsettledTransfersReportWindow(MdiWidget):
     # asset"), and a first genuine acquisition looks exactly like one until the second one happens.
     @Slot()
     def writeOffPoisoning(self):
-        oids = self.ui.ReportTreeView.model().poisoning_oids()
+        oids = self.arrived_model.poisoning_oids()
         if not oids:
             return
         question = self.tr("Write off every arrival from a poisoned address?") + f"\n\n{len(oids)} " \
@@ -266,114 +331,69 @@ class UnsettledTransfersReportWindow(MdiWidget):
                                   + f"{len(refusals)}/{len(oids)}")
 
     @Slot()
-    def onSelectionChanged(self, _selected, _deselected):
-        self.updateRowButtons()
-
-    # Whether there is a row for the buttons to act on. Called on a reload as well as on a selection: resetting a
-    # model drops the selection WITHOUT emitting selectionChanged, so after a reload a button would otherwise stay
-    # enabled over the row that was just settled and is no longer there.
-    def updateRowButtons(self):
-        index = self.ui.ReportTreeView.currentIndex()
-        pending = bool(self._pending_oid(index))
-        self.ui.AssignButton.setEnabled(pending)
-        self.ui.SwapButton.setEnabled(pending)
-        # The Bridge button converts two transfer legs, so a half-bridge row is not what it acts on - that row is
-        # completed from its context menu instead
-        self.ui.BridgeButton.setEnabled(pending)
-        # Only an ARRIVAL can be unsolicited: what the user sent, the user sent
-        self.ui.DustButton.setEnabled(bool(pending and not TransferSettlement().refusal_to_mark_dust(
-            self._pending_oid(index))))
-        self.ui.PaymentButton.setEnabled(bool(
-            pending and not TransferSettlement().refusal_to_convert_to_income_spending(self._pending_oid(index))))
-
-    @Slot(QPoint)
-    def onContextMenu(self, position):
-        index = self.ui.ReportTreeView.indexAt(position)
-        self.ui.ReportTreeView.setCurrentIndex(index)
-        menu = QMenu(self.ui.ReportTreeView)
-        if self._pending_bridge_oid(index):
-            # A half-bridge is completed by the bridge matcher, which needs no second leg from this list - the action
-            # is named exactly as in the Operations list, because it is the same one
-            menu.addAction(self.tr("Match cross-chain legs..."), self.matchBridge)
-        elif self._pending_oid(index):
-            menu.addAction(self.tr("Assign an account..."), self.assignAccount)
-            menu.addAction(self.tr("Assign a staked position..."), self.assignStakingBox)
-            menu.addAction(self.tr("Match with another leg..."), partial(self.matchLegAt, index))
-            menu.addAction(self.tr("Convert into a swap..."), self.convertToSwap)
-            menu.addAction(self.tr("Convert into a bridge..."), self.convertToBridge)
-            menu.addAction(self.tr("Record as failed and refunded..."), self.convertToRefund)
-            if not TransferSettlement().refusal_to_convert_to_income_spending(self._pending_oid(index)):
-                menu.addAction(self.tr("Record as a spending or an income..."), self.convertToPayment)
-            if not TransferSettlement().refusal_to_mark_dust(self._pending_oid(index)):
-                menu.addSeparator()
-                menu.addAction(self.tr("Write off as dust..."), self.writeOffAsDust)
-        elif self.transfers_model.transfer_kind(index) == PendingTransfersModel.BASIS:
-            # No settlement applies to a settled transfer, but a right-click that opens nothing at all reads as a
-            # broken menu rather than as an answer - so the row says what it is waiting for and where that is done
-            menu.addAction(self.tr("Why is this listed?"), self.explainBasisGap)
-        else:
-            return   # a group heading, or a row nothing can be done to from here
-        # Offered wherever the click landed: it acts on the whole list rather than on the row under the cursor, and
-        # a wallet that collects these has them scattered through it
-        poisoned = self.transfers_model.poisoning_oids()
-        if poisoned:
-            menu.addSeparator()
-            menu.addAction(self.tr("Write off all poisoning arrivals") + f" ({len(poisoned)})...",
-                           self.writeOffPoisoning)
-        menu.popup(self.ui.ReportTreeView.viewport().mapToGlobal(position))
-
-    # What a row listed for a missing cost basis is waiting for. It is not a settlement - the transfer is complete -
-    # so it is not one of this report's actions, and the answer is where the number itself has to be stated.
-    @Slot()
-    def explainBasisGap(self):
-        QMessageBox().information(self, self.name,
-                                  self.tr("This transfer is settled - both of its ends are known - so nothing here "
-                                          "can pair it. What is missing is what the asset COST: the two accounts "
-                                          "are kept in different currencies, and nothing stated the value the asset "
-                                          "arrived at, so its lots opened at zero and the whole of a later sale "
-                                          "would be taxed as gain.\n\nA zero may well be right. If it isn't, open "
-                                          "this transfer in the operations list and state the amount it arrived "
-                                          "for, in the currency of the receiving account."))
-
-    @Slot()
     def showLegend(self):
         rows = "".join(f"<tr><td style='background-color:{color.name()};width:24px;'>&nbsp;</td>"
-                       f"<td>&nbsp;{caption}</td></tr>" for color, caption in self.transfers_model.legend())
+                       f"<td>&nbsp;{caption}</td></tr>" for color, caption in self.sent_model.legend())
         QMessageBox().information(self, self.name, f"<table cellspacing='4'>{rows}</table>")
 
-    # oid of the row, but only while it is a TRANSFER leg waiting for its counterpart - which is what every action on
-    # this page acts on. Two kinds of row are not that and must never reach one:
-    #   * a row listed for a missing cost basis is a settled transfer, and every settlement would refuse it - it is
-    #     shown to be looked at;
-    #   * a pending half-bridge names an oid in 'bridges', not in 'transfers'. Passing it on would be worse than
-    #     refusing it, because the number is perfectly valid in the wrong table and would settle another operation
-    #     entirely, so the kind is checked here rather than trusted to a refusal further down.
-    def _pending_oid(self, index) -> int:
-        model = self.ui.ReportTreeView.model()
-        if model.transfer_kind(index) in (PendingTransfersModel.BASIS, PendingTransfersModel.BRIDGE):
-            return 0
-        return model.transfer_oid(index)
+    # Completes a pending half-bridge with the dialog the Operations list opens on it, which also asks the router
+    @Slot()
+    def matchBridge(self):
+        half = self._selected_leg(self.ui.SentTreeView)
+        if half is None or not half.get('half', False):
+            return
+        self._settled(BridgeMatchDialog(half['oid'], self).exec() == QDialog.Accepted)
 
-    # ... and the other side of that: the oid of a pending half-bridge row, which only the bridge matcher acts on
-    def _pending_bridge_oid(self, index) -> int:
-        model = self.ui.ReportTreeView.model()
-        if model.transfer_kind(index) != PendingTransfersModel.BRIDGE:
-            return 0
-        return model.transfer_oid(index)
+    # ------------------------------------------------------------------------------------------------------------------
+    def _other(self, view):
+        return self.ui.ArrivedTreeView if view is self.ui.SentTreeView else self.ui.SentTreeView
 
-    def _match(self, oid: int):
-        dialog = TransferMatchDialog(oid, parent=self)
-        dialog.exec()
-        self._settled(dialog.changed)
+    # The leg of the selected row of a panel, None without one
+    @staticmethod
+    def _selected_leg(view):
+        rows = view.selectionModel().selectedRows()
+        return view.model().transfer_leg(rows[0]) if rows else None
+
+    @staticmethod
+    def _select_leg(view, leg) -> None:
+        index = view.model().index_of(leg['oid'], leg.get('half', False))
+        if index.isValid():
+            view.setCurrentIndex(index)
+            view.scrollTo(index)
+
+    # The selected (sent, arrived) legs, or (None, None) unless both sides have one
+    def _pair(self) -> tuple:
+        sent, arrived = self._selected_leg(self.ui.SentTreeView), self._selected_leg(self.ui.ArrivedTreeView)
+        return (sent, arrived) if sent is not None and arrived is not None else (None, None)
+
+    # oid of a pending TRANSFER leg in the row - a half-bridge oid names a row of 'bridges' and must never reach a
+    # transfer settlement, where the same number would settle another operation entirely
+    @staticmethod
+    def _leg_oid(index) -> int:
+        leg = index.model().transfer_leg(index) if index.isValid() else None
+        return leg['oid'] if leg is not None and not leg.get('half', False) else 0
+
+    # The pending transfer leg selected last, which the single-leg actions act on
+    def _active_oid(self) -> int:
+        rows = self._active.selectionModel().selectedRows()
+        return self._leg_oid(rows[0]) if rows else 0
 
     # What a settlement leaves behind. The leg it settled is not pending any more, so the row that offered it has to
     # go: left standing it is a worklist entry for work already done, and every action on it would be refused (which
     # is a message about the report being stale, not about the transfer).
     def _settled(self, changed: bool):
         if changed:
+            # The next leg of the panel the anchor was chosen in is selected after, to keep working down the list
+            view = next((v for v in (self.ui.SentTreeView, self.ui.ArrivedTreeView)
+                         if self._other(v).model().anchored()), self._active)
+            current = view.currentIndex()
+            row = current.row() if current.isValid() and not current.parent().isValid() else -1
             # Settling writes real operations, so the ledger has to catch up before the figures shown are true again.
             # Reports is constructed by the main window, which owns the Ledger - the same one every editor uses.
             self._parent.parent.ledger.rebuild()
             # Refreshed here rather than left to the rebuild's own signal: that route runs through the main window,
             # and this report is opened in tests and reachable in ways that don't involve one.
             self.refresh()
+            count = view.model().rowCount(QModelIndex())
+            if row >= 0 and count:
+                view.setCurrentIndex(view.model().index(min(row, count - 1), 0, QModelIndex()))

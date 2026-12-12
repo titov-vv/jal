@@ -240,7 +240,7 @@ def capture_reports(window):
                ("AssetsPaymentsReportWindow", "report_payments", 4, (1120, 260)),
                ("CategoryReportWindow", "report_by_category", None, (1120, 420)),
                ("TagReportWindow", "report_by_tag", None, (1120, 420)),
-               ("UnsettledTransfersReportWindow", "report_unsettled", None, (960, 220)),
+               ("UnsettledTransfersReportWindow", "report_unsettled", None, (1400, 320)),
                ("StakingReportWindow", "report_staking", None, (1120, 260))]
     for window_class, name, account_id, size in reports:
         found = [x for x in window.reports.items if x['window_class'] == window_class]

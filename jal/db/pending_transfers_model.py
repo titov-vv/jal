@@ -1,6 +1,6 @@
 from __future__ import annotations
 from decimal import Decimal
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QModelIndex
 from PySide6.QtGui import QFont, QBrush
 from PySide6.QtWidgets import QHeaderView
 from jal.constants import AssetLocation
@@ -15,6 +15,7 @@ from jal.db.transfer_settlement import TransferSettlement
 from jal.net.chain_fetchers.protocols import protocol_names
 from jal.widgets.delegates import GridLinesDelegate, FloatDelegate, TimestampDelegate
 from jal.widgets.icons import chain_icon
+from jal.widgets.leg_pairing import TransferPairing, as_legs, same_transaction, resemblance, difference_text, DAY
 from jal.widgets.theme import Theme, Meaning
 
 
@@ -97,8 +98,14 @@ class PendingTransfersModel(ReportTreeModel):
     # worklist of this length is most often asked.
     _FILTERED = ('from', 'to', 'asset', 'chain', 'protocol', 'action', 'suggestion', 'address', 'number', 'note')
 
-    def __init__(self, parent_view):
+    # 'side' keeps only the legs of one side (Transfer.Outgoing or Transfer.Incoming), None keeps the whole list
+    def __init__(self, parent_view, side=None):
         super().__init__(parent_view)
+        self._side = side
+        # The leg selected on the other side, which this side is ranked against - see set_anchor()
+        self._anchor = None
+        self._pairings = []
+        self._ranked = False
         self._grid_delegate = None
         self._float_delegate = None
         self._float2_delegate = None
@@ -136,13 +143,15 @@ class PendingTransfersModel(ReportTreeModel):
         italic_font = QFont()
         italic_font.setItalic(True)
         self._fonts = {'normal': None, 'bold': bold_font, 'italic': italic_font}
+        # One side knows only one end of its legs, so it shows that account instead of 'From' and 'To'
+        ends = [{'name': self.tr("From"), 'field': 'from'}, {'name': self.tr("To"), 'field': 'to'}] if side is None \
+            else [{'name': self.tr("Account"), 'field': 'shown_account'}]
+        self._heading_field = 'from' if side is None else 'shown_account'
         self._columns = [{'name': self.tr("Date"), 'field': 'timestamp'},
                          # How long a leg has been waiting. The date says the same thing, but a worklist is read for
                          # what has been stuck longest, and "180" answers that where a date has to be subtracted
                          # from today first. It is what the report is asked to sort by more than anything else.
-                         {'name': self.tr("Age, days"), 'field': 'age'},
-                         {'name': self.tr("From"), 'field': 'from'},
-                         {'name': self.tr("To"), 'field': 'to'},
+                         {'name': self.tr("Age, days"), 'field': 'age'}] + ends + [
                          {'name': self.tr("Asset"), 'field': 'asset'},
                          # The chain the LISTING this leg names sits on - which is a property of the asset side of
                          # the row rather than of the account, and is what tells two listings of one token apart
@@ -150,7 +159,11 @@ class PendingTransfersModel(ReportTreeModel):
                          # is on no chain: a money transfer, and a listing held at an exchange or nowhere.
                          {'name': self.tr("Chain"), 'field': 'chain'},
                          {'name': self.tr("Qty"), 'field': 'qty'},
-                         {'name': self.tr("In transit, "), 'field': 'value'},
+                         {'name': self.tr("Value, ") if side == Transfer.Incoming else self.tr("In transit, "),
+                          'field': 'value'}] + ([] if side is None else [
+                         # How far a leg is from the one selected on the other side, and what the two could become
+                         {'name': self.tr("Difference"), 'field': 'difference'},
+                         {'name': self.tr("Fits"), 'field': 'fits'}]) + [
                          # The protocol the operation went through, where JAL knows it. It is read back out of the
                          # description by name (see _protocol_of), which is the only place an import records it.
                          {'name': self.tr("Protocol"), 'field': 'protocol'},
@@ -184,6 +197,10 @@ class PendingTransfersModel(ReportTreeModel):
             icon = chain_icon(details['chain_id'])
             return icon if not icon.isNull() else None
         if role == Qt.FontRole:
+            if details.get('likely'):
+                font = QFont(self._fonts.get(details.get('font', 'normal')) or QFont())
+                font.setBold(True)
+                return font
             # An account the address resolved to is the one thing in the row that is an answer rather than a
             # question, so it says so wherever the rest of the row is set in the type of what is still unknown
             if index.column() == self.fieldIndex('suggestion') and details['suggestion']:
@@ -192,6 +209,9 @@ class PendingTransfersModel(ReportTreeModel):
         if role == Qt.BackgroundRole:
             return QBrush(Theme.tint(self._BACKGROUND[details['kind']])) if details.get('kind') else None
         if role == Qt.ToolTipRole:
+            refusals = details.get('refusals', '')
+            if refusals and index.column() in (self.fieldIndex('difference'), self.fieldIndex('fits')):
+                return self.tr("Can't be paired with the selected leg:") + '\n' + refusals
             return details.get('tooltip', None)
         return None
 
@@ -215,7 +235,7 @@ class PendingTransfersModel(ReportTreeModel):
     # delegate renders anything but a number as invalid, and a zero there is shown as empty (TimestampDelegate).
     def _group_data(self, item, field: str, role):
         if role == Qt.DisplayRole:
-            if field == 'from':
+            if field == self._heading_field:
                 group, value = item.getGroup()
                 empty = self.tr("(none)")
                 return f"{self._group_names[group]}: {value if value else empty}"
@@ -231,10 +251,11 @@ class PendingTransfersModel(ReportTreeModel):
     def footerData(self, section, role=Qt.DisplayRole):
         if role == Qt.DisplayRole:
             if section == self.fieldIndex('timestamp'):
-                return self.tr("Total in transit:")
+                return self.tr("Already in accounts:") if self._side == Transfer.Incoming \
+                    else self.tr("Total in transit:")
             if section == self.fieldIndex('value'):
                 return localize_decimal(self._root.details()['value'], precision=2)
-            if section == self.fieldIndex('action'):
+            if section == self.fieldIndex('action') and self._side is None:
                 return self._not_in_transit()
         elif role == Qt.FontRole:
             return self._fonts['bold']
@@ -257,9 +278,10 @@ class PendingTransfersModel(ReportTreeModel):
         # is worthless" rather than "this leg isn't in flight"
         self._float2_delegate = FloatDelegate(2, allow_tail=False, empty_zero=True, parent=self._view)
         self._view.setItemDelegateForColumn(self.fieldIndex('timestamp'), self._timestamp_delegate)
-        for field in ('age', 'from', 'to', 'asset', 'chain', 'protocol', 'action', 'suggestion', 'address',
-                      'number', 'note'):
-            self._view.setItemDelegateForColumn(self.fieldIndex(field), self._grid_delegate)
+        for field in ('age', 'from', 'to', 'shown_account', 'asset', 'chain', 'difference', 'fits', 'protocol',
+                      'action', 'suggestion', 'address', 'number', 'note'):
+            if self.fieldIndex(field) >= 0:
+                self._view.setItemDelegateForColumn(self.fieldIndex(field), self._grid_delegate)
         self._view.setItemDelegateForColumn(self.fieldIndex('qty'), self._float_delegate)
         self._view.setItemDelegateForColumn(self.fieldIndex('value'), self._float2_delegate)
         self._view.footer().set_span(self.fieldIndex('timestamp'),
@@ -304,9 +326,12 @@ class PendingTransfersModel(ReportTreeModel):
         if not 0 <= column < len(self._columns):
             return
         field = self._columns[column]['field']
-        if (field, order) == (self._sort_field, self._sort_order):
+        if (field, order) == (self._sort_field, self._sort_order) and not self._ranked:
             return
         self._sort_field, self._sort_order = field, order
+        if self._ranked:
+            self._ranked = False    # a header click overrides the ranking until the anchor changes
+            self._view.header().setSortIndicatorShown(True)
         if self._records is None:
             return   # nothing has been read yet (the view sets its indicator before the first updateView) - the
                      # order is remembered and the first read applies it, rather than reading for parameters
@@ -326,6 +351,9 @@ class PendingTransfersModel(ReportTreeModel):
     # order the tables happened to be read in, and would move around between two identical reloads.
     def _shown(self) -> list:
         rows = [record for record in self._records if self._matches(record)]
+        if self._anchor is not None and self._ranked:
+            rows.sort(key=lambda record: (record['rank'], record['oid']))
+            return rows
         rows.sort(key=lambda record: (record[self._sort_field], record['timestamp'], record['oid']),
                   reverse=(self._sort_order == Qt.DescendingOrder))
         return rows
@@ -369,11 +397,13 @@ class PendingTransfersModel(ReportTreeModel):
     def _leg_record(self, leg) -> dict:
         outgoing = leg['opart'] == Transfer.Outgoing
         unknown = self.tr("(unknown)")
-        if outgoing:
+        if outgoing or self._side == Transfer.Incoming:
             value = leg['qty'] * leg['asset'].quote(self._date, self._currency)[1]
+        else:
+            value = Decimal('0')     # already counted in the account it landed on
+        if outgoing:
             tooltip = self.tr("Sent, but the account it arrived at isn't known yet")
         else:
-            value = Decimal('0')
             tooltip = self.tr("Arrived, but the account it was sent from isn't known yet. It is already counted in ") \
                       + leg['account'].name() + self.tr(", at a cost basis of zero until the transfer is settled.")
         # A held leg already has its other record, so assigning an account beside it would book the movement twice
@@ -426,7 +456,12 @@ class PendingTransfersModel(ReportTreeModel):
             'note': leg['note'],
             'font': 'normal' if outgoing else 'italic',
             'incoming': not outgoing,
-            'tooltip': tooltip
+            'tooltip': tooltip,
+            'side': leg['opart'],
+            'shown_account': leg['account'].name(),
+            'leg': leg,
+            'difference': '',
+            'fits': ''
         }
 
     # The chain a listing sits on, or '' when it sits on none. Only a BLOCKCHAIN is named: the other locations are
@@ -477,18 +512,17 @@ class PendingTransfersModel(ReportTreeModel):
     # isn't waiting for a counterpart at all, so it comes first; then an address that resolves to an account of the
     # user's, which is a fact about where the money went rather than a guess; then two legs that a single
     # transaction recorded under two assets, which no settlement can pair until the assets are merged. What is left
-    # needs a counterpart chosen by hand, and Match is where that is done - including through the conversions
-    # (Swap, Bridge) that start from the same pair.
+    # needs a counterpart chosen on the other side and paired by one of the buttons under the panels.
     def _leg_action(self, kind: str, suggested: int, duplicate) -> str:
         if kind in (self.POISONING, self.AIRDROP):
             return self.tr("Dust")
         if kind == self.HELD:
-            return self.tr("Match...")
+            return self.tr("Match")
         if suggested:
             return self.tr("Assign...")
         if duplicate:
             return self.tr("Merge the assets")
-        return self.tr("Match...")
+        return self.tr("Pair")
 
     # What a row says about an arrival nobody asked for. The poisoning wording names the account being impersonated
     # and warns about the address rather than the money: the amount is trivial by design, and the loss the attack is
@@ -538,9 +572,14 @@ class PendingTransfersModel(ReportTreeModel):
             'number': half['number'],
             'note': half['note'],
             'font': 'normal',
-            'tooltip': self.tr("Sent across chains, and what arrived for it isn't known yet. This one is already "
-                               "recorded as a bridge, so it is completed from the Operations list: right-click it "
-                               "there and choose 'Match cross-chain legs...'.")
+            'tooltip': self.tr("Sent across chains, and what arrived for it isn't known yet. Select its arrival on "
+                               "the other side and press Bridge - or press Bridge alone to look for it, asking "
+                               "whoever routed it too."),
+            'side': Transfer.Outgoing,
+            'shown_account': half['account'].name(),
+            'leg': dict(half, half=True, address=''),
+            'difference': '',
+            'fits': ''
         }
 
     # Turns one transfer of Transfer.legs_without_cost_basis() into a display record. Both of its ends are known, so
@@ -557,7 +596,8 @@ class PendingTransfersModel(ReportTreeModel):
             'chain': self._chain_of(leg['symbol']),
             'chain_id': self._chain_id_of(leg['symbol']),
             'qty': leg['qty'],
-            'value': Decimal('0'),
+            'value': leg['qty'] * leg['symbol'].asset().quote(self._date, self._currency)[1]
+            if self._side == Transfer.Incoming else Decimal('0'),
             # This row is settled and no action of this report applies to it - it is listed to be looked at, and
             # saying so is better than an empty cell, which would read as "the answer isn't known"
             'action': self.tr("Check the cost basis"),
@@ -570,11 +610,17 @@ class PendingTransfersModel(ReportTreeModel):
             'number': leg['number'],
             'note': leg['note'],
             'font': 'normal',
+            'side': Transfer.Incoming,
+            'shown_account': leg['from_account'].name() + " -> " + leg['to_account'].name(),
+            'leg': None,       # settled: never a pair's leg
+            'difference': '',
+            'fits': '',
             'tooltip': self.tr("Settled, but the asset opened at a cost basis of zero in ")
                        + leg['to_account'].name()
                        + self.tr(": the two accounts are kept in different currencies and nothing stated what the "
                                  "asset had cost. A zero may be right - if it isn't, it is taxed as a gain when the "
-                                 "asset is sold.")
+                                 "asset is sold. To fix it, open the transfer in the operations list and state the "
+                                 "amount it arrived for, in the currency of the receiving account.")
         }
 
     def prepareData(self):
@@ -584,6 +630,9 @@ class PendingTransfersModel(ReportTreeModel):
             self._records += [self._bridge_record(half) for half in Bridge.pending_halves(self._date)]
             if self._with_basis_gaps:
                 self._records += [self._basis_record(leg) for leg in Transfer.legs_without_cost_basis(self._date)]
+            if self._side is not None:
+                self._records = [record for record in self._records if record['side'] == self._side]
+            self._rank()
         self.beginResetModel()
         self._root = PendingLegTreeItem()
         # The total in the footer is accumulated as the rows are added, so it follows the filter - it says what is
@@ -609,3 +658,83 @@ class PendingTransfersModel(ReportTreeModel):
         if not index.isValid():
             return ''
         return index.internalPointer().details().get('kind', '')
+
+    # The raw leg of a row (a Transfer.pending_legs() dict, or a half-bridge with 'half'), None for any other row
+    def transfer_leg(self, index):
+        if not index.isValid():
+            return None
+        return index.internalPointer().details().get('leg', None)
+
+    # Index of the row holding the given oid and kind, or an invalid index
+    def index_of(self, oid: int, kind_is_half: bool):
+        return self._index_of(self._root, oid, kind_is_half)
+
+    def _index_of(self, item, oid: int, kind_is_half: bool):
+        for row in range(item.childrenCount()):
+            child = item.getChild(row)
+            if child.isGroup():
+                found = self._index_of(child, oid, kind_is_half)
+                if found.isValid():
+                    return found
+                continue
+            leg = child.details().get('leg')
+            if leg is not None and leg['oid'] == oid and leg.get('half', False) == kind_is_half:
+                return self.createIndex(row, 0, child)
+        return QModelIndex()
+
+    # Whether the rows are ranked against a leg of the other side
+    def anchored(self) -> bool:
+        return self._anchor is not None
+
+    # Ranks the rows against 'anchor', a leg of the other side, by the 'pairings' it could form; None ranks nothing
+    def set_anchor(self, anchor, pairings: list) -> None:
+        if anchor is None and self._anchor is None:
+            return
+        self._anchor = anchor
+        self._pairings = pairings
+        self._ranked = anchor is not None
+        self._view.header().setSortIndicatorShown(not self._ranked)
+        if self._records is not None:
+            self._rank()
+            self.prepareData()
+
+    # The pairings that accept the row's leg with the anchor; what cannot be paired sinks to the bottom whatever it
+    # resembles, the same transaction comes first, then time and value together (see resemblance()).
+    # The one candidate Match accepts within a day is marked as the likely pair - a highlight, never a decision.
+    def _rank(self) -> None:
+        for record in self._records or []:
+            record['difference'] = record['fits'] = ''
+            record['rank'] = (True, True, (True, 0))
+            record['likely'] = False
+            record['refusals'] = ''
+        if self._anchor is None:
+            return
+        anchor = self._valued(self._anchor)
+        likely = []
+        for record in self._records:
+            leg = record['leg']
+            if leg is None:
+                record['refusals'] = self.tr("Settled already")
+                continue
+            leg = self._valued(leg)
+            sent, arrived = as_legs(anchor, leg)
+            applicable = [p for p in self._pairings if p.applies_to(sent)]
+            refusals = [(p, p.refusal(sent['oid'], arrived['oid'])) for p in applicable]
+            fits = [p for p, refusal in refusals if not refusal]
+            record['fits'] = ", ".join(dict.fromkeys(p.name() for p in fits))
+            record['refusals'] = '\n'.join(f"{p.name()}: {refusal}" for p, refusal in refusals if refusal)
+            record['difference'] = difference_text(anchor, leg, self.tr("days"))
+            record['rank'] = (not fits, not same_transaction(anchor, leg), resemblance(anchor, leg))
+            if any(isinstance(p, TransferPairing) for p in fits) \
+                    and abs(leg['timestamp'] - anchor['timestamp']) <= DAY:
+                likely.append(record)
+            elif fits and same_transaction(anchor, leg):
+                record['likely'] = True
+        if len(likely) == 1:
+            likely[0]['likely'] = True
+
+    # The leg with 'value' at its own moment in the report currency, kept for the next ranking
+    def _valued(self, leg: dict) -> dict:
+        if 'value' not in leg:
+            leg['value'] = leg['qty'] * leg['asset'].quote(leg['timestamp'], self._currency)[1]
+        return leg

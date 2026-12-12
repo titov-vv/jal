@@ -4,46 +4,47 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QLabel, QTreeWidget, QTreeW
 from jal.db.asset import JalAsset
 from jal.db.helpers import localize_decimal, remove_exponent
 from jal.db.operations import Transfer
-from jal.db.transfer_settlement import TransferSettlement
+from jal.widgets.cost_basis_box import CostBasisBox
 from jal.widgets.helpers import ts2dt
+from jal.widgets.leg_pairing import LegPairing, as_legs, as_pair, difference_text
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Shared machinery of the dialogs that replace TWO pending transfer legs by the single operation they always were.
-#
-# Not every pair in the unsettled list is a transfer waiting for its other end, and the ones that aren't can never be
-# settled: Match pairs two sightings of ONE movement, and refuses anything else. What is left over are the movements
-# that were recorded as two transfers because whoever imported them could not tell what they were - an exchange whose
-# settlement the wallet never signed, a crossing through a contract the protocol registry doesn't know - and each has
-# an operation of its own that states it correctly. Converting is how the user says which.
-#
-# The subclass supplies what differs: the operation, the words for it, which pairs it refuses, and what is worth
-# knowing about a candidate before choosing it. Everything below is the same either way - one panel of candidates on
-# the other side of the movement, ranked, each carrying the reason it cannot be used when it cannot.
-class LegConvertDialog(QDialog):
+# Pairs the pending leg it is opened on with a leg of the other side, into the operation of its LegPairing.
+# Candidates are ranked by the pairing; the ones it refuses sink to the bottom in italics, with the reason.
+class LegPairDialog(QDialog):
     OID = Qt.UserRole
 
     def __init__(self, oid: int, parent=None):
         super().__init__(parent)
-        self.changed = False    # the caller rebuilds the ledger on it - converting writes a real operation
-        self._settlement = TransferSettlement()
+        self.changed = False    # the caller rebuilds the ledger on it - pairing writes real operations
+        self._pairing = self.pairing()
+        self.prepare()
         self._currency = JalAsset.get_base_currency()
-        self._currency_name = JalAsset(self._currency).symbol()
         self.setWindowTitle(self.title())
         self.resize(820, 440)
-        self._legs = {leg['oid']: leg for leg in Transfer.pending_legs()}
+        self._legs = {}
+        for leg in Transfer.pending_legs():
+            # Valued at its own moment, as a matching hint only - stored nowhere
+            leg['value'] = leg['qty'] * leg['asset'].quote(leg['timestamp'], self._currency)[1]
+            self._legs[leg['oid']] = leg
         self._anchor = self._legs.get(oid)
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel(self.prompt(), self))
+        self._prompt = QLabel(self.prompt(), self)
+        self._prompt.setWordWrap(True)
+        layout.addWidget(self._prompt)
         self._candidates = QTreeWidget(self)
         self._candidates.setHeaderLabels([self.tr("Date"), self.tr("Account"), self.tr("Qty"), self.tr("Asset"),
-                                          self._currency_name, self.tr("Difference")])
+                                          JalAsset(self._currency).symbol(), self.tr("Difference")])
         self._candidates.setRootIsDecorated(False)
         self._candidates.setAlternatingRowColors(True)
         self._candidates.setAllColumnsShowFocus(True)
         self._candidates.setUniformRowHeights(True)
         self._candidates.setSelectionMode(QTreeWidget.SingleSelection)
         layout.addWidget(self._candidates)
+        self._basis = CostBasisBox(self)
+        self._basis.edited.connect(self._update_ok_button)
+        layout.addWidget(self._basis)
         self._status = QLabel()
         self._status.setWordWrap(True)
         layout.addWidget(self._status)
@@ -52,12 +53,16 @@ class LegConvertDialog(QDialog):
         self._buttons.accepted.connect(self.accept)
         self._buttons.rejected.connect(self.reject)
         layout.addWidget(self._buttons)
+        self._allowed = False
         self._fill()
         self._candidates.itemSelectionChanged.connect(self._selection_changed)
         self._selection_changed()
 
     # ------------------------------------------------------------------------------------------------------------------
-    # What a subclass says about its own operation
+    # What a subclass supplies
+    def pairing(self) -> LegPairing:
+        raise NotImplementedError
+
     def title(self) -> str:
         raise NotImplementedError
 
@@ -68,65 +73,44 @@ class LegConvertDialog(QDialog):
     def prompt(self) -> str:
         raise NotImplementedError
 
-    # Why this pair can't become the operation, or '' when it can
-    def refusal(self, sending_oid: int, arriving_oid: int) -> str:
-        raise NotImplementedError
-
-    # Writes the operation. Returns '' on success, or why it was refused after all.
-    def commit(self, sending_oid: int, arriving_oid: int) -> str:
-        raise NotImplementedError
-
-    # What the resulting operation will be, in one line
-    def result_text(self, sent: dict, arrived: dict) -> str:
-        raise NotImplementedError
-
-    # How near this candidate is to the anchor, smallest first - what "the likeliest counterpart" means for the
-    # operation being built
-    def proximity(self, leg: dict):
-        return abs(leg['timestamp'] - self._anchor['timestamp'])
-
-    # What is worth knowing about a candidate, as (notes, emphasize). The notes go in its tooltip; 'emphasize' sets
-    # the row in bold, for the candidate that is more than a resemblance.
-    def marks(self, leg: dict) -> tuple:
-        return [], False
+    # Runs before the legs are read
+    def prepare(self) -> None:
+        pass
 
     # ------------------------------------------------------------------------------------------------------------------
     def anchor(self) -> dict:
         return self._anchor
 
-    # The (sending, arriving) oids of the anchor and the given leg, in the order an operation is built from
-    def as_pair(self, leg: dict) -> tuple:
-        return (self._anchor['oid'], leg['oid']) if self._anchor['opart'] == Transfer.Outgoing \
-            else (leg['oid'], self._anchor['oid'])
+    def marks(self, leg: dict) -> tuple:
+        return self._pairing.marks(self._anchor, leg)
 
-    # The two legs as (sending, arriving) - the same order, resolved to the records
-    def as_legs(self, leg: dict) -> tuple:
-        return (self._anchor, leg) if self._anchor['opart'] == Transfer.Outgoing else (leg, self._anchor)
+    # The anchor described as the start of a sentence the subclass finishes
+    def anchor_text(self) -> str:
+        return f"{remove_exponent(self._anchor['qty'])} {Transfer.leg_symbol(self._anchor)} " \
+               + self._anchor['account'].name() + ", " + ts2dt(self._anchor['timestamp'])
 
     def _ranked(self) -> list:
         if self._anchor is None:
             return []
         opposite = Transfer.Incoming if self._anchor['opart'] == Transfer.Outgoing else Transfer.Outgoing
-        candidates = [(leg, self.refusal(*self.as_pair(leg)))
+        candidates = [(leg, self._pairing.refusal(*as_pair(self._anchor, leg)))
                       for leg in self._legs.values() if leg['opart'] == opposite]
-        # What cannot be converted sinks to the bottom whatever it resembles - offering it first would be offering
-        # the user a mistake
-        return sorted(candidates, key=lambda x: (bool(x[1]), self.proximity(x[0]), x[0]['oid']))
+        return sorted(candidates, key=lambda x: (bool(x[1]), self._pairing.proximity(self._anchor, x[0]),
+                                                 x[0]['oid']))
 
     def _fill(self) -> None:
         self._candidates.clear()
         for leg, refusal in self._ranked():
-            value = leg['qty'] * leg['asset'].quote(leg['timestamp'], self._currency)[1]
-            elapsed = (leg['timestamp'] - self._anchor['timestamp']) / 86400
             item = QTreeWidgetItem([ts2dt(leg['timestamp']), leg['account'].name(),
                                     localize_decimal(remove_exponent(leg['qty'])), Transfer.leg_symbol(leg),
-                                    localize_decimal(value, precision=2), f"{elapsed:+.1f} " + self.tr("days")])
+                                    localize_decimal(leg['value'], precision=2),
+                                    difference_text(self._anchor, leg, self.tr("days"))])
             item.setData(0, self.OID, leg['oid'])
             notes, emphasize = self.marks(leg)
             if refusal:
                 notes = [self.tr("Not usable here: ") + refusal] + notes
                 emphasize = False
-            item.setToolTip(0, '\n'.join(notes))
+            item.setToolTip(0, '\n'.join(notes + self._description(leg)))
             if refusal or emphasize:
                 font = item.font(0)
                 font.setItalic(bool(refusal))
@@ -139,30 +123,52 @@ class LegConvertDialog(QDialog):
         for column in range(self._candidates.columnCount()):
             self._candidates.resizeColumnToContents(column)
 
+    def _description(self, leg) -> list:
+        parts = [self.tr("Reference: ") + leg['number'] if leg['number'] else '',
+                 self.tr("Counterparty address: ") + leg['address'] if leg['address'] else '',
+                 leg['note'] if leg['note'] else '']
+        return [x for x in parts if x]
+
     def _selected_oid(self) -> int:
         items = self._candidates.selectedItems()
         return items[0].data(0, self.OID) if items else 0
 
+    def _select(self, oid: int) -> None:
+        for i in range(self._candidates.topLevelItemCount()):
+            if self._candidates.topLevelItem(i).data(0, self.OID) == oid:
+                self._candidates.setCurrentItem(self._candidates.topLevelItem(i))
+                return
+
     def _selection_changed(self) -> None:
         oid = self._selected_oid()
-        refusal = self.refusal(*self.as_pair(self._legs[oid])) if oid else ''
+        sent, arrived = as_legs(self._anchor, self._legs[oid]) if oid else (None, None)
+        refusal = self._pairing.refusal(sent['oid'], arrived['oid']) if oid else ''
         if not oid:
             self._status.setText(self.tr("Choose the other half of the movement."))
         elif refusal:
             self._status.setText(self.tr("These two can't be one operation: ") + refusal)
         else:
-            sent, arrived = self.as_legs(self._legs[oid])
             notes, _emphasize = self.marks(self._legs[oid])
-            self._status.setText('\n'.join([self.result_text(sent, arrived)] + notes))
-        self._buttons.button(QDialogButtonBox.Ok).setEnabled(bool(oid and not refusal))
+            self._status.setText('\n'.join([self._pairing.result_text(sent, arrived)] + notes))
+        self._allowed = bool(oid and not refusal)
+        self._basis.set_pair(sent, arrived,
+                             self._allowed and self._pairing.needs_basis(sent['oid'], arrived['oid']))
+        self._update_ok_button()
+
+    def _update_ok_button(self) -> None:
+        self._buttons.button(QDialogButtonBox.Ok).setEnabled(self._allowed and not self._basis.missing())
 
     def accept(self):
         oid = self._selected_oid()
         if not oid:
             return
-        refusal = self.commit(*self.as_pair(self._legs[oid]))
+        sent, arrived = as_legs(self._anchor, self._legs[oid])
+        basis = self._basis.value()
+        if not self._pairing.confirm(self, sent, arrived, basis):
+            return
+        refusal = self._pairing.commit(sent['oid'], arrived['oid'], basis)
         if refusal:
-            QMessageBox().warning(self, self.tr("Legs are not converted"), refusal)
+            QMessageBox().warning(self, self.tr("Legs are not paired"), refusal)
             return
         self.changed = True
         super().accept()

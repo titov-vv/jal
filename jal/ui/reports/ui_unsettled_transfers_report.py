@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'unsettled_transfers_report.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.12.0
+## Created by: Qt User Interface Compiler version 6.12.1
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -18,9 +18,11 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox,
     QDateEdit, QFrame, QGridLayout, QHeaderView,
     QLabel, QLineEdit, QPushButton, QSizePolicy,
-    QSpacerItem, QToolButton, QVBoxLayout, QWidget)
+    QSpacerItem, QSplitter, QToolButton, QVBoxLayout,
+    QWidget)
 
 from jal.widgets.account_select import CurrencyComboBox
+from jal.widgets.cost_basis_box import CostBasisBox
 from jal.widgets.custom.treeview_with_footer import TreeViewWithFooter
 
 class Ui_UnsettledTransfersWidget(object):
@@ -97,41 +99,26 @@ class Ui_UnsettledTransfersWidget(object):
 
         self.gridLayout.addWidget(self.AssignButton, 0, 14, 1, 1)
 
-        self.MatchButton = QPushButton(self.ReportParamsFrame)
-        self.MatchButton.setObjectName(u"MatchButton")
-
-        self.gridLayout.addWidget(self.MatchButton, 0, 15, 1, 1)
-
-        self.SwapButton = QPushButton(self.ReportParamsFrame)
-        self.SwapButton.setObjectName(u"SwapButton")
-
-        self.gridLayout.addWidget(self.SwapButton, 0, 16, 1, 1)
-
-        self.BridgeButton = QPushButton(self.ReportParamsFrame)
-        self.BridgeButton.setObjectName(u"BridgeButton")
-
-        self.gridLayout.addWidget(self.BridgeButton, 0, 17, 1, 1)
-
         self.DustButton = QPushButton(self.ReportParamsFrame)
         self.DustButton.setObjectName(u"DustButton")
 
-        self.gridLayout.addWidget(self.DustButton, 0, 18, 1, 1)
+        self.gridLayout.addWidget(self.DustButton, 0, 15, 1, 1)
 
         self.PaymentButton = QPushButton(self.ReportParamsFrame)
         self.PaymentButton.setObjectName(u"PaymentButton")
 
-        self.gridLayout.addWidget(self.PaymentButton, 0, 19, 1, 1)
+        self.gridLayout.addWidget(self.PaymentButton, 0, 16, 1, 1)
 
         self.SaveButton = QPushButton(self.ReportParamsFrame)
         self.SaveButton.setObjectName(u"SaveButton")
 
-        self.gridLayout.addWidget(self.SaveButton, 0, 20, 1, 1)
+        self.gridLayout.addWidget(self.SaveButton, 0, 17, 1, 1)
 
         self.LegendButton = QToolButton(self.ReportParamsFrame)
         self.LegendButton.setObjectName(u"LegendButton")
         self.LegendButton.setAutoRaise(True)
 
-        self.gridLayout.addWidget(self.LegendButton, 0, 21, 1, 1)
+        self.gridLayout.addWidget(self.LegendButton, 0, 18, 1, 1)
 
         self.currencyGroupSpacer = QSpacerItem(0, 20, QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Minimum)
 
@@ -148,15 +135,103 @@ class Ui_UnsettledTransfersWidget(object):
 
         self.verticalLayout.addWidget(self.ReportParamsFrame)
 
-        self.ReportTreeView = TreeViewWithFooter(UnsettledTransfersWidget)
-        self.ReportTreeView.setObjectName(u"ReportTreeView")
-        self.ReportTreeView.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self.ReportTreeView.setAlternatingRowColors(True)
-        self.ReportTreeView.setRootIsDecorated(False)
-        self.ReportTreeView.setAllColumnsShowFocus(True)
-        self.ReportTreeView.header().setStretchLastSection(False)
+        self.PanelsSplitter = QSplitter(UnsettledTransfersWidget)
+        self.PanelsSplitter.setObjectName(u"PanelsSplitter")
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        sizePolicy.setHorizontalStretch(0)
+        sizePolicy.setVerticalStretch(1)
+        sizePolicy.setHeightForWidth(self.PanelsSplitter.sizePolicy().hasHeightForWidth())
+        self.PanelsSplitter.setSizePolicy(sizePolicy)
+        self.PanelsSplitter.setOrientation(Qt.Orientation.Horizontal)
+        self.PanelsSplitter.setChildrenCollapsible(False)
+        self.SentPanel = QWidget(self.PanelsSplitter)
+        self.SentPanel.setObjectName(u"SentPanel")
+        self.SentLayout = QVBoxLayout(self.SentPanel)
+        self.SentLayout.setObjectName(u"SentLayout")
+        self.SentLayout.setContentsMargins(0, 0, 0, 0)
+        self.SentLbl = QLabel(self.SentPanel)
+        self.SentLbl.setObjectName(u"SentLbl")
 
-        self.verticalLayout.addWidget(self.ReportTreeView)
+        self.SentLayout.addWidget(self.SentLbl)
+
+        self.SentTreeView = TreeViewWithFooter(self.SentPanel)
+        self.SentTreeView.setObjectName(u"SentTreeView")
+        self.SentTreeView.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.SentTreeView.setAlternatingRowColors(True)
+        self.SentTreeView.setRootIsDecorated(False)
+        self.SentTreeView.setAllColumnsShowFocus(True)
+        self.SentTreeView.header().setStretchLastSection(False)
+
+        self.SentLayout.addWidget(self.SentTreeView)
+
+        self.PanelsSplitter.addWidget(self.SentPanel)
+        self.ArrivedPanel = QWidget(self.PanelsSplitter)
+        self.ArrivedPanel.setObjectName(u"ArrivedPanel")
+        self.ArrivedLayout = QVBoxLayout(self.ArrivedPanel)
+        self.ArrivedLayout.setObjectName(u"ArrivedLayout")
+        self.ArrivedLayout.setContentsMargins(0, 0, 0, 0)
+        self.ArrivedLbl = QLabel(self.ArrivedPanel)
+        self.ArrivedLbl.setObjectName(u"ArrivedLbl")
+
+        self.ArrivedLayout.addWidget(self.ArrivedLbl)
+
+        self.ArrivedTreeView = TreeViewWithFooter(self.ArrivedPanel)
+        self.ArrivedTreeView.setObjectName(u"ArrivedTreeView")
+        self.ArrivedTreeView.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.ArrivedTreeView.setAlternatingRowColors(True)
+        self.ArrivedTreeView.setRootIsDecorated(False)
+        self.ArrivedTreeView.setAllColumnsShowFocus(True)
+        self.ArrivedTreeView.header().setStretchLastSection(False)
+
+        self.ArrivedLayout.addWidget(self.ArrivedTreeView)
+
+        self.PanelsSplitter.addWidget(self.ArrivedPanel)
+
+        self.verticalLayout.addWidget(self.PanelsSplitter)
+
+        self.PairFrame = QFrame(UnsettledTransfersWidget)
+        self.PairFrame.setObjectName(u"PairFrame")
+        self.PairFrame.setFrameShape(QFrame.Shape.StyledPanel)
+        self.PairLayout = QGridLayout(self.PairFrame)
+        self.PairLayout.setObjectName(u"PairLayout")
+        self.PairStatus = QLabel(self.PairFrame)
+        self.PairStatus.setObjectName(u"PairStatus")
+        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        sizePolicy1.setHorizontalStretch(1)
+        sizePolicy1.setVerticalStretch(0)
+        sizePolicy1.setHeightForWidth(self.PairStatus.sizePolicy().hasHeightForWidth())
+        self.PairStatus.setSizePolicy(sizePolicy1)
+        self.PairStatus.setWordWrap(True)
+
+        self.PairLayout.addWidget(self.PairStatus, 0, 0, 1, 1)
+
+        self.MatchButton = QPushButton(self.PairFrame)
+        self.MatchButton.setObjectName(u"MatchButton")
+
+        self.PairLayout.addWidget(self.MatchButton, 0, 1, 1, 1)
+
+        self.SwapButton = QPushButton(self.PairFrame)
+        self.SwapButton.setObjectName(u"SwapButton")
+
+        self.PairLayout.addWidget(self.SwapButton, 0, 2, 1, 1)
+
+        self.BridgeButton = QPushButton(self.PairFrame)
+        self.BridgeButton.setObjectName(u"BridgeButton")
+
+        self.PairLayout.addWidget(self.BridgeButton, 0, 3, 1, 1)
+
+        self.RefundButton = QPushButton(self.PairFrame)
+        self.RefundButton.setObjectName(u"RefundButton")
+
+        self.PairLayout.addWidget(self.RefundButton, 0, 4, 1, 1)
+
+        self.BasisBox = CostBasisBox(self.PairFrame)
+        self.BasisBox.setObjectName(u"BasisBox")
+
+        self.PairLayout.addWidget(self.BasisBox, 1, 0, 1, 5)
+
+
+        self.verticalLayout.addWidget(self.PairFrame)
 
 #if QT_CONFIG(shortcut)
         self.ReportCurrencyLbl.setBuddy(self.ReportCurrencyCombo)
@@ -170,14 +245,16 @@ class Ui_UnsettledTransfersWidget(object):
         QWidget.setTabOrder(self.FilterEdit, self.GroupCombo)
         QWidget.setTabOrder(self.GroupCombo, self.SettleButton)
         QWidget.setTabOrder(self.SettleButton, self.AssignButton)
-        QWidget.setTabOrder(self.AssignButton, self.MatchButton)
-        QWidget.setTabOrder(self.MatchButton, self.SwapButton)
-        QWidget.setTabOrder(self.SwapButton, self.BridgeButton)
-        QWidget.setTabOrder(self.BridgeButton, self.DustButton)
+        QWidget.setTabOrder(self.AssignButton, self.DustButton)
         QWidget.setTabOrder(self.DustButton, self.PaymentButton)
         QWidget.setTabOrder(self.PaymentButton, self.SaveButton)
         QWidget.setTabOrder(self.SaveButton, self.LegendButton)
-        QWidget.setTabOrder(self.LegendButton, self.ReportTreeView)
+        QWidget.setTabOrder(self.LegendButton, self.SentTreeView)
+        QWidget.setTabOrder(self.SentTreeView, self.ArrivedTreeView)
+        QWidget.setTabOrder(self.ArrivedTreeView, self.MatchButton)
+        QWidget.setTabOrder(self.MatchButton, self.SwapButton)
+        QWidget.setTabOrder(self.SwapButton, self.BridgeButton)
+        QWidget.setTabOrder(self.BridgeButton, self.RefundButton)
 
         self.retranslateUi(UnsettledTransfersWidget)
 
@@ -213,23 +290,11 @@ class Ui_UnsettledTransfersWidget(object):
 #endif // QT_CONFIG(tooltip)
         self.SettleButton.setText(QCoreApplication.translate("UnsettledTransfersWidget", u"Settle", None))
 #if QT_CONFIG(tooltip)
-        self.AssignButton.setToolTip(QCoreApplication.translate("UnsettledTransfersWidget", u"Name the account at the end a leg doesn't know", None))
+        self.AssignButton.setToolTip(QCoreApplication.translate("UnsettledTransfersWidget", u"Name the account or the staked position at the end a leg doesn't know", None))
 #endif // QT_CONFIG(tooltip)
-        self.AssignButton.setText(QCoreApplication.translate("UnsettledTransfersWidget", u"Assign...", None))
+        self.AssignButton.setText(QCoreApplication.translate("UnsettledTransfersWidget", u"Assign", None))
 #if QT_CONFIG(tooltip)
-        self.MatchButton.setToolTip(QCoreApplication.translate("UnsettledTransfersWidget", u"Pair a leg that was sent with the arrival it belongs to", None))
-#endif // QT_CONFIG(tooltip)
-        self.MatchButton.setText(QCoreApplication.translate("UnsettledTransfersWidget", u"Match...", None))
-#if QT_CONFIG(tooltip)
-        self.SwapButton.setToolTip(QCoreApplication.translate("UnsettledTransfersWidget", u"Replace a leg and the one it was exchanged with by the swap they are", None))
-#endif // QT_CONFIG(tooltip)
-        self.SwapButton.setText(QCoreApplication.translate("UnsettledTransfersWidget", u"Swap...", None))
-#if QT_CONFIG(tooltip)
-        self.BridgeButton.setToolTip(QCoreApplication.translate("UnsettledTransfersWidget", u"Replace a leg and the arrival it crossed chains as by the bridge they are", None))
-#endif // QT_CONFIG(tooltip)
-        self.BridgeButton.setText(QCoreApplication.translate("UnsettledTransfersWidget", u"Bridge...", None))
-#if QT_CONFIG(tooltip)
-        self.DustButton.setToolTip(QCoreApplication.translate("UnsettledTransfersWidget", u"Write off a leg nobody sent as the dust attack it is", None))
+        self.DustButton.setToolTip(QCoreApplication.translate("UnsettledTransfersWidget", u"Write off an arrival nobody sent, or every poisoning arrival, as the dust attack it is", None))
 #endif // QT_CONFIG(tooltip)
         self.DustButton.setText(QCoreApplication.translate("UnsettledTransfersWidget", u"Dust", None))
 #if QT_CONFIG(tooltip)
@@ -241,5 +306,29 @@ class Ui_UnsettledTransfersWidget(object):
         self.LegendButton.setToolTip(QCoreApplication.translate("UnsettledTransfersWidget", u"What the row colors mean", None))
 #endif // QT_CONFIG(tooltip)
         self.LegendButton.setText(QCoreApplication.translate("UnsettledTransfersWidget", u"?", None))
+#if QT_CONFIG(tooltip)
+        self.SentLbl.setToolTip(QCoreApplication.translate("UnsettledTransfersWidget", u"Legs that left an account, and cross-chain sends whose arrival is awaited", None))
+#endif // QT_CONFIG(tooltip)
+        self.SentLbl.setText(QCoreApplication.translate("UnsettledTransfersWidget", u"Sent \u2014 where it arrived isn't known", None))
+#if QT_CONFIG(tooltip)
+        self.ArrivedLbl.setToolTip(QCoreApplication.translate("UnsettledTransfersWidget", u"Legs that landed on an account; already counted there", None))
+#endif // QT_CONFIG(tooltip)
+        self.ArrivedLbl.setText(QCoreApplication.translate("UnsettledTransfersWidget", u"Arrived \u2014 where it came from isn't known", None))
+#if QT_CONFIG(tooltip)
+        self.MatchButton.setToolTip(QCoreApplication.translate("UnsettledTransfersWidget", u"Make the two selected legs one transfer", None))
+#endif // QT_CONFIG(tooltip)
+        self.MatchButton.setText(QCoreApplication.translate("UnsettledTransfersWidget", u"Match", None))
+#if QT_CONFIG(tooltip)
+        self.SwapButton.setToolTip(QCoreApplication.translate("UnsettledTransfersWidget", u"Replace the two selected legs by the swap they are", None))
+#endif // QT_CONFIG(tooltip)
+        self.SwapButton.setText(QCoreApplication.translate("UnsettledTransfersWidget", u"Swap", None))
+#if QT_CONFIG(tooltip)
+        self.BridgeButton.setToolTip(QCoreApplication.translate("UnsettledTransfersWidget", u"Replace the two selected legs by the bridge they are, or find the arrival of the selected cross-chain send", None))
+#endif // QT_CONFIG(tooltip)
+        self.BridgeButton.setText(QCoreApplication.translate("UnsettledTransfersWidget", u"Bridge", None))
+#if QT_CONFIG(tooltip)
+        self.RefundButton.setToolTip(QCoreApplication.translate("UnsettledTransfersWidget", u"Record the two selected legs as one failed transaction whose fee is what was kept", None))
+#endif // QT_CONFIG(tooltip)
+        self.RefundButton.setText(QCoreApplication.translate("UnsettledTransfersWidget", u"Refund", None))
     # retranslateUi
 

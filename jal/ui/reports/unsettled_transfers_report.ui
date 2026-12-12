@@ -135,54 +135,24 @@
       <item row="0" column="14">
        <widget class="QPushButton" name="AssignButton">
         <property name="toolTip">
-         <string>Name the account at the end a leg doesn't know</string>
+         <string>Name the account or the staked position at the end a leg doesn't know</string>
         </property>
         <property name="text">
-         <string>Assign...</string>
+         <string>Assign</string>
         </property>
        </widget>
       </item>
       <item row="0" column="15">
-       <widget class="QPushButton" name="MatchButton">
-        <property name="toolTip">
-         <string>Pair a leg that was sent with the arrival it belongs to</string>
-        </property>
-        <property name="text">
-         <string>Match...</string>
-        </property>
-       </widget>
-      </item>
-      <item row="0" column="16">
-       <widget class="QPushButton" name="SwapButton">
-        <property name="toolTip">
-         <string>Replace a leg and the one it was exchanged with by the swap they are</string>
-        </property>
-        <property name="text">
-         <string>Swap...</string>
-        </property>
-       </widget>
-      </item>
-      <item row="0" column="17">
-       <widget class="QPushButton" name="BridgeButton">
-        <property name="toolTip">
-         <string>Replace a leg and the arrival it crossed chains as by the bridge they are</string>
-        </property>
-        <property name="text">
-         <string>Bridge...</string>
-        </property>
-       </widget>
-      </item>
-      <item row="0" column="18">
        <widget class="QPushButton" name="DustButton">
         <property name="toolTip">
-         <string>Write off a leg nobody sent as the dust attack it is</string>
+         <string>Write off an arrival nobody sent, or every poisoning arrival, as the dust attack it is</string>
         </property>
         <property name="text">
          <string>Dust</string>
         </property>
        </widget>
       </item>
-      <item row="0" column="19">
+      <item row="0" column="16">
        <widget class="QPushButton" name="PaymentButton">
         <property name="toolTip">
          <string>Record a money leg as the spending or the income it is</string>
@@ -192,14 +162,14 @@
         </property>
        </widget>
       </item>
-      <item row="0" column="20">
+      <item row="0" column="17">
        <widget class="QPushButton" name="SaveButton">
         <property name="text">
          <string>Save...</string>
         </property>
        </widget>
       </item>
-      <item row="0" column="21">
+      <item row="0" column="18">
        <widget class="QToolButton" name="LegendButton">
         <property name="toolTip">
          <string>What the row colors mean</string>
@@ -264,22 +234,174 @@
     </widget>
    </item>
    <item>
-    <widget class="TreeViewWithFooter" name="ReportTreeView">
-     <property name="editTriggers">
-      <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+    <widget class="QSplitter" name="PanelsSplitter">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+       <horstretch>0</horstretch>
+       <verstretch>1</verstretch>
+      </sizepolicy>
      </property>
-     <property name="alternatingRowColors">
-      <bool>true</bool>
+     <property name="orientation">
+      <enum>Qt::Orientation::Horizontal</enum>
      </property>
-     <property name="rootIsDecorated">
+     <property name="childrenCollapsible">
       <bool>false</bool>
      </property>
-     <property name="allColumnsShowFocus">
-      <bool>true</bool>
+     <widget class="QWidget" name="SentPanel">
+      <layout class="QVBoxLayout" name="SentLayout">
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="SentLbl">
+         <property name="toolTip">
+          <string>Legs that left an account, and cross-chain sends whose arrival is awaited</string>
+         </property>
+         <property name="text">
+          <string>Sent — where it arrived isn't known</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="TreeViewWithFooter" name="SentTreeView">
+        <property name="editTriggers">
+         <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+        </property>
+        <property name="alternatingRowColors">
+         <bool>true</bool>
+        </property>
+        <property name="rootIsDecorated">
+         <bool>false</bool>
+        </property>
+        <property name="allColumnsShowFocus">
+         <bool>true</bool>
+        </property>
+        <attribute name="headerStretchLastSection">
+         <bool>false</bool>
+        </attribute>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="ArrivedPanel">
+      <layout class="QVBoxLayout" name="ArrivedLayout">
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="ArrivedLbl">
+         <property name="toolTip">
+          <string>Legs that landed on an account; already counted there</string>
+         </property>
+         <property name="text">
+          <string>Arrived — where it came from isn't known</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="TreeViewWithFooter" name="ArrivedTreeView">
+        <property name="editTriggers">
+         <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+        </property>
+        <property name="alternatingRowColors">
+         <bool>true</bool>
+        </property>
+        <property name="rootIsDecorated">
+         <bool>false</bool>
+        </property>
+        <property name="allColumnsShowFocus">
+         <bool>true</bool>
+        </property>
+        <attribute name="headerStretchLastSection">
+         <bool>false</bool>
+        </attribute>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <widget class="QFrame" name="PairFrame">
+     <property name="frameShape">
+      <enum>QFrame::Shape::StyledPanel</enum>
      </property>
-     <attribute name="headerStretchLastSection">
-      <bool>false</bool>
-     </attribute>
+     <layout class="QGridLayout" name="PairLayout">
+      <item row="0" column="0">
+       <widget class="QLabel" name="PairStatus">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Expanding" vsizetype="Minimum">
+          <horstretch>1</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QPushButton" name="MatchButton">
+        <property name="toolTip">
+         <string>Make the two selected legs one transfer</string>
+        </property>
+        <property name="text">
+         <string>Match</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="2">
+       <widget class="QPushButton" name="SwapButton">
+        <property name="toolTip">
+         <string>Replace the two selected legs by the swap they are</string>
+        </property>
+        <property name="text">
+         <string>Swap</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="3">
+       <widget class="QPushButton" name="BridgeButton">
+        <property name="toolTip">
+         <string>Replace the two selected legs by the bridge they are, or find the arrival of the selected cross-chain send</string>
+        </property>
+        <property name="text">
+         <string>Bridge</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="4">
+       <widget class="QPushButton" name="RefundButton">
+        <property name="toolTip">
+         <string>Record the two selected legs as one failed transaction whose fee is what was kept</string>
+        </property>
+        <property name="text">
+         <string>Refund</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="0" colspan="5">
+       <widget class="CostBasisBox" name="BasisBox"/>
+      </item>
+     </layout>
     </widget>
    </item>
   </layout>
@@ -293,20 +415,27 @@
   <tabstop>GroupCombo</tabstop>
   <tabstop>SettleButton</tabstop>
   <tabstop>AssignButton</tabstop>
-  <tabstop>MatchButton</tabstop>
-  <tabstop>SwapButton</tabstop>
-  <tabstop>BridgeButton</tabstop>
   <tabstop>DustButton</tabstop>
   <tabstop>PaymentButton</tabstop>
   <tabstop>SaveButton</tabstop>
   <tabstop>LegendButton</tabstop>
-  <tabstop>ReportTreeView</tabstop>
+  <tabstop>SentTreeView</tabstop>
+  <tabstop>ArrivedTreeView</tabstop>
+  <tabstop>MatchButton</tabstop>
+  <tabstop>SwapButton</tabstop>
+  <tabstop>BridgeButton</tabstop>
+  <tabstop>RefundButton</tabstop>
  </tabstops>
  <customwidgets>
   <customwidget>
    <class>TreeViewWithFooter</class>
    <extends>QTreeView</extends>
    <header>jal/widgets/custom/treeview_with_footer.h</header>
+  </customwidget>
+  <customwidget>
+   <class>CostBasisBox</class>
+   <extends>QGroupBox</extends>
+   <header>jal/widgets/cost_basis_box.h</header>
   </customwidget>
   <customwidget>
    <class>CurrencyComboBox</class>

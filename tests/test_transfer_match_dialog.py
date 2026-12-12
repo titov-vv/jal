@@ -16,10 +16,9 @@ from jal.db.operations import LedgerTransaction, Transfer
 from jal.widgets.transfer_match_dialog import TransferMatchDialog
 
 # ----------------------------------------------------------------------------------------------------------------------
-# The manual matcher: what is left after everything that could be PROVEN has been settled - the same transaction hash,
-# the address the transaction paid, the report of whoever routed a cross-chain move. What reaches this dialog can only
-# be judged on resemblance, so it stays the user's decision; the dialog's job is to make the comparison an honest one
-# and to refuse the pairs that cannot be transfers at all.
+# The manual matcher, opened on one pending leg from the Operations list: it lists the legs of the other side, ranked
+# against that leg, and refuses the pairs that cannot be transfers at all. What reaches it is judged on resemblance only,
+# so the choice stays the user's.
 
 USDT, USDC = 4, 5
 WALLET_A, WALLET_B, WALLET_EUR = 1, 2, 3
@@ -64,21 +63,22 @@ def _select(tree, oid) -> None:
     raise AssertionError(f"Leg {oid} is not offered")
 
 
+def _basis_field(dialog):
+    return dialog._basis._basis
+
+
 def _match_enabled(dialog) -> bool:
     from PySide6.QtWidgets import QDialogButtonBox
     return dialog._buttons.button(QDialogButtonBox.Ok).isEnabled()
 
 
-# Each side of the dialog holds one kind of pending leg: what was sent and never arrived anywhere JAL knows, and what
-# arrived from a source JAL doesn't know. A transfer is made of exactly one of each.
-def test_the_two_panels_hold_the_two_kinds_of_pending_leg(wallets):
+# The dialog lists the legs of the other side of the movement - an arrival for a send, a send for an arrival
+def test_the_dialog_lists_the_other_side_of_the_leg_it_was_opened_on(wallets):
     sent = _leg(WALLET_A, None, 400, d2t(210103))
     arrived = _leg(None, WALLET_B, 400, d2t(210104))
 
-    dialog = TransferMatchDialog()
-
-    assert _listed(dialog._sent_panel) == [sent]
-    assert _listed(dialog._arrived_panel) == [arrived]
+    assert _listed(TransferMatchDialog(sent)._candidates) == [arrived]
+    assert _listed(TransferMatchDialog(arrived)._candidates) == [sent]
 
 
 # Among the legs that COULD be paired, the nearest in time comes first
@@ -87,52 +87,45 @@ def test_candidates_are_ranked_by_proximity(wallets):
     later = _leg(None, WALLET_B, 400, d2t(210110))
     sooner = _leg(None, WALLET_B, 400, d2t(210104))
 
-    dialog = TransferMatchDialog()
-    _select(dialog._sent_panel, sent)
+    dialog = TransferMatchDialog(sent)
 
-    assert _listed(dialog._arrived_panel) == [sooner, later]
+    assert _listed(dialog._candidates) == [sooner, later]
 
 
-# ... but time is not the measure on its own, and this is the case that shows why: a money transfer states each side
-# in its own currency, so the quantities are not comparable at all and only the VALUES are. 100 USD that came out as
-# 90 EUR belongs to the leg it nearly equals, not to the 200 EUR that happened to arrive an hour later. The values
-# are computed here from the quotes, at the moment each leg moved, and stored nowhere.
+# A money transfer states each side in its own currency, so only the VALUES compare: 100 USD that came out as 90 EUR
+# belongs to the leg it nearly equals, not to the 200 EUR that arrived an hour later
 def test_the_value_gap_outweighs_a_closer_date(wallets):
     sent = _leg(WALLET_A, None, 100, d2t(210103), asset_id=None)              # 100 USD = 7500 in base currency
     near_in_time = _leg(None, WALLET_EUR, 100, d2t(210103) + 3600, asset_id=None, deposit=200)    # 18000
     near_in_value = _leg(None, WALLET_EUR, 100, d2t(210104), asset_id=None, deposit=90)           # 8100
 
-    dialog = TransferMatchDialog()
-    _select(dialog._sent_panel, sent)
+    dialog = TransferMatchDialog(sent)
 
-    assert _listed(dialog._arrived_panel) == [near_in_value, near_in_time]
+    assert _listed(dialog._candidates) == [near_in_value, near_in_time]
 
 
-# A leg that cannot form a transfer with the selected one is not a near miss but a different movement, so it sinks
-# below every leg that could - even when it is the closest thing in the list.
+# A leg that cannot form a transfer sinks below every leg that could, even when it is the closest
 def test_what_cannot_be_paired_sinks_below_what_can(wallets):
     sent = _leg(WALLET_A, None, 400, d2t(210103))
     other_asset = _leg(None, WALLET_B, 400, d2t(210103), asset_id=USDC)   # same moment, same size, another asset
     pairable = _leg(None, WALLET_B, 400, d2t(210110))
 
-    dialog = TransferMatchDialog()
-    _select(dialog._sent_panel, sent)
+    dialog = TransferMatchDialog(sent)
 
-    assert _listed(dialog._arrived_panel) == [pairable, other_asset]
+    assert _listed(dialog._candidates) == [pairable, other_asset]
 
 
-# What arrived is what was sent - a movement that delivers less is a bridge, an operation with a leg of its own for
-# each side, and the matcher may not silently create one. The user is told so instead of finding out by trying.
+# A movement that delivers less is a bridge, and the matcher says so instead of letting the user find out by trying
 def test_a_pair_that_cannot_be_a_transfer_is_refused_before_it_is_made(wallets):
     sent = _leg(WALLET_A, None, 400, d2t(210103))
     short = _leg(None, WALLET_B, 399, d2t(210104))
 
-    dialog = TransferMatchDialog()
-    _select(dialog._sent_panel, sent)
-    _select(dialog._arrived_panel, short)
+    dialog = TransferMatchDialog(sent)
+    _select(dialog._candidates, short)
 
     assert not _match_enabled(dialog)
-    assert "not the two ends of one transfer" in dialog._status.text()
+    assert "can't be one operation" in dialog._status.text()
+    assert "what arrived isn't what was sent" in dialog._status.text()
     assert len(Transfer.pending_legs()) == 2      # ... and nothing was written
 
 
@@ -140,9 +133,8 @@ def test_matching_two_legs_settles_them_into_one_transfer(wallets):
     sent = _leg(WALLET_A, None, 400, d2t(210103))
     arrived = _leg(None, WALLET_B, 400, d2t(210104))
 
-    dialog = TransferMatchDialog()
-    _select(dialog._sent_panel, sent)
-    _select(dialog._arrived_panel, arrived)
+    dialog = TransferMatchDialog(sent)
+    _select(dialog._candidates, arrived)
     assert _match_enabled(dialog)
     dialog.accept()
 
@@ -153,39 +145,27 @@ def test_matching_two_legs_settles_them_into_one_transfer(wallets):
     assert transfer.account_id() == WALLET_A
 
 
-# A leg the report was opened on is already chosen, so the list the user is looking at is ranked against it at once
-def test_the_leg_the_dialog_was_opened_on_is_preselected(wallets):
-    _leg(WALLET_A, None, 400, d2t(210103))
-    arrived = _leg(None, WALLET_B, 400, d2t(210104))
-
-    dialog = TransferMatchDialog(arrived)
-
-    assert dialog._selected_oid(dialog._arrived_panel) == arrived
-
-
-# Opening the dialog settles what the addresses already name. An address settles a leg the moment an account holds it,
-# and adding that account is exactly what the user does when this list shows a leg they recognize - so the exact
-# settlement is re-run here rather than only after an import, and what is left is the genuinely ambiguous residue.
+# Opening the dialog settles what the addresses already name - here the very leg it was opened on
 def test_the_dialog_settles_what_the_addresses_name_when_it_opens(wallets):
     sent = _leg(WALLET_A, None, 400, d2t(210103), address=ADDRESS_B)
 
-    dialog = TransferMatchDialog()
+    dialog = TransferMatchDialog(sent)
 
     assert dialog.changed
-    assert _listed(dialog._sent_panel) == []
+    assert dialog.anchor() is None and _listed(dialog._candidates) == []
+    assert 'Settled from the address' in dialog._prompt.text()
     transfer = Transfer(sent, Transfer.Outgoing)
     assert not transfer.is_pending() and transfer.counterparty_address() == ''
 
 
-# The value shown beside the quantity is read from the quotes as of the moment the leg moved - a later price says
-# nothing about a transfer that has already happened
+# The value shown beside the quantity is read from the quotes as of the moment the leg moved
 def test_the_value_of_a_leg_is_read_from_the_quote_of_its_own_date(wallets):
     base = JalAsset.get_base_currency()
     create_quotes(USDT, base, [(d2t(210104), 2.0)])
     sent = _leg(WALLET_A, None, 400, d2t(210103))
     later = _leg(WALLET_A, None, 400, d2t(210105))
 
-    dialog = TransferMatchDialog()
+    dialog = TransferMatchDialog(sent)
 
     assert dialog._legs[sent]['value'] == Decimal('400')
     assert dialog._legs[later]['value'] == Decimal('800')
@@ -201,16 +181,15 @@ def test_a_pair_across_currencies_is_matched_at_the_cost_basis_stated(wallets):
     arrived = _leg(None, WALLET_EUR, 400, d2t(210104))
     Ledger().rebuild(from_timestamp=0)
 
-    dialog = TransferMatchDialog()
-    _select(dialog._sent_panel, sent)
-    _select(dialog._arrived_panel, arrived)
-    assert dialog._basis_shown is True
-    assert dialog._basis.text() == '200.00'         # 400 that cost 400 USD, at 0.5 EUR to the dollar
-    dialog._basis.clear()
-    QTest.keyClicks(dialog._basis, '   ')
-    assert _match_enabled(dialog) is False          # nothing is matched across currencies without a basis
-    dialog._basis.clear()
-    QTest.keyClicks(dialog._basis, '180')
+    dialog = TransferMatchDialog(sent)
+    _select(dialog._candidates, arrived)
+    assert dialog._basis.shown() is True
+    assert _basis_field(dialog).text() == '200.00'      # 400 that cost 400 USD, at 0.5 EUR to the dollar
+    _basis_field(dialog).clear()
+    QTest.keyClicks(_basis_field(dialog), '   ')
+    assert _match_enabled(dialog) is False              # nothing is matched across currencies without a basis
+    _basis_field(dialog).clear()
+    QTest.keyClicks(_basis_field(dialog), '180')
     assert _match_enabled(dialog) is True
     dialog.accept()
     Ledger().rebuild(from_timestamp=0)
@@ -224,9 +203,8 @@ def test_a_pair_in_one_currency_asks_for_no_cost_basis(wallets):
     sent = _leg(WALLET_A, None, 400, d2t(210103))
     arrived = _leg(None, WALLET_B, 400, d2t(210104))
 
-    dialog = TransferMatchDialog()
-    _select(dialog._sent_panel, sent)
-    _select(dialog._arrived_panel, arrived)
+    dialog = TransferMatchDialog(sent)
+    _select(dialog._candidates, arrived)
 
-    assert dialog._basis_shown is False
+    assert dialog._basis.shown() is False
     assert _match_enabled(dialog) is True

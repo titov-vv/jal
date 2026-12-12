@@ -180,8 +180,9 @@ arrival as two ends of one movement, with the cost carried across and no profit 
 
 The two ends are often fetched at different times, from different chains. JAL therefore accepts a
 **half bridge** — the departure alone — and shows the other end as pending. When the arrival turns
-up, right-click the operation and choose **Match cross-chain legs…**; JAL looks for the matching leg
-itself (asking the bridging service that routed it, where it can) and offers what it found.
+up, right-click the operation and choose **Match cross-chain legs…** — or select it in *Unsettled
+transfers* and press **Bridge**; JAL looks for the matching leg itself (asking the bridging service
+that routed it, where it can) and offers what it found.
 
 A crossing JAL didn't recognize while importing reaches it as two plain transfers, one on each chain.
 After every fetch JAL asks the services that routed such moves — LI.FI, and Unit for withdrawals
@@ -223,17 +224,27 @@ they went. Such half-transfers are collected in **Review → Unsettled transfers
 
 ![Unsettled transfers](img/report_unsettled.png)
 
-Right-click a row (or use the buttons) and tell JAL what it really was:
+What was sent is listed on the left, what arrived on the right. Select a leg on one side and the
+other side is re-ordered against it: the legs it can be paired with come first, the likeliest in bold,
+and the *Fits* column names what each pair could become. With a leg selected on each side, the
+buttons under the lists turn the pair into one operation:
 
-* **Assign an account…** — the other end is an account of yours;
-* **Assign a staked position…** — the coins went into staking (see below);
-* **Match with another leg…** — pair it with the opposite leg already recorded;
-* **Convert into a swap…** / **Convert into a bridge…** — it was really one of those;
-* **Record as failed and refunded…** — the coins left and came back to the same account, a little
-  short: pick the refund, and both legs become one *Action* of type *Failed transaction*, and what
-  didn't come back is added to its fee;
-* **Record as a spending or an income…** — money whose other end was a person, not an account;
-* **Write off as dust…** — an unsolicited crumb not worth recording.
+* **Match** — the two are one transfer between your accounts (Enter does the same);
+* **Swap** — one asset was given and another received;
+* **Bridge** — the asset crossed chains, possibly a little short; a cross-chain send already recorded
+  as a pending bridge is completed the same way, and with nothing selected on the right, **Bridge**
+  looks for its arrival;
+* **Refund** — the coins left and came back to the same account, a little short: both legs become
+  one *Action* of type *Failed transaction*, and what didn't come back is added to its fee.
+
+A button is enabled only for what the pair can be; its tooltip says why not. A leg with no
+counterpart is settled on its own with the buttons above the lists:
+
+* **Assign → An account…** — the other end is an account of yours;
+* **Assign → A staked position…** — the coins went into staking (see below);
+* **Payment…** — money whose other end was a person, not an account;
+* **Dust → This arrival…** — an unsolicited crumb not worth recording; **Dust → All poisoning
+  arrivals** writes off every arrival from an address made to look like one of yours.
 
 Working this list down to empty is the routine after a fetch. Until you do, JAL knows the coins left
 but not what they became. Cross-chain pairs that a routing service can name are taken off the list
@@ -249,7 +260,7 @@ position** — an account of a hidden type that holds the asset on the wallet's 
 as a term deposit box.
 
 You create one by settling the transfer that staked the coins: find that leg in *Unsettled
-transfers*, right-click, **Assign a staked position…**, and name the position (the validator, the
+transfers*, press **Assign → A staked position…**, and name the position (the validator, the
 protocol, the venue). Unstaking is settled the same way, in the opposite direction.
 
 **Reports → Staked positions** then lists what is staked where, what it is worth, and — for the
@@ -286,7 +297,7 @@ Staking NEAR moves the coins into a **staking pool** (an account named like `…
 they earn until you unstake and withdraw them. What the fetch records:
 
 * **Staking** is a transfer from the wallet to the pool. The first one is left in *Unsettled
-  transfers*: settle it with **Assign a staked position…**, and the position takes the pool's name as
+  transfers*: settle it with **Assign → A staked position…**, and the position takes the pool's name as
   its address, so every later stake into that pool and every withdrawal from it settles by itself.
 * **Unstaking** moves nothing yet — the coins stay in the pool for about two days before they can be
   withdrawn — so it is an *Action* of type *Position command*, as is a restake.
@@ -305,7 +316,7 @@ until you unbond it and the 28 days of unbonding have passed. JAL still records 
 position, because locked coins cannot be spent. What the fetch records:
 
 * **Joining** or **bonding more** is a transfer from the wallet to the pool. The first one is left in
-  *Unsettled transfers*: settle it with **Assign a staked position…**, and the position takes the
+  *Unsettled transfers*: settle it with **Assign → A staked position…**, and the position takes the
   address the transfer went to (the pool's own account), so every later bond and withdrawal settles by
   itself.
 * **Rewards** are never added by themselves: they wait in the pool until they are claimed. Each payout
@@ -328,7 +339,7 @@ Some protocols hand nothing back that you could hold: the coins sit in the proto
 your position is only a figure it keeps for your wallet. JAL treats all of them alike, as staking:
 
 * a **deposit** is fetched as a transfer out of the wallet, marked `[custody]` and the protocol's
-  name. The first one waits in *Unsettled transfers*: settle it once with **Assign a staked
+  name. The first one waits in *Unsettled transfers*: settle it once with **Assign → A staked
   position…**, creating the position on the chain it happened on, at the address the coins went to.
   Every later deposit, claim and withdrawal then finds that position by itself;
 * the position is listed in *Staked positions*. Where the protocol lets JAL read your balance, the

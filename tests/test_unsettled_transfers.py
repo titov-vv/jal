@@ -5,7 +5,8 @@ from decimal import Decimal
 
 import pytest
 from PySide6.QtCore import Qt, QDate, QModelIndex
-from PySide6.QtWidgets import QWidget, QMessageBox, QDialogButtonBox
+from PySide6.QtWidgets import QWidget, QMessageBox, QDialogButtonBox, QDialog
+from PySide6.QtTest import QTest
 
 from tests.fixtures import project_root, data_path, prepare_db
 from tests.helpers import d2t, create_assets, create_actions, create_quotes, create_trades, symbol_id_for
@@ -13,6 +14,7 @@ from jal.constants import PredefinedAsset, PredefinedAccountType, PredefinedCate
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.asset import JalAsset, JalAssetCreator
 from jal.db.db import JalDB
+from jal.db.helpers import localize_decimal
 from jal.db.symbol import JalSymbol
 from jal.db.operations import AssetPayment, ChainAction, FeeKind, LedgerTransaction, Transfer, AssetIncome
 from jal.db.ledger import Ledger
@@ -20,6 +22,7 @@ from jal.db.pending_transfers_model import PendingTransfersModel
 from jal.db.transfer_settlement import TransferSettlement
 from jal.widgets.custom.treeview_with_footer import TreeViewWithFooter
 from jal.widgets.bridge_convert_dialog import BridgeConvertDialog
+from jal.widgets.bridge_match_dialog import BridgeMatchDialog
 from jal.widgets.refund_convert_dialog import RefundConvertDialog
 from jal.widgets.swap_convert_dialog import SwapConvertDialog
 from jal.reports.reports import Reports
@@ -130,6 +133,11 @@ def _rows(model) -> int:
 
 def _row(model, row, name):
     return model.data(model.index(row, _column(model, name), QModelIndex()))
+
+
+# Selects a top-level row of a report panel, as a click does
+def _click(view, row):
+    view.setCurrentIndex(view.model().index(row, 0, QModelIndex()))
 
 
 # Money that was sent and reached no account is invisible in every per-account balance - it belongs to none. This
@@ -326,7 +334,7 @@ def test_the_report_passes_its_filter_box_to_the_list(wallets):
 
     window.ui.FilterEdit.setText('eth wallet')
 
-    assert window.ui.ReportTreeView.model().rowCount(QModelIndex()) == 1
+    assert (_rows(window.sent_model), _rows(window.arrived_model)) == (0, 1)
 
 
 # The window is discovered by the report loader, so it appears in the Reports menu
@@ -341,7 +349,7 @@ def test_report_window_builds(wallets):
 
     window = UnsettledTransfersReportWindow(Reports(None, None))
 
-    assert window.ui.ReportTreeView.model().rowCount(QModelIndex()) == 1
+    assert (_rows(window.sent_model), _rows(window.arrived_model)) == (1, 0)
 
 
 # The desired state of this report is EMPTY - every leg settled - so that is the state it is most often looked at
@@ -403,7 +411,7 @@ def test_a_pair_held_for_its_cost_basis_is_a_kind_of_its_own(wallets):
 
     kinds = [model.transfer_kind(model.index(row, 0, QModelIndex())) for row in range(_rows(model))]
     assert kinds == [PendingTransfersModel.HELD, PendingTransfersModel.HELD, PendingTransfersModel.ARRIVED]
-    assert _row(model, 0, 'action') == "Match..." and _row(model, 0, 'suggestion') == ''
+    assert _row(model, 0, "action") == "Match" and _row(model, 0, "suggestion") == ""
     assert _background(model, 0) != _background(model, 2)
     assert _background(model, 0) in [color for color, _caption in model.legend()]
 
@@ -440,7 +448,7 @@ def test_a_leg_that_names_no_address_suggests_nothing(wallets):
 def test_a_leg_waiting_for_a_counterpart_is_matched(wallets):
     _transfer(WALLET_A, None, 400, d2t(210103))
 
-    assert _row(_model(), 0, 'action') == 'Match...'
+    assert _row(_model(), 0, 'action') == 'Pair'
 
 
 # An address that resolves to an account of the user's is a fact about where the money went, so the row asks for
@@ -503,7 +511,7 @@ def test_the_list_can_be_narrowed_to_one_kind_of_work(wallets):
 # in transit that is stuck behind it, which a total of everything cannot say.
 
 def _heading(model, row) -> str:
-    return model.data(model.index(row, _column(model, 'from'), QModelIndex()))
+    return model.data(model.index(row, _column(model, model._heading_field), QModelIndex()))
 
 
 def _under(model, row) -> int:
@@ -666,11 +674,11 @@ def test_the_bulk_write_off_clears_every_poisoning_leg(wallets, monkeypatch):
     _poisoning_leg(timestamp=d2t(210104))
     _transfer(WALLET_A, None, 400, d2t(210105))
     window = UnsettledTransfersReportWindow(Reports(_MainWindowStub(), None))
-    assert _rows(window.ui.ReportTreeView.model()) == 3
+    assert (_rows(window.sent_model), _rows(window.arrived_model)) == (1, 2)
 
     window.writeOffPoisoning()
 
-    assert _rows(window.ui.ReportTreeView.model()) == 1        # only the leg that is real work is left
+    assert (_rows(window.sent_model), _rows(window.arrived_model)) == (1, 0)   # only the real work is left
     dust = JalDB()._read("SELECT count(*) FROM asset_incomes WHERE type=:type", [(":type", AssetIncome.DustAttack)])
     assert int(dust) == 2
 
@@ -712,7 +720,7 @@ def test_the_footer_says_nothing_when_everything_is_in_flight(wallets):
 def test_the_report_offers_every_grouping_the_list_knows(wallets):
     _transfer(WALLET_A, None, 400, d2t(210103))
     window = UnsettledTransfersReportWindow(Reports(None, None))
-    model = window.ui.ReportTreeView.model()
+    model = window.sent_model
 
     offered = [window.ui.GroupCombo.itemData(row) for row in range(window.ui.GroupCombo.count())]
 
@@ -825,12 +833,11 @@ def test_the_assign_button_follows_the_selection(wallets):
     _transfer(WALLET_A, wallet.id(), 500, d2t(210104), deposit=0)
     window = UnsettledTransfersReportWindow(Reports(None, None))
     window.ui.BasisGapsCheck.setChecked(True)
-    view = window.ui.ReportTreeView
 
     assert window.ui.AssignButton.isEnabled() is False        # nothing is selected yet
-    view.setCurrentIndex(view.model().index(0, 0, QModelIndex()))
+    _click(window.ui.SentTreeView, 0)
     assert window.ui.AssignButton.isEnabled() is True         # the leg waiting for an account
-    view.setCurrentIndex(view.model().index(1, 0, QModelIndex()))
+    _click(window.ui.ArrivedTreeView, 0)
     assert window.ui.AssignButton.isEnabled() is False        # the settled one that only lacks a cost basis
 
 
@@ -842,8 +849,8 @@ def test_a_settled_leg_leaves_the_list(wallets):
     _funded_wallet_a()
     _transfer(WALLET_A, None, 400, d2t(210103))
     window = UnsettledTransfersReportWindow(Reports(_MainWindowStub(), None))
-    view = window.ui.ReportTreeView
-    view.setCurrentIndex(view.model().index(0, 0, QModelIndex()))
+    view = window.ui.SentTreeView
+    _click(view, 0)
     assert _rows(view.model()) == 1
     assert window.ui.AssignButton.isEnabled() is True
 
@@ -863,13 +870,15 @@ def test_matching_two_legs_empties_the_list(wallets):
     _transfer(WALLET_A, None, 400, d2t(210103))
     _transfer(None, WALLET_B, 400, d2t(210103))
     window = UnsettledTransfersReportWindow(Reports(_MainWindowStub(), None))
-    assert _rows(window.ui.ReportTreeView.model()) == 2
+    assert (_rows(window.sent_model), _rows(window.arrived_model)) == (1, 1)
 
-    legs = {leg['opart']: leg['oid'] for leg in Transfer.pending_legs()}
-    assert TransferSettlement().settle_linked(legs[Transfer.Outgoing], legs[Transfer.Incoming]) == ''
-    window._settled(True)
+    _click(window.ui.SentTreeView, 0)
+    _click(window.ui.ArrivedTreeView, 0)
+    assert window.ui.MatchButton.isEnabled() is True
+    window.ui.MatchButton.pressed.emit()
 
-    assert _rows(window.ui.ReportTreeView.model()) == 0
+    assert (_rows(window.sent_model), _rows(window.arrived_model)) == (0, 0)
+    assert Transfer.pending_legs() == []
 
 
 # Legs are also settled where this report isn't looking - an import brings in the counterpart, an operation is edited
@@ -879,12 +888,12 @@ def test_the_report_refreshes_on_a_change_made_elsewhere(wallets):
     _funded_wallet_a()
     _transfer(WALLET_A, None, 400, d2t(210103))
     window = UnsettledTransfersReportWindow(Reports(_MainWindowStub(), None))
-    assert _rows(window.ui.ReportTreeView.model()) == 1
+    assert _rows(window.sent_model) == 1
 
     assert TransferSettlement().assign_end(Transfer.pending_legs()[0]['oid'], WALLET_B, d2t(210103), Decimal('0')) == ''
     window.refresh()             # what the main window calls when the ledger is rebuilt
 
-    assert _rows(window.ui.ReportTreeView.model()) == 0
+    assert _rows(window.sent_model) == 0
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -905,11 +914,11 @@ def test_the_settle_button_pairs_what_needs_no_judgement(wallets, monkeypatch):
     _transfer(WALLET_A, None, 400, d2t(210103), number=HASH)
     _transfer(None, WALLET_B, 400, d2t(210103), number=HASH)
     window = UnsettledTransfersReportWindow(Reports(_MainWindowStub(), None))
-    assert _rows(window.ui.ReportTreeView.model()) == 2
+    assert (_rows(window.sent_model), _rows(window.arrived_model)) == (1, 1)
 
     window.ui.SettleButton.click()
 
-    assert _rows(window.ui.ReportTreeView.model()) == 0
+    assert (_rows(window.sent_model), _rows(window.arrived_model)) == (0, 0)
 
 
 # A leg nothing can pair is left exactly as it was - the button reports that it did nothing rather than doing
@@ -924,8 +933,8 @@ def test_the_settle_button_leaves_what_it_cannot_prove(wallets, monkeypatch):
 
     window.ui.SettleButton.click()
 
-    assert _rows(window.ui.ReportTreeView.model()) == 2
-    assert len(reported) == 1 and 'Match' in reported[0]
+    assert (_rows(window.sent_model), _rows(window.arrived_model)) == (1, 1)
+    assert len(reported) == 1 and 'pair' in reported[0]
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -947,7 +956,6 @@ def _legs_whose_clocks_disagree():
 def _selected_pair(legs) -> TransferMatchDialog:
     dialog = TransferMatchDialog(legs[Transfer.Outgoing])
     dialog._select(legs[Transfer.Incoming])
-    dialog._selection_changed()
     return dialog
 
 
@@ -992,7 +1000,7 @@ def test_the_match_dialog_still_refuses_what_is_not_a_transfer(wallets):
     dialog = _selected_pair({leg['opart']: leg['oid'] for leg in Transfer.pending_legs()})
 
     assert dialog._buttons.button(QDialogButtonBox.Ok).isEnabled() is False
-    assert 'not the two ends' in dialog._status.text()
+    assert "can't be one operation" in dialog._status.text()
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -1181,19 +1189,26 @@ def test_refusal_to_convert_answers_before_anything_is_written(wallets):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-def test_the_swap_button_follows_the_selection(wallets):
-    wallet = _eur_wallet()
+# A pair button needs a leg on each side, and is enabled only for the operation the pair can become
+def test_the_pair_buttons_follow_what_the_pair_can_be(wallets):
+    _funded_wallet_a()
+    other = _second_asset_listing()
     _transfer(WALLET_A, None, 400, d2t(210103))
-    _transfer(WALLET_A, wallet.id(), 500, d2t(210104), deposit=0)
-    window = UnsettledTransfersReportWindow(Reports(None, None))
-    window.ui.BasisGapsCheck.setChecked(True)
-    view = window.ui.ReportTreeView
+    _transfer(None, WALLET_B, 380, d2t(210104), symbol_id=other)
+    window = UnsettledTransfersReportWindow(Reports(_MainWindowStub(), None))
+    buttons = (window.ui.MatchButton, window.ui.SwapButton, window.ui.BridgeButton, window.ui.RefundButton)
 
-    assert window.ui.SwapButton.isEnabled() is False       # nothing is selected yet
-    view.setCurrentIndex(view.model().index(0, 0, QModelIndex()))
-    assert window.ui.SwapButton.isEnabled() is True        # the leg waiting for an account
-    view.setCurrentIndex(view.model().index(1, 0, QModelIndex()))
-    assert window.ui.SwapButton.isEnabled() is False       # the settled one that only lacks a cost basis
+    assert [b.isEnabled() for b in buttons] == [False] * 4      # nothing is selected yet
+    _click(window.ui.SentTreeView, 0)
+    assert [b.isEnabled() for b in buttons] == [False] * 4      # one side is not a pair
+    _click(window.ui.ArrivedTreeView, 0)
+    assert [b.isEnabled() for b in buttons] == [False, True, False, False]   # another asset arrived: a swap
+    assert 'one swap' in window.ui.PairStatus.text()
+    assert window.ui.MatchButton.toolTip() != ''                  # ... and Match says why not
+
+    window.ui.SwapButton.pressed.emit()
+    assert window.ui.SwapButton.isEnabled() is False
+    assert Transfer.pending_legs() == []
 
 
 # The dialog offers the legs of the other side, puts the one sharing a transaction reference first - that is proof the
@@ -1560,25 +1575,44 @@ def test_the_transfer_actions_never_reach_a_half_bridge_row(wallets):
     _funded_wallet_a()
     _pending_half()
     window = UnsettledTransfersReportWindow(Reports(None, None))
-    view = window.ui.ReportTreeView
-    view.setCurrentIndex(view.model().index(0, 0, QModelIndex()))
+    view = window.ui.SentTreeView
+    _click(view, 0)
 
-    assert window._pending_oid(view.currentIndex()) == 0        # not offered to Assign/Match/Swap/Bridge
-    assert window._pending_bridge_oid(view.currentIndex()) != 0  # ... and offered to the bridge matcher instead
+    assert window._leg_oid(view.currentIndex()) == 0           # not offered to Assign/Dust/Payment
     assert window.ui.AssignButton.isEnabled() is False
-    assert window.ui.SwapButton.isEnabled() is False
-    assert window.ui.BridgeButton.isEnabled() is False
+    assert window.ui.BridgeButton.isEnabled() is True          # ... but to the cross-chain matcher instead
 
 
-def test_the_bridge_button_follows_the_selection(wallets):
+# A pending half-bridge and the arrival selected beside it complete the bridge through the bridge matcher
+def test_the_bridge_button_completes_a_half_bridge(wallets):
+    _funded_wallet_a()
+    _pending_half(qty=300)
+    _transfer(None, WALLET_B, 299, d2t(210104))
+    window = UnsettledTransfersReportWindow(Reports(_MainWindowStub(), None))
+
+    _click(window.ui.SentTreeView, 0)
+    _click(window.ui.ArrivedTreeView, 0)
+    assert window.ui.BridgeButton.isEnabled() is True
+    assert window.ui.MatchButton.isEnabled() is False
+    window.ui.BridgeButton.pressed.emit()
+
+    assert (_rows(window.sent_model), _rows(window.arrived_model)) == (0, 0)
+    assert int(JalDB()._read("SELECT COUNT(*) FROM bridges WHERE in_account_id IS NULL")) == 0
+
+
+# A pair of plain transfer legs that crossed chains with a cut kept becomes a bridge
+def test_the_bridge_button_converts_two_transfer_legs(wallets):
     _funded_wallet_a()
     _transfer(WALLET_A, None, 400, d2t(210103))
-    window = UnsettledTransfersReportWindow(Reports(None, None))
-    view = window.ui.ReportTreeView
+    _transfer(None, WALLET_B, 399, d2t(210104))
+    window = UnsettledTransfersReportWindow(Reports(_MainWindowStub(), None))
 
-    assert window.ui.BridgeButton.isEnabled() is False
-    view.setCurrentIndex(view.model().index(0, 0, QModelIndex()))
-    assert window.ui.BridgeButton.isEnabled() is True
+    _click(window.ui.SentTreeView, 0)
+    _click(window.ui.ArrivedTreeView, 0)
+    assert [b.isEnabled() for b in (window.ui.MatchButton, window.ui.BridgeButton)] == [False, True]
+    window.ui.BridgeButton.pressed.emit()
+
+    assert Transfer.pending_legs() == []
 
 
 # The dialog warns when the arrival it is about to consume is one a pending half-bridge could be waiting for: both
@@ -1760,12 +1794,11 @@ def test_the_dust_button_follows_the_selection(wallets):
     _transfer(WALLET_A, None, 400, d2t(210103))      # sent - Dust doesn't apply
     _poisoning_leg()                                  # arrived from nowhere - it does
     window = UnsettledTransfersReportWindow(Reports(None, None))
-    view = window.ui.ReportTreeView
 
     assert window.ui.DustButton.isEnabled() is False
-    view.setCurrentIndex(view.model().index(0, 0, QModelIndex()))
+    _click(window.ui.SentTreeView, 0)
     assert window.ui.DustButton.isEnabled() is False
-    view.setCurrentIndex(view.model().index(1, 0, QModelIndex()))
+    _click(window.ui.ArrivedTreeView, 0)
     assert window.ui.DustButton.isEnabled() is True
 
 
@@ -1835,11 +1868,10 @@ def test_the_payment_button_and_dialog(wallets):
     _transfer(WALLET_A, None, 400, d2t(210103))       # an asset - Payment doesn't apply
     oid = _money_leg(True, '20', d2t(210105))         # money - it does
     window = UnsettledTransfersReportWindow(Reports(None, None))
-    view = window.ui.ReportTreeView
     assert window.ui.PaymentButton.isEnabled() is False
-    view.setCurrentIndex(view.model().index(0, 0, QModelIndex()))
+    _click(window.ui.SentTreeView, 0)
     assert window.ui.PaymentButton.isEnabled() is False
-    view.setCurrentIndex(view.model().index(1, 0, QModelIndex()))
+    _click(window.ui.SentTreeView, 1)
     assert window.ui.PaymentButton.isEnabled() is True
 
     dialog = TransferPaymentDialog(oid, parent=window)
@@ -1858,3 +1890,225 @@ def test_the_payment_button_and_dialog(wallets):
     assert JalDB()._read("SELECT note FROM action_details WHERE pid=:pid",
                          [(":pid", int(action['oid']))]) == 'Birthday present'
 
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# The two panels: sent legs on the left, arrived legs on the right; a leg selected on one side ranks the other.
+
+def _listed_oids(model) -> list:
+    return [model.transfer_oid(model.index(row, 0, QModelIndex())) for row in range(_rows(model))]
+
+
+def _side_model(side, with_basis_gaps=False):
+    view = TreeViewWithFooter(QWidget())
+    model = PendingTransfersModel(view, side)
+    view.setModel(model)
+    model.updateView(currency_id=USD, date=QDate.fromString('01/03/2021', 'dd/MM/yyyy'),
+                     with_basis_gaps=with_basis_gaps)
+    return model
+
+
+# Each side holds its own kinds: a half-bridge is a send, a transfer missing its cost basis is an arrival
+def test_each_panel_holds_one_side_of_the_movement(wallets):
+    _funded_wallet_a()
+    sent = _transfer(WALLET_A, None, 400, d2t(210103)).oid()
+    arrived = _transfer(None, WALLET_B, 150, d2t(210104)).oid()
+    half = _pending_half(qty=300).oid()
+    basis = _transfer(WALLET_A, _eur_wallet().id(), 500, d2t(210105), deposit=0).oid()
+
+    sent_model = _side_model(Transfer.Outgoing, with_basis_gaps=True)
+    arrived_model = _side_model(Transfer.Incoming, with_basis_gaps=True)
+
+    assert sorted(_listed_oids(sent_model)) == sorted([sent, half])
+    assert _listed_oids(arrived_model) == [arrived, basis]
+    assert _row(sent_model, 0, 'shown_account') == 'ARB wallet'      # the end that is known
+    assert _row(arrived_model, 0, 'shown_account') == 'ETH wallet'
+
+
+# The left total is the money in flight; the right one what has landed - already counted in its account
+def test_the_arrived_panel_values_what_already_landed(wallets):
+    create_quotes(USDT, USD, [(d2t(210101), 1.0)])
+    _transfer(WALLET_A, None, 400, d2t(210103))
+    _transfer(None, WALLET_B, 150, d2t(210104))
+
+    sent_model, arrived_model = _side_model(Transfer.Outgoing), _side_model(Transfer.Incoming)
+
+    assert sent_model.footerData(_column(sent_model, 'timestamp')) == 'Total in transit:'
+    assert sent_model.footerData(_column(sent_model, 'value')) == localize_decimal(Decimal('400'), precision=2)
+    assert arrived_model.footerData(_column(arrived_model, 'timestamp')) == 'Already in accounts:'
+    assert arrived_model.footerData(_column(arrived_model, 'value')) == localize_decimal(Decimal('150'), precision=2)
+
+
+# Against the selected send, what can be its arrival comes first, nearest first; what can't be anything sinks
+def test_a_selected_leg_ranks_the_other_side(wallets):
+    sent = _transfer(WALLET_A, None, 400, d2t(210103)).oid()
+    impossible = _transfer(None, WALLET_B, 400, d2t(210103), asset_id=0).oid()   # money: no operation takes it
+    later = _transfer(None, WALLET_B, 400, d2t(210110)).oid()
+    sooner = _transfer(None, WALLET_B, 400, d2t(210104)).oid()
+    window = UnsettledTransfersReportWindow(Reports(None, None))
+    model = window.arrived_model
+    assert _listed_oids(model) == [impossible, sooner, later]           # by date while nothing is selected
+
+    _click(window.ui.SentTreeView, 0)
+
+    assert _listed_oids(model) == [sooner, later, impossible]
+    assert _row(model, 0, 'fits') == 'Match, Bridge'                  # equal ends may be either
+    assert _row(model, 2, 'fits') == ''
+    assert "don't move the same asset" in model.data(model.index(2, _column(model, 'fits'), QModelIndex()), Qt.ToolTipRole)
+    assert _row(model, 0, 'difference').startswith('+1.0')
+    assert model.data(model.index(0, 0, QModelIndex()), Qt.FontRole).bold() is True     # the one likely pair
+    assert model.data(model.index(1, 0, QModelIndex()), Qt.FontRole).bold() is False
+    assert sent in [leg['oid'] for leg in Transfer.pending_legs()]
+
+
+# Picking the arrival in the ranked panel leaves the panel the anchor was chosen in as it was
+def test_choosing_in_the_ranked_panel_does_not_reorder_the_other(wallets):
+    first = _transfer(WALLET_A, None, 400, d2t(210103)).oid()
+    second = _transfer(WALLET_A, None, 100, d2t(210105)).oid()
+    _transfer(None, WALLET_B, 100, d2t(210106))
+    window = UnsettledTransfersReportWindow(Reports(None, None))
+
+    _click(window.ui.SentTreeView, 0)
+    _click(window.ui.ArrivedTreeView, 0)
+
+    assert _listed_oids(window.sent_model) == [first, second]
+    assert window.sent_model.anchored() is False and window.arrived_model.anchored() is True
+    assert window.sent_model.transfer_oid(window.ui.SentTreeView.currentIndex()) == first
+
+
+# A header click orders the ranked panel by that column instead, until another anchor is chosen
+def test_a_header_click_overrides_the_ranking(wallets):
+    _transfer(WALLET_A, None, 400, d2t(210103))
+    early = _transfer(None, WALLET_B, 50, d2t(210102)).oid()
+    match = _transfer(None, WALLET_B, 400, d2t(210104)).oid()
+    window = UnsettledTransfersReportWindow(Reports(None, None))
+    _click(window.ui.SentTreeView, 0)
+    assert _listed_oids(window.arrived_model) == [match, early]
+
+    window.ui.ArrivedTreeView.sortByColumn(_column(window.arrived_model, 'timestamp'), Qt.AscendingOrder)
+
+    assert _listed_oids(window.arrived_model) == [early, match]
+
+
+# After a pair is made, the next leg of the anchor's panel is selected to go on down the list
+def test_the_next_leg_is_selected_after_a_pair_is_made(wallets):
+    _funded_wallet_a()
+    _transfer(WALLET_A, None, 400, d2t(210103))
+    following = _transfer(WALLET_A, None, 100, d2t(210105)).oid()
+    _transfer(None, WALLET_B, 400, d2t(210104))
+    window = UnsettledTransfersReportWindow(Reports(_MainWindowStub(), None))
+    _click(window.ui.SentTreeView, 0)
+    _click(window.ui.ArrivedTreeView, 0)
+
+    window.ui.MatchButton.pressed.emit()
+
+    assert window.sent_model.transfer_oid(window.ui.SentTreeView.currentIndex()) == following
+    assert window.ui.MatchButton.isEnabled() is False      # nothing is left on the other side
+
+
+# Enter in either panel presses Match, and only when Match is what the pair can be
+def test_enter_matches_the_selected_pair(wallets):
+    _funded_wallet_a()
+    _transfer(WALLET_A, None, 400, d2t(210103))
+    _transfer(None, WALLET_B, 399, d2t(210104))
+    window = UnsettledTransfersReportWindow(Reports(_MainWindowStub(), None))
+    _click(window.ui.SentTreeView, 0)
+    _click(window.ui.ArrivedTreeView, 0)
+
+    QTest.keyClick(window.ui.ArrivedTreeView, Qt.Key_Return)
+    assert len(Transfer.pending_legs()) == 2               # a bridge, not a transfer: Enter does nothing
+
+    whole = _transfer(None, WALLET_B, 400, d2t(210104)).oid()
+    window.refresh()
+    _click(window.ui.SentTreeView, 0)
+    window._select_leg(window.ui.ArrivedTreeView, {'oid': whole})
+    QTest.keyClick(window.ui.ArrivedTreeView, Qt.Key_Return)
+    assert len(Transfer.pending_legs()) == 1
+
+
+# A pair across currencies is matched only with the cost basis stated in the box under the panels
+def test_the_pair_bar_asks_for_the_cost_basis_across_currencies(wallets):
+    _funded_wallet_a()
+    _transfer(WALLET_A, None, 400, d2t(210103))
+    _transfer(None, _eur_wallet().id(), 400, d2t(210104))
+    Ledger().rebuild(from_timestamp=0)
+    window = UnsettledTransfersReportWindow(Reports(_MainWindowStub(), None))
+    _click(window.ui.SentTreeView, 0)
+    _click(window.ui.ArrivedTreeView, 0)
+    assert window.ui.BasisBox.shown() is True
+    window.ui.BasisBox._basis.clear()
+    window.ui.BasisBox._typed('')
+    assert window.ui.MatchButton.isEnabled() is False
+
+    QTest.keyClicks(window.ui.BasisBox._basis, '350')
+    assert window.ui.MatchButton.isEnabled() is True
+    window.ui.MatchButton.pressed.emit()
+
+    assert Transfer.pending_legs() == []
+    assert Decimal(JalDB()._read("SELECT deposit FROM transfers")) == Decimal('350')
+
+
+# Narrowing the lists drops their selections, so the ranking and the pair go with them
+def test_a_filter_drops_the_ranking_with_the_selection(wallets):
+    _transfer(WALLET_A, None, 400, d2t(210103))
+    _transfer(None, WALLET_B, 400, d2t(210104))
+    window = UnsettledTransfersReportWindow(Reports(None, None))
+    _click(window.ui.SentTreeView, 0)
+    _click(window.ui.ArrivedTreeView, 0)
+    assert window.arrived_model.anchored() and window.ui.MatchButton.isEnabled()
+
+    window.ui.FilterEdit.setText('usdt')
+
+    assert window.arrived_model.anchored() is False
+    assert window.ui.MatchButton.isEnabled() is False
+    assert _row(window.arrived_model, 0, 'fits') == ''
+
+
+# Assign names either an account or a staked position, from its drop-down
+def test_the_assign_button_offers_an_account_or_a_staked_position(wallets, monkeypatch):
+    _transfer(WALLET_A, None, 400, d2t(210103))
+    opened = []
+    monkeypatch.setattr(TransferAssignDialog, 'exec', lambda self: opened.append(self.windowTitle()) or 0)
+    window = UnsettledTransfersReportWindow(Reports(None, None))
+    _click(window.ui.SentTreeView, 0)
+
+    actions = window.ui.AssignButton.menu().actions()
+    assert [action.text() for action in actions] == ['An account...', 'A staked position...']
+    for action in actions:
+        action.trigger()
+
+    assert opened == ['Assign an account', 'Assign a staked position']
+
+
+# The bulk write-off is in the Dust drop-down, enabled with nothing selected as long as there is poisoning to clear
+def test_the_dust_button_writes_off_every_poisoning_arrival(wallets, monkeypatch):
+    monkeypatch.setattr(QMessageBox, 'question', lambda *args, **kwargs: QMessageBox.Yes)
+    _poisoned_wallet_a()
+    _poisoning_leg()
+    _poisoning_leg(timestamp=d2t(210104))
+    window = UnsettledTransfersReportWindow(Reports(_MainWindowStub(), None))
+    one, everything = window.ui.DustButton.menu().actions()
+
+    assert window.ui.DustButton.isEnabled() is True
+    assert one.isEnabled() is False and everything.text() == 'All poisoning arrivals (2)...'
+    everything.trigger()
+
+    assert _rows(window.arrived_model) == 0
+    assert window.ui.DustButton.isEnabled() is False
+
+
+# Bridge with a half-bridge alone opens the cross-chain matcher, which can find arrivals not listed here
+def test_bridge_alone_on_a_half_bridge_opens_the_cross_chain_matcher(wallets, monkeypatch):
+    _funded_wallet_a()
+    half = _pending_half().oid()
+    opened = []
+    monkeypatch.setattr(BridgeMatchDialog, '__init__', lambda self, oid, parent=None, reconciler=None:
+                        (QDialog.__init__(self, parent), opened.append(oid))[0])
+    monkeypatch.setattr(BridgeMatchDialog, 'exec', lambda self: QDialog.Rejected)
+    window = UnsettledTransfersReportWindow(Reports(None, None))
+    _click(window.ui.SentTreeView, 0)
+
+    assert window.ui.BridgeButton.isEnabled() is True
+    window.ui.BridgeButton.pressed.emit()
+
+    assert opened == [half]

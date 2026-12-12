@@ -74,6 +74,7 @@ class Reports(QObject):
         self._mdi.addWindow(report, floating=floating)
 
     # Save report content from the model to xls-file chosen by the user
+    # 'model' may be a list of (sheet name, model), saved one sheet each
     def save_report(self, name, model):
         folder = JalSettings().getRecentFolder(FolderFor.Report, '.')
         filename, filter = QFileDialog.getSaveFileName(self._mdi, self.tr("Save report to:"),
@@ -85,7 +86,8 @@ class Reports(QObject):
             return
         JalSettings().setRecentFolder(FolderFor.Report, filename)
         report = XLSX(filename)
-        report.output_model(name, model)
+        for sheet, sheet_model in (model if isinstance(model, list) else [(name, model)]):
+            report.output_model(sheet, sheet_model)
         report.save()
         logging.info(self.tr("Report was saved to file ") + f"'{filename}'")
 
