@@ -17,8 +17,8 @@ from jal.db.settings import JalSettings
 from jal.data_export.taxes import TaxReport
 from jal.data_export.tax_estimate import TaxEstimate
 from jal.ui.ui_position_details_window import Ui_PositionDetailsWindow
-from jal.widgets.delegates import FloatDelegate, portfolio_icon
-from jal.widgets.helpers import ts2d, set_grids_metrics, restore_columns, restore_splitters, save_splitters
+from jal.widgets.delegates import FloatDelegate, portfolio_icon, set_grids_metrics
+from jal.widgets.helpers import ts2d, restore_columns, restore_splitters, save_splitters
 from jal.widgets.icons import JalIcon
 from jal.widgets.mdi import MdiWidget
 from jal.widgets.price_chart import ChartWidget, lot_markers, price_history

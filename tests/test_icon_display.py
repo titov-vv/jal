@@ -23,7 +23,8 @@ from jal.db.common_models import AccountListModel, TagTreeModel
 from jal.db.asset_models import SymbolsListModel
 from jal.db.operations import LedgerTransaction, AssetPayment, AssetIncome, CorporateAction, Transfer, Swap, \
     Conversion, Bridge
-from jal.widgets.helpers import grid_icon_size, grid_row_height, set_grids_metrics
+from jal.widgets.helpers import grid_icon_size, grid_row_height
+from jal.widgets.delegates import set_grids_metrics
 from jal.widgets.reference_dialogs import AccountListDialog, TagsListDialog
 
 
@@ -362,7 +363,7 @@ def test_two_values_still_take_a_line_each(prepare_db):
 def test_indentation_is_a_preference(prepare_db, monkeypatch):
     from PySide6.QtWidgets import QApplication
     from jal.db.settings import JalSettings
-    from jal.widgets.helpers import refresh_row_heights
+    from jal.widgets.delegates import refresh_row_heights
 
     # refresh_row_heights() walks every widget of the application to repaint it, and the widgets other tests of
     # this process left behind are not all alive - so here it is asked to do its own half of the work only.

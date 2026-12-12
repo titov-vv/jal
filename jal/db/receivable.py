@@ -1,6 +1,7 @@
 from decimal import Decimal, DecimalException
 
 from jal.db.db import JalDB
+from jal.db.asset import JalAsset
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -98,10 +99,9 @@ class JalReceivable(JalDB):
     # What is owed to an account, valued in 'currency_id'. Only the CLAIMABLE part is valued: 'pending' is accruing
     # inside an epoch that has published no root, so no proof backs it and it cannot be turned into anything today.
     def value(self, account_id: int, timestamp: int, currency_id: int) -> Decimal:
-        import jal.db.asset
         total = Decimal('0')
         for claim in self.claims(account_id, timestamp):
-            total += claim['amount'] * jal.db.asset.JalAsset(claim['asset_id']).quote(timestamp, currency_id)[1]
+            total += claim['amount'] * JalAsset(claim['asset_id']).quote(timestamp, currency_id)[1]
         return total
 
     # The history of one claim, as [{'timestamp', 'accrued', 'pending'}] oldest first - what the claim chart draws.

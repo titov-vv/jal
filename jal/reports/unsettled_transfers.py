@@ -16,7 +16,7 @@ from jal.widgets.leg_pairing import (TransferPairing, SwapPairing, BridgePairing
 from jal.widgets.mdi import MdiWidget
 from jal.widgets.transfer_assign_dialog import TransferAssignDialog
 from jal.widgets.transfer_payment_dialog import TransferPaymentDialog
-from jal.widgets.helpers import set_grids_metrics
+from jal.widgets.delegates import set_grids_metrics
 
 JAL_REPORT_CLASS = "UnsettledTransfersReport"
 

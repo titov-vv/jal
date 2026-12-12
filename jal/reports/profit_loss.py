@@ -9,8 +9,8 @@ from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.common_models import AccountListModel
 from jal.constants import BookAccount, PredefinedCategory, Setup
-from jal.widgets.helpers import month_list, set_grids_metrics, restore_columns
-from jal.widgets.delegates import FloatDelegate
+from jal.widgets.helpers import month_list, restore_columns
+from jal.widgets.delegates import FloatDelegate, set_grids_metrics
 from jal.widgets.mdi import MdiWidget
 from jal.widgets.reference_dialogs import AccountListDialog
 

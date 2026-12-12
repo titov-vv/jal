@@ -12,10 +12,10 @@ from jal.db.helpers import localize_decimal
 from jal.db.lending_interest import stored_welded_interest, book_welded_interest
 from jal.db.asset_models import AssetRecordModel, AssetSymbolsModel, SymbolIdentifiersModel, AssetDataModel
 from jal.db.common_models import TagTreeModel
-from jal.widgets.delegates import AttributeDelegate, BoolDelegate, ConstantLookupDelegate, KbSafeRelationalDelegate
+from jal.widgets.delegates import AttributeDelegate, BoolDelegate, ConstantLookupDelegate, KbSafeRelationalDelegate, set_grids_metrics
 from jal.widgets.icons import JalIcon
 from jal.widgets.reference_dialogs import TagsListDialog
-from jal.widgets.helpers import set_grids_metrics, restore_dialog_layout, save_dialog_layout
+from jal.widgets.helpers import restore_dialog_layout, save_dialog_layout
 
 
 # ----------------------------------------------------------------------------------------------------------------------

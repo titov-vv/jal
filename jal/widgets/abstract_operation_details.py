@@ -7,9 +7,9 @@ from jal.db.db import JalDB, JalModel
 from jal.db.operations import LedgerTransaction
 from jal.db.tax_override import JalTaxOverride
 from jal.widgets.icons import JalIcon
-from jal.widgets.delegates import WidgetMapperDelegateBase
+from jal.widgets.delegates import WidgetMapperDelegateBase, set_grids_metrics
 from jal.widgets.field_marks import mark_invalid
-from jal.widgets.helpers import set_grids_metrics, set_date_formats, assign_shortcut
+from jal.widgets.helpers import set_date_formats, assign_shortcut
 
 
 class AbstractOperationDetails(QWidget):

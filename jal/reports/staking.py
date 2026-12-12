@@ -20,12 +20,12 @@ from jal.db.staking import JalStakingBox
 from jal.net.chain_fetchers.protocols import protocol_name
 from jal.reports.reports import Reports, ReportSection
 from jal.ui.reports.ui_staking_report import Ui_StakingReportWidget
-from jal.widgets.delegates import FloatDelegate, TimestampDelegate, TaggedIconDelegate, TAG_ICON_ROLE
+from jal.widgets.delegates import FloatDelegate, TimestampDelegate, TaggedIconDelegate, TAG_ICON_ROLE, set_grids_metrics
 from jal.widgets.icons import JalIcon, chain_icon
 from jal.widgets.account_dialog import AccountDialog
 from jal.widgets.accrual_chart import AccrualChartWindow, ReceivableChartWindow
 from jal.widgets.mdi import MdiWidget
-from jal.widgets.helpers import set_grids_metrics, restore_columns
+from jal.widgets.helpers import restore_columns
 
 JAL_REPORT_CLASS = "StakingReport"
 

@@ -8,7 +8,8 @@ from tests.fixtures import project_root, data_path, prepare_db
 from jal.constants import Setup
 from jal.db.settings import JalSettings
 from jal.reports.reports import Reports
-from jal.widgets.helpers import columns_state_key, forget_columns, restore_columns, set_grids_metrics
+from jal.widgets.helpers import columns_state_key, forget_columns, restore_columns
+from jal.widgets.delegates import set_grids_metrics
 from jal.widgets.operations_widget import OperationsWidget
 
 

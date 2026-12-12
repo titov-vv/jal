@@ -7,8 +7,8 @@ from jal.constants import Setup
 from jal.db.common_models import PeerTreeModel, CategoryTreeModel
 from jal.db.helpers import localize_decimal
 from jal.db.settings import JalSettings
-from jal.widgets.delegates import LookupSelectorDelegate
-from jal.widgets.helpers import center_window, restore_columns, save_columns, set_grids_metrics, ts2dt
+from jal.widgets.delegates import LookupSelectorDelegate, set_grids_metrics
+from jal.widgets.helpers import center_window, restore_columns, save_columns, ts2dt
 from jal.widgets.reference_dialogs import PeerListDialog, CategoryListDialog
 
 

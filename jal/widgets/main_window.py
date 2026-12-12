@@ -13,9 +13,9 @@ from jal import __version__
 from jal.ui.ui_main_window import Ui_JAL_MainWindow
 from jal.widgets.operations_widget import OperationsWidget
 from jal.widgets.tax_widget import TaxWidget, MoneyFlowWidget, TaxMergeDialog
-from jal.widgets.helpers import (menu_label, menu_mnemonic, ts2dt,
-                                restore_splitters, save_splitters, save_columns, refresh_date_formats,
-                                refresh_row_heights)
+from jal.widgets.helpers import (menu_label, menu_mnemonic, ts2dt, restore_splitters, save_splitters, save_columns,
+                                refresh_date_formats)
+from jal.widgets.delegates import refresh_row_heights
 from jal.widgets.icons import JalIcon, AUX_PREFIX, CHAIN_PREFIX
 from jal.widgets.reference_dialogs import AccountListDialog, TagsListDialog, CategoryListDialog, QuotesListDialog, PeerListDialog, ResidenceDialog, TokenBlacklistDialog
 from jal.widgets.assets_dialogs import SymbolListDialog

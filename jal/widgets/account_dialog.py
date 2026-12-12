@@ -11,9 +11,9 @@ from jal.db.asset import JalAsset
 from jal.db.common_models import AccountRecordModel, AccountDataModel, PeerTreeModel
 from jal.db.token_blacklist import normalize_address, is_valid_address
 from jal.widgets.custom.db_lookup_combobox import DbLookupComboBox
-from jal.widgets.delegates import AttributeDelegate
+from jal.widgets.delegates import AttributeDelegate, set_grids_metrics
 from jal.widgets.icons import JalIcon
-from jal.widgets.helpers import set_grids_metrics, DateFormat, restore_dialog_layout, save_dialog_layout
+from jal.widgets.helpers import DateFormat, restore_dialog_layout, save_dialog_layout
 
 
 # ----------------------------------------------------------------------------------------------------------------------

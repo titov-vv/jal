@@ -14,12 +14,11 @@ from jal.db.category import JalCategory
 from jal.db.tag import JalTag
 from jal.widgets.selection_dialog import SelectReferenceDialog
 from jal.ui.ui_reference_data_dlg import Ui_ReferenceDataDialog
-from jal.widgets.delegates import BoolDelegate, FloatDelegate, GridLinesDelegate, TimestampDelegate, LookupSelectorDelegate, AssetSelectorDelegate, ConstantLookupDelegate, TimezoneDelegate, KbSafeRelationalDelegate
+from jal.widgets.delegates import BoolDelegate, FloatDelegate, GridLinesDelegate, TimestampDelegate, LookupSelectorDelegate, AssetSelectorDelegate, ConstantLookupDelegate, TimezoneDelegate, KbSafeRelationalDelegate, set_grids_metrics
 from jal.widgets.icons import JalIcon
 from jal.widgets.assets_dialogs import SymbolListDialog
 from jal.widgets.account_dialog import AccountDialog
 from jal.widgets.account_close_dialog import AccountCloseDialog
-from jal.widgets.helpers import set_grids_metrics
 from jal.widgets.reference_view import ReferenceViewMixin
 from jal.widgets.icon_picker import IconPickerDialog
 

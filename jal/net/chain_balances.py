@@ -19,7 +19,10 @@ from jal.db.staking import JalStakingBox
 from jal.db.symbol import JalSymbol
 from jal.db.token_blacklist import normalize_address, is_polkadot_address
 from jal.net import aave, jupiter, merkl, stakelink
+from jal.net.chain_fetchers.arbitrum import ArbitrumFetcher
+from jal.net.chain_fetchers.avalanche import AvalancheFetcher
 from jal.net.chain_fetchers.cardano_keys import stake_address
+from jal.net.chain_fetchers.ethereum import EthereumFetcher
 from jal.net.chain_fetchers.near import NearFetcher, POOL_SUFFIXES, RPC_URL as NEAR_RPC_URL
 from jal.net.chain_fetchers.polkadot import PolkadotFetcher, RPC_URL as DOT_RPC_URL
 from jal.net.web_request import WebRequest
@@ -361,9 +364,6 @@ class ChainBalanceReader(JalDB):
     # already right and cannot drift out of step with the fetcher that shares it.
     @staticmethod
     def _evm_chains() -> dict:
-        from jal.net.chain_fetchers.ethereum import EthereumFetcher
-        from jal.net.chain_fetchers.arbitrum import ArbitrumFetcher
-        from jal.net.chain_fetchers.avalanche import AvalancheFetcher
         return {x.location_id: x for x in (EthereumFetcher, ArbitrumFetcher, AvalancheFetcher)}
 
     # Contract address of an asset on one chain, or '' when it has no listing there (or none carrying an address).

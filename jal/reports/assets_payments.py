@@ -12,10 +12,10 @@ from jal.db.asset import JalAsset
 from jal.db.portfolio import PortfolioLots
 from jal.db.common_models import AccountListModel
 from jal.ui.reports.ui_assets_payments_report import Ui_AssetsPaymentsReportWidget
-from jal.widgets.delegates import FloatDelegate
+from jal.widgets.delegates import FloatDelegate, set_grids_metrics
 from jal.widgets.mdi import MdiWidget
 from jal.widgets.custom.portfolio_combo import PortfolioCombo
-from jal.widgets.helpers import ts2dt, set_grids_metrics, restore_columns
+from jal.widgets.helpers import ts2dt, restore_columns
 from jal.widgets.reference_dialogs import AccountListDialog
 
 JAL_REPORT_CLASS = "AssetsPaymentsReport"

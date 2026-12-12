@@ -8,8 +8,7 @@ from tests.fixtures import project_root, data_path, prepare_db, prepare_db_fifo
 from tests.helpers import create_actions, d2t
 from jal.constants import PredefinedCategory
 from jal.db.ledger import Ledger
-from jal.widgets.delegates import KbSafeEditorMixin
-from jal.widgets.helpers import set_grids_metrics
+from jal.widgets.delegates import KbSafeEditorMixin, set_grids_metrics
 from jal.widgets.operations_widget import OperationsWidget
 from jal.widgets.reference_dialogs import AccountListDialog, TagsListDialog, CategoryListDialog, PeerListDialog
 

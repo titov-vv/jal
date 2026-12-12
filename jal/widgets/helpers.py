@@ -1,14 +1,13 @@
 import base64
 from datetime import time, datetime, timedelta, timezone
 from functools import cmp_to_key, partial
-from PySide6.QtCore import Qt, QDate, QCollator, QItemSelectionModel, QSize, QTimer
+from PySide6.QtCore import Qt, QDate, QCollator, QItemSelectionModel, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QAbstractItemView, QDialog, QTableView, QTreeView, QDateTimeEdit,
-                               QStyle, QSplitter, QStyledItemDelegate)
+                               QStyle, QSplitter)
 from jal.constants import Setup
 from jal.db.cache import DbCache
 from jal.db.clock import local_moment, local_reading, local_time, window_bound
-from jal.db.icon import JalIcons
 from jal.db.settings import JalSettings
 
 # -----------------------------------------------------------------------------------------------------------------------
@@ -122,30 +121,6 @@ def plain_headers(view):
     for accessor in ('header', 'horizontalHeader', 'verticalHeader'):
         if hasattr(view, accessor):
             getattr(view, accessor)().setHighlightSections(False)
-
-# Gives every grid inside the given widget (a form as a rule) the same row height and the same icon size.
-# A table takes the height from its vertical header, but a tree has none - there it comes from the sizeHint() of
-# the delegate that paints the row, so a tree is given GridLinesDelegate as its default delegate for the columns
-# that don't set one of their own.
-# The icon size has to be set explicitly on both: a view that was never told one clamps every decoration to the
-# style's 16 px, whatever the font is doing.
-def set_grids_metrics(widget):
-    from jal.widgets.delegates import GridLinesDelegate, KbSafeItemDelegate    # Deferred import to break a circular import: delegates.py needs DateFormat from this module.
-    for table in widget.findChildren(QTableView):
-        height = grid_row_height(table)
-        # The floor goes with the height: a font-derived metric can't be written into a .ui file, and the 20 px
-        # the forms declare there would hold a row above the font on a small one.
-        table.verticalHeader().setMinimumSectionSize(height)
-        table.verticalHeader().setDefaultSectionSize(height)
-        table.setIconSize(QSize(grid_icon_size(table), grid_icon_size(table)))
-        if type(table.itemDelegate()) is QStyledItemDelegate:   # Qt's default closes a cell editor on a layout switch
-            table.setItemDelegate(KbSafeItemDelegate(table))          # So we need to replace it
-        plain_headers(table)
-    for tree in widget.findChildren(QTreeView):
-        if not isinstance(tree.itemDelegate(), GridLinesDelegate):
-            tree.setItemDelegate(GridLinesDelegate(tree))
-        tree.setIconSize(QSize(grid_icon_size(tree), grid_icon_size(tree)))
-        plain_headers(tree)
 
 # -----------------------------------------------------------------------------------------------------------------------
 # QMainWindow.saveState() covers toolbars and dock widgets, but not a QSplitter inside the central widget, so here are
@@ -459,16 +434,6 @@ def refresh_date_formats():
             widget.viewport().update()
 
 # -----------------------------------------------------------------------------------------------------------------------
-# Puts the row padding that was just chosen in the preferences dialog into use without a restart. A tree asks its
-# delegate for a height on every layout, so it only has to be told to lay out again, but a table keeps the height it
-# was given in its vertical header and has to be walked once more.
-def refresh_row_heights():
-    RowPadding.invalidate()
-    JalIcons.invalidate_indent()   # the space a row keeps for an icon is a preference as well
-    for widget in QApplication.topLevelWidgets():
-        set_grids_metrics(widget)
-    refresh_grids(relayout=True)
-
 # Repaints every grid of the application. A stored icon may sit on a row of any view that is open - a list, a
 # report tree, the operations table - and no model can know that the store was written to, so they are all told
 # to paint again. 'relayout' is for a change of the row metric, where a tree has to measure its rows once more.

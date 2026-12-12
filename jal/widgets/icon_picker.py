@@ -9,6 +9,7 @@ from jal.db.icon import JalIcons
 from jal.db.settings import FolderFor, JalSettings
 from jal.db.symbol import JalSymbol
 from jal.db.tag import JalTag
+from jal.net.downloader import QuoteDownloader
 from jal.ui.ui_icon_picker_dlg import Ui_IconPickerDialog
 from jal.widgets.helpers import refresh_grids, restore_dialog_layout, save_dialog_layout
 from jal.widgets.icons import JalIcon
@@ -151,7 +152,6 @@ class IconPicker(QObject):
     # already asked about is not asked again (see QuoteDownloader.download_icons).
     @Slot()
     def download(self) -> None:
-        from jal.net.downloader import QuoteDownloader   # deferred: the net layer pulls in a lot for one action
         JalIcons.forget(self._entity, self._item_id)
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:

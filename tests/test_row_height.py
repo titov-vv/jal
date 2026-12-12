@@ -7,7 +7,8 @@ from tests.helpers import create_actions, d2t
 from jal.constants import PredefinedCategory
 from jal.db.ledger import Ledger
 from jal.widgets.operations_widget import OperationsWidget
-from jal.widgets.helpers import set_grids_metrics, grid_row_height, RowPadding
+from jal.widgets.helpers import grid_row_height, RowPadding
+from jal.widgets.delegates import set_grids_metrics
 from jal.db.settings import JalSettings
 from jal.widgets.reference_dialogs import AccountListDialog, TagsListDialog
 

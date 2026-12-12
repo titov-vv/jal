@@ -1,5 +1,6 @@
 from decimal import Decimal, DecimalException
 
+import jal.db.account
 from jal.db.db import JalDB
 
 
@@ -144,7 +145,6 @@ class JalChainBalance(JalDB):
     # history and inventing a retroactive gate would hide a real reading. The chart shows both quantities behind
     # every point for exactly this reason - a spike with the books far below the chain reads as what it is.
     def accrual_history(self, account_id: int, asset_id: int) -> list:
-        import jal.db.account
         account = jal.db.account.JalAccount(account_id)
         series = []
         for point in self.history(account_id, asset_id):

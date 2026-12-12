@@ -11,7 +11,8 @@ from jal.db.common_models import PeerTreeModel
 from jal.ui.reports.ui_peer_report import Ui_PeerReportWidget
 from jal.widgets.mdi import MdiWidget
 from jal.widgets.reference_dialogs import PeerListDialog
-from jal.widgets.helpers import TableSelectionRestorer, set_grids_metrics
+from jal.widgets.helpers import TableSelectionRestorer
+from jal.widgets.delegates import set_grids_metrics
 
 JAL_REPORT_CLASS = "PeerReport"
 

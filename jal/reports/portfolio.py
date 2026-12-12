@@ -12,7 +12,7 @@ from jal.db.holdings_model import HoldingsModel
 from jal.widgets.custom.portfolio_combo import PortfolioCombo
 from jal.widgets.mdi import MdiWidget
 from jal.widgets.holdings_menu import HoldingsMenu
-from jal.widgets.helpers import set_grids_metrics
+from jal.widgets.delegates import set_grids_metrics
 
 JAL_REPORT_CLASS = "AssetPortfolioReport"
 

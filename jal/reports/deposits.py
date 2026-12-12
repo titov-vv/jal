@@ -16,11 +16,11 @@ from jal.db.peer import JalPeer
 from jal.reports.reports import Reports, ReportSection
 from jal.ui.reports.ui_deposits_report import Ui_DepositsReportWidget
 from jal.widgets.account_dialog import AccountDialog
-from jal.widgets.delegates import FloatDelegate, TimestampDelegate
+from jal.widgets.delegates import FloatDelegate, TimestampDelegate, set_grids_metrics
 from jal.widgets.deposit_dialogs import NewDepositDialog, DepositTransferDialog, DepositInterestDialog
 from jal.widgets.icons import JalIcon
 from jal.widgets.mdi import MdiWidget
-from jal.widgets.helpers import set_grids_metrics, restore_columns
+from jal.widgets.helpers import restore_columns
 
 JAL_REPORT_CLASS = "DepositsReport"
 

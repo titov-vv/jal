@@ -7,9 +7,8 @@ from jal.db.asset_models import SymbolsListModel
 from jal.db.ledger import Ledger
 from jal.db.symbol import JalSymbol
 from jal.constants import IconOwner, PredefinedAsset, AssetLocation
-from jal.widgets.delegates import ConstantLookupDelegate
+from jal.widgets.delegates import ConstantLookupDelegate, set_grids_metrics
 from jal.widgets.icons import JalIcon
-from jal.widgets.helpers import set_grids_metrics
 from jal.widgets.reference_view import ReferenceViewMixin
 from jal.widgets.icon_picker import IconPickerDialog
 

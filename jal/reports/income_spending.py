@@ -10,9 +10,9 @@ from jal.db.clock import local_time
 from jal.db.category import JalCategory
 from jal.constants import Setup
 from jal.widgets.helpers import is_signal_connected, month_list, month_start_ts, month_end_ts, \
-    week_list, week_start_ts, week_end_ts, str2int, restore_columns, set_grids_metrics
+    week_list, week_start_ts, week_end_ts, str2int, restore_columns
 from jal.widgets.icons import JalIcon
-from jal.widgets.delegates import GridLinesDelegate, FloatDelegate
+from jal.widgets.delegates import GridLinesDelegate, FloatDelegate, set_grids_metrics
 from jal.widgets.mdi import MdiWidget
 from jal.widgets.theme import Theme, Meaning
 
