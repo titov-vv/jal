@@ -1,10 +1,7 @@
 import csv
 import logging
-import sys
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
-
-from PySide6.QtWidgets import QApplication, QMessageBox
 
 from jal.constants import PredefinedCategory, ImportIdentity
 from jal.data_import.card_match import CardMatcher
@@ -91,9 +88,6 @@ class StatementRevolut(Statement):
     # ... and the kinds that state an amount and nothing about the other end of the movement.
     UnplaceableTypes = (TOPUP, TRANSFER)
     DateTimeFormat = "%Y-%m-%d %H:%M:%S"
-
-    # What a test puts here instead of opening CardImportDialog - the same arrangement Trading 212 uses.
-    _card_decisions_for_tests = None
 
     def __init__(self):
         super().__init__()
@@ -447,10 +441,10 @@ class StatementRevolut(Statement):
                 continue
             account = JalAccount(account_id)
             if period[1] < account.last_operation_date():
-                if QMessageBox().warning(None, self.tr("Confirmation"),
-                                         self.tr("This statement is older than what is recorded for the account ")
-                                         + f'"{account.name()}"\n' + self.tr("Continue import?"),
-                                         QMessageBox.Yes, QMessageBox.No) == QMessageBox.No:
+                if not self.questions.ask_older_statement(
+                        self.tr("Confirmation"),
+                        self.tr("This statement is older than what is recorded for the account ")
+                        + f'"{account.name()}"\n' + self.tr("Continue import?")):
                     raise Statement_ImportError(self.tr("Statement import was cancelled"))
                 return
 
@@ -499,13 +493,6 @@ class StatementRevolut(Statement):
         logging.info(self.tr("Operations to import: ") + f"{len(imported)}/{len(self._card_rows)}")
 
     # Returns one decision per row of _reviewed_rows ({'import', 'peer', 'category', 'description'}), or None if the user
-    # cancelled. A test says what the dialog would have said through _card_decisions_for_tests.
+    # cancelled
     def _card_decisions(self, proposal: list):
-        if "pytest" in sys.modules:
-            return self._card_decisions_for_tests
-        # Imported on use: every statement module is imported at start-up just to read its name, and the widget
-        # layer is not needed for that.
-        from jal.widgets.card_import_dialog import CardImportDialog
-        dialog = CardImportDialog(self._reviewed_rows, proposal, QApplication.activeWindow(),
-                                  title=self.tr("Revolut operations"))
-        return dialog.decisions() if dialog.exec() else None
+        return self.questions.ask_card_decisions(self.tr("Revolut operations"), self._reviewed_rows, proposal)

@@ -14,7 +14,7 @@ def test_ibkr_json_import(tmp_path, project_root, data_path, prepare_db_ibkr):
     statement.load(data_path + 'ibkr.json')
     statement.validate_format()
     statement.match_db_ids()
-    statement._venue_fill_for_tests = True   # the listings stored without a venue are the ones the statement names
+    statement.questions.venue_fill = True   # the listings stored without a venue are the ones the statement names
 
     # Only pre-existing db elements are matched: RUB/USD/EUR currencies, VUG (by symbol),
     # EDV (by cusip), ZROZ (by isin), the USD account and the two dividends listed in the

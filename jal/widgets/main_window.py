@@ -36,6 +36,7 @@ from jal.net.token_lists import TokenListProvider
 from jal.db.ledger import Ledger
 from jal.data_import.statements import Statements
 from jal.net.chain_fetchers.fetchers import ChainFetchers
+from jal.widgets.import_questions import ImportDialogs
 from jal.reports.reports import Reports, ReportSection
 from jal.data_import.shop_receipt import ImportReceiptDialog
 
@@ -74,8 +75,8 @@ class MainWindow(QMainWindow):
 
         self.downloader = QuoteDownloader()
         self.token_lists = TokenListProvider()
-        self.statements = Statements(self)
-        self.chain_fetchers = ChainFetchers(self)
+        self.statements = Statements(self, ImportDialogs())
+        self.chain_fetchers = ChainFetchers(self, ImportDialogs())
         self.reports = Reports(self, self.ui.windowArea)
         self.backup = JalBackup(self)
         self.estimator = None

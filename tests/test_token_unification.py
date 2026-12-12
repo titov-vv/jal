@@ -72,7 +72,7 @@ def test_add_symbol_lists_a_security_per_venue(prepare_db):
 # ----------------------------------------------------------------------------------------------------------------------
 def test_merge_maps_token_onto_the_existing_asset(known_usdt):
     statement, token = _tron_statement_with_usdt()
-    statement._token_action_for_tests = (Statement.TOKEN_MERGE, known_usdt.id())
+    statement.questions.token_action = (Statement.TOKEN_MERGE, known_usdt.id())
     statement.match_db_ids()
 
     assert statement.mapped_id(JSF.ASSETS, token) == known_usdt.id()   # merged, not left as a new asset
@@ -105,7 +105,7 @@ def test_a_token_already_listed_on_its_chain_is_matched_without_asking(prepare_d
     statement._data = {JSF.ACCOUNTS: [], JSF.ASSETS: [], JSF.TRANSFERS: []}
     token = statement._token_asset_id('UBTC', 'Unit Bitcoin', address=UBTC)
     # Asked to fail loudly rather than silently create a second asset: reaching the prompt at all is the bug here
-    statement._token_action_for_tests = (Statement.TOKEN_CREATE_NEW, 0)
+    statement.questions.token_action = (Statement.TOKEN_CREATE_NEW, 0)
     statement.match_db_ids()
 
     assert statement.mapped_id(JSF.ASSETS, token) == bitcoin.id()
@@ -116,7 +116,7 @@ def test_a_token_already_listed_on_its_chain_is_matched_without_asking(prepare_d
 
 def test_create_new_leaves_the_token_unmapped(known_usdt):
     statement, token = _tron_statement_with_usdt()
-    statement._token_action_for_tests = (Statement.TOKEN_CREATE_NEW, 0)
+    statement.questions.token_action = (Statement.TOKEN_CREATE_NEW, 0)
     statement.match_db_ids()
 
     assert statement.mapped_id(JSF.ASSETS, token) == 0   # not merged - import will stage a brand-new asset
@@ -127,7 +127,7 @@ def test_create_new_leaves_the_token_unmapped(known_usdt):
 
 def test_discard_blacklists_and_drops_the_operations(known_usdt):
     statement, token = _tron_statement_with_usdt(with_transfer=True)
-    statement._token_action_for_tests = (Statement.TOKEN_DISCARD, 0)
+    statement.questions.token_action = (Statement.TOKEN_DISCARD, 0)
     statement.match_db_ids()
 
     # The address is blacklisted so future fetches skip it silently...
@@ -237,7 +237,7 @@ def _fetch_tron_token(ticker):
     statement._account = JalAccount(1)
     statement._data = {JSF.ACCOUNTS: [], JSF.ASSETS: [], JSF.TRANSFERS: []}
     token = statement._token_asset_id(ticker, 'Tether USD', address=TRX_USDT)
-    statement._token_action_for_tests = (Statement.TOKEN_CREATE_NEW, 0)   # reaching the prompt at all is the bug
+    statement.questions.token_action = (Statement.TOKEN_CREATE_NEW, 0)   # reaching the prompt at all is the bug
     statement.match_db_ids()
     return statement, token
 

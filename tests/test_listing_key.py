@@ -193,7 +193,7 @@ def test_listing_venue_of_a_record(prepare_db):
     _listing(asset, 'NOKIA', EUR, AssetLocation.FRA_EXCHANGE)
     JalDB().invalidate_cache()
     assert venue({'symbol': 'NOKIA'}, AssetLocation.UNDEFINED) == AssetLocation.UNDEFINED       # asked, default: new
-    statement._venue_choice_for_tests = AssetLocation.FRA_EXCHANGE
+    statement.questions.venue = AssetLocation.FRA_EXCHANGE
     assert venue({'symbol': 'NOKIA'}, AssetLocation.UNDEFINED) == AssetLocation.FRA_EXCHANGE
     assert JalSymbol(hel).location() == AssetLocation.HEL_EXCHANGE
 
@@ -209,7 +209,7 @@ def test_venue_is_written_onto_a_listing_only_when_confirmed(prepare_db):
 
     assert venue({'symbol': 'SC', 'conid': '100'}) == AssetLocation.NYSE_EXCHANGE       # not confirmed: left as it is
     assert JalSymbol(unnamed).location() == AssetLocation.UNDEFINED
-    statement._venue_fill_for_tests = True
+    statement.questions.venue_fill = True
     assert venue({'symbol': 'SC', 'conid': '200'}) == AssetLocation.NYSE_EXCHANGE       # another conid: not asked
     assert JalSymbol(unnamed).location() == AssetLocation.UNDEFINED
     assert venue({'symbol': 'SC', 'conid': '100'}) == AssetLocation.NYSE_EXCHANGE       # confirmed: written on it
@@ -271,7 +271,7 @@ def _import(statement: Statement) -> list:
     ('split', ('BBG000000001', 'BBG000000002'), True, 2)])                # different FIGIs: two assets, whatever
 def test_rename_keeps_one_asset(prepare_db_fifo, tmp_path, action_type, figis, same_security, assets):
     statement = _rename_statement(tmp_path, action_type, figis)
-    statement._identity_for_tests = same_security
+    statement.questions.same_security = same_security
     assert len(_import(statement)) == assets
 
 
@@ -280,7 +280,7 @@ def test_stored_pair_is_not_merged(prepare_db_fifo, tmp_path):
     statement = _rename_statement(tmp_path, 'symbol_change')
     assert len(_import(statement)) == 2
     statement = _rename_statement(tmp_path, 'symbol_change')
-    statement._identity_for_tests = True
+    statement.questions.same_security = True
     assert len(_import(statement)) == 2
 
 
@@ -292,7 +292,7 @@ def test_rename_offers_the_new_name(prepare_db_fifo, tmp_path, agree):
                 [(":s", _listing(stored, 'OLDT', USD, AssetLocation.UNDEFINED)), (":t", SymbolId.ISIN)], commit=True)
     JalDB().invalidate_cache()
     statement = _rename_statement(tmp_path, 'split')
-    statement._rename_for_tests = agree
+    statement.questions.rename = agree
     assert _import(statement) == [stored]
     assert JalAsset(stored).name() == ('New Name Corp' if agree else 'Old Name Corp')
 
@@ -370,6 +370,6 @@ def test_new_listing_of_a_stored_security_offers_its_name(prepare_db_fifo, tmp_p
     statement = Statement()
     statement.load(str(path))
     statement.validate_format()
-    statement._rename_for_tests = agree
+    statement.questions.rename = agree
     assert _import(statement) == [stored]
     assert JalAsset(stored).name() == ('New Name Corp' if agree else 'Old Name Corp')

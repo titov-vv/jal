@@ -152,7 +152,7 @@ def test_statement_t212_import(prepare_db_t212):
     book_corner = JalPeer(data={'name': 'Book corner'}, create=True).id()
     statement = StatementTrading212()
     # The one purchase that isn't in the database is the one the dialog would ask about
-    statement._card_decisions_for_tests = [
+    statement.questions.card_decisions = [
         {'import': False, 'peer': 0, 'category': 0, 'description': ''},
         {'import': False, 'peer': 0, 'category': 0, 'description': ''},
         {'import': False, 'peer': 0, 'category': 0, 'description': ''},
@@ -179,7 +179,7 @@ def test_statement_t212_import(prepare_db_t212):
 
     # A re-import adds no trade and no dividend - both carry what identifies them
     again = StatementTrading212()
-    again._card_decisions_for_tests = [{'import': False, 'peer': 0, 'category': 0, 'description': ''}] * 6
+    again.questions.card_decisions = [{'import': False, 'peer': 0, 'category': 0, 'description': ''}] * 6
     again.load(data_path_of(FIRST))
     again.match_db_ids()
     again.import_into_db()
@@ -210,7 +210,7 @@ def test_statement_t212_corrects_stored_time(prepare_db_t212):
     before = stored_row(grocer)
 
     statement = load_first()
-    statement._card_decisions_for_tests = card_decisions(statement, imported=(dt2t(2603121030),))
+    statement.questions.card_decisions = card_decisions(statement, imported=(dt2t(2603121030),))
     statement.match_db_ids()
     assert JalDB._read("SELECT timestamp FROM actions WHERE oid=:oid", [(":oid", grocer)]) == dt2t(2603041216)
     statement.import_into_db()
@@ -226,7 +226,7 @@ def test_statement_t212_corrects_stored_time(prepare_db_t212):
 
     # Once corrected, the next import of the statement has nothing to change
     again = load_first()
-    again._card_decisions_for_tests = card_decisions(again, imported=(dt2t(2603121030),))
+    again.questions.card_decisions = card_decisions(again, imported=(dt2t(2603121030),))
     again.match_db_ids()
     assert again._stored_times == {}
 
@@ -235,7 +235,7 @@ def test_statement_t212_failed_import_keeps_stored_time(prepare_db_t212):
     account_id = prepare_db_t212
     store_card_operation(account_id, dt2t(2603041216), '-18.40', 'Green grocer')
     statement = load_first()
-    statement._card_decisions_for_tests = card_decisions(statement)
+    statement.questions.card_decisions = card_decisions(statement)
     statement.match_db_ids()
 
     def failure(_data):
@@ -418,7 +418,7 @@ def test_statement_t212_account_by_import_id(prepare_db_t212):
     account_id = prepare_db_t212
     no_cards = [{'import': False, 'peer': 0, 'category': 0, 'description': ''}] * 6
     statement = load_first()
-    statement._card_decisions_for_tests = no_cards
+    statement.questions.card_decisions = no_cards
     statement.match_db_ids()
     assert statement.mapped_id(JSF.ACCOUNTS, statement._account_id) == account_id
 
@@ -427,26 +427,26 @@ def test_statement_t212_account_by_import_id(prepare_db_t212):
     usd = JalAccountCreator(currency_id=2, number='USD-ACC', name='USD account', investing=1).commit()
     usd.set_data(AccountData.ImportId, ImportIdentity.Trading212)
     statement = load_first()
-    statement._card_decisions_for_tests = no_cards
+    statement.questions.card_decisions = no_cards
     with pytest.raises(Statement_ImportError, match="No account is chosen"):
         statement.match_db_ids()
 
     # The account picked must be in the file's currency and not marked for another import
-    statement._import_accounts_for_tests = {ImportIdentity.Trading212: usd.id()}
+    statement.questions.import_accounts = {ImportIdentity.Trading212: usd.id()}
     with pytest.raises(Statement_ImportError, match="another currency"):
         statement.match_db_ids()
     revolut = JalAccountCreator(currency_id=EUR, number='REV', name='Revolut').commit()
     revolut.set_data(AccountData.ImportId, ImportIdentity.RevolutCurrent)
-    statement._import_accounts_for_tests = {ImportIdentity.Trading212: revolut.id()}
+    statement.questions.import_accounts = {ImportIdentity.Trading212: revolut.id()}
     with pytest.raises(Statement_ImportError, match="marked for another"):
         statement.match_db_ids()
 
     # A good pick is marked, and the next statement finds it without asking
-    statement._import_accounts_for_tests = {ImportIdentity.Trading212: account_id}
+    statement.questions.import_accounts = {ImportIdentity.Trading212: account_id}
     statement.match_db_ids()
     assert JalAccount(account_id).get_data(AccountData.ImportId) == str(ImportIdentity.Trading212)
     statement = load_first()
-    statement._card_decisions_for_tests = no_cards
+    statement.questions.card_decisions = no_cards
     statement.match_db_ids()
     assert statement.mapped_id(JSF.ACCOUNTS, statement._account_id) == account_id
 
@@ -459,7 +459,7 @@ def test_statement_t212_account_by_import_id(prepare_db_t212):
                 [(":closed", AccountStatus.Closed), (":id", twin.id())], commit=True)
     JalAccount.db_cache.clear_cache()
     statement = load_first()
-    statement._card_decisions_for_tests = no_cards
+    statement.questions.card_decisions = no_cards
     statement.match_db_ids()
     assert statement.mapped_id(JSF.ACCOUNTS, statement._account_id) == account_id
 

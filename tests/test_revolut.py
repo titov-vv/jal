@@ -192,7 +192,7 @@ def test_revolut_review_and_import(prepare_db_revolut):
     statement = load_statement()
     grocer = JalPeer(data={'name': 'Green grocer'}, search=True).id()
     # Everything the user already typed in is left out; the reward is the one thing that is taken
-    statement._card_decisions_for_tests = [
+    statement.questions.card_decisions = [
         NOTHING if x['merchant'] != 'Recompensa por convite'
         else {'import': True, 'peer': grocer, 'category': PredefinedCategory.Income, 'description': 'Referral'}
         for x in statement._card_rows]
@@ -225,7 +225,7 @@ def test_revolut_corrects_stored_time(prepare_db_revolut):
     current_id, _savings_id = prepare_db_revolut
     grocer = store_operation(current_id, dt2t(2603031216), '-18.40', 'Green grocer').id()
     statement = load_statement()
-    statement._card_decisions_for_tests = [NOTHING] * len(statement._card_rows)
+    statement.questions.card_decisions = [NOTHING] * len(statement._card_rows)
     statement.match_db_ids()
     statement.import_into_db()
     assert JalDB._read("SELECT timestamp FROM actions WHERE oid=:oid", [(":oid", grocer)]) == dt2t(2603031215) + 30
@@ -238,13 +238,13 @@ def test_revolut_corrects_stored_time(prepare_db_revolut):
 def test_revolut_interest_is_not_stored_twice(prepare_db_revolut):
     current_id, savings_id = prepare_db_revolut
     statement = load_statement()
-    statement._card_decisions_for_tests = [NOTHING] * len(statement._card_rows)
+    statement.questions.card_decisions = [NOTHING] * len(statement._card_rows)
     statement.match_db_ids()
     statement.import_into_db()
     assert JalDB._read("SELECT COUNT(*) FROM actions") == 3
 
     again = load_statement()
-    again._card_decisions_for_tests = [NOTHING] * len(again._card_rows)
+    again.questions.card_decisions = [NOTHING] * len(again._card_rows)
     again.match_db_ids()
     assert not [x for x in again._data[JSF.INCOME_SPENDING]]       # all three days are stored with these amounts
     again.import_into_db()
@@ -255,7 +255,7 @@ def test_revolut_interest_is_not_stored_twice(prepare_db_revolut):
     JalDB._exec("UPDATE action_details SET amount='0.04' WHERE amount='0.03' AND oid="
                 "(SELECT MIN(oid) FROM action_details WHERE amount='0.03')", commit=True)
     changed = load_statement()
-    changed._card_decisions_for_tests = [NOTHING] * len(changed._card_rows)
+    changed.questions.card_decisions = [NOTHING] * len(changed._card_rows)
     with pytest.raises(Statement_ImportError, match="2026-03-07 0.04 vs 0.03"):
         changed.match_db_ids()
 
@@ -273,7 +273,7 @@ def test_revolut_stored_movements_are_not_stored_again(prepare_db_revolut):
 
     def import_statement(take_transfer: bool):
         statement = load_statement()
-        statement._card_decisions_for_tests = [NOTHING] * len(statement._card_rows) \
+        statement.questions.card_decisions = [NOTHING] * len(statement._card_rows) \
             + [{'import': take_transfer, 'peer': 0, 'category': 0, 'description': ''}]
         statement.match_db_ids()
         # The transfer to a peer follows the card rows; the ATM withdrawal of the same 20.00 is days away from it
@@ -356,7 +356,7 @@ def test_revolut_refusals(tmp_path, prepare_db_revolut):
 def test_revolut_accounts_by_import_id(prepare_db_revolut):
     current_id, savings_id = prepare_db_revolut
     statement = load_statement()
-    statement._card_decisions_for_tests = [NOTHING] * len(statement._card_rows)
+    statement.questions.card_decisions = [NOTHING] * len(statement._card_rows)
     statement.match_db_ids()
     assert statement.mapped_id(JSF.ACCOUNTS, statement._account_ids[StatementRevolut.CURRENT]) == current_id
     assert statement.mapped_id(JSF.ACCOUNTS, statement._account_ids[StatementRevolut.DEPOSIT]) == savings_id
@@ -366,12 +366,12 @@ def test_revolut_accounts_by_import_id(prepare_db_revolut):
                 [(":closed", AccountStatus.Closed), (":id", savings_id)], commit=True)
     JalAccount.db_cache.clear_cache()
     statement = load_statement()
-    statement._card_decisions_for_tests = [NOTHING] * len(statement._card_rows)
+    statement.questions.card_decisions = [NOTHING] * len(statement._card_rows)
     with pytest.raises(Statement_ImportError, match="No account is chosen"):
         statement.match_db_ids()
     new_box = JalAccountCreator(currency_id=EUR, number='REV-SAVINGS-2', name='Revolut savings 2',
                                 account_type=PredefinedAccountType.Deposit).commit()
-    statement._import_accounts_for_tests = {ImportIdentity.RevolutDeposit: new_box.id()}
+    statement.questions.import_accounts = {ImportIdentity.RevolutDeposit: new_box.id()}
     statement.match_db_ids()
     assert statement.mapped_id(JSF.ACCOUNTS, statement._account_ids[StatementRevolut.DEPOSIT]) == new_box.id()
     assert JalAccount(new_box.id()).get_data(AccountData.ImportId) == str(ImportIdentity.RevolutDeposit)

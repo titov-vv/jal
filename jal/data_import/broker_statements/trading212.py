@@ -2,11 +2,8 @@ import csv
 import logging
 import os
 import re
-import sys
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
-
-from PySide6.QtWidgets import QApplication, QMessageBox
 
 from jal.constants import PredefinedCategory, ImportIdentity
 from jal.data_import.statement import JSF, Statement, Statement_ImportError, Statement_Capabilities
@@ -50,9 +47,6 @@ class StatementTrading212(Statement):
     DividendAction = "Dividend"    # the subtype follows in brackets: "Dividend (Dividend)", "(Dividend manufactured payment)", ...
     InterestNote = "Interest on cash"
     CashbackNote = "Spending cashback"
-
-    # What a test puts here instead of opening CardImportDialog - the same arrangement select_token_action() uses.
-    _card_decisions_for_tests = None
 
     def __init__(self):
         super().__init__()
@@ -377,11 +371,11 @@ class StatementTrading212(Statement):
             return
         account = JalAccount(account_id)
         if period[1] < account.last_operation_date():
-            if QMessageBox().warning(None, self.tr("Confirmation"),
-                                     self.tr("This statement is older than what is recorded for the account ")
-                                     + f'"{account.name()}"\n'
-                                     + self.tr("Interest and cashback rows will be stored a second time. Continue?"),
-                                     QMessageBox.Yes, QMessageBox.No) == QMessageBox.No:
+            if not self.questions.ask_older_statement(
+                    self.tr("Confirmation"),
+                    self.tr("This statement is older than what is recorded for the account ")
+                    + f'"{account.name()}"\n'
+                    + self.tr("Interest and cashback rows will be stored a second time. Continue?")):
                 raise Statement_ImportError(self.tr("Statement import was cancelled"))
 
     # ------------------------------------------------------------------------------------------------------------------
@@ -414,13 +408,6 @@ class StatementTrading212(Statement):
         logging.info(self.tr("Card purchases to import: ") + f"{len(imported)}/{len(self._card_rows)}")
 
     # Returns one decision per card row ({'import', 'peer', 'category', 'description'}), or None if the user
-    # cancelled. A test says what the dialog would have said through _card_decisions_for_tests.
+    # cancelled
     def _card_decisions(self, proposal: list):
-        if "pytest" in sys.modules:
-            return self._card_decisions_for_tests
-        # Imported on use: every statement module is imported at start-up just to read its name, and this one is
-        # the only thing here that pulls in the widget layer.
-        from jal.widgets.card_import_dialog import CardImportDialog
-        dialog = CardImportDialog(self._card_rows, proposal, QApplication.activeWindow(),
-                                  title=self.tr("Trading 212 card purchases"))
-        return dialog.decisions() if dialog.exec() else None
+        return self.questions.ask_card_decisions(self.tr("Trading 212 card purchases"), self._card_rows, proposal)

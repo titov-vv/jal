@@ -1086,7 +1086,7 @@ def test_ibkr_isin_change_with_corrective_legs(data_path, prepare_db_taxes, same
     statement = StatementIBKR()
     statement.load(data_path + 'ibkr_ic_four_legs.xml')
     statement.validate_format()
-    statement._identity_for_tests = same_security
+    statement.questions.same_security = same_security
     statement.match_db_ids()
     statement.import_into_db()
     Ledger().rebuild(from_timestamp=0)
@@ -1119,7 +1119,7 @@ def test_ibkr_reverse_split_then_isin_change(data_path, prepare_db_taxes, same_s
     statement = StatementIBKR()
     statement.load(data_path + 'ibkr_chain_upzs_gmpr.xml')
     statement.validate_format()
-    statement._identity_for_tests = same_security
+    statement.questions.same_security = same_security
     statement.match_db_ids()
     statement.import_into_db()
     Ledger().rebuild(from_timestamp=0)

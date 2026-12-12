@@ -12,7 +12,7 @@ from jal.net.token_lists import TokenListProvider
 from jal.db.ledger import Ledger
 from jal.db.settings import JalSettings
 from jal.widgets.helpers import sort_menu_items
-from jal.data_import.statement import Statement_ImportError
+from jal.data_import.statement import Statement_ImportError, ImportQuestions
 from jal.net.arrival_reconciler import ArrivalReconciler, log_findings
 
 # Highest swap oid that was already checked against the route it came from - see ChainFetchers._audit_swaps(). It is
@@ -109,9 +109,10 @@ class ChainFetchers(QObject):
     # second percentage.
     update_progress_text = Signal(str)
 
-    def __init__(self, parent):
+    def __init__(self, parent, questions: ImportQuestions = None):
         super().__init__()
         self.parent = parent
+        self._questions = questions or ImportQuestions()   # who answers the questions of an import
         self.items = []
         self._cancelled = False
         self._fetcher = None    # The fetcher that is running now, so that on_cancel() can reach into it
@@ -181,6 +182,7 @@ class ChainFetchers(QObject):
                     logging.warning(self.tr("Interrupted by user"))
                     break
                 fetcher = fetcher_class()
+                fetcher.questions = self._questions
                 fetcher.page_fetched.connect(partial(self._on_page_fetched, label))
                 self._fetcher = fetcher
                 try:

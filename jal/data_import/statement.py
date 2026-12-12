@@ -1,7 +1,5 @@
 import json
 import re
-
-import sys
 import logging
 from datetime import datetime, timezone
 from decimal import Decimal, localcontext
@@ -9,7 +7,6 @@ from copy import deepcopy
 from collections import defaultdict
 
 from PySide6.QtCore import QObject
-from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QInputDialog
 from jal.constants import Setup, AssetLocation, PredefinedAccountType, PredefinedAsset, PredefinedAgents, SymbolId, \
     TransferMark, AccountData, ImportIdentity
 from jal.db.db import JalDB
@@ -25,7 +22,6 @@ from jal.db.operations import LedgerTransaction, AssetPayment, AssetIncome, Chai
 from jal.db.bridge_matcher import BridgeMatcher
 from jal.db.lending_interest import split_welded_interest
 from jal.db.transfer_settlement import TransferSettlement
-from jal.widgets.token_select import SelectTokenActionDialog
 from jal.net.moex import MOEX
 
 
@@ -118,6 +114,49 @@ class Statement_Capabilities:
     MULTIPLE_LOAD = 1
 
 
+# The questions an import asks the user, answered from preset values; jal.widgets.import_questions asks with dialogs.
+# The presets never merge, rename or discard anything.
+class ImportQuestions:
+    def __init__(self):
+        self.older_statement = True                              # go on with a statement older than the ledger
+        self.same_security = False                               # a symbol change without FIGIs keeps two assets
+        self.rename = False                                      # a stored asset keeps its name
+        self.token_action = (Statement.TOKEN_CREATE_NEW, 0)      # an unmatched token becomes a new asset
+        self.import_accounts = {}                                # {import identity: account id}, 0 if not there
+        self.venue = AssetLocation.UNDEFINED                     # a record without a venue gets a new listing
+        self.venue_fill = False                                  # a listing without a venue stays without one
+        self.card_decisions = None                               # card rows: None cancels the import
+
+    def ask_older_statement(self, title: str, text: str) -> bool:
+        return self.older_statement
+
+    def ask_same_security(self, title: str, text: str) -> bool:
+        return self.same_security
+
+    def ask_rename(self, title: str, text: str) -> bool:
+        return self.rename
+
+    # Returns (Statement.TOKEN_*, target asset id); 'options' are (asset id, label) pairs, the first 'suggested' ones
+    # offered first, and 'cross_chain' the ids among them already listed on another chain
+    def ask_token_action(self, name: str, ticker: str, chain: str, address: str, options: list, suggested: int,
+                         cross_chain: set) -> tuple:
+        return self.token_action
+
+    def ask_import_account(self, identity: int, text: str, box: bool) -> int:
+        return self.import_accounts.get(identity, 0)
+
+    # Returns one of 'venues', or AssetLocation.UNDEFINED; 'names' has one more entry, the new listing
+    def ask_venue(self, title: str, text: str, venues: list, names: list) -> int:
+        return self.venue
+
+    def ask_venue_fill(self, title: str, text: str) -> bool:
+        return self.venue_fill
+
+    # Returns one decision per row ({'import', 'peer', 'category', 'description'}), or None to cancel
+    def ask_card_decisions(self, title: str, rows: list, proposal: list):
+        return self.card_decisions
+
+
 # -----------------------------------------------------------------------------------------------------------------------
 class Statement(QObject):   # derived from QObject to have proper string translation
     # How far a Russian broker's stated amount may sit from price * quantity before the price is re-derived from
@@ -126,7 +165,6 @@ class Statement(QObject):   # derived from QObject to have proper string transla
     PRICE_PRECISION = 28   # The width _derived_price() keeps its quotient at, in SIGNIFICANT digits.
 
     currency_substitutions = {}
-    _import_accounts_for_tests = None   # {ImportIdentity: account id} a test picks instead of ImportAccountDialog
     # The zone whose wall clock this source's timestamps are readings of. It is a property of the SOURCE rather than of
     # the file, so every module states its own here and the reading is turned once, at the boundary, into the instant
     # JAL stores - see _moment() below.
@@ -201,18 +239,8 @@ class Statement(QObject):   # derived from QObject to have proper string transla
         self._id_map = {}
         self._reset_id_map()
         self._stored_times = {}   # {oid: timestamp} of stored incomes/spendings the statement states another time for
-        # The interactive cross-chain token prompt can't run under pytest; tests set the desired outcome here as a
-        # (action, target_asset_id) tuple. The default never merges or discards silently - it creates a new asset.
-        self._token_action_for_tests = (Statement.TOKEN_CREATE_NEW, 0)
-        # The same for the venue prompts: which venue a record without one means (0 - a new listing at the unknown
-        # venue), and whether to write a record's venue onto a listing that has none
-        self._venue_choice_for_tests = AssetLocation.UNDEFINED
-        self._venue_fill_for_tests = False
+        self.questions = ImportQuestions()   # the caller replaces it to ask the user
         self._unknown_venues = set()   # venue names a statement used that aren't in _sources, logged once each
-        # The same for the identity prompts: is a symbol change without FIGIs a rename, and does a renamed asset take
-        # the new name. The defaults keep two assets and the stored name.
-        self._identity_for_tests = False
-        self._rename_for_tests = False
         self._new_names = {}           # statement asset id -> the name it is renamed to on import
         self._skipped = {}           # {reason: count} of records that were recognized but not imported
         self._section_loaders = {
@@ -443,20 +471,14 @@ class Statement(QObject):   # derived from QObject to have proper string transla
 
     # Asks whether a symbol change that can't be checked by FIGI is the same security under a new name
     def confirm_same_security(self, action: dict) -> bool:
-        if "pytest" in sys.modules:
-            return self._identity_for_tests
-        return QMessageBox().question(None, self.tr("Symbol change"),
-                                      action.get('description', '') + "\n" +
-                                      self.tr("Is this the same security under a new name? 'No' keeps two assets."),
-                                      QMessageBox.Yes, QMessageBox.No) == QMessageBox.Yes
+        return self.questions.ask_same_security(
+            self.tr("Symbol change"), action.get('description', '') + "\n"
+            + self.tr("Is this the same security under a new name? 'No' keeps two assets."))
 
     # Asks whether a stored asset takes the name it got at a rename
     def confirm_rename(self, old_name: str, new_name: str) -> bool:
-        if "pytest" in sys.modules:
-            return self._rename_for_tests
-        return QMessageBox().question(None, self.tr("Asset name"),
-                                      self.tr("Rename the asset?") + f"\n{old_name} -> {new_name}",
-                                      QMessageBox.Yes, QMessageBox.No) == QMessageBox.Yes
+        return self.questions.ask_rename(self.tr("Asset name"),
+                                         self.tr("Rename the asset?") + f"\n{old_name} -> {new_name}")
 
     def _match_currencies(self):
         for asset in self._data[JSF.ASSETS]:
@@ -628,25 +650,16 @@ class Statement(QObject):   # derived from QObject to have proper string transla
     # Asks the user whether an unmatched addressed token should merge into an existing crypto asset, become a new
     # asset, or be discarded. Returns (action, target_asset_id); target is only meaningful for a merge.
     def select_token_action(self, asset: dict, addressed: list, candidates: list) -> tuple:
-        if "pytest" in sys.modules:
-            return self._token_action_for_tests
         token = addressed[0]
         # The suggestions first and then everything else, because a merge target the ticker didn't point at is
         # exactly what a renamed coin needs and there is nothing else to find it by
         suggested = [asset_id for asset_id in candidates]
         rest = [x['id'] for x in JalAsset.get_crypto_assets() if x['id'] not in suggested]
         options = [(asset_id, self._candidate_label(asset_id)) for asset_id in suggested + rest]
-        dialog = SelectTokenActionDialog(asset.get('name', ''), token['symbol'],
-                                         AssetLocation().get_name(token['location']), token['address'], options,
-                                         suggested=len(suggested),
-                                         cross_chain=self._cross_chain_merge_targets(addressed,
-                                                                                     suggested + rest))
-        if dialog.exec() != QDialog.Accepted:
-            return self.TOKEN_CREATE_NEW, 0   # closing the dialog never silently merges or discards
-        mapping = {SelectTokenActionDialog.Merge: self.TOKEN_MERGE,
-                   SelectTokenActionDialog.CreateNew: self.TOKEN_CREATE_NEW,
-                   SelectTokenActionDialog.Discard: self.TOKEN_DISCARD}
-        return mapping[dialog.action], dialog.target_asset_id
+        return self.questions.ask_token_action(asset.get('name', ''), token['symbol'],
+                                               AssetLocation().get_name(token['location']), token['address'], options,
+                                               len(suggested),
+                                               self._cross_chain_merge_targets(addressed, suggested + rest))
 
     # The candidates that are already listed on a chain this token isn't on, so that merging into one of them would
     # put two chains under a single asset - and therefore under a single quote series, because quotes are keyed by
@@ -756,13 +769,9 @@ class Statement(QObject):   # derived from QObject to have proper string transla
         return account.id()
 
     def _pick_import_account(self, identity: int, title: str, currency: str, box: bool) -> int:
-        if "pytest" in sys.modules:
-            return (self._import_accounts_for_tests or {}).get(identity, 0)
-        from jal.widgets.import_account_dialog import ImportAccountDialog   # the widget layer isn't needed at start-up
         text = self.tr("No account is marked to receive these statement rows yet: ") + f"{title}, {currency}.\n" \
             + self.tr("Choose it - it will be marked with this import ID for the next imports.")
-        dialog = ImportAccountDialog(text, box, QApplication.activeWindow())
-        return dialog.account_id() if dialog.exec() else 0
+        return self.questions.ask_import_account(identity, text, box)
 
     def validate_format(self):
         if not isinstance(self._data, dict):
@@ -848,10 +857,10 @@ class Statement(QObject):   # derived from QObject to have proper string transla
             if account_id:  # Checks if report is after last transaction recorded for account.
                 jal_account = JalAccount(account_id)
                 if period[0] < jal_account.last_operation_date():
-                    if QMessageBox().warning(None, self.tr("Confirmation"),
-                                             self.tr("Statement period starts before last recorded operation for the account ")
-                                             + f'"{jal_account.name()}"\n' + self.tr("Continue import?"),
-                                             QMessageBox.Yes, QMessageBox.No) == QMessageBox.No:
+                    if not self.questions.ask_older_statement(
+                            self.tr("Confirmation"),
+                            self.tr("Statement period starts before last recorded operation for the account ")
+                            + f'"{jal_account.name()}"\n' + self.tr("Continue import?")):
                         raise Statement_ImportError(self.tr("Statement import was cancelled"))
 
     # Creates/updates assets together with their symbols and identifiers.
@@ -966,21 +975,15 @@ class Statement(QObject):   # derived from QObject to have proper string transla
 
     # Asks which of the asset's venues a record without one means; 0 makes a new listing at the unknown venue
     def select_venue(self, ticker: str, venues: list) -> int:
-        if "pytest" in sys.modules:
-            return self._venue_choice_for_tests
         names = [AssetLocation().get_name(x) for x in venues] + [self.tr("New listing, venue unknown")]
-        name, accepted = QInputDialog.getItem(None, self.tr("Trading venue"),
-                                              self.tr("The statement doesn't say where this was traded: ") + ticker,
-                                              names, 0, False)
-        return venues[names.index(name)] if accepted and name in names[:-1] else AssetLocation.UNDEFINED
+        return self.questions.ask_venue(self.tr("Trading venue"),
+                                        self.tr("The statement doesn't say where this was traded: ") + ticker,
+                                        venues, names)
 
     # Asks whether the venue a record names is the one of the asset's listing that has none
     def confirm_venue(self, ticker: str, location: int) -> bool:
-        if "pytest" in sys.modules:
-            return self._venue_fill_for_tests
-        return QMessageBox().question(None, self.tr("Trading venue"),
-                                      self.tr("Is this listing traded on ") + AssetLocation().get_name(location) + "? "
-                                      + ticker, QMessageBox.Yes, QMessageBox.No) == QMessageBox.Yes
+        return self.questions.ask_venue_fill(self.tr("Trading venue"), self.tr("Is this listing traded on ")
+                                             + AssetLocation().get_name(location) + "? " + ticker)
 
     def _import_accounts(self, accounts):
         for account in accounts:

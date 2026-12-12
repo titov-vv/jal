@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QFileDialog, QMessageBox
 from jal.constants import Setup
 from jal.db.settings import JalSettings, FolderFor
 from jal.widgets.helpers import sort_menu_items
-from jal.data_import.statement import Statement_ImportError, Statement_Capabilities
+from jal.data_import.statement import Statement_ImportError, Statement_Capabilities, ImportQuestions
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -16,9 +16,10 @@ class Statements(QObject):
     load_completed = Signal(int, defaultdict)
     load_failed = Signal()
 
-    def __init__(self, parent):
+    def __init__(self, parent, questions: ImportQuestions = None):
         super().__init__()
         self.parent = parent
+        self._questions = questions or ImportQuestions()   # who answers the questions of an import
 
         self.items = []
         self.loadStatementsList()
@@ -75,6 +76,7 @@ class Statements(QObject):
             return
         for statement_file in statement_files:
             statement = class_instance()
+            statement.questions = self._questions
             try:
                 statement.load(statement_file)
                 logging.info(self.tr("Statement file loaded successfully"))
