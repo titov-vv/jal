@@ -1,22 +1,21 @@
-import base64
 import logging
 from PySide6.QtCore import Qt, Signal, Slot, QPoint
-from PySide6.QtWidgets import QAbstractItemView, QDialog, QDialogButtonBox, QHeaderView, QMenu, QMessageBox
+from PySide6.QtWidgets import QAbstractItemView, QDialog, QMenu, QMessageBox
 from jal.ui.ui_asset_list_dlg import Ui_AssetsListDialog
-from jal.db.settings import JalSettings
 from jal.db.asset import JalAsset
 from jal.db.asset_models import SymbolsListModel
 from jal.db.ledger import Ledger
 from jal.db.symbol import JalSymbol
-from jal.constants import CmWidth, IconOwner, PredefinedAsset, AssetLocation
+from jal.constants import IconOwner, PredefinedAsset, AssetLocation
 from jal.widgets.delegates import ConstantLookupDelegate
 from jal.widgets.icons import JalIcon
 from jal.widgets.helpers import set_grids_metrics
+from jal.widgets.reference_view import ReferenceViewMixin
 from jal.widgets.icon_picker import IconPickerDialog
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-class SymbolListDialog(QDialog):
+class SymbolListDialog(ReferenceViewMixin, QDialog):
     selection_done = Signal(int)
 
     def __init__(self, parent=None):
@@ -30,10 +29,13 @@ class SymbolListDialog(QDialog):
         self._location_id = None
         self._search_text = ''
         self.selection_enabled = False
+        self.selected_id = 0
+        self.p_selected_name = ''
         self.model = SymbolsListModel(self)
+        self._view = self.ui.DataView
+        self._view_header = self.ui.DataView.horizontalHeader()
         self.setup_ui()
-        self.restoreGeometry(base64.decodebytes(JalSettings().getStr('DlgGeometry_' + self.windowTitle()).encode('utf-8')))
-        self.ui.DataView.horizontalHeader().restoreState(base64.decodebytes(JalSettings().getStr('DlgViewState_' + self.windowTitle()).encode('utf-8')))
+        self.restore_layout()
 
         self.ui.AddBtn.setIcon(JalIcon[JalIcon.ADD])
         self.ui.EditBtn.setIcon(JalIcon[JalIcon.DETAILS])
@@ -44,7 +46,7 @@ class SymbolListDialog(QDialog):
         self.ui.LocationCombo.currentIndexChanged.connect(self.subset_changed)
         self.ui.SearchString.textChanged.connect(self.search_changed)
         self.ui.DataView.doubleClicked.connect(self.OnDoubleClicked)
-        self.ui.DataView.selectionModel().selectionChanged.connect(self.onRowSelected)
+        self.ui.DataView.selectionModel().selectionChanged.connect(self.OnRowSelected)
         self.ui.DialogButtonBox.accepted.connect(self.onDialogAccept)
         self.ui.DialogButtonBox.rejected.connect(self.onDialogReject)
         self.ui.AddBtn.clicked.connect(self.onAdd)
@@ -67,88 +69,6 @@ class SymbolListDialog(QDialog):
         AssetLocation().load2combo(self.ui.LocationCombo, with_empty=True)
         self._location_delegate = ConstantLookupDelegate(AssetLocation, self.ui.DataView)
         self.ui.DataView.setItemDelegateForColumn(self.model.fieldIndex("location_id"), self._location_delegate)
-
-    @Slot()
-    def showEvent(self, event):
-        super().showEvent(event)
-        if self.selection_enabled:  # It works better here than in exec()
-            current_index = self.ui.DataView.currentIndex().siblingAtColumn(self.model.fieldIndex("symbol"))  # Column #0 is hidden, so we scroll to column #1
-            if current_index.isValid():
-                self.ui.DataView.scrollTo(current_index, QAbstractItemView.PositionAtCenter)
-
-    # The dialog does two jobs: it manages the symbol list, where the only thing left to do is close it, and it
-    # picks a symbol for someone else, where it has an answer to return. The button box says which one is running.
-    def _setup_dialog_buttons(self):
-        if self.selection_enabled:
-            self.ui.DialogButtonBox.setStandardButtons(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        else:
-            self.ui.DialogButtonBox.setStandardButtons(QDialogButtonBox.Close)
-        self._update_accept_button()
-
-    # There is nothing to return until a row is picked, so OK stays unavailable rather than accepting an empty answer
-    def _update_accept_button(self):
-        accept_button = self.ui.DialogButtonBox.button(QDialogButtonBox.Ok)
-        if accept_button is not None:
-            accept_button.setEnabled(self.ui.DataView.currentIndex().isValid())
-
-    @Slot()
-    def onRowSelected(self, selected, _deselected):
-        idx = selected.indexes()
-        if idx:
-            self.selected_id = self.model.getId(idx[0])
-            self.p_selected_name = self.model.getName(idx[0])
-        self._update_accept_button()
-
-    # Both exits go through close() rather than accept()/reject(): closeEvent() is what stores the window geometry
-    # and the column layout, and QDialog.accept() would hide the dialog without ever sending a close event.
-    @Slot()
-    def onDialogAccept(self):
-        self.setResult(QDialog.Accepted)
-        self.close()
-
-    @Slot()
-    def onDialogReject(self):
-        self.setResult(QDialog.Rejected)
-        self.close()
-
-    # Esc calls reject() directly, which hides the dialog without a closeEvent()
-    def reject(self):
-        self.onDialogReject()
-
-    @Slot()
-    def closeEvent(self, event):
-        JalSettings().setValue('DlgGeometry_' + self.windowTitle(), base64.encodebytes(self.saveGeometry().data()).decode('utf-8'))
-        JalSettings().setValue('DlgViewState_' + self.windowTitle(), base64.encodebytes(self.ui.DataView.horizontalHeader().saveState().data()).decode('utf-8'))
-                # event.ignore()
-        event.accept()
-
-    @Slot(int, QPoint)
-    def dialog_requested(self, selected_id: int, position: QPoint, params: dict):
-        self.setGeometry(position.x(), position.y(), self.width(), self.height())
-        self.set_parameters(params)
-        self.exec(enable_selection=True, selected=selected_id)
-
-    def exec(self, enable_selection=False, selected=0):
-        self.selection_enabled = enable_selection
-        self._setup_dialog_buttons()
-        if enable_selection:
-            item_index = self.model.locateItem(selected)
-            self.ui.DataView.setCurrentIndex(item_index)
-        res = super().exec()
-        if res:
-            self.selection_done.emit(self.selected_id)
-        return res
-
-    def configureColumns(self):
-        specs = self.model.column_meta()
-        for col, spec in enumerate(specs):
-            if spec.hide:
-                self.ui.DataView.setColumnHidden(col, True)
-            if spec.width:
-                if spec.width == CmWidth.WIDTH_STRETCH:
-                    self.ui.DataView.horizontalHeader().setSectionResizeMode(col, QHeaderView.Stretch)
-                else:
-                    self.ui.DataView.setColumnWidth(col, spec.width)
 
     @Slot()
     def onAdd(self):
@@ -262,14 +182,13 @@ class SymbolListDialog(QDialog):
             self.setResult(QDialog.Accepted)
             self.close()
 
-    # This method is called from ReferenceSelector to provide additional parameters from the selector widget.
-    def set_parameters(self, params):
+    # Parameters a ReferenceSelector passes with its request; exec() re-reads the list after them
+    def set_parameters(self, params: dict):
         self._currency_id = params.get('currency_id', None)
         if self._currency_id:
             idx = self.ui.CurrencyCombo.findData(self._currency_id)
             if idx >= 0:
                 self.ui.CurrencyCombo.setCurrentIndex(idx)
-        self.setFilter()
 
     @Slot()
     def subset_changed(self):

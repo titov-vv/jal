@@ -1,9 +1,8 @@
-import base64
 import logging
-from PySide6.QtCore import Qt, Slot, Signal, Property, QPoint
+from PySide6.QtCore import Qt, Slot, Signal, Property
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QMenu, QDialog, QDialogButtonBox, QMessageBox, QHeaderView, QAbstractItemView
-from jal.constants import CmWidth, CmDelegate, CmReference, AccountStatus
+from PySide6.QtWidgets import QMenu, QDialog, QMessageBox, QAbstractItemView
+from jal.constants import CmDelegate, CmReference, AccountStatus
 from jal.db.common_models import AccountListModel, PeerTreeModel, CategoryTreeModel, TagTreeModel, QuotesListModel, \
     ResidenceListModel, TokenBlacklistModel
 from jal.db.asset_models import SymbolsListModel
@@ -17,11 +16,11 @@ from jal.widgets.selection_dialog import SelectReferenceDialog
 from jal.ui.ui_reference_data_dlg import Ui_ReferenceDataDialog
 from jal.widgets.delegates import BoolDelegate, FloatDelegate, GridLinesDelegate, TimestampDelegate, LookupSelectorDelegate, AssetSelectorDelegate, ConstantLookupDelegate, TimezoneDelegate, KbSafeRelationalDelegate
 from jal.widgets.icons import JalIcon
-from jal.db.settings import JalSettings
 from jal.widgets.assets_dialogs import SymbolListDialog
 from jal.widgets.account_dialog import AccountDialog
 from jal.widgets.account_close_dialog import AccountCloseDialog
 from jal.widgets.helpers import set_grids_metrics
+from jal.widgets.reference_view import ReferenceViewMixin
 from jal.widgets.icon_picker import IconPickerDialog
 
 
@@ -29,7 +28,7 @@ from jal.widgets.icon_picker import IconPickerDialog
 # Class to display and edit table with reference data (accounts, categories, tags...)
 # Child classes are defined below
 # --------------------------------------------------------------------------------------------------------------
-class ReferenceDataDialog(QDialog):
+class ReferenceDataDialog(ReferenceViewMixin, QDialog):
     selection_done = Signal(int)
 
     # tree_view - table will be displayed as hierarchical tree with help of 2 columns: 'id', 'pid' in SQL table
@@ -108,8 +107,7 @@ class ReferenceDataDialog(QDialog):
         self.model.dataChanged.connect(self.OnDataChanged)
         self.setFilter()
         self.setWindowTitle(self.dialog_window_name)
-        self.restoreGeometry(base64.decodebytes(JalSettings().getStr('DlgGeometry_' + self.dialog_window_name).encode('utf-8')))
-        self._view_header.restoreState(base64.decodebytes(JalSettings().getStr('DlgViewState_' + self.dialog_window_name).encode('utf-8')))
+        self.restore_layout()
 
     @Slot()
     def onDataViewContextMenu(self, pos):
@@ -145,46 +143,6 @@ class ReferenceDataDialog(QDialog):
         self.ui.RevertBtn.setEnabled(True)
 
     @Slot()
-    def showEvent(self, event):
-        super().showEvent(event)
-        if self.selection_enabled:  # It works better here than in exec()
-            current_index = self._view.currentIndex().siblingAtColumn(self.model.fieldIndex("ID"))  # Column #0 is hidden, so we scroll to column #1
-            if current_index.isValid():
-                self._view.scrollTo(current_index, QAbstractItemView.PositionAtCenter)
-
-    # The dialog does two jobs: it edits a reference table, where the only thing left to do is close it, and it
-    # picks a row for someone else, where it has an answer to return. The button box says which one is running.
-    # Commit and Revert stay in the toolbar above - they save and undo edits to the table, they do not end the dialog.
-    def _setup_dialog_buttons(self):
-        if self.selection_enabled:
-            self.ui.DialogButtonBox.setStandardButtons(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        else:
-            self.ui.DialogButtonBox.setStandardButtons(QDialogButtonBox.Close)
-        self._update_accept_button()
-
-    # There is nothing to return until a row is picked, so OK stays unavailable rather than accepting an empty answer
-    def _update_accept_button(self):
-        accept_button = self.ui.DialogButtonBox.button(QDialogButtonBox.Ok)
-        if accept_button is not None:
-            accept_button.setEnabled(self._view is not None and self._view.currentIndex().isValid())
-
-    # Both exits go through close() rather than accept()/reject(): closeEvent() is what stores the window geometry,
-    # the column layout and the unsaved-changes prompt, and QDialog.accept() hides the dialog without sending one.
-    @Slot()
-    def onDialogAccept(self):
-        self.setResult(QDialog.Accepted)
-        self.close()
-
-    @Slot()
-    def onDialogReject(self):
-        self.setResult(QDialog.Rejected)
-        self.close()
-
-    # Esc calls reject() directly, which hides the dialog without a closeEvent()
-    def reject(self):
-        self.onDialogReject()
-
-    @Slot()
     def closeEvent(self, event):
         if self.ui.CommitBtn.isEnabled():    # There are uncommitted changes in the table
             answer = QMessageBox().warning(self, self.tr("Confirmation"),
@@ -203,49 +161,7 @@ class ReferenceDataDialog(QDialog):
                     return
             else:
                 self.model.revertAll()
-        JalSettings().setValue('DlgGeometry_' + self.dialog_window_name, base64.encodebytes(self.saveGeometry().data()).decode('utf-8'))
-        JalSettings().setValue('DlgViewState_' + self.dialog_window_name, base64.encodebytes(self._view_header.saveState().data()).decode('utf-8'))
-        event.accept()
-
-    @Slot(int, QPoint)
-    def dialog_requested(self, selected_id: int, position: QPoint, _params: dict):
-        self.setGeometry(position.x(), position.y(), self.width(), self.height())
-        self.exec(enable_selection=True, selected=selected_id)
-
-    # Overload ancestor method to activate/deactivate filters for table view
-    def exec(self, enable_selection=False, selected=0):
-        self.selection_enabled = enable_selection
-        self._setup_dialog_buttons()
-        self.setFilter()             # re-reads the list, which may have changed since the last open
-        if self.selection_enabled:
-            item_index = self.model.locateItem(selected)
-            if self.tree_view and item_index.isValid():
-                self.expand_parent_items(item_index)
-            self._view.setCurrentIndex(item_index)
-        res = super().exec()
-        if res:
-            self.selection_done.emit(self.selected_id)
-        return res
-
-    # expand all parent tree items so that item at given index becomes visible in self._view
-    def expand_parent_items(self, index):
-        parent = index.parent()
-        if parent.isValid():
-            self.expand_parent_items(parent)
-        self._view.expand(index)
-
-    def configureColumns(self):
-        specs = self.model.column_meta()
-        for col, spec in enumerate(specs):
-            if spec.hide:
-                self._view.setColumnHidden(col, True)
-            if spec.width:
-                if spec.width == CmWidth.WIDTH_STRETCH:
-                    self._view_header.setSectionResizeMode(col, QHeaderView.Stretch)
-                elif spec.width == CmWidth.WIDTH_DATETIME:
-                    self._view.setColumnWidth(col, self._view.fontMetrics().horizontalAdvance("00/00/0000 00:00:00") * 1.1)
-                else:
-                    self._view.setColumnWidth(col, spec.width)
+        super().closeEvent(event)
 
     def configureDelegates(self):
         specs = self.model.column_meta()
@@ -382,14 +298,6 @@ class ReferenceDataDialog(QDialog):
     def OnSearchChange(self):
         self.search_text = self.ui.SearchString.text()
         self.setFilter()
-
-    @Slot()
-    def OnRowSelected(self, selected, _deselected):
-        idx = selected.indexes()
-        if idx:
-            self.selected_id = self.model.getId(idx[0])
-            self.p_selected_name = self.model.getName(idx[0])
-        self._update_accept_button()
 
     @Slot()
     def OnDoubleClicked(self, index):
