@@ -6,7 +6,8 @@ from tests.helpers import create_actions, d2t
 from jal.constants import PredefinedCategory
 from jal.db.ledger import Ledger
 from jal.widgets.operations_widget import OperationsWidget
-from jal.widgets.reference_dialogs import AccountListDialog, TagsListDialog, CategoryListDialog, PeerListDialog
+from jal.widgets.reference_dialogs import TagsListDialog, CategoryListDialog, PeerListDialog
+from jal.widgets.account_dialog import AccountListDialog
 
 
 # A model that answers TextAlignmentRole with a bare Qt.AlignLeft or Qt.AlignRight replaces the whole alignment

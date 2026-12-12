@@ -16,7 +16,7 @@ from jal.widgets.delegates import FloatDelegate, set_grids_metrics
 from jal.widgets.mdi import MdiWidget
 from jal.widgets.custom.portfolio_combo import PortfolioCombo
 from jal.widgets.helpers import ts2dt, restore_columns
-from jal.widgets.reference_dialogs import AccountListDialog
+from jal.widgets.account_dialog import AccountListDialog
 
 JAL_REPORT_CLASS = "AssetsPaymentsReport"
 

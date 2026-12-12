@@ -4,13 +4,16 @@ from PySide6.QtWidgets import QAbstractItemView, QDialog, QMenu, QMessageBox
 from jal.ui.ui_asset_list_dlg import Ui_AssetsListDialog
 from jal.db.asset import JalAsset
 from jal.db.asset_models import SymbolsListModel
+from jal.db.common_models import QuotesListModel
 from jal.db.ledger import Ledger
 from jal.db.symbol import JalSymbol
-from jal.constants import IconOwner, PredefinedAsset, AssetLocation
-from jal.widgets.delegates import ConstantLookupDelegate, set_grids_metrics
+from jal.constants import IconOwner, PredefinedAsset, AssetLocation, CmReference
+from jal.widgets.delegates import ConstantLookupDelegate, AssetSelectorDelegate, set_grids_metrics
 from jal.widgets.icons import JalIcon
 from jal.widgets.reference_view import ReferenceViewMixin
 from jal.widgets.icon_picker import IconPickerDialog
+from jal.widgets.reference_dialogs import ReferenceDataDialog
+from jal.widgets.symbol_dialog import SymbolDialog
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -71,11 +74,6 @@ class SymbolListDialog(ReferenceViewMixin, QDialog):
 
     @Slot()
     def onAdd(self):
-        # Deferred import to break a real circular import: this module -> symbol_dialog -> reference_dialogs
-        # (for TagsListDialog) -> this module (for SymbolListDialog). A module-level import here fails because
-        # SymbolListDialog isn't defined yet when reference_dialogs is pulled in mid-load.
-        # TODO - refactor code to remove deferred import
-        from jal.widgets.symbol_dialog import SymbolDialog
         dialog = SymbolDialog(self)
         dialog.createNewRecord()
         if dialog.exec() == QDialog.Accepted:
@@ -87,11 +85,6 @@ class SymbolListDialog(ReferenceViewMixin, QDialog):
         if not idx.isValid():
             return
         asset_id = self.model.record(idx.row()).value('asset_id')
-        # Deferred import to break a real circular import: this module -> symbol_dialog -> reference_dialogs
-        # (for TagsListDialog) -> this module (for SymbolListDialog). A module-level import here fails because
-        # SymbolListDialog isn't defined yet when reference_dialogs is pulled in mid-load.
-        # TODO - refactor code to remove deferred import
-        from jal.widgets.symbol_dialog import SymbolDialog
         dialog = SymbolDialog(self)
         dialog.setSelectedId(asset_id)
         if dialog.exec() == QDialog.Accepted:
@@ -203,3 +196,23 @@ class SymbolListDialog(ReferenceViewMixin, QDialog):
 
     def setFilter(self):
         self.model.setFilter(asset_type=self._type_id, currency_id=self._currency_id, location_id=self._location_id, text=self._search_text)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+class QuotesListDialog(ReferenceDataDialog):
+    def __init__(self, parent=None):
+        super().__init__(parent, window_title=self.tr("Quotes"))
+        self.model = QuotesListModel(self)
+        self.ui.DataView.setModel(self.model)
+        self.setup_ui()
+
+    def setup_ui(self):
+        self.search_field = "asset_id-asset_symbol-asset_id-symbol"
+        self.ui.SearchFrame.setVisible(True)
+        self.ui.Toggle.setVisible(False)
+        super().setup_ui()
+
+    def referenceDelegate(self, reference: int):
+        if reference == CmReference.ASSET_VIA_SYMBOL:
+            return AssetSelectorDelegate(self._view, SymbolsListModel, SymbolListDialog, self)
+        return super().referenceDelegate(reference)

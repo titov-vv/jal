@@ -3,7 +3,7 @@ from PySide6.QtCore import Qt, Slot, QByteArray
 from jal.ui.widgets.ui_conversion_operation import Ui_ConversionOperation
 from jal.widgets.abstract_operation_details import AbstractOperationDetails
 from jal.widgets.delegates import WidgetMapperDelegateBase
-from jal.widgets.reference_dialogs import AccountListDialog
+from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.assets_dialogs import SymbolListDialog
 from jal.db.operations import LedgerTransaction, FeeKind
 from jal.db.helpers import db_row2dict, now_ts, is_positive

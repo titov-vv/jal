@@ -9,7 +9,7 @@ from jal.db.common_models import AccountListModel
 from jal.ui.reports.ui_account_balance_report import Ui_AccountBalanceHistoryReportWidget
 from jal.widgets.mdi import MdiWidget
 from jal.widgets.helpers import timestamp_range, DateFormat, ts2axis
-from jal.widgets.reference_dialogs import AccountListDialog
+from jal.widgets.account_dialog import AccountListDialog
 
 JAL_REPORT_CLASS = "AccountBalanceHistoryReport"
 

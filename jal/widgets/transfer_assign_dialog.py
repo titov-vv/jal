@@ -15,7 +15,7 @@ from jal.db.operations import Transfer
 from jal.db.transfer_settlement import TransferSettlement
 from jal.net.chain_fetchers.protocols import protocol_names
 from jal.widgets.helpers import ts2d, ts2dt, DateFormat
-from jal.widgets.reference_dialogs import AccountListDialog
+from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 from jal.widgets.staking_dialogs import NewStakingBoxDialog
 from jal.widgets.theme import Theme, Meaning

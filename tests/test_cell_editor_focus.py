@@ -10,7 +10,8 @@ from jal.constants import PredefinedCategory
 from jal.db.ledger import Ledger
 from jal.widgets.delegates import KbSafeEditorMixin, set_grids_metrics
 from jal.widgets.operations_widget import OperationsWidget
-from jal.widgets.reference_dialogs import AccountListDialog, TagsListDialog, CategoryListDialog, PeerListDialog
+from jal.widgets.reference_dialogs import TagsListDialog, CategoryListDialog, PeerListDialog
+from jal.widgets.account_dialog import AccountListDialog
 
 
 # A window with one editable table that went through set_grids_metrics(), and a second window to take the focus away

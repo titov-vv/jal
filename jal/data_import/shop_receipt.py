@@ -27,7 +27,8 @@ from jal.db.operations import LedgerTransaction, IncomeSpending
 from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingsRegistry, SettingDescriptor
 from jal.db.common_models import AccountListModel, PeerTreeModel, CategoryTreeModel, TagTreeModel
-from jal.widgets.reference_dialogs import AccountListDialog, PeerListDialog, CategoryListDialog, TagsListDialog
+from jal.widgets.reference_dialogs import PeerListDialog, CategoryListDialog, TagsListDialog
+from jal.widgets.account_dialog import AccountListDialog
 from jal.ui.ui_receipt_import_dlg import Ui_ImportShopReceiptDlg
 from jal.data_import.receipt_api.offline_receipt import ReceiptOffline, paper_lines, line_of_row
 from jal.data_import.receipt_api.ru_fns import ReceiptRuFNS

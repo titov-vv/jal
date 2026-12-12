@@ -17,8 +17,9 @@ from jal.widgets.helpers import (menu_label, menu_mnemonic, ts2dt, restore_split
                                 refresh_date_formats)
 from jal.widgets.delegates import refresh_row_heights
 from jal.widgets.icons import JalIcon, AUX_PREFIX, CHAIN_PREFIX
-from jal.widgets.reference_dialogs import AccountListDialog, TagsListDialog, CategoryListDialog, QuotesListDialog, PeerListDialog, ResidenceDialog, TokenBlacklistDialog
-from jal.widgets.assets_dialogs import SymbolListDialog
+from jal.widgets.reference_dialogs import TagsListDialog, CategoryListDialog, PeerListDialog, ResidenceDialog, TokenBlacklistDialog
+from jal.widgets.account_dialog import AccountListDialog
+from jal.widgets.assets_dialogs import SymbolListDialog, QuotesListDialog
 from jal.widgets.preferences_dialog import PreferencesDialog
 from jal.constants import Setup, JalGlobals
 from jal.db.db import JalDB

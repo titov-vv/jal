@@ -8,8 +8,6 @@ from jal.constants import PredefinedAccountType, AccountData
 from jal.db.db import JalDB
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.widgets.account_dialog import AccountDialog
-from jal.db.common_models import TagTreeModel
-from jal.widgets.reference_dialogs import TagsListDialog
 
 
 def _accounts_count():
@@ -88,8 +86,7 @@ def test_edit_attribute_ok_persists(prepare_db):
 
 
 # The tag of an account is an attribute like any other, edited in the same grid - which means the delegate has to
-# offer a tag selector for it. The selector's dialog class is handed to AccountDialog rather than imported by it,
-# because reference_dialogs imports this module and naming TagsListDialog there would close that circle.
+# offer a tag selector for it.
 def test_account_tag_is_edited_in_the_attribute_grid(prepare_db):
     from PySide6.QtWidgets import QWidget
     from jal.widgets.reference_selector import ReferenceSelectorWidget
@@ -100,7 +97,7 @@ def test_account_tag_is_edited_in_the_attribute_grid(prepare_db):
     JalAccountCreator(currency_id=2, number='', name='Bank', organization=1,
                       account_type=PredefinedAccountType.Bank).commit()
 
-    dialog = AccountDialog(None, TagTreeModel, TagsListDialog)
+    dialog = AccountDialog()
     dialog.setSelectedId(1)
     dialog.onAddData()
     model = dialog._data_model

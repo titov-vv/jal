@@ -1,19 +1,21 @@
 import logging
 from PySide6.QtCore import Qt, Slot
-from PySide6.QtWidgets import QDialog, QDataWidgetMapper, QComboBox, QMessageBox, QHeaderView
+from PySide6.QtWidgets import QDialog, QDataWidgetMapper, QComboBox, QMessageBox, QHeaderView, QMenu, QAbstractItemView
 from jal.ui.ui_account_edit_dlg import Ui_AccountDialog
 from jal.constants import AccountData, IconOwner, PredefinedAccountType, AccountStatus, PredefinedAgents, AssetLocation, \
     ImportIdentity
 from jal.db.db import JalDB
 from jal.db.clock import local_datetime
-from jal.db.account import JalAccountCreator
+from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.asset import JalAsset
-from jal.db.common_models import AccountRecordModel, AccountDataModel, PeerTreeModel
+from jal.db.common_models import AccountRecordModel, AccountDataModel, AccountListModel, PeerTreeModel, TagTreeModel
 from jal.db.token_blacklist import normalize_address, is_valid_address
 from jal.widgets.custom.db_lookup_combobox import DbLookupComboBox
 from jal.widgets.delegates import AttributeDelegate, set_grids_metrics
 from jal.widgets.icons import JalIcon
 from jal.widgets.helpers import DateFormat, restore_dialog_layout, save_dialog_layout
+from jal.widgets.reference_dialogs import ReferenceDataDialog, PeerListDialog, TagsListDialog
+from jal.widgets.account_close_dialog import AccountCloseDialog
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -72,10 +74,8 @@ class AccountAttributeDelegate(AttributeDelegate):
 # written to the database as soon as it is created, so its attribute rows always know their real account_id.
 # 'OK' commits the transaction, 'Cancel' (or closing the dialog) rolls it all back.
 class AccountDialog(QDialog):
-    def __init__(self, parent=None, tag_model_class=None, tag_dialog_class=None):
+    def __init__(self, parent=None):
         super().__init__(parent)
-        self._tag_model_class = tag_model_class
-        self._tag_dialog_class = tag_dialog_class
         self.ui = Ui_AccountDialog()
         self.ui.setupUi(self)
         set_grids_metrics(self)
@@ -85,8 +85,6 @@ class AccountDialog(QDialog):
         self.ui.CurrencyCombo.setKeyField("id")
         self.ui.CurrencyCombo.setField("symbol")
         self.ui.CurrencyCombo.setTable("currencies")
-        # Deferred import to break a circular import: reference_dialogs.py builds this dialog for its account list.
-        from jal.widgets.reference_dialogs import PeerListDialog
         self.ui.OrganizationWidget.setup_selector(PeerTreeModel, PeerListDialog, self)
         self.ui.OrganizationWidget.changed.connect(self.onOrganizationChanged)
 
@@ -125,7 +123,7 @@ class AccountDialog(QDialog):
         view.setColumnHidden(model.fieldIndex("account_id"), True)
         view.horizontalHeader().setSectionResizeMode(model.fieldIndex("value"), QHeaderView.Stretch)
         self._attribute_delegate = AccountAttributeDelegate(model.fieldIndex("datatype"), model.fieldIndex("value"),
-                                                            self._tag_model_class, self._tag_dialog_class, view)
+                                                            TagTreeModel, TagsListDialog, view)
         view.setItemDelegateForColumn(model.fieldIndex("datatype"), self._attribute_delegate)
         view.setItemDelegateForColumn(model.fieldIndex("value"), self._attribute_delegate)
 
@@ -313,3 +311,92 @@ class AccountDialog(QDialog):
         if not self._container_mode:
             save_dialog_layout(self, type(self).__name__)
         super().done(result)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+class AccountListDialog(ReferenceDataDialog):
+    # 'account_type' narrows the list to that one type, hidden or not (see AccountListModel)
+    def __init__(self, parent=None, account_type: int = None):
+        super().__init__(parent=parent, window_title=self.tr("Accounts"))
+        self.model = AccountListModel(self, account_type=account_type)
+        self.ui.DataView.setModel(self.model)
+        self.setup_ui()
+
+    def setup_ui(self):
+        self.search_field = "accounts.name"
+        self.ui.SearchFrame.setVisible(True)
+        self.ui.Toggle.setVisible(True)
+        # Background accounts are always listed here: this dialog is where an account's status is managed, and
+        # the folding that keeps them out of the way belongs to the balances and holdings views, not to this one.
+        self.toggle_field = "status"
+        self.toggle_threshold = AccountStatus.Background
+        self.ui.Toggle.setText(self.tr("Show closed"))
+
+        self.ui.GroupLbl.setVisible(True)
+        self.ui.GroupLbl.setText(self.tr("Account type:"))
+        self.ui.GroupCombo.setVisible(True)
+        self.group_field = self.model.group_by
+        self.ui.GroupCombo.clear()
+        self.ui.GroupCombo.addItem(self.tr("All types"), userData=None)
+        for type_id, type_name in sorted(JalAccount.get_all_types().items(), key=lambda x: x[1]):
+            self.ui.GroupCombo.addItem(JalIcon[JalAccount.get_type_icon(type_id)], type_name, type_id)
+        self.group_id = self.ui.GroupCombo.itemData(0)
+        self.custom_context_menu = True
+        super().setup_ui()
+        # Accounts (and their account_data attributes) are edited in the modal AccountDialog.
+        self.ui.EditBtn.setVisible(True)
+        self.ui.DataView.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.ui.CommitBtn.setVisible(False)
+        self.ui.RevertBtn.setVisible(False)
+
+    # Add/Edit open the modal AccountDialog to create/edit an account and its account_data attributes.
+    @Slot()
+    def OnAdd(self):
+        dialog = AccountDialog(self)
+        dialog.createNewRecord()
+        if dialog.exec() == QDialog.Accepted:
+            self._reload()
+
+    @Slot()
+    def OnEdit(self):
+        idx = self._view.currentIndex()
+        if not idx.isValid():
+            return
+        account_id = self.model.getId(idx)
+        dialog = AccountDialog(self)
+        dialog.setSelectedId(account_id)
+        if dialog.exec() == QDialog.Accepted:
+            self._reload()
+
+    @Slot()
+    def OnRemove(self):
+        idx = self._view.selectionModel().selection().indexes()
+        current_index = idx[0] if idx else self.model.index(0, 0)
+        if self.model.removeElement(current_index):  # AccountListModel.removeElement asks for confirmation
+            self.model.submitAll()                   # accounts are removed immediately, there is no pending state
+            self._reload()
+
+    # In management mode a double-click opens the editor; in selection mode it keeps the base 'pick & close' behavior
+    @Slot()
+    def OnDoubleClicked(self, index):
+        if self.selection_enabled:
+            super().OnDoubleClicked(index)
+        else:
+            self.OnEdit()
+
+    def _reload(self):
+        self.model.invalidate_cache()
+        self.setFilter()
+
+    # Closing writes operations, so it is offered where accounts are managed, not where one is picked
+    def customizeContextMenu(self, menu: QMenu, index):
+        if self.selection_enabled or not index.isValid():
+            return
+        account_id = self.model.getId(index)
+        action = menu.addAction(self.tr("Close account…"))
+        action.setEnabled(JalAccount(account_id).is_active())
+        action.triggered.connect(lambda: self.closeAccount(account_id))
+
+    def closeAccount(self, account_id: int):
+        if AccountCloseDialog(account_id, parent=self).exec() == QDialog.Accepted:
+            self._reload()

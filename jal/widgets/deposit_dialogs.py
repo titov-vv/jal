@@ -12,7 +12,8 @@ from jal.db.clock import local_zone, now_dt
 from jal.db.helpers import now_ts
 from jal.widgets.helpers import DateFormat
 from jal.db.operations import LedgerTransaction
-from jal.widgets.reference_dialogs import AccountListDialog, PeerListDialog
+from jal.widgets.reference_dialogs import PeerListDialog
+from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
 

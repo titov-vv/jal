@@ -6,7 +6,7 @@ from jal.db.helpers import db_row2dict, now_ts
 from jal.db.operations import LedgerTransaction, AssetPayment, FeeKind
 from jal.db.common_models import AccountListModel
 from jal.db.asset_models import SymbolsListModel
-from jal.widgets.reference_dialogs import AccountListDialog
+from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.assets_dialogs import SymbolListDialog
 
 

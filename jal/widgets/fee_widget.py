@@ -17,7 +17,7 @@ from jal.widgets.assets_dialogs import SymbolListDialog
 from jal.widgets.delegates import WidgetMapperDelegateBase, FloatDelegate
 from jal.widgets.helpers import layout_step
 from jal.widgets.icons import JalIcon
-from jal.widgets.reference_dialogs import AccountListDialog
+from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
 

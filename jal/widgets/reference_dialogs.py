@@ -1,24 +1,19 @@
 import logging
 from PySide6.QtCore import Qt, Slot, Signal, Property
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QMenu, QDialog, QMessageBox, QAbstractItemView
-from jal.constants import CmDelegate, CmReference, AccountStatus
-from jal.db.common_models import AccountListModel, PeerTreeModel, CategoryTreeModel, TagTreeModel, QuotesListModel, \
-    ResidenceListModel, TokenBlacklistModel
-from jal.db.asset_models import SymbolsListModel
+from PySide6.QtWidgets import QMenu, QDialog, QMessageBox
+from jal.constants import CmDelegate, CmReference
+from jal.db.common_models import PeerTreeModel, CategoryTreeModel, TagTreeModel, ResidenceListModel, \
+    TokenBlacklistModel
 from jal.db.db import JalDB
-from jal.db.account import JalAccount
 from jal.db.clock import today_finish
 from jal.db.peer import JalPeer
 from jal.db.category import JalCategory
 from jal.db.tag import JalTag
 from jal.widgets.selection_dialog import SelectReferenceDialog
 from jal.ui.ui_reference_data_dlg import Ui_ReferenceDataDialog
-from jal.widgets.delegates import BoolDelegate, FloatDelegate, GridLinesDelegate, TimestampDelegate, LookupSelectorDelegate, AssetSelectorDelegate, ConstantLookupDelegate, TimezoneDelegate, KbSafeRelationalDelegate, set_grids_metrics
+from jal.widgets.delegates import BoolDelegate, FloatDelegate, GridLinesDelegate, TimestampDelegate, LookupSelectorDelegate, ConstantLookupDelegate, TimezoneDelegate, KbSafeRelationalDelegate, set_grids_metrics
 from jal.widgets.icons import JalIcon
-from jal.widgets.assets_dialogs import SymbolListDialog
-from jal.widgets.account_dialog import AccountDialog
-from jal.widgets.account_close_dialog import AccountCloseDialog
 from jal.widgets.reference_view import ReferenceViewMixin
 from jal.widgets.icon_picker import IconPickerDialog
 
@@ -178,19 +173,7 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
             elif spec.delegate_type == CmDelegate.LOOKUP:
                 delegate = KbSafeRelationalDelegate(self._view)
             elif spec.delegate_type == CmDelegate.REFERENCE:
-                delegate_class = LookupSelectorDelegate
-                if spec.delegate_details == CmReference.TAG:
-                    model_class, dialog_class = TagTreeModel, TagsListDialog
-                elif spec.delegate_details == CmReference.PEER:
-                    model_class, dialog_class = PeerTreeModel, PeerListDialog
-                elif spec.delegate_details == CmReference.SYMBOL:
-                    model_class, dialog_class = SymbolsListModel, SymbolListDialog
-                elif spec.delegate_details == CmReference.ASSET_VIA_SYMBOL:
-                    model_class, dialog_class = SymbolsListModel, SymbolListDialog
-                    delegate_class = AssetSelectorDelegate
-                else:
-                    raise NotImplementedError(f"Unsupported reference delegate type {spec.delegate_details}")
-                delegate = delegate_class(self._view, model_class, dialog_class, self)
+                delegate = self.referenceDelegate(spec.delegate_details)
             elif spec.delegate_type == CmDelegate.TIMESTAMP:
                 delegate = TimestampDelegate(parent=self._view)
             elif spec.delegate_type == CmDelegate.DATE:
@@ -201,6 +184,14 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
                 continue
             self._view.setItemDelegateForColumn(col, delegate)
             self._delegates.append(delegate)
+
+    # Delegate for a column that picks a record from another list; a list that picks assets overrides it
+    def referenceDelegate(self, reference: int):
+        if reference == CmReference.TAG:
+            return LookupSelectorDelegate(self._view, TagTreeModel, TagsListDialog, self)
+        if reference == CmReference.PEER:
+            return LookupSelectorDelegate(self._view, PeerTreeModel, PeerListDialog, self)
+        raise NotImplementedError(f"Unsupported reference delegate type {reference}")
 
     def getSelectedName(self):
         if self.selected_id == 0:
@@ -324,95 +315,6 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
     def customizeContextMenu(self, menu: QMenu, index):
         raise NotImplementedError(
             "Method customizeContextMenu() isn't implemented in a descendant of ReferenceDataDialog")
-
-
-# ----------------------------------------------------------------------------------------------------------------------
-class AccountListDialog(ReferenceDataDialog):
-    # 'account_type' narrows the list to that one type, hidden or not (see AccountListModel)
-    def __init__(self, parent=None, account_type: int = None):
-        super().__init__(parent=parent, window_title=self.tr("Accounts"))
-        self.model = AccountListModel(self, account_type=account_type)
-        self.ui.DataView.setModel(self.model)
-        self.setup_ui()
-
-    def setup_ui(self):
-        self.search_field = "accounts.name"
-        self.ui.SearchFrame.setVisible(True)
-        self.ui.Toggle.setVisible(True)
-        # Background accounts are always listed here: this dialog is where an account's status is managed, and
-        # the folding that keeps them out of the way belongs to the balances and holdings views, not to this one.
-        self.toggle_field = "status"
-        self.toggle_threshold = AccountStatus.Background
-        self.ui.Toggle.setText(self.tr("Show closed"))
-
-        self.ui.GroupLbl.setVisible(True)
-        self.ui.GroupLbl.setText(self.tr("Account type:"))
-        self.ui.GroupCombo.setVisible(True)
-        self.group_field = self.model.group_by
-        self.ui.GroupCombo.clear()
-        self.ui.GroupCombo.addItem(self.tr("All types"), userData=None)
-        for type_id, type_name in sorted(JalAccount.get_all_types().items(), key=lambda x: x[1]):
-            self.ui.GroupCombo.addItem(JalIcon[JalAccount.get_type_icon(type_id)], type_name, type_id)
-        self.group_id = self.ui.GroupCombo.itemData(0)
-        self.custom_context_menu = True
-        super().setup_ui()
-        # Accounts (and their account_data attributes) are edited in the modal AccountDialog.
-        self.ui.EditBtn.setVisible(True)
-        self.ui.DataView.setEditTriggers(QAbstractItemView.NoEditTriggers)
-        self.ui.CommitBtn.setVisible(False)
-        self.ui.RevertBtn.setVisible(False)
-
-    # Add/Edit open the modal AccountDialog to create/edit an account and its account_data attributes.
-    @Slot()
-    def OnAdd(self):
-        dialog = AccountDialog(self, TagTreeModel, TagsListDialog)
-        dialog.createNewRecord()
-        if dialog.exec() == QDialog.Accepted:
-            self._reload()
-
-    @Slot()
-    def OnEdit(self):
-        idx = self._view.currentIndex()
-        if not idx.isValid():
-            return
-        account_id = self.model.getId(idx)
-        dialog = AccountDialog(self, TagTreeModel, TagsListDialog)
-        dialog.setSelectedId(account_id)
-        if dialog.exec() == QDialog.Accepted:
-            self._reload()
-
-    @Slot()
-    def OnRemove(self):
-        idx = self._view.selectionModel().selection().indexes()
-        current_index = idx[0] if idx else self.model.index(0, 0)
-        if self.model.removeElement(current_index):  # AccountListModel.removeElement asks for confirmation
-            self.model.submitAll()                   # accounts are removed immediately, there is no pending state
-            self._reload()
-
-    # In management mode a double-click opens the editor; in selection mode it keeps the base 'pick & close' behavior
-    @Slot()
-    def OnDoubleClicked(self, index):
-        if self.selection_enabled:
-            super().OnDoubleClicked(index)
-        else:
-            self.OnEdit()
-
-    def _reload(self):
-        self.model.invalidate_cache()
-        self.setFilter()
-
-    # Closing writes operations, so it is offered where accounts are managed, not where one is picked
-    def customizeContextMenu(self, menu: QMenu, index):
-        if self.selection_enabled or not index.isValid():
-            return
-        account_id = self.model.getId(index)
-        action = menu.addAction(self.tr("Close account…"))
-        action.setEnabled(JalAccount(account_id).is_active())
-        action.triggered.connect(lambda: self.closeAccount(account_id))
-
-    def closeAccount(self, account_id: int):
-        if AccountCloseDialog(account_id, parent=self).exec() == QDialog.Accepted:
-            self._reload()
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -560,21 +462,6 @@ class TagsListDialog(ReferenceDataDialog):
         JalTag(self._menu_tag_id).replace_with(dialog.selected_id)
         logging.info(self.tr("Tag '") + self._menu_tag_name + self.tr("' was successfully replaced"))
         self.close()
-
-
-# ----------------------------------------------------------------------------------------------------------------------
-class QuotesListDialog(ReferenceDataDialog):
-    def __init__(self, parent=None):
-        super().__init__(parent, window_title=self.tr("Quotes"))
-        self.model = QuotesListModel(self)
-        self.ui.DataView.setModel(self.model)
-        self.setup_ui()
-
-    def setup_ui(self):
-        self.search_field = "asset_id-asset_symbol-asset_id-symbol"
-        self.ui.SearchFrame.setVisible(True)
-        self.ui.Toggle.setVisible(False)
-        super().setup_ui()
 
 
 # ----------------------------------------------------------------------------------------------------------------------

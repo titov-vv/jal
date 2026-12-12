@@ -31,7 +31,8 @@ def main():
     QApplication.processEvents()
     save(window, "first_run_main_window")
 
-    from jal.widgets.reference_dialogs import ResidenceDialog, AccountListDialog
+    from jal.widgets.reference_dialogs import ResidenceDialog
+    from jal.widgets.account_dialog import AccountListDialog
     residence = ResidenceDialog(window)
     residence.resize(700, 260)
     residence.show()

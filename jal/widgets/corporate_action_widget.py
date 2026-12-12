@@ -18,7 +18,7 @@ from jal.db.operations import LedgerTransaction, CorporateAction
 from jal.db.symbol import JalSymbol
 from jal.db.common_models import AccountListModel
 from jal.db.asset_models import SymbolsListModel
-from jal.widgets.reference_dialogs import AccountListDialog
+from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.assets_dialogs import SymbolListDialog
 
 

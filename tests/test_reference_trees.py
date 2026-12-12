@@ -8,8 +8,9 @@ from jal.db.db import JalDB
 from jal.db.settings import JalSettings
 from jal.db.common_models import CategoryTreeModel, TagTreeModel
 from jal.db.account import JalAccountCreator
-from jal.widgets.reference_dialogs import CategoryListDialog, TagsListDialog, AccountListDialog, \
-    QuotesListDialog
+from jal.widgets.reference_dialogs import CategoryListDialog, TagsListDialog
+from jal.widgets.account_dialog import AccountListDialog
+from jal.widgets.assets_dialogs import QuotesListDialog
 
 
 def test_tree_item_rename(prepare_db):

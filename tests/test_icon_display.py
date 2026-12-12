@@ -25,7 +25,8 @@ from jal.db.operations import LedgerTransaction, AssetPayment, AssetIncome, Corp
     Conversion, Bridge
 from jal.widgets.helpers import grid_icon_size, grid_row_height
 from jal.widgets.delegates import set_grids_metrics
-from jal.widgets.reference_dialogs import AccountListDialog, TagsListDialog
+from jal.widgets.reference_dialogs import TagsListDialog
+from jal.widgets.account_dialog import AccountListDialog
 
 
 # A real PNG of a plain square - the shape an icon is stored in
@@ -418,7 +419,8 @@ def test_the_preference_is_offered_on_the_interface_page(prepare_db):
 # being selected has no icons (a peer, until S6 gives it some).
 def test_the_selector_shows_the_icon_of_what_it_selected(prepare_db):
     from jal.widgets.reference_selector import ReferenceSelectorWidget
-    from jal.widgets.reference_dialogs import AccountListDialog, PeerListDialog
+    from jal.widgets.reference_dialogs import PeerListDialog
+    from jal.widgets.account_dialog import AccountListDialog
     from jal.db.common_models import AccountListModel, PeerTreeModel
 
     with_logo, without = _accounts()
@@ -449,7 +451,7 @@ def test_the_selector_follows_the_indent_preference(prepare_db, monkeypatch):
     from PySide6.QtWidgets import QApplication
     from jal.db.settings import JalSettings
     from jal.widgets.reference_selector import ReferenceSelectorWidget
-    from jal.widgets.reference_dialogs import AccountListDialog
+    from jal.widgets.account_dialog import AccountListDialog
     from jal.db.common_models import AccountListModel
     monkeypatch.setattr(QApplication, 'topLevelWidgets', staticmethod(lambda: []))
     monkeypatch.setattr(QApplication, 'allWidgets', staticmethod(lambda: []))

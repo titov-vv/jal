@@ -20,7 +20,7 @@ from jal.db.operations import LedgerTransaction
 from jal.db.settings import JalSettings
 from jal.widgets.icons import JalIcon
 from jal.widgets.operations_widget import OperationsWidget
-from jal.widgets.reference_dialogs import AccountListDialog
+from jal.widgets.account_dialog import AccountListDialog
 
 
 @pytest.fixture

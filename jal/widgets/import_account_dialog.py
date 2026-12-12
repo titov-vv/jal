@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QDialogButtonBox
 from jal.constants import PredefinedAccountType
 from jal.db.common_models import AccountListModel
-from jal.widgets.reference_dialogs import AccountListDialog
+from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
 

@@ -209,9 +209,9 @@ def capture_menus(window):
 
 
 def capture_reference_dialogs(window):
-    from jal.widgets.reference_dialogs import (AccountListDialog, TagsListDialog, CategoryListDialog,
-                                               PeerListDialog, QuotesListDialog, ResidenceDialog)
-    from jal.widgets.assets_dialogs import SymbolListDialog
+    from jal.widgets.reference_dialogs import TagsListDialog, CategoryListDialog, PeerListDialog, ResidenceDialog
+    from jal.widgets.account_dialog import AccountListDialog
+    from jal.widgets.assets_dialogs import SymbolListDialog, QuotesListDialog
     dialogs = [(AccountListDialog, "dlg_accounts", (860, 420)),
                (CategoryListDialog, "dlg_categories", (620, 540)),
                (TagsListDialog, "dlg_tags", (520, 280)),

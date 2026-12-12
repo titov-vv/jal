@@ -189,7 +189,8 @@ def test_the_grid_gives_the_chosen_icon(prepare_db):
 # about it, they ask the model (which is the same thing the display side does).
 def test_the_context_menu_offers_an_icon_where_the_model_has_one(prepare_db):
     from PySide6.QtWidgets import QMenu
-    from jal.widgets.reference_dialogs import AccountListDialog, QuotesListDialog
+    from jal.widgets.account_dialog import AccountListDialog
+    from jal.widgets.assets_dialogs import QuotesListDialog
     parent = QWidget()
     _account()
 

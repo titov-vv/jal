@@ -16,7 +16,7 @@ from jal.db.operations import LedgerTransaction, CorporateAction
 from jal.db.receivable import JalReceivable
 from jal.db.helpers import localize_amount
 from jal.widgets.account_close_dialog import AccountCloseDialog
-from jal.widgets.reference_dialogs import AccountListDialog
+from jal.widgets.account_dialog import AccountListDialog
 
 
 def _operations_count() -> int:

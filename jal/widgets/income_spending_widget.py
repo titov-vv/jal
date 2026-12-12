@@ -16,7 +16,8 @@ from jal.db.helpers import localize_decimal, db_row2dict, now_ts
 from jal.db.operations import LedgerTransaction
 from jal.db.common_models import AccountListModel, PeerTreeModel, CategoryTreeModel, TagTreeModel
 from jal.widgets.delegates import WidgetMapperDelegateBase, FloatDelegate, LookupSelectorDelegate
-from jal.widgets.reference_dialogs import AccountListDialog, PeerListDialog, CategoryListDialog, TagsListDialog
+from jal.widgets.reference_dialogs import PeerListDialog, CategoryListDialog, TagsListDialog
+from jal.widgets.account_dialog import AccountListDialog
 
 
 # ----------------------------------------------------------------------------------------------------------------------

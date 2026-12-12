@@ -9,7 +9,8 @@ from jal.widgets.holdings_menu import HoldingsMenu
 from jal.widgets.mdi import MdiWidget
 from jal.widgets.custom.date_range_selector import day_bounds
 from jal.widgets.selection_dialog import SelectReferenceDialog
-from jal.widgets.reference_dialogs import AccountListDialog, TagsListDialog
+from jal.widgets.reference_dialogs import TagsListDialog
+from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.helpers import (ManipulateDate, DateFormat, TableSelectionRestorer, restore_splitters, save_splitters,
                                 assign_shortcut)
 from jal.widgets.delegates import set_grids_metrics

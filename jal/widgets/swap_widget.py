@@ -4,7 +4,7 @@ from jal.ui.widgets.ui_swap_operation import Ui_SwapOperation
 from jal.widgets.abstract_operation_details import AbstractOperationDetails
 from jal.widgets.helpers import set_visible_retaining_size
 from jal.widgets.delegates import WidgetMapperDelegateBase
-from jal.widgets.reference_dialogs import AccountListDialog
+from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.assets_dialogs import SymbolListDialog
 from jal.constants import SwapTreatment
 from jal.db.operations import LedgerTransaction, FeeKind, Swap

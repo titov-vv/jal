@@ -9,7 +9,7 @@ from jal.db.ledger import Ledger, LedgerAmounts
 from jal.db.account import JalAccount, JalAccountCreator
 from PySide6.QtWidgets import QWidget
 from jal.db.common_models import AccountListModel
-from jal.widgets.reference_dialogs import AccountListDialog
+from jal.widgets.account_dialog import AccountListDialog
 from jal.db.deposit import JalDepositBox
 from jal.db.operations import LedgerTransaction, Transfer
 from jal.widgets.icons import JalIcon

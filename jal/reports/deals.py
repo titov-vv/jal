@@ -5,7 +5,7 @@ from jal.ui.reports.ui_deals_report import Ui_DealsReportWidget
 from jal.reports.reports import Reports
 from jal.widgets.mdi import MdiWidget
 from jal.widgets.delegates import set_grids_metrics
-from jal.widgets.reference_dialogs import AccountListDialog
+from jal.widgets.account_dialog import AccountListDialog
 from jal.db.common_models import AccountListModel
 from jal.db.trades_model import ClosedTradesModel
 from jal.widgets.custom.portfolio_combo import PortfolioCombo
