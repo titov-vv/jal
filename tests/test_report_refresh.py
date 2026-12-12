@@ -1,4 +1,5 @@
 from decimal import Decimal
+from PySide6.QtWidgets import QWidget
 
 from tests.fixtures import project_root, data_path, prepare_db, prepare_db_ledger
 from tests.helpers import d2t, create_actions
@@ -75,8 +76,10 @@ def test_balance_history_follows_a_rebuild(prepare_db_ledger):
 
 
 def test_deposits_follow_a_rebuild(prepare_db_ledger):
+    holder = QWidget()   # a parentless window with a footer fails on its header at interpreter exit
     window = DepositsReportWindow(Reports(None, None))
-    window.show()
+    window.setParent(holder)
+    holder.show()
     calls = []
     window.updateReport = lambda: calls.append(1)
     window.refresh()
