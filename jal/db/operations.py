@@ -429,6 +429,14 @@ class LedgerTransaction(JalDB):
     def process_lots(self, engine, parked=None):
         return None
 
+    # A value sent into transit, rounded to the coarser of the two legs' precisions so both legs post the same figure;
+    # left as is when the arriving account is unknown or keeps another currency
+    @staticmethod
+    def _transit_value(value: Decimal, source, destination) -> Decimal:
+        if destination is None or source.currency() != destination.currency():
+            return value
+        return round(value, min(source.precision(), destination.precision()))
+
 
 # ----------------------------------------------------------------------------------------------------------------------
 # What sort of charge a fee is - stored in 'fees.kind'.
@@ -1776,6 +1784,8 @@ class Swap(FeeCarrier, LedgerTransaction):
                               + f"Required: {self._out_qty}, Operation: {self.dump()}")
         conversion = ledger.lots.policy.treatment(self).basis == jal.db.basis_policy.Basis.CARRY
         processed_qty, basis, value = self.process_lots(ledger.lots)
+        if self._cross_chain and conversion:   # sale proceeds stay unrounded: the arriving lot is opened from them
+            basis = self._transit_value(basis, self._account, self._in_account)
         # Withdraw the disposed asset at its cost basis and realize the profit/loss of the disposal
         rounding_error = ledger.appendTransaction(self, BookAccount.Assets, -self._out_qty,
                                                   asset_id=self._out_asset.id(), value=-basis)
@@ -2460,6 +2470,7 @@ class Transfer(FeeCarrier, LedgerTransaction):
                                   + f"{ts2dt(self._withdrawal_timestamp)}, Asset amount: {asset_amount}, "
                                   + f"Required: {transfer_amount}, Operation: {self.dump()}")
             processed_qty, processed_value = self.process_lots(ledger.lots)
+            processed_value = self._transit_value(processed_value, self._withdrawal_account, self._deposit_account)
             ledger.appendTransaction(self, BookAccount.Assets, -processed_qty, asset_id=self._asset.id(), value=-processed_value)
             ledger.appendTransaction(self, BookAccount.Transfers, transfer_amount, asset_id=self._asset.id(), value=processed_value)
         elif self._opart == Transfer.Incoming:
@@ -3297,6 +3308,7 @@ class Bridge(FeeCarrier, LedgerTransaction):
                               + f"{ts2dt(self._out_timestamp)}, Asset amount: {available}, "
                               + f"Required: {self._out_qty}, Operation: {self.dump()}")
         processed_qty, processed_value = self.process_lots(ledger.lots)
+        processed_value = self._transit_value(processed_value, self._out_account, self._in_account)
         ledger.appendTransaction(self, BookAccount.Assets, -processed_qty, asset_id=self._asset.id(), value=-processed_value)
         ledger.appendTransaction(self, BookAccount.Transfers, self._out_qty, asset_id=self._asset.id(), value=processed_value)
 
