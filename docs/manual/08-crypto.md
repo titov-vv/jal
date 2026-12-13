@@ -312,7 +312,7 @@ them stops the fetch.
 ### Polkadot nomination pools
 
 Joining a **nomination pool** does not move your DOT anywhere: the chain locks it in your own wallet
-until you unbond it and the 28 days of unbonding have passed. JAL still records it as a staked
+until you unbond it and the unbonding period (about 2 days) has passed. JAL still records it as a staked
 position, because locked coins cannot be spent. What the fetch records:
 
 * **Joining** or **bonding more** is a transfer from the wallet to the pool. The first one is left in
@@ -325,7 +325,7 @@ position, because locked coins cannot be spent. What the fetch records:
   unless you set your claim permission to *Permissioned*). Compounding is such a payout bonded at
   once: a Staking reward and a transfer into the position.
 * **Unbonding** moves nothing yet, so it is an *Action* of type *Position command*, as is a change of
-  the claim permission; **withdrawing** after the 28 days is a transfer back to the wallet.
+  the claim permission; **withdrawing** once the unbonding has passed is a transfer back to the wallet.
 
 Rewards the pool owes you but has not paid are listed as a reward waiting to be claimed (see below),
 from the *Polkadot nomination pool*. Before importing a block the fetch checks that the wallet's DOT on

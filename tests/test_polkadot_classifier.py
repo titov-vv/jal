@@ -230,7 +230,7 @@ def test_pool_bond_extra_rewards(dot_wallet):
     assert not fetcher.skipped()
 
 
-# Unbonding leaves the coins in the box for 28 days; the withdrawal brings them back
+# Unbonding leaves the coins in the box until the period ends; the withdrawal brings them back
 def test_pool_unbond_and_withdraw(dot_wallet):
     fetcher, data = fetch(dot_wallet, pool_call(100, "unbond") + pool_call(200, "withdrawUnbonded"),
                           bonds={50: 21 * DOT, 200: -21 * DOT})
