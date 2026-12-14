@@ -7,6 +7,7 @@ from copy import deepcopy
 from collections import defaultdict
 
 from PySide6.QtCore import QObject
+from jal import __version__
 from jal.constants import Setup, AssetLocation, PredefinedAccountType, PredefinedAsset, PredefinedAgents, SymbolId, \
     TransferMark, AccountData, ImportIdentity
 from jal.db.db import JalDB
@@ -283,18 +284,33 @@ class Statement(QObject):   # derived from QObject to have proper string transla
         self.set_mapped_id(JSF.ASSET_PAYMENTS, statement_id, db_oid)
         return statement_id
 
-    # If 'debug_info' is given as parameter it is saved in JAL main directory text file appened with timestamp
+    # If 'debug_info' is given as parameter it is saved in JAL main directory text file appened with timestamp,
+    # after a header of versions and statement period and the 'refusal' text if one is given
     def save_debug_info(self, **kwargs):
         if 'debug_info' in kwargs:
             dump_name = JalSettings.path(JalSettings.PATH_APP) + Setup.STATEMENT_DUMP + datetime.now().strftime("%y-%m-%d_%H-%M-%S") + ".txt"
+            separator = "----------------------------------------------------------------\n"
             try:
                 with open(dump_name, 'w') as dump_file:
                     dump_file.write(f"JAL statement dump, {datetime.now().strftime('%y/%m/%d %H:%M:%S')}\n")
-                    dump_file.write("----------------------------------------------------------------\n")
+                    dump_file.write(self._dump_header())
+                    dump_file.write(separator)
+                    if kwargs.get('refusal'):
+                        dump_file.write("Refusal:\n" + separator + kwargs['refusal'] + "\n" + separator)
                     dump_file.write(str(kwargs['debug_info']))
                 logging.warning(self.tr("Debug information is saved in ") + dump_name)
             except Exception as e:
                 logging.error(self.tr("Failed to write statement dump into: ") + dump_name + ": " + str(e))
+
+    # JAL and database schema versions and the statement period - the first line of a statement dump
+    def _dump_header(self) -> str:
+        try:
+            schema = JalDB._read("SELECT value FROM settings WHERE name='SchemaVersion'")
+        except Exception:   # the dump is written even if the database can't say
+            schema = '?'
+        day = lambda x: datetime.fromtimestamp(x, tz=timezone.utc).strftime('%Y-%m-%d') if x else '-'
+        start, end = self.period()
+        return f"JAL {__version__}, schema {schema}, statement period {day(start)} - {day(end)}\n"
 
     # Records that something was recognized but produced no operation. Nothing is dropped silently: the counts are
     # reported back to the user, so a record the import could not place is visible instead of just missing.

@@ -10,12 +10,14 @@ from tests.fixtures import project_root, data_path, prepare_db, prepare_db_taxes
 from jal.data_import.broker_statements.ibkr import StatementIBKR
 from jal.data_import.statement import JSF, Statement, Statement_ImportError
 from tests.helpers import d2t
+from jal import __version__
+from jal.db.settings import JalSettings
 from jal.db.ledger import Ledger, LedgerAmounts
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset, AssetData
 from jal.db.db import JalDB
 from jal.db.operations import AssetPayment, AssetIncome, CorporateAction
-from jal.constants import PredefinedAsset, PredefinedCategory, BookAccount, SymbolId, AssetLocation
+from jal.constants import Setup, PredefinedAsset, PredefinedCategory, BookAccount, SymbolId, AssetLocation
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -564,7 +566,7 @@ def test_ibkr_tax_of_another_kind_skips_a_payment_in_lieu_of_the_same_day(prepar
 # Every tax that finds no payment is named in one refusal, with one dump of all their assets
 def test_ibkr_all_unmatched_taxes_are_refused_together(prepare_db, monkeypatch):
     dumps = []
-    monkeypatch.setattr(StatementIBKR, 'save_debug_info', lambda self, assets: dumps.append(assets))
+    monkeypatch.setattr(StatementIBKR, 'save_debug_info', lambda self, assets, refusal: dumps.append((assets, refusal)))
     ibkr = StatementIBKR()
     ibkr._data = {JSF.ASSET_PAYMENTS: [],
                   JSF.ASSETS: [{'id': 1, JSF.SYMBOLS: [{'id': 95, 'symbol': 'O', 'isin': 'US7561091049'}]},
@@ -577,7 +579,8 @@ def test_ibkr_all_unmatched_taxes_are_refused_together(prepare_db, monkeypatch):
         ibkr.apply_taxes_withheld([tax(95, 250214), tax(95, 250314), tax(96, 250214)])
     assert str(refusal.value).count("\n") == 3
     assert 'O (US7561091049) 14/02/2025' in str(refusal.value) and 'T (US00206R1023)' in str(refusal.value)
-    assert dumps == [[(1, 95), (1, 96)]]
+    assert dumps[0][0] == [(1, 95), (1, 96)] and len(dumps) == 1
+    assert dumps[0][1].count('Payments considered: 0') == 3   # the dump carries every refused tax in full
 
     monkeypatch.setattr(StatementIBKR, 'UnmatchedTaxesShown', 2)   # the rest are counted, not listed
     with pytest.raises(Statement_ImportError) as refusal:
@@ -830,6 +833,27 @@ def test_ibkr_refusal_dump_carries_the_asset_and_not_the_account(tmp_path, proje
     assert 'U7654321F' not in dumps[0]                         # ... and never the account it belongs to
     assert 'U7654321' in dumps[0]                              # which is replaced by the placeholder
     assert 'balance="' not in dumps[0] or 'balance=""' in dumps[0]   # nor what the rest of the portfolio is worth
+
+
+# A dump opens with the versions and the statement period, then the refusal it was written for
+def test_ibkr_refusal_dump_file_opens_with_versions_and_the_refusal(tmp_path, project_root, data_path,
+                                                                     prepare_db_taxes, monkeypatch):
+    first = StatementIBKR()
+    first.load(data_path + 'ibkr_dividends_year1.xml')
+    first.match_db_ids()
+    first.import_into_db()
+    JalDB._exec("UPDATE asset_payments SET number='x', timestamp=timestamp+86400", commit=True)
+
+    monkeypatch.setattr(JalSettings, 'path', lambda _: str(tmp_path) + '/')
+    with pytest.raises(Statement_ImportError):
+        StatementIBKR().load(data_path + 'ibkr_dividends_year2.xml')
+    dumps = list(tmp_path.glob('statement_error_log_*.txt'))
+    assert len(dumps) == 1
+    lines = dumps[0].read_text().splitlines()
+    assert lines[1] == f"JAL {__version__}, schema {Setup.DB_REQUIRED_VERSION}, statement period 2025-01-01 - 2025-12-31"
+    assert lines[3] == 'Refusal:'
+    assert lines[5].startswith('Withholding tax matches no payment: ') and 'action 136178726' in lines[6]
+    assert 'Statement data:' in lines and 'Database data:' in lines
 
 
 # A payment stored before the corporate action id was ever recorded carries none. Importing the same statement again

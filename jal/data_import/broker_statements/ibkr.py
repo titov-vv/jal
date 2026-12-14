@@ -134,7 +134,7 @@ class StatementIBKR(StatementXML):
         self.name = self.tr("&Interactive Brokers")
         self.icon_name = "ibkr.png"
         self.filename_filter = self.tr("IBKR flex-query (*.xml)")
-        self._unmatched_taxes = []   # (tax, its description) of every withholding tax that found no payment
+        self._unmatched_taxes = []   # (tax, description, log lines) of every withholding tax that found no payment
 
         ibkr_loaders = {
             IBKR_Currency: self.attr_currency,
@@ -311,7 +311,7 @@ class StatementIBKR(StatementXML):
         return {Statement_Capabilities.MULTIPLE_LOAD}
 
     # Saves statement records and stored payments of the assets of the given (account, symbol) pairs into one file
-    def save_debug_info(self, assets: list):
+    def save_debug_info(self, assets: list, refusal: str = ''):
         assert self._statement is not None
         debug_info = ''
         for account, symbol in assets:
@@ -325,7 +325,7 @@ class StatementIBKR(StatementXML):
             debug_info += "Database data:\n----------------------------------------------------------------\n"
             debug_info += str(payments)
             debug_info += "\n----------------------------------------------------------------\n"
-        super().save_debug_info(debug_info=debug_info)
+        super().save_debug_info(debug_info=debug_info, refusal=refusal)
 
     # Statement records that mention any symbol of the given symbol's asset
     def _asset_elements(self, symbol) -> list:
@@ -714,23 +714,24 @@ class StatementIBKR(StatementXML):
     # Stops the import: tells what was expected from the records of a corporate action and shows them as they are.
     # With no 'advice' given the user is asked to report the case and gets a dump of these records to attach.
     def _refuse_corp_action(self, legs, expected: str, advice: str = '') -> None:
+        found = [f"    {ts2d(x['timestamp'])} quantity {remove_exponent(x['quantity'])}"
+                 f" proceeds {remove_exponent(x['proceeds'])} actionID '{x['action_id']}'"
+                 f" transactionID '{x['number']}' code '{x['code']}': {x['description']}" for x in legs]
+        refusal = [self.tr("Corporate action isn't what JAL expects it to be."),
+                   self.tr("Expected: ") + expected, self.tr("Found:")] + found
         if not advice:
             advice = self.tr("Please create an issue at ") + f"{Setup.REPO_URL}/issues" + \
                      self.tr(" and attach the statement dump (its file name is in the log, the account number is "
                              "masked in it) - it helps to make JAL better. The former way of import, that matched "
                              "records by description, is kept under the git tag ") + f"'{self.FormerCorpActionsTag}'."
             try:
-                self.save_corp_action_dump(legs)
+                self.save_corp_action_dump(legs, "\n".join(refusal))
             except Exception as e:
                 logging.error(self.tr("Failed to collect debug information: ") + f"{e}")
-        found = [f"    {ts2d(x['timestamp'])} quantity {remove_exponent(x['quantity'])}"
-                 f" proceeds {remove_exponent(x['proceeds'])} actionID '{x['action_id']}'"
-                 f" transactionID '{x['number']}' code '{x['code']}': {x['description']}" for x in legs]
-        raise Statement_ImportError("\n".join([self.tr("Corporate action isn't what JAL expects it to be."),
-                                               self.tr("Expected: ") + expected, self.tr("Found:")] + found + [advice]))
+        raise Statement_ImportError("\n".join(refusal + [advice]))
 
     # Saves statement records of the given corporate action and of the assets it mentions
-    def save_corp_action_dump(self, legs):
+    def save_corp_action_dump(self, legs, refusal: str = ''):
         assert self._statement is not None
         elements = []
         for action_id in {x['action_id'] for x in legs if x['action_id'] and x['action_id'] != self.NoActionID}:
@@ -740,7 +741,7 @@ class StatementIBKR(StatementXML):
         debug_info = 'Statement data:\n----------------------------------------------------------------\n'
         debug_info += self._masked_xml(elements)
         debug_info += "----------------------------------------------------------------\n"
-        super().save_debug_info(debug_info=debug_info)
+        super().save_debug_info(debug_info=debug_info, refusal=refusal)
 
     @staticmethod
     def normalize_corp_action_symbol(symbol: str) -> str:
@@ -1306,13 +1307,13 @@ class StatementIBKR(StatementXML):
         description = (f"{symbol['symbol']} ({symbol.get('isin', '')})"
                        f" {ts2d(tax['timestamp'])} reported {ts2d(tax['reported'])}"
                        f" amount {remove_exponent(tax['amount'])} action {tax.get('action_id') or '-'}")
-        logging.error(self.tr("Withholding tax matches no payment: ") + reason)
-        logging.error(f"    {description}")
-        logging.error(self.tr("    Payments considered: ") + f"{len(candidates)}")
-        for payment in candidates:
-            logging.error(f"      {ts2d(payment['timestamp'])} amount {remove_exponent(payment['amount'])}"
-                          f" tax {remove_exponent(payment.get('tax', Decimal('0')))} action {payment.get('number') or '-'}")
-        self._unmatched_taxes.append((tax, description))
+        lines = [self.tr("Withholding tax matches no payment: ") + reason, f"    {description}",
+                 self.tr("    Payments considered: ") + f"{len(candidates)}"]
+        lines += [f"      {ts2d(x['timestamp'])} amount {remove_exponent(x['amount'])}"
+                  f" tax {remove_exponent(x.get('tax', Decimal('0')))} action {x.get('number') or '-'}" for x in candidates]
+        for line in lines:
+            logging.error(line)
+        self._unmatched_taxes.append((tax, description, lines))
 
     # Stops the import if any tax found no payment: one message for all of them and one dump of their assets, with
     # the account number masked. A failure to write the dump must not hide the refusal.
@@ -1320,10 +1321,10 @@ class StatementIBKR(StatementXML):
         if not self._unmatched_taxes:
             return
         assets = {}   # asset id -> (account, symbol): one dump section per asset, whatever symbol a tax names
-        for tax, _ in self._unmatched_taxes:
+        for tax, _, _ in self._unmatched_taxes:
             assets.setdefault((tax['account'], self._symbol_asset(tax['symbol'])['id']), (tax['account'], tax['symbol']))
         try:
-            self.save_debug_info(list(assets.values()))
+            self.save_debug_info(list(assets.values()), "\n".join(line for x in self._unmatched_taxes for line in x[2]))
         except Exception as e:
             logging.error(self.tr("Failed to collect debug information: ") + f"{e}")
         shown = [f"    {x[1]}" for x in self._unmatched_taxes[:self.UnmatchedTaxesShown]]
