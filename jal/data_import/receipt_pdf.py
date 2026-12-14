@@ -2,7 +2,7 @@ import io
 import re
 import logging
 from datetime import datetime, date, timedelta
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from typing import Optional
 from PySide6.QtCore import Qt, QBuffer, QByteArray, QDateTime, QDate, QTime
 from PySide6.QtGui import QImage, QPainter
@@ -268,9 +268,12 @@ class GenericReceipt:
 class GenericTill:
     name = "generic till"
     _BODY_END = re.compile(r'^\s*(sub-?\s*total|total)\b', re.I)
-    _TOTAL = re.compile(r'total(?: a pagar)?(?: ?\((?P<currency>[A-Z]{3})\))?', re.I)
+    _TOTAL = re.compile(r'total(?: a pagar)?(?: ?\((?P<currency>[A-Z]{3})\))?:?', re.I)
     _VAT_CODE = re.compile(r'(?<=\d)\s+\(?[A-Z0-9]\)?\s*$')     # a letter or a digit, may be printed after the amount
     _WORD = re.compile(r'[^\W\d_]{3}')
+    _PRICED = re.compile(r'\s+(?P<price>[€$£]?\s?\d[\d.,]*[.,]\d\d(?:\s?[€$£])?)\s+(?:(?P<vat>[A-Z])\s+)?'
+                         r'(?P<qty>\d+(?:[.,]\d+)?)$')     # 'NAME  1,99 € A 2' with columns of single spaces
+    _LABELLED = re.compile(r'(?P<label>.*?[^\W\d_]:?)\s(?P<amount>[€$£]?\s?\d[\d.,]*[.,]\d\d(?:\s?[€$£])?)')
     _DATETIME = re.compile(r'(?<![\d/.-])(?P<date>\d{4}-\d\d-\d\d|\d{1,2}[/.-]\d{1,2}[/.-](?:\d{4}|\d{2}))\s+'
                            r'(?P<hour>[01]?\d|2[0-3]):(?P<minute>[0-5]\d)(?::(?P<second>[0-5]\d))?(?![\d:])')
 
@@ -306,12 +309,25 @@ class GenericTill:
             if not self._WORD.search(name):
                 name, above = above, ''
             if name:
-                items.append(ReceiptItem(name=name, amount=amount[0]))
+                items.append(self._priced_item(name, amount[0]))
         return items
+
+    # An item whose name ends in its unit price, VAT code and quantity has them taken off where price x quantity
+    # makes its amount
+    def _priced_item(self, name: str, amount: Decimal) -> ReceiptItem:
+        if match := self._PRICED.search(name):
+            price, qty = money(match['price']), Decimal(match['qty'].replace(',', '.'))
+            if price is not None and (price[0] * qty).quantize(Decimal('0.01'), ROUND_HALF_UP) == amount \
+                    and self._WORD.search(name[:match.start()]):
+                return ReceiptItem(name=name[:match.start()], amount=amount, vat=match['vat'] or '', qty=qty,
+                                   price=price[0])
+        return ReceiptItem(name=name, amount=amount)
 
     def _parse_total(self, lines: list) -> Optional[Decimal]:
         for line in lines:
             cells = _CELL.findall(line)
+            if len(cells) == 1 and (split := self._LABELLED.fullmatch(cells[0])):     # 'TOTAL: 72,12 €'
+                cells = [split['label'], split['amount']]
             value = money(cells[-1]) if len(cells) > 1 else None
             if value is not None and (match := self._TOTAL.fullmatch(' '.join(cells[:-1]))):
                 self.currency = (match['currency'] or value[1]).upper()

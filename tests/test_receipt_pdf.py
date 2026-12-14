@@ -694,3 +694,30 @@ def test_pdf_codes_of_a_file_that_is_not_a_pdf(prepare_db):
 def test_pdf_codes_without_pyzbar_are_none(prepare_db, monkeypatch):
     monkeypatch.setattr("jal.data_import.receipt_pdf.dependency_present", lambda modules: False)
     assert pdf_codes(make_pdf(lidl_receipt(), graphics=qr_graphics(FNS_QR_ROWS))) == ([], 1)
+
+
+# Fabricated after the layout of a department store's e-mailed receipt, whose columns are one space apart
+STORE_TILL = ["Data / Hora: 2026-12-12 15:00:22",
+              " Produtos Preço unitário Tipo imposto Quantidade TOTAL",
+              " FUNCHO RAMA 2                    1,99 € A 1                    1,99 €",
+              " IOGURTE GREGO                    3,45 € A 2                    6,90 €",
+              " TORRÃO JIJONA                    4,99 € C 1                    4,99 €",
+              "                                                       TOTAL: 13,88 €",
+              "       Detalhe por tipo de imposto:",
+              "       IMP 6,00% Base 11,22 € Valor 0,67 € Total 11,89 €",
+              "                                                TOTAL COMPRA: 13,88 €"]
+
+
+def test_till_item_price_code_and_quantity_are_taken_off_its_name():
+    receipt = GenericTill(STORE_TILL, date(2026, 12, 12))
+    assert [(x.name, x.amount, x.vat, x.qty, x.price) for x in receipt.items] == [
+        ("FUNCHO RAMA 2", Decimal('1.99'), 'A', Decimal('1'), Decimal('1.99')),
+        ("IOGURTE GREGO", Decimal('6.90'), 'A', Decimal('2'), Decimal('3.45')),
+        ("TORRÃO JIJONA", Decimal('4.99'), 'C', Decimal('1'), Decimal('4.99'))]
+    assert receipt.total == Decimal('13.88') and receipt.currency == "EUR" and receipt.problems() == []
+    assert receipt.timestamp == datetime(2026, 12, 12, 15, 0, 22)
+
+
+def test_till_item_name_is_kept_where_price_and_quantity_dont_make_its_amount():
+    lines = [x.replace("3,45 € A 2", "3,45 € A 3") for x in STORE_TILL]
+    assert GenericTill(lines, date(2026, 12, 12)).items[1].name == "IOGURTE GREGO 3,45 € A 3"
