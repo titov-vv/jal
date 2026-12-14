@@ -9,7 +9,7 @@ ITEM_METHOD = 1
 CUSTOM = 'custom'
 WEEK, DAYS = 'week', 'days'
 # What the arrows step a preset by: a week, a whole calendar block of N months; none for an open start
-PRESET_STEPS = {'week': WEEK, 'month': 1, 'quarter': 3, 'year': 12, 'QTD': 3, 'YTD': 12,
+PRESET_STEPS = {'week': WEEK, 'month': 1, 'quarter': 3, 'year': 12, 'years3': 36, 'QTD': 3, 'YTD': 12,
                 'this_year': 12, 'last_year': 12, 'all': None}
 
 
@@ -29,6 +29,7 @@ class DateRangeSelector(QWidget):
             'month': (self.tr("Since last month"), ManipulateDate.PreviousMonth),
             'quarter': (self.tr("Since last quarter"), ManipulateDate.PreviousQuarter),
             'year': (self.tr("Since last year"), ManipulateDate.PreviousYear),
+            'years3': (self.tr("Since 3 years ago"), ManipulateDate.PreviousYears3),
             'QTD': (self.tr("3 months"), ManipulateDate.QuarterToDate),
             'YTD': (self.tr("12 months"), ManipulateDate.YearToDate),
             'this_year': (self.tr("This year"), ManipulateDate.ThisYear),

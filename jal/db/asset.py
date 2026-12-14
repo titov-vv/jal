@@ -380,16 +380,7 @@ class JalAsset(JalDB):
     # quoted - so a caller may mix these points with the timestamps of operations, which is what a price chart does.
     def quotes(self, begin: int, end: int, currency_id: int, adjust_splits=False) -> list:
         quotes = []
-        splits = {}  # Dictionary of timestamp:coefficient for splits
-        if adjust_splits:  # Get all splits recorded for the asset and create and fill the dictionary
-            query = self._exec("SELECT a.timestamp, a.qty AS x, r.qty AS y "
-                               "FROM asset_actions AS a LEFT JOIN asset_action_results AS r ON a.oid=r.action_id "
-                               "LEFT JOIN asset_symbol AS s ON a.symbol_id=s.id "
-                               "WHERE s.asset_id=:asset_id AND a.type=:split ORDER BY a.timestamp",
-                               [(":asset_id", self._id), (":split", CorporateActionType.Split)])
-            while query.next():
-                timestamp, x, y = self._read_record(query, cast=[int, Decimal, Decimal])
-                splits[timestamp] = x / y
+        splits = self.splits() if adjust_splits else {}
         query = self._exec(
             "SELECT timestamp, quote FROM quotes WHERE asset_id=:asset_id "
             "AND currency_id=:currency_id AND timestamp>=:begin AND timestamp<=:end ORDER BY timestamp",
@@ -400,8 +391,26 @@ class JalAsset(JalDB):
             quotes.append((local_moment(timestamp), quote))
         if not quotes and self._record.type != PredefinedAsset.Money:
             quotes = self._cross_currency_quotes(begin, end, currency_id)
-        quotes = [(t_q, q * math.prod([splits[t_s] for t_s in splits if day_begin(t_s) > t_q])) for t_q, q in quotes]
+        quotes = [(t_q, q * self.split_factor(t_q, splits)) for t_q, q in quotes]
         return quotes
+
+    # {timestamp: coefficient} of every split recorded for the asset
+    def splits(self) -> dict:
+        splits = {}
+        query = self._exec("SELECT a.timestamp, a.qty AS x, r.qty AS y "
+                           "FROM asset_actions AS a LEFT JOIN asset_action_results AS r ON a.oid=r.action_id "
+                           "LEFT JOIN asset_symbol AS s ON a.symbol_id=s.id "
+                           "WHERE s.asset_id=:asset_id AND a.type=:split ORDER BY a.timestamp",
+                           [(":asset_id", self._id), (":split", CorporateActionType.Split)])
+        while query.next():
+            timestamp, x, y = self._read_record(query, cast=[int, Decimal, Decimal])
+            splits[timestamp] = x / y
+        return splits
+
+    # What a price of 'timestamp' is multiplied by to be on the basis of today's units, after the later 'splits'
+    @staticmethod
+    def split_factor(timestamp: int, splits: dict) -> Decimal:
+        return math.prod([splits[t_s] for t_s in splits if day_begin(t_s) > timestamp], start=Decimal('1'))
 
     # The series counterpart of _cross_currency_quote() above.
     def _cross_currency_quotes(self, begin: int, end: int, currency_id: int) -> list:

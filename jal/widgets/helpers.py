@@ -584,6 +584,10 @@ class ManipulateDate:
         return QDate(today.year() - 1, 1, 1), today
 
     @staticmethod
+    def PreviousYears3(today: QDate) -> tuple:
+        return QDate(today.year() - 3, 1, 1), today
+
+    @staticmethod
     def QuarterToDate(today: QDate) -> tuple:
         return QDate(today.year(), today.month(), 1).addMonths(-3), today
 

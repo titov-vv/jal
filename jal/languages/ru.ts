@@ -2665,27 +2665,29 @@ Do you want to delete the category anyway?</source>
 <context>
     <name>ChartWidget</name>
     <message>
-        <location filename="../widgets/price_chart.py" line="42"/>
+        <location filename="../widgets/price_chart.py" line="43"/>
         <source>Date</source>
         <translation>Дата</translation>
     </message>
     <message>
-        <location filename="../widgets/price_chart.py" line="47"/>
+        <location filename="../widgets/price_chart.py" line="48"/>
         <source>Price, </source>
         <translation>Цена, </translation>
     </message>
     <message>
-        <location filename="../widgets/price_chart.py" line="131"/>
+        <location filename="../widgets/price_chart.py" line="156"/>
         <source>cost 0, quote</source>
         <translation>стоимость 0, котировка</translation>
     </message>
     <message>
-        <location filename="../widgets/price_chart.py" line="147"/>
+        <location filename="../widgets/price_chart.py" line="172"/>
+        <location filename="../widgets/price_chart.py" line="211"/>
         <source>Buy</source>
         <translation>Покупка</translation>
     </message>
     <message>
-        <location filename="../widgets/price_chart.py" line="149"/>
+        <location filename="../widgets/price_chart.py" line="174"/>
+        <location filename="../widgets/price_chart.py" line="212"/>
         <source>Sell</source>
         <translation>Продажа</translation>
     </message>
@@ -2693,72 +2695,72 @@ Do you want to delete the category anyway?</source>
 <context>
     <name>ClosedTradesModel</name>
     <message>
-        <location filename="../db/trades_model.py" line="91"/>
+        <location filename="../db/trades_model.py" line="97"/>
         <source>Asset</source>
         <translation>Актив</translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="92"/>
+        <location filename="../db/trades_model.py" line="98"/>
         <source>Open Date/Time</source>
         <translation>Дата/Время открытия</translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="93"/>
+        <location filename="../db/trades_model.py" line="99"/>
         <source>Open Date</source>
         <translation>Дата открытия</translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="94"/>
+        <location filename="../db/trades_model.py" line="100"/>
         <source>Close Date/Time</source>
         <translation>Дата/время закрытия</translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="95"/>
+        <location filename="../db/trades_model.py" line="101"/>
         <source>Close Date</source>
         <translation>Дата закрытия</translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="96"/>
+        <location filename="../db/trades_model.py" line="102"/>
         <source>Open Price</source>
         <translation>Цена открытия</translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="97"/>
+        <location filename="../db/trades_model.py" line="103"/>
         <source>Close Price</source>
         <translation>Цена закрытия</translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="98"/>
+        <location filename="../db/trades_model.py" line="104"/>
         <source>Qty</source>
         <translation>Кол-во</translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="99"/>
+        <location filename="../db/trades_model.py" line="105"/>
         <source>Fee</source>
         <translation>Комиссия</translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="100"/>
+        <location filename="../db/trades_model.py" line="106"/>
         <source>P/L</source>
         <translation>ПиУ</translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="101"/>
+        <location filename="../db/trades_model.py" line="107"/>
         <source>P/L, %</source>
         <translation>ПиУ, %</translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="102"/>
+        <location filename="../db/trades_model.py" line="108"/>
         <source>Note</source>
         <translation>Примечание</translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="126"/>
+        <location filename="../db/trades_model.py" line="132"/>
         <source>Total:</source>
         <translation>Итого:</translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="132"/>
+        <location filename="../db/trades_model.py" line="138"/>
         <source>Portfolio deals are for management only, tax reports are unaffected</source>
         <translation>Сделки по портфелю только для управленческого учёта, на налоговые отчёты не влияют</translation>
     </message>
@@ -3109,51 +3111,56 @@ one for ParentCo and second for Subsidiary</source>
     </message>
     <message>
         <location filename="../widgets/custom/date_range_selector.py" line="32"/>
+        <source>Since 3 years ago</source>
+        <translation>За последние 3 года</translation>
+    </message>
+    <message>
+        <location filename="../widgets/custom/date_range_selector.py" line="33"/>
         <source>3 months</source>
         <translation>3 месяца</translation>
     </message>
     <message>
-        <location filename="../widgets/custom/date_range_selector.py" line="33"/>
+        <location filename="../widgets/custom/date_range_selector.py" line="34"/>
         <source>12 months</source>
         <translation>12 месяцев</translation>
     </message>
     <message>
-        <location filename="../widgets/custom/date_range_selector.py" line="34"/>
+        <location filename="../widgets/custom/date_range_selector.py" line="35"/>
         <source>This year</source>
         <translation>Текущий год</translation>
     </message>
     <message>
-        <location filename="../widgets/custom/date_range_selector.py" line="35"/>
+        <location filename="../widgets/custom/date_range_selector.py" line="36"/>
         <source>Previous year</source>
         <translation>Предыдущий год</translation>
     </message>
     <message>
-        <location filename="../widgets/custom/date_range_selector.py" line="36"/>
+        <location filename="../widgets/custom/date_range_selector.py" line="37"/>
         <source>All dates</source>
         <translation>Все даты</translation>
     </message>
     <message>
-        <location filename="../widgets/custom/date_range_selector.py" line="48"/>
+        <location filename="../widgets/custom/date_range_selector.py" line="49"/>
         <source>Custom</source>
         <translation>Свои даты</translation>
     </message>
     <message>
-        <location filename="../widgets/custom/date_range_selector.py" line="53"/>
+        <location filename="../widgets/custom/date_range_selector.py" line="54"/>
         <source>Previous period</source>
         <translation>Предыдущий период</translation>
     </message>
     <message>
-        <location filename="../widgets/custom/date_range_selector.py" line="57"/>
+        <location filename="../widgets/custom/date_range_selector.py" line="58"/>
         <source>Next period</source>
         <translation>Следующий период</translation>
     </message>
     <message>
-        <location filename="../widgets/custom/date_range_selector.py" line="60"/>
+        <location filename="../widgets/custom/date_range_selector.py" line="61"/>
         <source>From:</source>
         <translation>С:</translation>
     </message>
     <message>
-        <location filename="../widgets/custom/date_range_selector.py" line="69"/>
+        <location filename="../widgets/custom/date_range_selector.py" line="70"/>
         <source>To:</source>
         <translation>До:</translation>
     </message>
@@ -5131,42 +5138,42 @@ Application will be terminated now</source>
         <translation>Нет котировки/курса для </translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="488"/>
+        <location filename="../db/asset.py" line="497"/>
         <source>Quotations were updated: </source>
         <translation>Котировки обновлены: </translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="616"/>
+        <location filename="../db/asset.py" line="625"/>
         <source>Assets merged: </source>
         <translation>Активы объединены: </translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="625"/>
+        <location filename="../db/asset.py" line="634"/>
         <source>one of the assets doesn&apos;t exist</source>
         <translation>один из активов не существует</translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="627"/>
+        <location filename="../db/asset.py" line="636"/>
         <source>an asset can&apos;t be merged into itself</source>
         <translation>актив не может быть объединён сам с собой</translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="630"/>
+        <location filename="../db/asset.py" line="639"/>
         <source>the asset to merge into doesn&apos;t exist</source>
         <translation>актив, в который выполняется объединение, не существует</translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="635"/>
+        <location filename="../db/asset.py" line="644"/>
         <source>a currency can&apos;t be merged</source>
         <translation>валюта не может быть объединена</translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="637"/>
+        <location filename="../db/asset.py" line="646"/>
         <source>the two are assets of different types</source>
         <translation>это активы разных типов</translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="655"/>
+        <location filename="../db/asset.py" line="664"/>
         <source>Country updated for </source>
         <translation>Страна обновлёна для </translation>
     </message>
@@ -6127,57 +6134,57 @@ do you want to save them?</source>
 <context>
     <name>LotsModel</name>
     <message>
-        <location filename="../widgets/position_details.py" line="44"/>
+        <location filename="../widgets/position_details.py" line="45"/>
         <source>Date</source>
         <translation>Дата</translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="44"/>
+        <location filename="../widgets/position_details.py" line="45"/>
         <source>Held, days</source>
         <translation>Срок, дней</translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="44"/>
+        <location filename="../widgets/position_details.py" line="45"/>
         <source>Qty</source>
         <translation>Кол-во</translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="44"/>
+        <location filename="../widgets/position_details.py" line="45"/>
         <source>Price, </source>
         <translation>Цена, </translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="45"/>
+        <location filename="../widgets/position_details.py" line="46"/>
         <source>Cost, </source>
         <translation>Стоимость, </translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="45"/>
+        <location filename="../widgets/position_details.py" line="46"/>
         <source>P/L, </source>
         <translation>ПиУ, </translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="45"/>
+        <location filename="../widgets/position_details.py" line="46"/>
         <source>P/L, %</source>
         <translation>ПиУ, %</translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="46"/>
+        <location filename="../widgets/position_details.py" line="47"/>
         <source>Portfolio</source>
         <translation>Портфель</translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="60"/>
+        <location filename="../widgets/position_details.py" line="61"/>
         <source>Check or uncheck all lots</source>
         <translation>Отметить или снять отметку со всех лотов</translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="156"/>
+        <location filename="../widgets/position_details.py" line="157"/>
         <source>{checked} of {total} lots</source>
         <translation>{checked} из {total} лотов</translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="171"/>
+        <location filename="../widgets/position_details.py" line="172"/>
         <source>{count} unassigned</source>
         <translation>без портфеля: {count}</translation>
     </message>
@@ -6815,137 +6822,137 @@ This looks like the quantity a rebasing position gained without reporting it, wh
 <context>
     <name>OperationsWidget</name>
     <message>
-        <location filename="../widgets/operations_widget.py" line="336"/>
+        <location filename="../widgets/operations_widget.py" line="334"/>
         <source>Reconcile</source>
         <translation>Сверить</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="338"/>
+        <location filename="../widgets/operations_widget.py" line="336"/>
         <source>Assign tag</source>
         <translation>Присвоить метку</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="342"/>
+        <location filename="../widgets/operations_widget.py" line="340"/>
         <source>Copy</source>
         <translation>Копировать</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="344"/>
+        <location filename="../widgets/operations_widget.py" line="342"/>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="274"/>
+        <location filename="../widgets/operations_widget.py" line="273"/>
         <source>Confirmation</source>
         <translation>Подтверждение</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="168"/>
+        <location filename="../widgets/operations_widget.py" line="167"/>
         <source>Balances on {}</source>
         <translation>Балансы на {}</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="200"/>
+        <location filename="../widgets/operations_widget.py" line="199"/>
         <source>Show operations</source>
         <translation>Показать операции</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="202"/>
+        <location filename="../widgets/operations_widget.py" line="201"/>
         <source>Show positions</source>
         <translation>Показать позиции</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="270"/>
+        <location filename="../widgets/operations_widget.py" line="269"/>
         <source>Are you sure to delete selected transaction(s)?</source>
         <translation>Вы уверены что хотите удалить выбранную транзакцию(-ии),</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="273"/>
+        <location filename="../widgets/operations_widget.py" line="272"/>
         <source>These tax decisions will be deleted with them:</source>
         <translation>Вместе с ними будут удалены эти налоговые решения:</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="340"/>
+        <location filename="../widgets/operations_widget.py" line="338"/>
         <source>Tax treatment…</source>
         <translation>Налоговый режим…</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="346"/>
+        <location filename="../widgets/operations_widget.py" line="344"/>
         <source>Match cross-chain legs…</source>
         <translation>Сопоставить межсетевые плечи…</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="379"/>
+        <location filename="../widgets/operations_widget.py" line="377"/>
         <source>Assign an account…</source>
         <translation>Назначить счёт…</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="380"/>
+        <location filename="../widgets/operations_widget.py" line="378"/>
         <source>Match with another leg…</source>
         <translation>Сопоставить с другим плечом…</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="381"/>
+        <location filename="../widgets/operations_widget.py" line="379"/>
         <source>Convert into a swap…</source>
         <translation>Преобразовать в обмен…</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="382"/>
+        <location filename="../widgets/operations_widget.py" line="380"/>
         <source>Convert into a bridge…</source>
         <translation>Преобразовать в бридж…</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="383"/>
+        <location filename="../widgets/operations_widget.py" line="381"/>
         <source>Record as failed and refunded…</source>
         <translation>Записать как неудавшуюся с возвратом…</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="385"/>
+        <location filename="../widgets/operations_widget.py" line="383"/>
         <source>Record as a spending or an income…</source>
         <translation>Записать как расход или приход…</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="472"/>
+        <location filename="../widgets/operations_widget.py" line="468"/>
         <source>Choose account...</source>
         <translation>Выбрать счёт...</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="477"/>
+        <location filename="../widgets/operations_widget.py" line="473"/>
         <source>Show accounts</source>
         <translation>Показывать счета</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="487"/>
+        <location filename="../widgets/operations_widget.py" line="483"/>
         <source>Use credit limits</source>
         <translation>Использовать кредитные лимиты</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="492"/>
+        <location filename="../widgets/operations_widget.py" line="488"/>
         <source>Group by tag</source>
         <translation>Сгруппировать по метке</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="498"/>
+        <location filename="../widgets/operations_widget.py" line="494"/>
         <source>Balance history chart</source>
         <translation>График истории баланса</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="506"/>
+        <location filename="../widgets/operations_widget.py" line="502"/>
         <source>Expand all</source>
         <translation>Развернуть все</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="509"/>
+        <location filename="../widgets/operations_widget.py" line="505"/>
         <source>Collapse all</source>
         <translation>Свернуть все</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="535"/>
+        <location filename="../widgets/operations_widget.py" line="534"/>
         <source>Please select tag</source>
         <translation>Выберите метку</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="536"/>
+        <location filename="../widgets/operations_widget.py" line="535"/>
         <source>Choose tag to be assigned to selected operations:</source>
         <translation>Выберите метку для присвоения выбранным операциям:</translation>
     </message>
@@ -6971,7 +6978,7 @@ This looks like the quantity a rebasing position gained without reporting it, wh
     </message>
     <message>
         <location filename="../ui/operations_widget.ui" line="247"/>
-        <location filename="../widgets/operations_widget.py" line="201"/>
+        <location filename="../widgets/operations_widget.py" line="200"/>
         <source>Hide positions</source>
         <translation>Скрыть позиции</translation>
     </message>
@@ -6987,7 +6994,7 @@ This looks like the quantity a rebasing position gained without reporting it, wh
     </message>
     <message>
         <location filename="../ui/operations_widget.ui" line="342"/>
-        <location filename="../widgets/operations_widget.py" line="203"/>
+        <location filename="../widgets/operations_widget.py" line="202"/>
         <source>Hide operations</source>
         <translation>Скрыть операции</translation>
     </message>
@@ -8014,67 +8021,67 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>PositionDetails</name>
     <message>
-        <location filename="../widgets/position_details.py" line="212"/>
+        <location filename="../widgets/position_details.py" line="213"/>
         <source>Position details: </source>
         <translation>Подробности позиции: </translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="215"/>
+        <location filename="../widgets/position_details.py" line="216"/>
         <source>Quote on {date}: {quote} {currency}</source>
         <translation>Котировка на {date}: {quote} {currency}</translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="277"/>
+        <location filename="../widgets/position_details.py" line="288"/>
         <source>Set portfolio of checked lots…</source>
         <translation>Задать портфель отмеченных лотов…</translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="280"/>
+        <location filename="../widgets/position_details.py" line="291"/>
         <source>Assign unassigned lots…</source>
         <translation>Распределить лоты без портфеля…</translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="283"/>
+        <location filename="../widgets/position_details.py" line="294"/>
         <source>Remove checked lots from portfolio</source>
         <translation>Убрать отмеченные лоты из портфеля</translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="290"/>
+        <location filename="../widgets/position_details.py" line="301"/>
         <source>Please select portfolio</source>
         <translation>Выберите портфель</translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="291"/>
+        <location filename="../widgets/position_details.py" line="302"/>
         <source>Portfolio for {count} lot(s):</source>
         <translation>Портфель для лотов ({count}):</translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="320"/>
+        <location filename="../widgets/position_details.py" line="379"/>
         <source>not known for {year}</source>
         <translation>неизвестна для {year} года</translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="327"/>
+        <location filename="../widgets/position_details.py" line="386"/>
         <source>{rate} on {date}, cost and value</source>
         <translation>{rate} на {date}, для стоимости покупки и продажи</translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="330"/>
+        <location filename="../widgets/position_details.py" line="389"/>
         <source>Crypto held 365 days or more is left out: {count} lot(s).</source>
         <translation>Криптовалюта во владении 365 дней и более не учтена: лотов - {count}.</translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="333"/>
+        <location filename="../widgets/position_details.py" line="392"/>
         <source>{count} lot(s) held under 365 days: their gain may have to be added to other income (englobamento).</source>
         <translation>Лотов во владении менее 365 дней - {count}: их доход может потребоваться сложить с другими доходами (englobamento).</translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="336"/>
+        <location filename="../widgets/position_details.py" line="395"/>
         <source>{rate} on {date} for value, cost at each purchase&apos;s settlement date</source>
         <translation>{rate} на {date} для продажи, для покупки - на дату расчётов по каждой покупке</translation>
     </message>
     <message>
-        <location filename="../widgets/position_details.py" line="338"/>
+        <location filename="../widgets/position_details.py" line="397"/>
         <source>Rough estimate: losses of other deals and of earlier years, deductions and fees of the sale are not taken into account.</source>
         <translation>Грубая оценка: убытки по другим сделкам и прошлых лет, вычеты и комиссии продажи не учтены.</translation>
     </message>
@@ -8087,32 +8094,42 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation>Подробности позиции</translation>
     </message>
     <message>
-        <location filename="../ui/position_details_window.ui" line="79"/>
+        <location filename="../ui/position_details_window.ui" line="41"/>
+        <source>Open lots</source>
+        <translation>Открытые лоты</translation>
+    </message>
+    <message>
+        <location filename="../ui/position_details_window.ui" line="67"/>
+        <source>Closed deals</source>
+        <translation>Закрытые сделки</translation>
+    </message>
+    <message>
+        <location filename="../ui/position_details_window.ui" line="128"/>
         <source>Tax estimate</source>
         <translation>Оценка налога</translation>
     </message>
     <message>
-        <location filename="../ui/position_details_window.ui" line="85"/>
+        <location filename="../ui/position_details_window.ui" line="134"/>
         <source>Tax residence:</source>
         <translation>Налоговое резидентство:</translation>
     </message>
     <message>
-        <location filename="../ui/position_details_window.ui" line="112"/>
+        <location filename="../ui/position_details_window.ui" line="161"/>
         <source>P/L:</source>
         <translation>ПиУ:</translation>
     </message>
     <message>
-        <location filename="../ui/position_details_window.ui" line="126"/>
+        <location filename="../ui/position_details_window.ui" line="175"/>
         <source>Rate:</source>
         <translation>Курс:</translation>
     </message>
     <message>
-        <location filename="../ui/position_details_window.ui" line="140"/>
+        <location filename="../ui/position_details_window.ui" line="189"/>
         <source>Base rate:</source>
         <translation>Базовая ставка:</translation>
     </message>
     <message>
-        <location filename="../ui/position_details_window.ui" line="150"/>
+        <location filename="../ui/position_details_window.ui" line="199"/>
         <source>Tax:</source>
         <translation>Налог:</translation>
     </message>
@@ -9103,22 +9120,22 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation>Не обнаружен пакет pyzbar, необходимый для распознавания QR кодов.</translation>
     </message>
     <message>
-        <location filename="../data_import/receipt_pdf.py" line="349"/>
+        <location filename="../data_import/receipt_pdf.py" line="365"/>
         <source>Package pypdf not found for PDF parsing.</source>
         <translation>Не обнаружен пакет pypdf, необходимый для чтения PDF файлов.</translation>
     </message>
     <message>
-        <location filename="../data_import/receipt_pdf.py" line="353"/>
+        <location filename="../data_import/receipt_pdf.py" line="369"/>
         <source>Receipt PDF can&apos;t be read</source>
         <translation>Невозможно прочитать PDF чека</translation>
     </message>
     <message>
-        <location filename="../data_import/receipt_pdf.py" line="381"/>
+        <location filename="../data_import/receipt_pdf.py" line="397"/>
         <source>Receipt PDF has no total that could be read</source>
         <translation>В PDF чека не удалось прочитать итоговую сумму</translation>
     </message>
     <message>
-        <location filename="../data_import/receipt_pdf.py" line="389"/>
+        <location filename="../data_import/receipt_pdf.py" line="405"/>
         <source>Receipt PDF has no date that could be read, the capture time is used</source>
         <translation>В PDF чека не удалось прочитать дату, использовано время создания файла</translation>
     </message>
@@ -9129,7 +9146,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
     </message>
     <message>
         <location filename="../data_import/receipt_api/offline_receipt.py" line="120"/>
-        <location filename="../data_import/receipt_pdf.py" line="371"/>
+        <location filename="../data_import/receipt_pdf.py" line="387"/>
         <source>Receipt items don&apos;t add up, check the lines</source>
         <translation>Позиции чека не сходятся с итогом, проверьте позиции</translation>
     </message>

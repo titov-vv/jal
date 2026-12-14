@@ -35,22 +35,71 @@
      <property name="childrenCollapsible">
       <bool>false</bool>
      </property>
-     <widget class="TableViewWithFooter" name="LotsView">
-      <property name="editTriggers">
-       <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
-      </property>
-      <property name="selectionMode">
-       <enum>QAbstractItemView::SelectionMode::SingleSelection</enum>
-      </property>
-      <property name="selectionBehavior">
-       <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
-      </property>
-      <attribute name="verticalHeaderVisible">
-       <bool>false</bool>
-      </attribute>
-      <attribute name="verticalHeaderMinimumSectionSize">
-       <number>20</number>
-      </attribute>
+     <widget class="QTabWidget" name="PositionTabs">
+      <widget class="QWidget" name="LotsTab">
+       <attribute name="title">
+        <string>Open lots</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="LotsTabLayout">
+        <item>
+         <widget class="TableViewWithFooter" name="LotsView">
+          <property name="editTriggers">
+           <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+          </property>
+          <property name="selectionMode">
+           <enum>QAbstractItemView::SelectionMode::SingleSelection</enum>
+          </property>
+          <property name="selectionBehavior">
+           <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+          </property>
+          <attribute name="verticalHeaderVisible">
+           <bool>false</bool>
+          </attribute>
+          <attribute name="verticalHeaderMinimumSectionSize">
+           <number>20</number>
+          </attribute>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="DealsTab">
+       <attribute name="title">
+        <string>Closed deals</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="DealsTabLayout">
+        <item>
+         <layout class="QHBoxLayout" name="DealsRangeLayout">
+          <item>
+           <widget class="DateRangeSelector" name="DealsRange">
+            <property name="ItemsList" stdset="0">
+             <string notr="true">year;years3;all</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="DealsRangeSpacer">
+            <property name="orientation">
+             <enum>Qt::Orientation::Horizontal</enum>
+            </property>
+           </spacer>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="TreeViewWithFooter" name="DealsView">
+          <property name="editTriggers">
+           <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+          </property>
+          <property name="alternatingRowColors">
+           <bool>true</bool>
+          </property>
+          <attribute name="headerStretchLastSection">
+           <bool>false</bool>
+          </attribute>
+         </widget>
+        </item>
+       </layout>
+      </widget>
      </widget>
      <widget class="QFrame" name="ChartFrame">
       <property name="frameShape">
@@ -176,9 +225,23 @@
    <extends>QTableView</extends>
    <header>jal/widgets/custom/tableview_with_footer.h</header>
   </customwidget>
+  <customwidget>
+   <class>TreeViewWithFooter</class>
+   <extends>QTreeView</extends>
+   <header>jal/widgets/custom/treeview_with_footer.h</header>
+  </customwidget>
+  <customwidget>
+   <class>DateRangeSelector</class>
+   <extends>QWidget</extends>
+   <header>jal/widgets/custom/date_range_selector.h</header>
+   <container>1</container>
+  </customwidget>
  </customwidgets>
  <tabstops>
+  <tabstop>PositionTabs</tabstop>
   <tabstop>LotsView</tabstop>
+  <tabstop>DealsRange</tabstop>
+  <tabstop>DealsView</tabstop>
   <tabstop>CountryCombo</tabstop>
  </tabstops>
  <resources/>

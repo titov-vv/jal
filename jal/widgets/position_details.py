@@ -1,8 +1,8 @@
 import base64
 from decimal import Decimal
 
-from PySide6.QtCore import Qt, QAbstractTableModel, Signal, Slot
-from PySide6.QtGui import QFont
+from PySide6.QtCore import Qt, QAbstractTableModel, QItemSelectionModel, QModelIndex, Signal, Slot
+from PySide6.QtGui import QFont, QKeySequence, QShortcut
 from PySide6.QtWidgets import QApplication, QHeaderView, QMenu, QDialog
 from jal.constants import Setup
 from jal.db.account import JalAccount
@@ -10,6 +10,7 @@ from jal.db.asset import JalAsset
 from jal.db.common_models import TagTreeModel
 from jal.db.portfolio import JalPortfolio
 from jal.db.tag import JalTag
+from jal.db.trades_model import ClosedTradesModel
 from jal.db.country import JalCountry
 from jal.db.helpers import localize_decimal
 from jal.db.residence import JalResidence
@@ -21,7 +22,7 @@ from jal.widgets.delegates import FloatDelegate, portfolio_icon, set_grids_metri
 from jal.widgets.helpers import ts2d, restore_columns, restore_splitters, save_splitters
 from jal.widgets.icons import JalIcon
 from jal.widgets.mdi import MdiWidget
-from jal.widgets.price_chart import ChartWidget, lot_markers, price_history
+from jal.widgets.price_chart import ChartWidget, lot_markers, deal_markers, price_history
 from jal.widgets.reference_dialogs import TagsListDialog
 from jal.widgets.selection_dialog import SelectReferenceDialog
 
@@ -220,12 +221,17 @@ class PositionDetails(MdiWidget):
         self.model.configureView()
 
         chart_currency = currency_id if asset_id != currency_id else 1   # a currency is charted against the base one
-        trades = lot_markers(self.lots, self._asset, chart_currency)
-        quotes, data_range = price_history(self._asset, chart_currency, trades, timestamp)
-        self.chart = ChartWidget(self.ui.ChartFrame, quotes, trades, data_range, currency)
+        self.lot_marks = lot_markers(self.lots, self._asset, chart_currency)
+        deals = self._account.closed_trades_list(self._asset, close_otypes=ClosedTradesModel.CLOSE_TYPES)
+        self.deal_marks = deal_markers(deals, self._asset)
+        quotes, data_range = price_history(self._asset, chart_currency, self.lot_marks + self.deal_marks, timestamp)
+        self.chart = ChartWidget(self.ui.ChartFrame, quotes, self.lot_marks, data_range, currency)
         self.ui.ChartLayout.addWidget(self.chart)
         self.ui.PositionDetailsSplitter.setStretchFactor(0, 3)
         self.ui.PositionDetailsSplitter.setStretchFactor(1, 2)
+
+        self.deals_model = ClosedTradesModel(self.ui.DealsView)
+        self.ui.DealsView.setModel(self.deals_model)
 
         residence = JalCountry(JalResidence.country(timestamp)).code()
         for code in TaxReport.jurisdictions:
@@ -237,11 +243,17 @@ class PositionDetails(MdiWidget):
         self.model.checkedChanged.connect(self.onLotsChanged)
         self.ui.LotsView.selectionModel().selectionChanged.connect(self.onLotsChanged)
         self.ui.LotsView.horizontalHeader().sectionClicked.connect(self.onHeaderClicked)
-        self.chart.lotClicked.connect(self.ui.LotsView.selectRow)
+        self.chart.lotClicked.connect(self.onMarkerClicked)
         self.ui.LotsView.setContextMenuPolicy(Qt.CustomContextMenu)
         self.ui.LotsView.customContextMenuRequested.connect(self.onLotsContextMenu)
         self.ui.CountryCombo.currentIndexChanged.connect(self.showTax)
+        self.ui.DealsRange.changed.connect(self.showDeals)
+        self.ui.PositionTabs.currentChanged.connect(self.onTabChanged)
+        QShortcut(QKeySequence(Qt.Key_Escape), self, self.clearSelection, context=Qt.WidgetWithChildrenShortcut)
         self.onLotsChanged()
+        self.showDeals()
+        self.ui.DealsView.setColumnHidden(self.deals_model.fieldIndex('symbol'), True)
+        self.ui.DealsView.selectionModel().selectionChanged.connect(self.onDealsChanged)
         self._restored = False
         QApplication.instance().aboutToQuit.connect(self.save_layout)   # an open window gets no closeEvent on exit
         self.ready = True
@@ -301,9 +313,63 @@ class PositionDetails(MdiWidget):
 
     @Slot()
     def onLotsChanged(self):
+        if self.deals_shown():
+            return
         selected = self.ui.LotsView.selectionModel().selectedRows()
         self.chart.show_lots(self.model.checked_rows(), selected[0].row() if selected else None, self.model.average())
         self.showTax()
+
+    def deals_shown(self) -> bool:
+        return self.ui.PositionTabs.currentWidget() == self.ui.DealsTab
+
+    # The chart and the tax estimate follow the tab: open lots over the whole history or the deals of the chosen dates
+    @Slot()
+    def onTabChanged(self):
+        self.ui.TaxGroup.setVisible(not self.deals_shown())
+        if self.deals_shown():
+            self.chart.set_markers(self.deal_marks)
+            self.chart.set_period(*self.ui.DealsRange.getRange())
+            self.onDealsChanged()
+        else:
+            self.chart.set_markers(self.lot_marks)
+            self.chart.set_period()
+            self.onLotsChanged()
+
+    # Closed deals of the position within the chosen range
+    @Slot()
+    def showDeals(self):
+        self.deals_model.updateView(account_id=self._account.id(), dates=self.ui.DealsRange.getRange(), grouping="",
+                                    asset_id=self._asset.id())
+        if self.deals_shown():
+            self.chart.set_period(*self.ui.DealsRange.getRange())
+            self.onDealsChanged()
+
+    @Slot()
+    def onDealsChanged(self):
+        if not self.deals_shown():
+            return
+        selected = self.ui.DealsView.selectionModel().selectedRows()
+        deal = selected[0].internalPointer().trade() if selected else None
+        self.chart.show_lots({x.id() for x in self.deals_model.trades()}, deal.id() if deal else None, None)
+
+    # Esc takes the highlight off the chosen lot or deal
+    @Slot()
+    def clearSelection(self):
+        view = self.ui.DealsView if self.deals_shown() else self.ui.LotsView
+        view.clearSelection()
+
+    @Slot()
+    def onMarkerClicked(self, key):
+        if not self.deals_shown():
+            self.ui.LotsView.selectRow(key)
+            return
+        for row in range(self.deals_model.rowCount(QModelIndex())):
+            index = self.deals_model.index(row, 0)
+            if index.internalPointer().trade().id() == key:
+                self.ui.DealsView.setCurrentIndex(index)
+                self.ui.DealsView.selectionModel().select(
+                    index, QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
+                return
 
     @Slot()
     def showTax(self):

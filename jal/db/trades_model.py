@@ -48,6 +48,9 @@ class TradeTreeItem(AbstractTreeItem):
             if self._trade.close_operation().type() == LedgerTransaction.CorporateAction:
                 self._data['note'] += "▶ " + self._trade.close_operation().name()
 
+    def trade(self):
+        return self._trade
+
     def _calculateGroupTotals(self, child_data):
         self._data['symbol'] = child_data['symbol']
         if self._data['open_ts'] == 0 or self._data['open_ts'] > child_data['open_ts']:
@@ -74,10 +77,13 @@ class TradeTreeItem(AbstractTreeItem):
 
 # ----------------------------------------------------------------------------------------------------------------------
 class ClosedTradesModel(ReportTreeModel):
+    CLOSE_TYPES = (LedgerTransaction.Trade, LedgerTransaction.Swap)   # operations whose deals are shown
+
     def __init__(self, parent_view):
         super().__init__(parent_view)
         self._trades = []
         self._account_id = 0
+        self._asset_id = None   # None for the deals of every asset
         self._begin = self._end = 0
         self._portfolio = None   # a tag id, JalPortfolio.Unassigned or None for every deal
         self._grid_delegate = None
@@ -141,12 +147,19 @@ class ClosedTradesModel(ReportTreeModel):
                 return Qt.AlignLeft | Qt.AlignVCenter
         return None
 
+    # The deals shown now
+    def trades(self) -> list:
+        return self._trades
+
     @staticmethod
     def _is_conversion(operation) -> bool:
         return operation.type() == LedgerTransaction.Swap and operation.treatment() == SwapTreatment.Conversion
 
-    def updateView(self, account_id, dates, grouping, portfolio=None):
+    def updateView(self, account_id, dates, grouping, portfolio=None, asset_id=None):
         update = False
+        if self._asset_id != asset_id:
+            self._asset_id = asset_id
+            update = True
         if self._portfolio != portfolio:
             self._portfolio = portfolio
             update = True
@@ -167,11 +180,14 @@ class ClosedTradesModel(ReportTreeModel):
         self.beginResetModel()
         # The Deals report shows swap-realized deals too; tax reports keep the Trade-only default.
         # A conversion swap realizes nothing, so its zero deals are hidden as a wrapping's are.
-        account, otypes = JalAccount(self._account_id), (LedgerTransaction.Trade, LedgerTransaction.Swap)
+        account, otypes = JalAccount(self._account_id), self.CLOSE_TYPES
         if self._portfolio is None:
-            self._trades = account.closed_trades_list(close_otypes=otypes)
+            asset = None if self._asset_id is None else JalAsset(self._asset_id)
+            self._trades = account.closed_trades_list(asset, close_otypes=otypes)
         else:
             self._trades = [x for tag_id, x in PortfolioLots.deals(account, otypes) if tag_id == self._portfolio]
+            if self._asset_id is not None:
+                self._trades = [x for x in self._trades if x.asset().id() == self._asset_id]
         self._trades = [x for x in self._trades if self._begin <= x.close_operation().timestamp() <= self._end
                         and not self._is_conversion(x.close_operation())]
         self._root = TradeTreeItem()

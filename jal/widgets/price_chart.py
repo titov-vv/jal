@@ -10,8 +10,8 @@ from jal.widgets.helpers import ts2d, DateFormat, ts2axis, axis2ts
 from jal.widgets.theme import Theme, Meaning, is_dark_theme
 
 
-# A price line with a marker per lot. show_lots() picks the lots drawn, the one highlighted and an average cost line;
-# lotClicked reports the lot (its 'lot' index) whose marker was clicked.
+# A price line with markers of lots or deals. show_lots() picks the markers drawn, the ones highlighted (a deal's two
+# joined by a line) and an average cost line; lotClicked reports the 'lot' key of the marker clicked.
 class ChartWidget(QWidget):
     lotClicked = Signal(int)
     MARKER_SIZE = 7
@@ -32,6 +32,7 @@ class ChartWidget(QWidget):
         self.trade_series = self._marker_series(QScatterSeries.MarkerShape.MarkerShapeCircle, self.MARKER_SIZE)
         self.income_series = self._marker_series(QScatterSeries.MarkerShape.MarkerShapeTriangle, self.MARKER_SIZE)
         self.selected_series = self._marker_series(QScatterSeries.MarkerShape.MarkerShapeCircle, self.SELECTED_SIZE)
+        self.link_series = QLineSeries()
 
         self.axisX = QDateTimeAxis()
         self.axisX.setTickCount(11)
@@ -50,8 +51,8 @@ class ChartWidget(QWidget):
         chart = self.chartView.chart()
         chart.addAxis(self.axisX, Qt.AlignBottom)
         chart.addAxis(self.axisY, Qt.AlignLeft)
-        for series in (self.quotes_series, self.average_series, self.trade_series, self.income_series,
-                       self.selected_series):
+        for series in (self.quotes_series, self.average_series, self.link_series, self.trade_series,
+                       self.income_series, self.selected_series):
             chart.addSeries(series)
             series.attachAxis(self.axisX)
             series.attachAxis(self.axisY)
@@ -67,6 +68,7 @@ class ChartWidget(QWidget):
         chart.setBackgroundBrush(QApplication.palette().base())
         self.quotes_series.setColor(Theme.text(Meaning.INFO))
         self.average_series.setPen(QPen(Theme.text(Meaning.MUTED), 1, Qt.DashLine))
+        self.link_series.setPen(QPen(Theme.text(Meaning.MUTED), 1, Qt.DashLine))
         for series in (self.trade_series, self.income_series, self.selected_series):
             series.setBorderColor(Theme.text(Meaning.MUTED))
         self.selected_series.setColor(Theme.fill(Meaning.WARNING))
@@ -89,7 +91,25 @@ class ChartWidget(QWidget):
     def _point(trade) -> tuple:     # Conversion to 'float' in order not to get 'int' overflow on some platforms
         return float(ts2axis(trade['timestamp']) * 1000), float(trade['price'])
 
-    # Draws the markers of the lots in 'visible', 'selected' highlighted, and the 'average' cost line (None for none)
+    # Replaces the markers that show_lots() picks from
+    def set_markers(self, trades) -> None:
+        self._trades = trades
+
+    # Shows the dates from 'begin' to 'end' with the prices of that span, or the whole history if 'begin' is None
+    def set_period(self, begin=None, end=None) -> None:
+        if begin is None:
+            low, high, bottom, top = self._range
+        else:
+            low, high = max(begin, self._range[0]), min(end, self._range[1])
+            prices = [y for x, y in ((self.quotes_series.at(i).x(), self.quotes_series.at(i).y())
+                                     for i in range(self.quotes_series.count()))
+                      if low <= axis2ts(int(x / 1000)) <= high]
+            prices += [float(x['price']) for x in self._trades if low <= x['timestamp'] <= high]
+            bottom, top = nice_range(prices) if prices else self._range[2:]
+        self.axisX.setRange(QDateTime().fromSecsSinceEpoch(ts2axis(low)), QDateTime().fromSecsSinceEpoch(ts2axis(high)))
+        self.axisY.setRange(bottom, top)
+
+    # Draws the markers whose 'lot' is in 'visible', those of 'selected' highlighted, and the 'average' cost line
     def show_lots(self, visible: set, selected, average) -> None:
         self._visible = [x for x in self._trades if x['lot'] in visible]
         for series, income in ((self.trade_series, False), (self.income_series, True)):
@@ -100,11 +120,16 @@ class ChartWidget(QWidget):
             series.setPointsConfiguration(
                 {i: {QXYSeries.PointConfiguration.Color: Theme.text(x['meaning'])} for i, x in enumerate(points)})
         self.selected_series.clear()
+        self.link_series.clear()
         chosen = [x for x in self._visible if x['lot'] == selected]
         if chosen:
             self.selected_series.setMarkerShape(QScatterSeries.MarkerShape.MarkerShapeTriangle if chosen[0]['income']
                                                 else QScatterSeries.MarkerShape.MarkerShapeCircle)
-            self.selected_series.append(*self._point(chosen[0]))
+            for trade in chosen:
+                self.selected_series.append(*self._point(trade))
+            if len(chosen) > 1:
+                for trade in chosen:
+                    self.link_series.append(*self._point(trade))
         self.average_series.clear()
         if average is not None and self._range[2] <= average <= self._range[3]:
             for timestamp in self._range[:2]:
@@ -167,6 +192,38 @@ def lot_markers(lots, asset, currency_id) -> list:
     return trades
 
 
+# The chart markers of closed 'deals', an opening and a closing one each with the deal's id as 'lot'; prices are put on
+# the basis of today's units, as the quotes are
+def deal_markers(deals, asset) -> list:
+    splits = asset.splits()
+    trades = []
+    for deal in deals:
+        factor = asset.split_factor(deal.close_timestamp(), splits)
+        bought = deal.qty() > 0
+        for timestamp, price, qty, buy in ((deal.acquired(), deal.open_price(adjusted=True), deal.qty(), bought),
+                                           (deal.close_timestamp(), deal.close_price(), -deal.qty(), not bought)):
+            trades.append({
+                'lot': deal.id(),
+                'timestamp': timestamp,
+                'price': price * factor,
+                'qty': qty,
+                'meaning': Meaning.POSITIVE if buy else Meaning.NEGATIVE,
+                'text': QApplication.translate("ChartWidget", "Buy") if buy
+                        else QApplication.translate("ChartWidget", "Sell"),
+                'income': False
+            })
+    return trades
+
+
+# A [bottom, top] price range around 'prices' rounded to give 10 nice intervals
+def nice_range(prices) -> list:
+    low, high = Decimal(str(min(prices))), Decimal(str(max(prices)))
+    if low == high:
+        low, high = Decimal('0.95') * low, Decimal('1.05') * high
+    step = Decimal(1) if low == high else Decimal(10) ** Decimal(floor(Decimal.log10(high - low)))
+    return [floor(low / step) * step, ceil(high / step) * step]
+
+
 # The quotes of 'asset' in 'currency_id' from 30 days before the first marker to 'end_time', and the chart's
 # [min_ts, max_ts, min_price, max_price] range rounded to nice values
 def price_history(asset, currency_id, trades, end_time) -> (list, list):
@@ -179,16 +236,9 @@ def price_history(asset, currency_id, trades, end_time) -> (list, list):
     max_price = max([x['quote'] for x in quotes] + [x['price'] for x in trades])
     min_ts = min([x['timestamp'] for x in quotes] + [x['timestamp'] for x in trades])
     max_ts = max([x['timestamp'] for x in quotes] + [x['timestamp'] for x in trades])
-    # push range apart if we have very close points
-    if min_price == max_price:
-        min_price = Decimal('0.95') * min_price
-        max_price = Decimal('1.05') * max_price
-    if min_ts == max_ts:
+    if min_ts == max_ts:   # push range apart if we have very close points
         min_ts = 0.95 * min_ts
         max_ts = 1.05 * max_ts
-    # Round min/max values to near "round" values in order to have 10 nice intervals
-    step = Decimal(1) if min_price == max_price else Decimal(10) ** Decimal(floor(Decimal.log10(max_price - min_price)))
-    min_price = floor(min_price / step) * step
-    max_price = ceil(max_price / step) * step
+    min_price, max_price = nice_range([min_price, max_price])
     # Add a gap at the beginning and end
     return quotes, [int(min_ts - 86400 * 3), int(max_ts + 86400 * 3), min_price, max_price]
