@@ -11,14 +11,15 @@ from PySide6.QtWidgets import QApplication
 from jal.constants import Setup, PredefinedCategory
 from jal.widgets.helpers import ts2dt, ts2d
 from jal.db.helpers import day_end, format_decimal, remove_exponent
+from jal.db.db import JalDB
 from jal.db.account import JalAccount
+from jal.db.asset import JalAsset
 from jal.db.operations import AssetPayment, AssetIncome
 from jal.data_import.statement import JSF, Statement_ImportError, Statement_Capabilities
 from jal.data_import.statement_xml import StatementXML
 
 JAL_STATEMENT_CLASS = "StatementIBKR"
 IBKR_CALCULATION_PRECISION = 10
-DIVIDENDS_TABLE_ASSET_FIELD = 8
 
 # The end-of-day stamps IBKR puts on an accounting day. They are not times of day, and they are IBKR's alone - an
 # evening entry on a cash account can legitimately read 20:20 (or other), so they are never part of the common
@@ -310,22 +311,39 @@ class StatementIBKR(StatementXML):
     def capabilities() -> set:
         return {Statement_Capabilities.MULTIPLE_LOAD}
 
-    # Saves statement records and stored payments of the assets of the given (account, symbol) pairs into one file
-    def save_debug_info(self, assets: list, refusal: str = ''):
+    # Saves the cash records of the statement and the stored dividends of the assets of the given (account, symbol)
+    # pairs into one file, returns its name
+    def save_debug_info(self, assets: list, refusal: str = '') -> str:
         assert self._statement is not None
+        separator = "----------------------------------------------------------------\n"
         debug_info = ''
         for account, symbol in assets:
-            debug_info += 'Statement data:\n----------------------------------------------------------------\n'
-            debug_info += self._masked_xml(self._asset_elements(symbol))
-            debug_info += "----------------------------------------------------------------\n"
-            db_account = self._map_db_account(account)
+            elements = [x for x in self._asset_elements(symbol) if x.tag == 'SecurityInfo' or
+                        (x.tag == 'CashTransaction' and x.attrib.get(self.level_tag) == 'DETAIL')]
+            debug_info += "Statement data:\n" + separator + self._masked_xml(elements) + separator
+            debug_info += "Database symbols (id, symbol, currency, active):\n" + separator
+            debug_info += "".join(f"    {x}\n" for x in self._db_symbols_dump(symbol)) + separator
+            debug_info += "Database dividends (oid, date, kind, number, amount, tax, note):\n" + separator
+            debug_info += "".join(f"    {x}\n" for x in self._db_dividends_dump(account, symbol)) + separator
+        return super().save_debug_info(debug_info=debug_info, refusal=refusal)
+
+    # Listings of the given symbol's asset in the database, one text line each
+    def _db_symbols_dump(self, symbol) -> list:
+        try:
             db_asset = self._map_db_asset_by_symbol(symbol)
-            payments = JalAccount(db_account).dump_asset_payments() + JalAccount(db_account).dump_asset_incomes()
-            payments = [x for x in payments if x[DIVIDENDS_TABLE_ASSET_FIELD] == db_asset]
-            debug_info += "Database data:\n----------------------------------------------------------------\n"
-            debug_info += str(payments)
-            debug_info += "\n----------------------------------------------------------------\n"
-        super().save_debug_info(debug_info=debug_info, refusal=refusal)
+        except RuntimeError:
+            return []
+        rows = JalDB._read_to_list("SELECT id, symbol, currency_id, active FROM asset_symbol WHERE asset_id=:asset "
+                                   "ORDER BY id", [(":asset", db_asset)]) if db_asset else []
+        return [f"{x[0]} {x[1]} {JalAsset(x[2]).symbol()} {'active' if x[3] else 'inactive'}" for x in rows]
+
+    # Dividends of the given account and symbol's asset in the database, one text line each
+    def _db_dividends_dump(self, account, symbol) -> list:
+        kind = lambda x: 'stock dividend' if isinstance(x, AssetIncome) else \
+            'in lieu' if self.InLieuMarker in (x.note() or '') else 'dividend'
+        payments = sorted(self._db_dividends({'account': account, 'symbol': symbol}), key=lambda x: x.timestamp())
+        return [f"{x.oid()} {ts2d(x.timestamp())} {kind(x)} {x.number() or '-'} {remove_exponent(x.amount())}"
+                f" {remove_exponent(x.tax())} {x.note()}" for x in payments]
 
     # Statement records that mention any symbol of the given symbol's asset
     def _asset_elements(self, symbol) -> list:
@@ -725,13 +743,15 @@ class StatementIBKR(StatementXML):
                              "masked in it) - it helps to make JAL better. The former way of import, that matched "
                              "records by description, is kept under the git tag ") + f"'{self.FormerCorpActionsTag}'."
             try:
-                self.save_corp_action_dump(legs, "\n".join(refusal))
+                dump_name = self.save_corp_action_dump(legs, "\n".join(refusal))
+                if dump_name:
+                    advice += "\n" + self.tr("Statement dump, with the account number masked: ") + dump_name
             except Exception as e:
                 logging.error(self.tr("Failed to collect debug information: ") + f"{e}")
         raise Statement_ImportError("\n".join(refusal + [advice]))
 
     # Saves statement records of the given corporate action and of the assets it mentions
-    def save_corp_action_dump(self, legs, refusal: str = ''):
+    def save_corp_action_dump(self, legs, refusal: str = '') -> str:
         assert self._statement is not None
         elements = []
         for action_id in {x['action_id'] for x in legs if x['action_id'] and x['action_id'] != self.NoActionID}:
@@ -741,7 +761,7 @@ class StatementIBKR(StatementXML):
         debug_info = 'Statement data:\n----------------------------------------------------------------\n'
         debug_info += self._masked_xml(elements)
         debug_info += "----------------------------------------------------------------\n"
-        super().save_debug_info(debug_info=debug_info, refusal=refusal)
+        return super().save_debug_info(debug_info=debug_info, refusal=refusal)
 
     @staticmethod
     def normalize_corp_action_symbol(symbol: str) -> str:
@@ -1323,14 +1343,18 @@ class StatementIBKR(StatementXML):
         assets = {}   # asset id -> (account, symbol): one dump section per asset, whatever symbol a tax names
         for tax, _, _ in self._unmatched_taxes:
             assets.setdefault((tax['account'], self._symbol_asset(tax['symbol'])['id']), (tax['account'], tax['symbol']))
+        dump_name = ''
         try:
-            self.save_debug_info(list(assets.values()), "\n".join(line for x in self._unmatched_taxes for line in x[2]))
+            dump_name = self.save_debug_info(list(assets.values()),
+                                             "\n".join(line for x in self._unmatched_taxes for line in x[2]))
         except Exception as e:
             logging.error(self.tr("Failed to collect debug information: ") + f"{e}")
         shown = [f"    {x[1]}" for x in self._unmatched_taxes[:self.UnmatchedTaxesShown]]
         hidden = len(self._unmatched_taxes) - len(shown)
         if hidden:
             shown.append(self.tr("    ...and more in the log: ") + f"{hidden}")
+        if dump_name:
+            shown.append(self.tr("Statement dump, with the account number masked: ") + dump_name)
         raise Statement_ImportError("\n".join(
             [self.tr("Import cancelled, withholding taxes that match no payment: ") + f"{len(self._unmatched_taxes)}"] + shown))
 

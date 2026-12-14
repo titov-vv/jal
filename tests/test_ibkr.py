@@ -11,7 +11,6 @@ from jal.data_import.broker_statements.ibkr import StatementIBKR
 from jal.data_import.statement import JSF, Statement, Statement_ImportError
 from tests.helpers import d2t
 from jal import __version__
-from jal.db.settings import JalSettings
 from jal.db.ledger import Ledger, LedgerAmounts
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset, AssetData
@@ -835,7 +834,8 @@ def test_ibkr_refusal_dump_carries_the_asset_and_not_the_account(tmp_path, proje
     assert 'balance="' not in dumps[0] or 'balance=""' in dumps[0]   # nor what the rest of the portfolio is worth
 
 
-# A dump opens with the versions and the statement period, then the refusal it was written for
+# A dump is written beside the database and named in the refusal. It opens with the versions and the statement
+# period and the refusal it was written for, then the DETAIL cash records and the stored listings and dividends
 def test_ibkr_refusal_dump_file_opens_with_versions_and_the_refusal(tmp_path, project_root, data_path,
                                                                      prepare_db_taxes, monkeypatch):
     first = StatementIBKR()
@@ -844,16 +844,26 @@ def test_ibkr_refusal_dump_file_opens_with_versions_and_the_refusal(tmp_path, pr
     first.import_into_db()
     JalDB._exec("UPDATE asset_payments SET number='x', timestamp=timestamp+86400", commit=True)
 
-    monkeypatch.setattr(JalSettings, 'path', lambda _: str(tmp_path) + '/')
-    with pytest.raises(Statement_ImportError):
-        StatementIBKR().load(data_path + 'ibkr_dividends_year2.xml')
+    with open(data_path + 'ibkr_dividends_year2.xml', 'r', encoding='utf-8') as xml_file:   # + a SUMMARY copy
+        text = xml_file.read()
+    tax = [x for x in text.splitlines() if 'amount="-0.25"' in x][0]
+    with open(tmp_path / 'year2.xml', 'w', encoding='utf-8') as xml_file:
+        xml_file.write(text.replace(tax, tax + "\n" + tax.replace('levelOfDetail="DETAIL"', 'levelOfDetail="SUMMARY"')))
+    with pytest.raises(Statement_ImportError) as refusal:
+        StatementIBKR().load(str(tmp_path / 'year2.xml'))
     dumps = list(tmp_path.glob('statement_error_log_*.txt'))
     assert len(dumps) == 1
-    lines = dumps[0].read_text().splitlines()
+    assert str(refusal.value).endswith(str(dumps[0]))
+    lines = dumps[0].read_text(encoding='utf-8').splitlines()
     assert lines[1] == f"JAL {__version__}, schema {Setup.DB_REQUIRED_VERSION}, statement period 2025-01-01 - 2025-12-31"
     assert lines[3] == 'Refusal:'
     assert lines[5].startswith('Withholding tax matches no payment: ') and 'action 136178726' in lines[6]
-    assert 'Statement data:' in lines and 'Database data:' in lines
+    data = lines[lines.index('Statement data:') + 2:]
+    assert sum(1 for x in data if x.startswith('<CashTransaction')) == 2 and 'SUMMARY' not in "\n".join(data)
+    assert data[data.index('Database symbols (id, symbol, currency, active):') + 2].endswith(' TRSY USD active')
+    dividends = data.index('Database dividends (oid, date, kind, number, amount, tax, note):')
+    assert data[dividends + 2] == '    1 06/07/2024 dividend x 50 5 TRSY(US1111111111) CASH DIVIDEND USD 0.500000 ' \
+                                  'PER SHARE (Ordinary Dividend)'
 
 
 # A payment stored before the corporate action id was ever recorded carries none. Importing the same statement again

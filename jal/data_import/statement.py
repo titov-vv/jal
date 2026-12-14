@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import logging
 from datetime import datetime, timezone
@@ -284,23 +285,27 @@ class Statement(QObject):   # derived from QObject to have proper string transla
         self.set_mapped_id(JSF.ASSET_PAYMENTS, statement_id, db_oid)
         return statement_id
 
-    # If 'debug_info' is given as parameter it is saved in JAL main directory text file appened with timestamp,
-    # after a header of versions and statement period and the 'refusal' text if one is given
-    def save_debug_info(self, **kwargs):
-        if 'debug_info' in kwargs:
-            dump_name = JalSettings.path(JalSettings.PATH_APP) + Setup.STATEMENT_DUMP + datetime.now().strftime("%y-%m-%d_%H-%M-%S") + ".txt"
-            separator = "----------------------------------------------------------------\n"
-            try:
-                with open(dump_name, 'w') as dump_file:
-                    dump_file.write(f"JAL statement dump, {datetime.now().strftime('%y/%m/%d %H:%M:%S')}\n")
-                    dump_file.write(self._dump_header())
-                    dump_file.write(separator)
-                    if kwargs.get('refusal'):
-                        dump_file.write("Refusal:\n" + separator + kwargs['refusal'] + "\n" + separator)
-                    dump_file.write(str(kwargs['debug_info']))
-                logging.warning(self.tr("Debug information is saved in ") + dump_name)
-            except Exception as e:
-                logging.error(self.tr("Failed to write statement dump into: ") + dump_name + ": " + str(e))
+    # Saves 'debug_info' into a timestamped text file beside the database, after a header of versions and statement
+    # period and the 'refusal' text if one is given. Returns the file name, empty if nothing was written
+    def save_debug_info(self, **kwargs) -> str:
+        if 'debug_info' not in kwargs:
+            return ''
+        dump_name = os.path.dirname(JalSettings.path(JalSettings.PATH_DB_FILE)) + os.sep + Setup.STATEMENT_DUMP + \
+                    datetime.now().strftime("%y-%m-%d_%H-%M-%S") + ".txt"
+        separator = "----------------------------------------------------------------\n"
+        try:
+            with open(dump_name, 'w', encoding='utf-8') as dump_file:
+                dump_file.write(f"JAL statement dump, {datetime.now().strftime('%y/%m/%d %H:%M:%S')}\n")
+                dump_file.write(self._dump_header())
+                dump_file.write(separator)
+                if kwargs.get('refusal'):
+                    dump_file.write("Refusal:\n" + separator + kwargs['refusal'] + "\n" + separator)
+                dump_file.write(str(kwargs['debug_info']))
+            logging.warning(self.tr("Debug information is saved in ") + dump_name)
+            return dump_name
+        except Exception as e:
+            logging.error(self.tr("Failed to write statement dump into: ") + dump_name + ": " + str(e))
+            return ''
 
     # JAL and database schema versions and the statement period - the first line of a statement dump
     def _dump_header(self) -> str:
