@@ -103,7 +103,6 @@ class OperationsWidget(MdiWidget):
 
         self.NewOperationMenu = QMenu()
         self.ui.OperationsTabs.dbUpdated.connect(self.dbUpdated)
-        self.ui.OperationsTabs.dbUpdated.connect(self.operations_model.refresh)
         for key, name in self.ui.OperationsTabs.get_operations_list().items():
             self.NewOperationMenu.addAction(name, partial(self.create_operation, key))
         self.ui.NewOperationBtn.setMenu(self.NewOperationMenu)
@@ -275,8 +274,7 @@ class OperationsWidget(MdiWidget):
                                  QMessageBox.Yes, QMessageBox.No) == QMessageBox.No:
             return
         self.operations_model.delete_rows(rows)
-        self.dbUpdated.emit()
-        self.refresh_operations()
+        self._emit_without_selection()
 
     # The tax decisions of the operations in the rows, as decision_lines() lists them
     def _tax_decisions(self, rows) -> str:
@@ -424,8 +422,7 @@ class OperationsWidget(MdiWidget):
         if otype != LedgerTransaction.Bridge:
             return
         if BridgeMatchDialog(oid, self).exec() == QDialog.Accepted:
-            self.dbUpdated.emit()   # connected to the ledger rebuild
-            self.refresh_operations()
+            self._emit_without_selection()
 
     @Slot()
     def assign_transfer_end(self):
@@ -461,8 +458,7 @@ class OperationsWidget(MdiWidget):
         dialog = dialog_class(oid, parent=self)
         dialog.exec()
         if dialog.changed:
-            self.dbUpdated.emit()
-            self.refresh_operations()
+            self._emit_without_selection()
 
     @Slot()
     def balances_context_menu(self, pos):
@@ -519,13 +515,16 @@ class OperationsWidget(MdiWidget):
         JalAccount(account_id).reconcile(timestamp)
         self.operations_model.refresh()
 
+    # Called by the main window after every ledger rebuild; the operations list is read from the rebuilt ledger
     def refresh(self):
         self.balances_model.update()
         self.update_positions()
+        self.operations_model.refresh()
 
-    # Re-reads the operations list; called after a ledger rebuild that follows a change of operations
-    def refresh_operations(self):
-        self.operations_model.update()
+    # Asks for the ledger rebuild with no row selected, so the reload after it doesn't select whatever took the row
+    def _emit_without_selection(self):
+        self.ui.OperationsTableView.clearSelection()
+        self.dbUpdated.emit()
 
     @Slot()
     def assign_tag(self):

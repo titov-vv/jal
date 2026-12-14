@@ -155,6 +155,40 @@ def test_a_ledger_update_reaches_the_list(wallet, owner):
     assert not window.positions_model.hasPositions()
 
 
+# An operation written outside the window (a report, an import) is listed after the rebuild it is followed by
+def test_a_ledger_update_reloads_the_operations(wallet, owner):
+    window = _window(owner, WALLET)
+    rows = window.operations_model.rowCount()
+    create_trades(WALLET, [(d2t(210102), d2t(210102), LINK, Decimal('-100'), Decimal('12'), Decimal('0'))])
+    Ledger().rebuild(from_timestamp=0)
+    window.refresh()
+    assert window.operations_model.rowCount() == rows + 1
+
+
+# An operation listed above the selected one moves it down a row, and the selection goes with it
+def test_the_selection_follows_the_operation_through_a_reload(wallet, owner):
+    window = _window(owner, WALLET)
+    view = window.ui.OperationsTableView
+    view.selectRow(window.operations_filtered_model.rowCount() - 1)
+    selected = lambda: window.operations_model.get_operation(
+        window.operations_filtered_model.mapToSource(view.selectionModel().selectedRows()[0]).row())
+    operation = selected()
+    create_trades(WALLET, [(d2t(201231), d2t(201231), LINK, Decimal('1'), Decimal('10'), Decimal('0'))])
+    Ledger().rebuild(from_timestamp=0)
+    window.refresh()
+    assert selected() == operation
+    assert view.selectionModel().selectedRows()[0].row() == window.operations_filtered_model.rowCount() - 1
+
+
+# A settlement or a delete leaves no row selected, so the reload doesn't select whatever took the row's place
+def test_a_change_from_the_window_clears_the_selection(wallet, owner):
+    window = _window(owner, WALLET)
+    window.ui.OperationsTableView.selectRow(0)
+    window._emit_without_selection()
+    window.refresh()
+    assert not window.ui.OperationsTableView.selectionModel().selectedRows()
+
+
 # ----------------------------------------------------------------------------------------------------------------------
 def test_the_arrows_step_through_the_three_views_and_lead_back(wallet, owner):
     window = _window(owner, WALLET)

@@ -386,7 +386,6 @@ class MainWindow(QMainWindow):
     @Slot()
     def onSlipImportFinished(self):
         self.ledger.rebuild()
-        self.refreshOperationsLists()
 
     @Slot()
     def mergeRuTaxFiles(self):
@@ -459,13 +458,6 @@ class MainWindow(QMainWindow):
                         asset = JalAsset(asset_id).symbol(account.currency())
                         logging.warning(self.tr("Statement ending balance doesn't match: ") +
                                         f"{account.name()} / {asset} / {amount} (act) <> {totals[account_id][asset_id]} (exp)")
-        self.refreshOperationsLists()
-
-    # updateWidgets() leaves operations lists as they are; this re-reads them after operations were added
-    def refreshOperationsLists(self):
-        for window in self.ui.windowArea.windows():
-            if isinstance(window, OperationsWidget):
-                window.refresh_operations()
 
     # The guard of long operations: each emits show_progress(True/False) around itself, counted here as they can nest
     @Slot(bool)

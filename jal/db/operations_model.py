@@ -201,16 +201,25 @@ class OperationsModel(QAbstractTableModel):
     def update(self):
         self.prepareData()
 
+    # Re-reads the list, keeping the selected operation selected wherever it has moved
     @Slot()
     def refresh(self):
         idx = self._view.selectionModel().selection().indexes()
         idx = idx[0] if idx else QModelIndex()  # Take first selected or empty index
         if self._view.model() != self:          # View uses some proxy model
             idx = self._view.model().mapToSource(idx)
+        selected = self._data[idx.row()] if idx.isValid() else None
         self.prepareData()
+        row = self._row_of(selected['otype'], selected['oid'], selected['opart']) if selected else -1
+        idx = self.index(row, idx.column()) if row >= 0 else QModelIndex()
         if self._view.model() != self:
             idx = self._view.model().mapFromSource(idx)
         self._view.setCurrentIndex(idx)
+
+    # Row of the operation's part, or of its first part if that part is gone; -1 if the operation isn't listed
+    def _row_of(self, otype: int, oid: int, opart: int) -> int:
+        rows = [i for i, x in enumerate(self._data) if x['otype'] == otype and x['oid'] == oid]
+        return next((i for i in rows if self._data[i]['opart'] == opart), rows[0] if rows else -1)
 
     def prepareData(self):
         self.beginResetModel()
