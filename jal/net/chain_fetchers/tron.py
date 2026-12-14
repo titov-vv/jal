@@ -29,6 +29,10 @@ _METHOD_TRANSFER = 'a9059cbb'         # transfer(address,uint256)
 _METHOD_TRANSFER_FROM = '23b872dd'    # transferFrom(address,address,uint256)
 _METHOD_APPROVE = '095ea7b3'          # approve(address,uint256)
 
+_STAKING_PROTOCOL = "Tron Stake 2.0"  # protocol of the box holding frozen TRX; data, so not translated
+# Staking transactions that move no TRX: an unfrozen amount stays in the box until withdrawn
+_STAKING_COMMANDS = ('UnfreezeBalanceV2Contract', 'VoteWitnessContract')
+
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Fetches the transaction history of a Tron wallet from TronGrid and turns it into JSF.
@@ -203,12 +207,11 @@ class TronFetcher(ChainFetcher):
         if tx_type == 'WithdrawBalanceContract':
             self._process_staking_reward(record)
             return
-        if tx_type in ('FreezeBalanceV2Contract', 'UnfreezeBalanceV2Contract',
-                       'WithdrawExpireUnfreezeContract', 'VoteWitnessContract'):
-            # Freezing, unfreezing and voting move nothing out of the wallet - the TRX stays owned throughout,
-            # it only stops being transferable - so there is no operation to record.
-            self._skip(self.tr("staking lifecycle, no change of ownership"), tx_hash)
+        if tx_type in ('FreezeBalanceV2Contract', 'WithdrawExpireUnfreezeContract') + _STAKING_COMMANDS:
+            self._process_staking(record, contract)
             return
+        if tx_type == 'CancelAllUnfreezeV2Contract':
+            raise Statement_ImportError(self.tr("Cancelled unfreezing isn't supported yet: ") + tx_hash)
         self._skip(self.tr("unsupported transaction type: ") + tx_type, tx_hash)
 
     def _process_native_transfer(self, record: dict, contract: dict, address: str) -> None:
@@ -299,6 +302,70 @@ class TronFetcher(ChainFetcher):
     def _failure_of(self, record: dict) -> str:
         result = record.get('ret', [{}])[0].get('contractRet', '')
         return result if result and result != 'SUCCESS' else ''
+
+    # Frozen TRX stays the wallet's but can't be spent, so it is booked in a staking box, like any pool stake:
+    # the freeze moves it in, the withdrawal of an expired unfreeze moves it back out.
+    def _process_staking(self, record: dict, contract: dict) -> None:
+        tx_hash = record.get('txID', '')
+        value = contract.get('parameter', {}).get('value', {})
+        if tron_address_from_hex(value.get('owner_address', '')) != self._account.address():
+            self._skip(self.tr("staking transaction of another address"), tx_hash)
+            return
+        tx_type = contract.get('type', '')
+        if tx_type in _STAKING_COMMANDS or self._failure_of(record):
+            self._staking_command(record, tx_type)
+            return
+        filling = tx_type == 'FreezeBalanceV2Contract'
+        try:
+            if filling:
+                amount = Decimal(str(value.get('frozen_balance', 0))) / _SUN
+            else:
+                amount = Decimal(str(self._transaction_info(tx_hash)['withdraw_expire_amount'])) / _SUN
+        except (KeyError, TypeError, ArithmeticError):
+            raise Statement_ImportError(self.tr("Unreadable amount of a staking transaction: ") + tx_hash)
+        if amount <= Decimal('0'):
+            self._skip(self.tr("staking transaction of zero"), tx_hash)
+            return
+        native = self._native_asset_id()
+        box = self._wallet_box_account(_STAKING_PROTOCOL, self._box_name(), filling=filling)
+        note = self.tr("TRX frozen") if filling else self.tr("Unfrozen TRX withdrawn")
+        if box:
+            note = self._joined_note(_STAKING_PROTOCOL, note)
+        else:
+            note = self._joined_note(self._custody_mark(_STAKING_PROTOCOL), note)
+            self._skip(self.tr("frozen TRX with no box to hold it - assign the leg by hand"), tx_hash)
+        fee = self._take_gas(tx_hash)
+        self._add_transfer(self._timestamp_of(record), native, amount, not filling, tx_hash, note=note,
+                           fee=fee, fee_asset_id=native if fee > Decimal('0') else None, far_side=box)
+
+    # An unfreeze, a vote or a failed staking transaction: nothing moves, only the gas it burned (usually none -
+    # bandwidth covers it) is booked
+    def _staking_command(self, record: dict, tx_type: str) -> None:
+        tx_hash = record.get('txID', '')
+        fee = self._take_gas(tx_hash)
+        if fee <= Decimal('0'):
+            self._skip(self.tr("staking command that moves nothing"), tx_hash)
+            return
+        failure = self._failure_of(record)
+        self._add_payment(JSF.PAYMENT_GAS_FEE, self._timestamp_of(record), self._native_asset_id(), fee, tx_hash,
+                          note=f"{tx_type} ({failure})" if failure else tx_type,
+                          event=JSF.EVENT_FAILED if failure else JSF.EVENT_POSITION_COMMAND)
+
+    def _box_name(self) -> str:
+        return self._account.name() + ": " + self.tr("frozen TRX")
+
+    # The node's record of a transaction - the only place the amount of an expired-unfreeze withdrawal is given
+    def _transaction_info(self, tx_hash: str) -> dict:
+        request = WebRequest(WebRequest.POST_JSON, f"{_API_ROOT}/wallet/gettransactioninfobyid",
+                             params={'value': tx_hash}, headers={"TRON-PRO-API-KEY": self._api_key()})
+        self._wait_for(request)
+        try:
+            answer = json.loads(request.data())
+        except (json.JSONDecodeError, TypeError):
+            answer = None
+        if not isinstance(answer, dict) or answer.get('id') != tx_hash:
+            raise Statement_ImportError(self.tr("Unexpected answer from TronGrid: ") + f"{request.data()}")
+        return answer
 
     # Staking rewards accumulate on-chain and are credited to the wallet when they are claimed. The claimed amount
     # isn't in the contract parameters - it is the 'withdraw_amount' the node reports for the transaction.

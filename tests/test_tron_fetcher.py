@@ -12,6 +12,9 @@ from jal.db.asset import JalAsset, JalAssetCreator
 from jal.db.symbol import JalSymbol
 from jal.db.db import JalDB
 from jal.db.settings import JalSettings
+from jal.db.ledger import Ledger
+from jal.db.staking import JalStakingBox
+from jal.data_import.statement import Statement_ImportError
 from jal.net.chain_fetchers.tron import TronFetcher, _METHOD_TRANSFER, _METHOD_APPROVE
 from jal.net.token_lists import TokenListProvider
 from jal.db.token_blacklist import JalTokenBlacklist, tron_address_from_hex
@@ -20,6 +23,10 @@ from jal.db.token_blacklist import JalTokenBlacklist, tron_address_from_hex
 # address can't be anonymized afterwards
 WALLET = "TMuA6YqfCeX8EhbfYEg5y7S4DqzSJireY9"
 USDT_CONTRACT = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
+# The expired-unfreeze withdrawal of the recorded history and the node's answer about it
+WITHDRAWAL = "8713e89ec7c8e98ec4759ee09a6f4f086ece527082b9c0dffe7b07b3c19dd81b"
+WITHDRAWAL_INFO = {"id": WITHDRAWAL, "blockNumber": 80629485, "blockTimeStamp": 1772555097000,
+                   "contractResult": [""], "receipt": {"net_usage": 253}, "withdraw_expire_amount": 5093283}
 
 
 @pytest.fixture
@@ -53,6 +60,7 @@ def fetcher(tron_wallet, data_path, monkeypatch):
         return [x for x in records if int(x.get('block_timestamp', 0)) >= low]
 
     monkeypatch.setattr(TronFetcher, "_get_pages", fake_pages)
+    monkeypatch.setattr(TronFetcher, "_transaction_info", lambda self, tx_hash: dict(WITHDRAWAL_INFO))
     instance = TronFetcher()
     instance.calls = calls
     yield instance
@@ -62,12 +70,21 @@ def _transfers(data) -> list:
     return data[JSF.TRANSFERS]
 
 
+def _box_transfers(data) -> list:
+    return [x for x in data[JSF.TRANSFERS] if "Tron Stake 2.0" in x['description']]
+
+
+# Transfers to and from addresses, without the movements into and out of the staking box
+def _address_transfers(data) -> list:
+    return [x for x in data[JSF.TRANSFERS] if "Tron Stake 2.0" not in x['description']]
+
+
 # ----------------------------------------------------------------------------------------------------------------------
 def test_fetch_builds_transfers(fetcher, tron_wallet):
     data = fetcher.fetch(tron_wallet)
     # 5 USDT transfers plus the native TRX transfers that survive the dust filter
     assert len(_transfers(data)) > 0
-    for transfer in _transfers(data):
+    for transfer in _address_transfers(data):
         assert transfer['withdrawal'] > Decimal('0')               # a real quantity moved
         # 'deposit' is the cost basis in the destination currency, which the fetcher cannot know - left 0 for the
         # user to complete once the counterparty account (and thus its currency) is chosen during import.
@@ -92,10 +109,77 @@ def test_gas_is_attached_to_outgoing_transfers(fetcher, tron_wallet):
 def test_unsupported_transactions_are_reported_not_dropped(fetcher, tron_wallet):
     fetcher.fetch(tron_wallet)
     skipped = fetcher.skipped()
-    # Freezing, unfreezing and voting change no ownership, so they legitimately produce no operation - but they
-    # are still counted, so an unimported transaction is never indistinguishable from an empty history.
-    assert skipped
-    assert any("staking lifecycle" in reason for reason in skipped)
+    # The unfreeze and the vote move nothing and burned no gas, but are still counted
+    assert skipped.get("staking command that moves nothing") == 2
+
+
+def test_freeze_and_withdrawal_go_through_one_box(fetcher, tron_wallet):
+    tron_wallet.set_data(AccountData.Precision, 6)
+    data = fetcher.fetch(tron_wallet)
+    frozen, withdrawn = _box_transfers(data)
+    [box] = [x for x in data[JSF.ACCOUNTS] if x['id'] == frozen['account'][1]]
+    assert box['name'] == "Tron wallet: frozen TRX"
+    assert frozen['account'] == [1, box['id'], 1] and withdrawn['account'] == [box['id'], 1, 1]
+    assert frozen['withdrawal'] == withdrawn['withdrawal'] == Decimal('5.093283')
+    assert not JalStakingBox.all_boxes()                     # nothing is written before the import
+
+    fetcher.import_fetched()
+    [stored] = JalStakingBox.all_boxes()
+    assert stored.protocol() == "Tron Stake 2.0" and stored.account().account_type() == PredefinedAccountType.Staking
+    Ledger().rebuild(from_timestamp=0)
+    trx = JalAsset.find({'symbol': 'TRX', 'type': PredefinedAsset.Crypto}).id()
+    unfrozen_at = 1771113033                                 # unfrozen, but held until the withdrawal
+    assert stored.account().get_asset_amount(unfrozen_at, trx) == Decimal('5.093283')
+    assert stored.account().get_asset_amount(2 ** 31, trx) == Decimal('0')
+    # A second fetch finds the same box for the next freeze rather than creating another
+    again = TronFetcher()
+    again._account = JalAccount(tron_wallet.id())
+    again._data = {JSF.ACCOUNTS: [], JSF.ASSETS: []}
+    statement_id = again._wallet_box_account("Tron Stake 2.0", again._box_name(), filling=True)
+    assert again.mapped_id(JSF.ACCOUNTS, statement_id) == stored.id()
+
+
+def _staking_record(tx_type: str, tx_hash: str, value: dict) -> dict:
+    owner = {'owner_address': '41' + '82dd6b9966724ae2fdc79b416c7588da67ff1b35'}
+    return {'txID': tx_hash, 'block_timestamp': 1772555097000, 'ret': [{'contractRet': 'SUCCESS', 'fee': 0}],
+            'raw_data': {'contract': [{'type': tx_type, 'parameter': {'value': dict(owner, **value)}}]}}
+
+
+def _fetch_native(wallet, monkeypatch, native, info=None):
+    monkeypatch.setattr(TronFetcher, "_get_pages", lambda self, endpoint, params: [] if endpoint.endswith('trc20')
+                        else native)
+    monkeypatch.setattr(TronFetcher, "_transaction_info", lambda self, tx_hash: info)
+    instance = TronFetcher()
+    return instance, instance.fetch(wallet)
+
+
+# A withdrawal whose freeze JAL never saw has no box to come back from; nothing is invented for it
+def test_withdrawal_without_a_box_stays_pending(tron_wallet, monkeypatch):
+    fetcher, data = _fetch_native(tron_wallet, monkeypatch,
+                                  [_staking_record('WithdrawExpireUnfreezeContract', WITHDRAWAL, {})],
+                                  dict(WITHDRAWAL_INFO))
+    [transfer] = data[JSF.TRANSFERS]
+    assert transfer['account'] == [0, 1, 1] and transfer['withdrawal'] == Decimal('5.093283')
+    assert transfer['description'].startswith('[custody] ')
+    assert any("no box" in x for x in fetcher.skipped())
+
+
+@pytest.mark.parametrize("record, info", [
+    (_staking_record('CancelAllUnfreezeV2Contract', 'ab' * 32, {}), None),
+    (_staking_record('WithdrawExpireUnfreezeContract', WITHDRAWAL, {}), {"id": WITHDRAWAL}),
+])
+def test_unknown_staking_amounts_stop_the_fetch(tron_wallet, monkeypatch, record, info):
+    with pytest.raises(Statement_ImportError):
+        _fetch_native(tron_wallet, monkeypatch, [record], info)
+
+
+def test_staking_command_gas_is_booked(tron_wallet, monkeypatch):
+    record = _staking_record('UnfreezeBalanceV2Contract', 'cd' * 32, {'unfreeze_balance': 1000000})
+    record['ret'][0]['fee'] = 268000
+    _, data = _fetch_native(tron_wallet, monkeypatch, [record])
+    [gas] = data[JSF.ASSET_PAYMENTS]
+    assert gas['amount'] == Decimal('0.268') and gas['event'] == JSF.EVENT_POSITION_COMMAND
+    assert not data[JSF.TRANSFERS]
 
 
 def test_staking_rewards_are_imported(fetcher, tron_wallet):
@@ -432,7 +516,7 @@ def test_own_counterparty_is_resolved_into_the_transfer(address, own_side, fetch
 def test_resolved_counterparty_reaches_the_db_complete(fetcher, tron_wallet):
     other = _second_wallet(COUNTERPARTY_OUT)
     data = fetcher.fetch(tron_wallet)
-    internal = [t for t in _transfers(data) if t['account'].count(0) == 0]
+    internal = [t for t in _address_transfers(data) if t['account'].count(0) == 0]
     assert internal, "the fixture must contain a transfer between the two own wallets"
 
     fetcher.import_fetched()
@@ -450,7 +534,7 @@ def test_counterparty_in_another_currency_is_left_for_the_user(fetcher, tron_wal
     # silently: it stays the user's decision until the basis can be computed.
     _second_wallet(COUNTERPARTY_OUT, currency_id=1)      # RUB, while the fetched wallet is kept in USD
     data = fetcher.fetch(tron_wallet)
-    assert all(t['account'].count(0) == 1 for t in _transfers(data))
+    assert all(t['account'].count(0) == 1 for t in _address_transfers(data))
 
 
 def test_ambiguous_counterparty_is_left_for_the_user(fetcher, tron_wallet):
@@ -459,7 +543,7 @@ def test_ambiguous_counterparty_is_left_for_the_user(fetcher, tron_wallet):
     _second_wallet(COUNTERPARTY_OUT, name='Tron wallet 2')
     _second_wallet(COUNTERPARTY_OUT, name='Tron wallet 3')
     data = fetcher.fetch(tron_wallet)
-    assert all(t['account'].count(0) == 1 for t in _transfers(data))
+    assert all(t['account'].count(0) == 1 for t in _address_transfers(data))
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -647,3 +731,12 @@ def test_native_transfer_between_own_wallets_is_imported_once(tron_wallet, monke
     assert len(JalAsset.get_crypto_assets_by_symbol('TRX')) == 1        # one coin, not a second asset for it
     assert len(JalAccount(sender.id()).dump_transfers()) == 1
     assert len(JalAccount(receiver.id()).dump_transfers()) == 1
+
+
+def test_failed_freeze_books_only_its_gas(tron_wallet, monkeypatch):
+    record = _staking_record('FreezeBalanceV2Contract', 'ef' * 32, {'frozen_balance': 1000000})
+    record['ret'][0].update(contractRet='OUT_OF_ENERGY', fee=100000)
+    _, data = _fetch_native(tron_wallet, monkeypatch, [record])
+    [gas] = data[JSF.ASSET_PAYMENTS]
+    assert gas['amount'] == Decimal('0.1') and gas['event'] == JSF.EVENT_FAILED
+    assert not data[JSF.TRANSFERS]

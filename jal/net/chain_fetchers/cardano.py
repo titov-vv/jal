@@ -6,10 +6,7 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP
 
 from jal.constants import AssetLocation
 from jal.data_import.statement import Statement_ImportError, JSF
-from jal.db.account import JalAccount
-from jal.db.asset import JalAsset
 from jal.db.settings_registry import SettingsRegistry, SettingDescriptor
-from jal.db.staking import JalStakingBox
 from jal.net.chain_fetchers.cardano_keys import stake_address
 from jal.net.chain_fetchers.fetcher import ChainFetcher
 from jal.net.web_request import WebRequest
@@ -60,8 +57,6 @@ class CardanoFetcher(ChainFetcher):
         self._new_cursor = ''
         self._state = {}
         self._stake_address = ''
-        self._box_account = 0      # statement account of the box holding the stake key deposit, 0 until needed
-        self._box_to_create = 0    # the same, when the box doesn't exist yet and import_fetched() creates it
 
     def _load_state(self) -> dict:
         stored = self._cursor()
@@ -149,8 +144,6 @@ class CardanoFetcher(ChainFetcher):
         except ValueError as error:
             raise Statement_ImportError(f"{error}")
         self._state = self._load_state()
-        self._box_account = 0
-        self._box_to_create = 0
         confirmed = self._tip_height() - _CONFIRMATIONS
         listed = [x for x in self._transaction_list(self._state['height'])
                   if not (x['block_height'] == self._state['height'] and x['tx_hash'] in self._state['hashes'])]
@@ -257,7 +250,7 @@ class CardanoFetcher(ChainFetcher):
             note = self.tr("Stake key deposit paid")
         else:
             note = self.tr("Stake key deposit returned")
-        box = self._deposit_box_account(paid=deposit > 0)
+        box = self._wallet_box_account(_DEPOSIT_PROTOCOL, self._box_name(), filling=deposit > 0)
         if box:
             note = self._joined_note(_DEPOSIT_PROTOCOL, note)
         else:
@@ -266,38 +259,8 @@ class CardanoFetcher(ChainFetcher):
         self._add_transfer(timestamp, self._native_asset_id(), self._ada(abs(deposit)), deposit < 0, tx_hash,
                            note=note, fee=fee, fee_asset_id=self._native_asset_id(), far_side=box)
 
-    # Statement account of the wallet's stake key box, or 0 when there is none to use: a refund whose deposit JAL
-    # never saw paid, or a box name already taken by another account
-    def _deposit_box_account(self, paid: bool) -> int:
-        if self._box_account:
-            return self._box_account
-        box = self._deposit_box()
-        if box is not None:
-            self._box_account = self._statement_account(box.account())
-        elif paid and not any(x.name() == self._box_name() for x in JalAccount.get_all_accounts(include_hidden=True)):
-            self._box_account = self._box_to_create = self._next_id(JSF.ACCOUNTS)
-            self._data[JSF.ACCOUNTS].append({"id": self._box_account, "name": self._box_name(),
-                                             "currency": self.currency_id(JalAsset(self._account.currency()).symbol())})
-        return self._box_account
-
-    # The box this wallet filled before; else an empty one of its name, left by an import that didn't complete
-    def _deposit_box(self):
-        boxes = [x for x in JalStakingBox.all_boxes() if x.protocol() == _DEPOSIT_PROTOCOL]
-        found = [x for x in boxes if self._account.id() in [y.id() for y in x.source_accounts()]]
-        if not found:
-            found = [x for x in boxes if not x.source_accounts() and x.name() == self._box_name()]
-        return found[0] if len(found) == 1 else None
-
     def _box_name(self) -> str:
         return self._account.name() + ": " + self.tr("stake key deposit")
-
-    # The box is created only now that the fetched data is about to be stored
-    def import_fetched(self) -> dict:
-        if self._box_to_create:
-            box = JalStakingBox.create(self._account, self._box_name(), protocol=_DEPOSIT_PROTOCOL)
-            self.set_mapped_id(JSF.ACCOUNTS, self._box_to_create, box.id())
-            self._box_to_create = 0
-        return super().import_fetched()
 
     def _incoming(self, transaction: dict, received: int, own_outputs: list, timestamp: int, tx_hash: str) -> None:
         if received <= 0:

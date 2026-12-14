@@ -10,6 +10,7 @@ from jal.db.bridge_matcher import BridgeMatcher
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.settings import JalSettings
+from jal.db.staking import JalStakingBox
 from jal.db.token_blacklist import normalize_address
 from jal.net.web_request import WebRequest
 
@@ -59,6 +60,9 @@ class ChainFetcher(Statement):
         self._counterparty_accounts = {}   # db account id -> statement account id of counterparty accounts
         self._page_count = 0         # pages read from the API so far during the current fetch(), see _report_page()
         self._cancelled = False      # Set by cancel() when the user presses 'Stop' - see _wait_for()
+        self._box_account = 0        # statement account of the wallet's box, see _wallet_box_account()
+        self._box_to_create = 0      # the same, when the box doesn't exist yet and import_fetched() creates it
+        self._box_spec = ('', '')    # (name, protocol) of the box to create
 
     # Wallet accounts of this fetcher's chain. The account carries the address to scan and the cursor of the
     # previous fetch, so a fetcher never asks the user where to look.
@@ -93,6 +97,8 @@ class ChainFetcher(Statement):
         self._skipped = {}
         self._counterparty_accounts = {}
         self._page_count = 0
+        self._box_account = 0
+        self._box_to_create = 0
         self._data = {JSF.ACCOUNTS: [], JSF.ASSETS: [], JSF.TRANSFERS: [], JSF.ASSET_PAYMENTS: []}
         # The account is known up front - it is the one being fetched - so it is mapped straight onto its db id
         # instead of being matched by number the way a broker statement is.
@@ -112,6 +118,7 @@ class ChainFetcher(Statement):
 
     # Stores what fetch() collected and advances the sync cursor. Returns the totals reported by import_into_db().
     def import_fetched(self) -> dict:
+        self._create_wallet_box()
         self.validate_format()
         self.match_db_ids()
         totals = self.import_into_db()
@@ -272,6 +279,39 @@ class ChainFetcher(Statement):
         self._data[JSF.ASSETS].append(
             {"id": asset_id, "type": JSF.ASSET_CRYPTO, "name": name, JSF.SYMBOLS: [record]})
         return asset_id
+
+    # ------------------------------------------------------------------------------------------------------------------
+    # Statement account of the wallet's address-less staking box of 'protocol', or 0 when there is none to use: a
+    # return whose filling JAL never saw, or a box name already taken by another account. Created at the first filling.
+    def _wallet_box_account(self, protocol: str, name: str, filling: bool) -> int:
+        if self._box_account:
+            return self._box_account
+        box = self._wallet_box(protocol, name)
+        if box is not None:
+            self._box_account = self._statement_account(box.account())
+        elif filling and not any(x.name() == name for x in JalAccount.get_all_accounts(include_hidden=True)):
+            self._box_account = self._box_to_create = self._next_id(JSF.ACCOUNTS)
+            self._box_spec = (name, protocol)
+            self._data[JSF.ACCOUNTS].append({"id": self._box_account, "name": name,
+                                             "currency": self.currency_id(JalAsset(self._account.currency()).symbol())})
+        return self._box_account
+
+    # The box this wallet filled before; else an empty one of its name, left by an import that didn't complete
+    def _wallet_box(self, protocol: str, name: str):
+        boxes = [x for x in JalStakingBox.all_boxes() if x.protocol() == protocol]
+        found = [x for x in boxes if self._account.id() in [y.id() for y in x.source_accounts()]]
+        if not found:
+            found = [x for x in boxes if not x.source_accounts() and x.name() == name]
+        return found[0] if len(found) == 1 else None
+
+    # Creates the box _wallet_box_account() promised, now that the fetched data is about to be stored
+    def _create_wallet_box(self) -> None:
+        if not self._box_to_create:
+            return
+        name, protocol = self._box_spec
+        box = JalStakingBox.create(self._account, name, protocol=protocol)
+        self.set_mapped_id(JSF.ACCOUNTS, self._box_to_create, box.id())
+        self._box_to_create = 0
 
     # ------------------------------------------------------------------------------------------------------------------
     # Description prefix of a transfer into or out of a container that keeps the asset on the wallet's behalf (a
