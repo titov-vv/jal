@@ -232,6 +232,63 @@ def test_blacklist_record_is_final_and_reversible(lists):
     assert token_filter.classify(swapped) == TokenVerdict.Import   # ...but a swap of it is imported
 
 
+# The user's own action and the allow-list override an automatic record and remove it; a manual one stands
+@pytest.mark.parametrize('candidate', [
+    TokenCandidate(AssetLocation.ETH_BLOCKCHAIN, NEW_ETH, from_swap=True),
+    TokenCandidate(AssetLocation.ETH_BLOCKCHAIN, NEW_ETH, incoming=False),
+    TokenCandidate(AssetLocation.ETH_BLOCKCHAIN, NEW_ETH, incoming=True, known_counterparty=True)],
+    ids=['swap', 'outgoing', 'own_wallet'])
+def test_own_action_lifts_an_automatic_block(lists, candidate):
+    JalTokenBlacklist.add(AssetLocation.ETH_BLOCKCHAIN, NEW_ETH, "NEW", auto=True)
+    token_filter = TokenFilter(lists=lists)
+    assert token_filter.accept(candidate)
+    assert not JalTokenBlacklist.is_blacklisted(AssetLocation.ETH_BLOCKCHAIN, NEW_ETH)
+    JalTokenBlacklist.add(AssetLocation.ETH_BLOCKCHAIN, NEW_ETH, "NEW", auto=False)
+    assert not token_filter.accept(candidate)
+    assert JalTokenBlacklist.is_blacklisted(AssetLocation.ETH_BLOCKCHAIN, NEW_ETH)
+
+
+def test_allowlist_lifts_an_automatic_block(lists):
+    token_filter = TokenFilter(lists=lists)
+    dust = TokenCandidate(AssetLocation.ETH_BLOCKCHAIN, ONEINCH_ETH, symbol="1INCH", incoming=True, value=None)
+    JalTokenBlacklist.add(AssetLocation.ETH_BLOCKCHAIN, ONEINCH_ETH, "1INCH", auto=True)
+    assert token_filter.accept(dust)
+    assert not JalTokenBlacklist.is_blacklisted(AssetLocation.ETH_BLOCKCHAIN, ONEINCH_ETH)
+
+
+# A token the filter blocked and lifted in the same run is not reported as hidden
+def test_lifted_token_is_not_reported_as_quarantined(lists):
+    token_filter = TokenFilter(lists=lists)
+    assert not token_filter.accept(TokenCandidate(AssetLocation.ETH_BLOCKCHAIN, NEW_ETH, incoming=True, value=None))
+    assert len(token_filter.quarantined()) == 1
+    assert token_filter.accept(TokenCandidate(AssetLocation.ETH_BLOCKCHAIN, NEW_ETH, from_swap=True))
+    assert token_filter.quarantined() == []
+
+
+# An automatic record still rejects an unsolicited transfer that isn't on an allow-list, whatever its value
+def test_automatic_block_rejects_a_stranger(lists):
+    JalTokenBlacklist.add(AssetLocation.ETH_BLOCKCHAIN, NEW_ETH, "NEW", auto=True)
+    valuable = TokenCandidate(AssetLocation.ETH_BLOCKCHAIN, NEW_ETH, incoming=True, value=Decimal('1000'))
+    assert TokenFilter(lists=lists).classify(valuable) == TokenVerdict.Blacklist
+
+
+# Without the chain's lists the filter can't judge: the unpriceable Tron USDT of 20 Jul 2026 is imported
+def test_no_lists_loaded_blocks_nothing(prepare_db):
+    token_filter = TokenFilter(lists=TokenListProvider(fetcher=lambda url: b''))
+    usdt = TokenCandidate(AssetLocation.TRX_BLOCKCHAIN, USDT_TRX, symbol="USDT", incoming=True, value=None)
+    assert token_filter.accept(usdt)
+    assert not JalTokenBlacklist.is_blacklisted(AssetLocation.TRX_BLOCKCHAIN, USDT_TRX)
+
+
+# A chain that has no list at all (Hyperliquid) is still judged by value
+def test_chain_without_lists_is_judged_by_value(prepare_db):
+    assert not TokenListProvider.has_source(AssetLocation.HL_BLOCKCHAIN)
+    token_filter = TokenFilter(lists=TokenListProvider(fetcher=lambda url: b''))
+    dust = TokenCandidate(AssetLocation.HL_BLOCKCHAIN, "0x6781b92b6ea5d8ed37d275eb201f64af", symbol="MAX",
+                          incoming=True, value=Decimal('0'))
+    assert not token_filter.accept(dust)
+
+
 def test_filter_of_a_batch(lists):
     token_filter = TokenFilter(lists=lists)
     candidates = [

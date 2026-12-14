@@ -53,6 +53,9 @@ def fetcher(avax_wallet, data_path, monkeypatch):
         return [x for x in result if int(x.get('blockNumber', 0)) >= start_block]
 
     monkeypatch.setattr(AvalancheFetcher, "_get_pages", fake_pages)
+    # The app loads the chain's lists before a fetch; without them the filter can't judge the spam airdrop
+    TokenListProvider()._store(TokenList.COINGECKO_AVAX_LIST, TokenListKind.Allow, AssetLocation.AVAX_BLOCKCHAIN,
+                               [{'address': USDC_CONTRACT, 'symbol': 'USDC', 'name': 'USD Coin'}])
     yield AvalancheFetcher()
 
 
