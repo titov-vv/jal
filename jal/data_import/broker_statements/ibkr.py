@@ -4,6 +4,7 @@ from copy import deepcopy
 from datetime import datetime, timezone
 from itertools import groupby
 from decimal import Decimal
+from typing import Optional
 from lxml import etree
 
 from PySide6.QtWidgets import QApplication
@@ -118,6 +119,7 @@ class StatementIBKR(StatementXML):
     ReversalSuffix = " - REVERSAL"
     CancelPrefix = "CANCEL "
     ReplacedSuffix = '.OLD'     # IB may add it to a symbol of an asset that is being replaced
+    UnmatchedTaxesShown = 10    # unmatched withholding taxes listed in the refusal message, the rest are in the log
     InLieuMarker = 'PAYMENT IN LIEU OF DIVIDEND'   # description of a payment in lieu and of its tax
     StatusSuffixes = 'DQ'       # OTC fifth letter: D - new issue after a reverse split, Q - bankruptcy
     NoAsset = -1
@@ -132,6 +134,7 @@ class StatementIBKR(StatementXML):
         self.name = self.tr("&Interactive Brokers")
         self.icon_name = "ibkr.png"
         self.filename_filter = self.tr("IBKR flex-query (*.xml)")
+        self._unmatched_taxes = []   # (tax, its description) of every withholding tax that found no payment
 
         ibkr_loaders = {
             IBKR_Currency: self.attr_currency,
@@ -307,21 +310,21 @@ class StatementIBKR(StatementXML):
     def capabilities() -> set:
         return {Statement_Capabilities.MULTIPLE_LOAD}
 
-    # Saves information from XML that is related with a given symbol's asset
-    def save_debug_info(self, account, symbol):
-        # Dump statement info relevant to given symbol's asset
-        debug_info = 'Statement data:\n----------------------------------------------------------------\n'
+    # Saves statement records and stored payments of the assets of the given (account, symbol) pairs into one file
+    def save_debug_info(self, assets: list):
         assert self._statement is not None
-        debug_info += self._masked_xml(self._asset_elements(symbol))
-        debug_info += "----------------------------------------------------------------\n"
-        # Dump asset_payments info from database for the given symbol's asset
-        db_account = self._map_db_account(account)
-        db_asset = self._map_db_asset_by_symbol(symbol)
-        payments = JalAccount(db_account).dump_asset_payments() + JalAccount(db_account).dump_asset_incomes()
-        payments = [x for x in payments if x[DIVIDENDS_TABLE_ASSET_FIELD] == db_asset]
-        debug_info += "Database data:\n----------------------------------------------------------------\n"
-        debug_info += str(payments)
-        debug_info += "\n----------------------------------------------------------------\n"
+        debug_info = ''
+        for account, symbol in assets:
+            debug_info += 'Statement data:\n----------------------------------------------------------------\n'
+            debug_info += self._masked_xml(self._asset_elements(symbol))
+            debug_info += "----------------------------------------------------------------\n"
+            db_account = self._map_db_account(account)
+            db_asset = self._map_db_asset_by_symbol(symbol)
+            payments = JalAccount(db_account).dump_asset_payments() + JalAccount(db_account).dump_asset_incomes()
+            payments = [x for x in payments if x[DIVIDENDS_TABLE_ASSET_FIELD] == db_asset]
+            debug_info += "Database data:\n----------------------------------------------------------------\n"
+            debug_info += str(payments)
+            debug_info += "\n----------------------------------------------------------------\n"
         super().save_debug_info(debug_info=debug_info)
 
     # Statement records that mention any symbol of the given symbol's asset
@@ -1178,18 +1181,22 @@ class StatementIBKR(StatementXML):
     #
     # A negative amount is tax being taken, a positive one is tax being given back. IBKR doesn't adjust a tax: it
     # gives back the whole tax the payment carries and charges the new one, so a positive record is a check as well.
-    # Returns the number of records applied.
+    # Returns the number of records applied; stops the import after all of them if any tax found no payment.
     def apply_taxes_withheld(self, taxes: list) -> int:
         TaxFullPattern = r"^(?P<description>.*) - (?P<country>\w\w) TAX$"
 
+        self._unmatched_taxes = []
         corrections = {}    # payment id -> (payment, its tax records)
         for tax in taxes:
             parts = re.match(TaxFullPattern, tax['description'], re.IGNORECASE)
             if parts:   # a description without a country leaves the country of the asset as it is
                 self.set_asset_country(tax['symbol'], parts.groupdict()['country'].lower())
-            dividend = self.find_dividend4tax(tax)      # refuses the whole statement if it finds no single payment
-            corrections.setdefault(dividend['id'], (dividend, []))[1].append(tax)
-        return sum(self._apply_taxes_to_payment(dividend, records) for dividend, records in corrections.values())
+            dividend = self.find_dividend4tax(tax)
+            if dividend is not None:
+                corrections.setdefault(dividend['id'], (dividend, []))[1].append(tax)
+        count = sum(self._apply_taxes_to_payment(dividend, records) for dividend, records in corrections.values())
+        self._refuse_unmatched_taxes()
+        return count
 
     # Records are read by report date with give-backs first. The tax they start from is the first give-back; a payment
     # that already holds the tax they end with was corrected before (a statement imported again) and is left as it is.
@@ -1201,12 +1208,14 @@ class StatementIBKR(StatementXML):
         new_tax = start
         for record in records:
             if record['amount'] > 0 and record['amount'] != new_tax:
-                self._refuse_unmatched_tax(record, [dividend], self.tr("it gives back another tax than charged before"))
+                self._unmatched_tax(record, [dividend], self.tr("it gives back another tax than charged before"))
+                return 0
             new_tax -= record['amount']
         if stored != start:
             if stored != new_tax:
-                self._refuse_unmatched_tax(records[returns[0]], [dividend],
-                                           self.tr("it gives back another tax than the payment carries"))
+                self._unmatched_tax(records[returns[0]], [dividend],
+                                    self.tr("it gives back another tax than the payment carries"))
+                return 0
             self._skip(self.tr("tax corrections that were applied already"),
                        f"{ts2dt(dividend['timestamp'])} {dividend['description']}")
             return 0
@@ -1222,8 +1231,8 @@ class StatementIBKR(StatementXML):
             self._data[JSF.ASSET_PAYMENTS].append(dividend)
         return len(records)
 
-    # The dividend a withholding tax belongs to. There is no answer of "none": a tax that cannot be placed stops the
-    # import, because the alternative is a statement that looks imported while a payment silently keeps a tax that
+    # The dividend a withholding tax belongs to, None if there is no single one. A tax that cannot be placed stops the
+    # import (once all taxes are tried), because the alternative is a statement that looks imported while a payment silently keeps a tax that
     # was corrected months ago - and nothing afterwards would say so.
     #
     # Candidates come from this statement and from the database alike, because a correction reaches JAL months after
@@ -1236,7 +1245,7 @@ class StatementIBKR(StatementXML):
     # fallback is deliberately narrow - the same day, the same account, the same asset, and exactly one candidate,
     # never a best guess among several - and it dies out on its own as such payments age out of the corrections
     # window.
-    def find_dividend4tax(self, tax) -> dict:
+    def find_dividend4tax(self, tax) -> Optional[dict]:
         action_id = tax.get('action_id', '')
         candidates = [x for x in self._data[JSF.ASSET_PAYMENTS]
                       if (x['type'] == JSF.PAYMENT_DIVIDEND or x['type'] == JSF.PAYMENT_STOCK_DIVIDEND)
@@ -1250,13 +1259,15 @@ class StatementIBKR(StatementXML):
             if len(matched) == 1:
                 return matched[0]
             if matched:
-                self._refuse_unmatched_tax(tax, matched, self.tr("several payments carry this corporate action id"))
+                self._unmatched_tax(tax, matched, self.tr("several payments carry this corporate action id"))
+                return None
         same_day = self._of_tax_kind([x for x in candidates if ts2d(x['timestamp']) == ts2d(tax['timestamp'])], tax)
         if len(same_day) == 1:
             return same_day[0]
-        self._refuse_unmatched_tax(tax, same_day if same_day else candidates,
-                                   self.tr("no single payment of that day to fall back on") if action_id
-                                   else self.tr("the statement gives no corporate action id to match on"))
+        self._unmatched_tax(tax, same_day if same_day else candidates,
+                            self.tr("no single payment of that day to fall back on") if action_id
+                            else self.tr("the statement gives no corporate action id to match on"))
+        return None
 
     # Several payments narrowed to the kind of the tax: a dividend and the payment in lieu of it share actionID and day
     def _of_tax_kind(self, payments: list, tax) -> list:
@@ -1289,14 +1300,8 @@ class StatementIBKR(StatementXML):
             "description": payment.note()
         } for payment in self._db_dividends(tax)]
 
-    # Stops the import and leaves behind everything needed to work out why.
-    #
-    # The message names what could not be placed and what was considered instead, in terms a user can read; beside it
-    # save_debug_info() writes the records of this asset as the statement gives them and as the database holds them,
-    # with the account number masked out, so that the file can be sent on to be looked at without sending anything
-    # about the rest of the portfolio with it. Failing to write that file must not hide the reason for stopping, so
-    # it is attempted separately from the refusal itself.
-    def _refuse_unmatched_tax(self, tax, candidates: list, reason: str) -> None:
+    # Logs a tax that found no payment, with the reason and the payments considered, and keeps it for the refusal
+    def _unmatched_tax(self, tax, candidates: list, reason: str) -> None:
         symbol = self._symbol(tax['symbol'])
         description = (f"{symbol['symbol']} ({symbol.get('isin', '')})"
                        f" {ts2d(tax['timestamp'])} reported {ts2d(tax['reported'])}"
@@ -1307,11 +1312,26 @@ class StatementIBKR(StatementXML):
         for payment in candidates:
             logging.error(f"      {ts2d(payment['timestamp'])} amount {remove_exponent(payment['amount'])}"
                           f" tax {remove_exponent(payment.get('tax', Decimal('0')))} action {payment.get('number') or '-'}")
+        self._unmatched_taxes.append((tax, description))
+
+    # Stops the import if any tax found no payment: one message for all of them and one dump of their assets, with
+    # the account number masked. A failure to write the dump must not hide the refusal.
+    def _refuse_unmatched_taxes(self) -> None:
+        if not self._unmatched_taxes:
+            return
+        assets = {}   # asset id -> (account, symbol): one dump section per asset, whatever symbol a tax names
+        for tax, _ in self._unmatched_taxes:
+            assets.setdefault((tax['account'], self._symbol_asset(tax['symbol'])['id']), (tax['account'], tax['symbol']))
         try:
-            self.save_debug_info(account=tax['account'], symbol=tax['symbol'])
+            self.save_debug_info(list(assets.values()))
         except Exception as e:
             logging.error(self.tr("Failed to collect debug information: ") + f"{e}")
-        raise Statement_ImportError(self.tr("Import cancelled, withholding tax matches no payment: ") + description)
+        shown = [f"    {x[1]}" for x in self._unmatched_taxes[:self.UnmatchedTaxesShown]]
+        hidden = len(self._unmatched_taxes) - len(shown)
+        if hidden:
+            shown.append(self.tr("    ...and more in the log: ") + f"{hidden}")
+        raise Statement_ImportError("\n".join(
+            [self.tr("Import cancelled, withholding taxes that match no payment: ") + f"{len(self._unmatched_taxes)}"] + shown))
 
     # Assign ex-date from dividend accruals
     def load_dividend_accruals(self, accruals):

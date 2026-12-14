@@ -369,8 +369,9 @@ def test_ibkr_q1_tax_correction_does_not_match_future_dividend(prepare_db):
 
     tax = {'account': 1, 'symbol': 95, 'timestamp': d2t(250301), 'reported': d2t(250301), 'amount': Decimal('4.12'),
            'action_id': '', 'description': 'O(US7561091049) CASH DIVIDEND USD 0.264 PER SHARE - US TAX'}
+    assert ibkr.find_dividend4tax(tax) is None
     with pytest.raises(Statement_ImportError):
-        ibkr.find_dividend4tax(tax)
+        ibkr.apply_taxes_withheld([tax])
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -551,13 +552,37 @@ def test_ibkr_unmatched_tax_refusal_lists_stock_dividend(prepare_db, monkeypatch
     monkeypatch.setattr(Statement, 'save_debug_info', lambda self, **kwargs: None)
     ibkr = _statement_with_stock_dividend('BCV (US0596951063) CASH DIVIDEND USD 0.10 PER SHARE (Ordinary Dividend)')
     with pytest.raises(Statement_ImportError):
-        ibkr.find_dividend4tax(_STOCK_DIVIDEND_TAX)
+        ibkr.apply_taxes_withheld([_STOCK_DIVIDEND_TAX])
 
 
 # A tax that is not in lieu of a dividend passes over a payment in lieu of the same day
 def test_ibkr_tax_of_another_kind_skips_a_payment_in_lieu_of_the_same_day(prepare_db):
     ibkr = _statement_with_stock_dividend('BCV (US0596951063) PAYMENT IN LIEU OF DIVIDEND (Ordinary Dividend)')
     assert ibkr.find_dividend4tax(_STOCK_DIVIDEND_TAX)['type'] == JSF.PAYMENT_STOCK_DIVIDEND
+
+
+# Every tax that finds no payment is named in one refusal, with one dump of all their assets
+def test_ibkr_all_unmatched_taxes_are_refused_together(prepare_db, monkeypatch):
+    dumps = []
+    monkeypatch.setattr(StatementIBKR, 'save_debug_info', lambda self, assets: dumps.append(assets))
+    ibkr = StatementIBKR()
+    ibkr._data = {JSF.ASSET_PAYMENTS: [],
+                  JSF.ASSETS: [{'id': 1, JSF.SYMBOLS: [{'id': 95, 'symbol': 'O', 'isin': 'US7561091049'}]},
+                               {'id': 2, JSF.SYMBOLS: [{'id': 96, 'symbol': 'T', 'isin': 'US00206R1023'}]}]}
+    ibkr._map_db_account = lambda _: 0
+    ibkr._map_db_asset_by_symbol = lambda _: 0
+    tax = lambda symbol, day: {'account': 1, 'symbol': symbol, 'timestamp': d2t(day), 'reported': d2t(day),
+                               'amount': Decimal('-1'), 'action_id': '777', 'description': 'CASH DIVIDEND - US TAX'}
+    with pytest.raises(Statement_ImportError) as refusal:
+        ibkr.apply_taxes_withheld([tax(95, 250214), tax(95, 250314), tax(96, 250214)])
+    assert str(refusal.value).count("\n") == 3
+    assert 'O (US7561091049) 14/02/2025' in str(refusal.value) and 'T (US00206R1023)' in str(refusal.value)
+    assert dumps == [[(1, 95), (1, 96)]]
+
+    monkeypatch.setattr(StatementIBKR, 'UnmatchedTaxesShown', 2)   # the rest are counted, not listed
+    with pytest.raises(Statement_ImportError) as refusal:
+        ibkr.apply_taxes_withheld([tax(95, 250214), tax(95, 250314), tax(96, 250214)])
+    assert 'T (US00206R1023)' not in str(refusal.value) and str(refusal.value).endswith('log: 1')
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -955,7 +980,7 @@ def test_ibkr_tax_left_by_a_reversed_dividend_halts_the_import(tmp_path, project
     without_tax_reversal.write_text('\n'.join(x for x in lines if x not in tax_reversals), encoding='utf-8')
 
     statement = StatementIBKR()
-    with pytest.raises(Statement_ImportError, match="withholding tax matches no payment"):
+    with pytest.raises(Statement_ImportError, match="withholding taxes that match no payment"):
         statement.load(str(without_tax_reversal))
 
 
