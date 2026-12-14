@@ -526,13 +526,11 @@ def test_ibkr_find_db_stock_dividend_for_tax_correction(prepare_db, monkeypatch)
     assert ibkr._id_map[JSF.ASSET_PAYMENTS] == {1: 332}
 
 
-# A refused tax lists a stock dividend of the statement among the payments it considered
-def test_ibkr_unmatched_tax_refusal_lists_stock_dividend(prepare_db, monkeypatch):
-    monkeypatch.setattr(Statement, 'save_debug_info', lambda self, **kwargs: None)
+def _statement_with_stock_dividend(payment_description) -> StatementIBKR:
     ibkr = StatementIBKR()
     ibkr._data = {JSF.ASSET_PAYMENTS: [{'id': 1, 'type': JSF.PAYMENT_DIVIDEND, 'account': 1, 'symbol': 294,
                                         'timestamp': 1672258800, 'number': '22598209881', 'amount': Decimal('8.11'),
-                                        'description': 'BCV (US0596951063) PAYMENT IN LIEU OF DIVIDEND (Ordinary Dividend)'}],
+                                        'description': payment_description}],
                   JSF.ASSETS: [{'id': 1, JSF.SYMBOLS: [{'id': 294, 'symbol': 'BCV', 'isin': 'US0596951063'}]}]}
     ibkr._map_db_account = lambda _: 0
     ibkr._map_db_asset_by_symbol = lambda _: 0
@@ -540,12 +538,26 @@ def test_ibkr_unmatched_tax_refusal_lists_stock_dividend(prepare_db, monkeypatch
                               'description': 'BCV (US0596951063) STOCK DIVIDEND US0596951063 18507808 FOR 1000000000 (BCV, BANCROFT FUND LTD, US0596951063)',
                               'quantity': Decimal('0.2776'), 'value': Decimal('5.5'), 'proceeds': Decimal('0'),
                               'code': '', 'asset_type': JSF.ASSET_STOCK}])
+    return ibkr
 
-    tax = {'account': 1, 'symbol': 294, 'timestamp': 1672258800, 'reported': 1672258800, 'amount': Decimal('-0.48'),
-           'action_id': '11111111111',
-           'description': 'BCV (US0596951063) STOCK DIVIDEND US0596951063 18507808 FOR 1000000000 - CH TAX'}
+
+_STOCK_DIVIDEND_TAX = {'account': 1, 'symbol': 294, 'timestamp': 1672258800, 'reported': 1672258800,
+                       'amount': Decimal('-0.48'), 'action_id': '11111111111',
+                       'description': 'BCV (US0596951063) STOCK DIVIDEND US0596951063 18507808 FOR 1000000000 - CH TAX'}
+
+
+# A refused tax lists a stock dividend of the statement among the payments it considered
+def test_ibkr_unmatched_tax_refusal_lists_stock_dividend(prepare_db, monkeypatch):
+    monkeypatch.setattr(Statement, 'save_debug_info', lambda self, **kwargs: None)
+    ibkr = _statement_with_stock_dividend('BCV (US0596951063) CASH DIVIDEND USD 0.10 PER SHARE (Ordinary Dividend)')
     with pytest.raises(Statement_ImportError):
-        ibkr.find_dividend4tax(tax)
+        ibkr.find_dividend4tax(_STOCK_DIVIDEND_TAX)
+
+
+# A tax that is not in lieu of a dividend passes over a payment in lieu of the same day
+def test_ibkr_tax_of_another_kind_skips_a_payment_in_lieu_of_the_same_day(prepare_db):
+    ibkr = _statement_with_stock_dividend('BCV (US0596951063) PAYMENT IN LIEU OF DIVIDEND (Ordinary Dividend)')
+    assert ibkr.find_dividend4tax(_STOCK_DIVIDEND_TAX)['type'] == JSF.PAYMENT_STOCK_DIVIDEND
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -815,6 +827,33 @@ def test_ibkr_a_payment_stored_without_an_action_id_is_not_imported_twice(tmp_pa
     again.match_db_ids()
     again.import_into_db()
     assert len(AssetPayment.get_list(imported.id())) == 1
+
+
+# IBKR gives a dividend and the payment in lieu of it one actionID; each tax and give-back belongs to its own kind
+def _import_in_lieu_year(data_path, year):
+    statement = StatementIBKR()
+    statement.load(data_path + f'ibkr_dividend_in_lieu_year{year}.xml')
+    statement.match_db_ids()
+    statement.import_into_db()
+    account = [x for x in JalAccount.get_all_accounts() if x.number() == 'U7654321F'][0]
+    return sorted(AssetPayment.get_list(account.id()), key=lambda x: x.amount())
+
+
+def test_ibkr_dividend_and_payment_in_lieu_share_one_action_id(tmp_path, project_root, data_path, prepare_db_taxes):
+    in_lieu, dividend = _import_in_lieu_year(data_path, 1)
+    assert (dividend.amount(), dividend.tax(), dividend.number()) == (Decimal('70'), Decimal('21'), '149000001')
+    assert (in_lieu.amount(), in_lieu.tax(), in_lieu.number()) == (Decimal('0.7'), Decimal('0.21'), '149000001')
+    in_lieu, dividend = _import_in_lieu_year(data_path, 2)
+    assert (dividend.tax(), in_lieu.tax()) == (Decimal('0'), Decimal('0'))
+
+
+# The same give-backs for payments that were stored without an actionID fall back on the day and the kind of payment
+def test_ibkr_give_backs_find_dividend_and_payment_in_lieu_stored_without_action_id(tmp_path, project_root, data_path,
+                                                                                    prepare_db_taxes):
+    _import_in_lieu_year(data_path, 1)
+    JalDB._exec("UPDATE asset_payments SET number=''", commit=True)
+    in_lieu, dividend = _import_in_lieu_year(data_path, 2)
+    assert (dividend.tax(), in_lieu.tax()) == (Decimal('0'), Decimal('0'))
 
 
 # An ADR fee names the asset it was charged on and is stored as a fee of that asset; a fee that names none stays

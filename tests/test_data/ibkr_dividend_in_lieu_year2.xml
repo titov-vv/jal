@@ -1,0 +1,14 @@
+<FlexQueryResponse queryName="Full" type="AF">
+<FlexStatements count="1">
+<FlexStatement accountId="U7654321F" fromDate="20260101" toDate="20261231" period="LastBusinessDay" whenGenerated="20270115;000000">
+<AccountInformation accountId="U7654321F" acctAlias="" model="" currency="USD" name="Ivan Ivanov" accountType="Individual" customerType="Individual" accountCapabilities="Cash" tradingPermissions="Stocks,Bonds" accountRepName="" accountRepPhone="" dateOpened="20210101" dateFunded="20210101" dateClosed="" ibEntity="IBLLC-US" primaryEmail="" />
+<SecuritiesInfo>
+<SecurityInfo currency="USD" assetCategory="STK" subCategory="REIT" symbol="RLTY" description="REALTY TRUST INC" conid="30158322" securityID="US2222222222" securityIDType="ISIN" cusip="222222222" isin="US2222222222" listingExchange="NYSE" underlyingConid="" underlyingSymbol="" issuer="" multiplier="1" strike="" expiry="" putCall="" principalAdjustFactor="" maturity="" />
+</SecuritiesInfo>
+<CashTransactions>
+<CashTransaction accountId="U7654321F" acctAlias="" model="" currency="USD" fxRateToBase="1" assetCategory="STK" subCategory="REIT" symbol="RLTY" description="RLTY(US2222222222) CASH DIVIDEND USD 0.07 PER SHARE - US TAX" conid="30158322" securityID="US2222222222" securityIDType="ISIN" cusip="222222222" isin="US2222222222" figi="BBG000BBBBB2" listingExchange="NYSE" underlyingConid="" underlyingSymbol="" issuer="" multiplier="1" strike="" expiry="" putCall="" principalAdjustFactor="" dateTime="20250410;202000" settleDate="20250410" amount="21" type="Withholding Tax" tradeID="" code="" transactionID="30000000005" reportDate="20260202" clientReference="" actionID="149000001" levelOfDetail="DETAIL" serialNumber="" deliveryType="" commodityType="" fineness="" weight="" />
+<CashTransaction accountId="U7654321F" acctAlias="" model="" currency="USD" fxRateToBase="1" assetCategory="STK" subCategory="REIT" symbol="RLTY" description="RLTY(US2222222222) PAYMENT IN LIEU OF DIVIDEND - US TAX" conid="30158322" securityID="US2222222222" securityIDType="ISIN" cusip="222222222" isin="US2222222222" figi="BBG000BBBBB2" listingExchange="NYSE" underlyingConid="" underlyingSymbol="" issuer="" multiplier="1" strike="" expiry="" putCall="" principalAdjustFactor="" dateTime="20250410;202000" settleDate="20250410" amount="0.21" type="Withholding Tax" tradeID="" code="" transactionID="30000000006" reportDate="20260202" clientReference="" actionID="149000001" levelOfDetail="DETAIL" serialNumber="" deliveryType="" commodityType="" fineness="" weight="" />
+</CashTransactions>
+</FlexStatement>
+</FlexStatements>
+</FlexQueryResponse>

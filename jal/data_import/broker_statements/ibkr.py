@@ -118,6 +118,7 @@ class StatementIBKR(StatementXML):
     ReversalSuffix = " - REVERSAL"
     CancelPrefix = "CANCEL "
     ReplacedSuffix = '.OLD'     # IB may add it to a symbol of an asset that is being replaced
+    InLieuMarker = 'PAYMENT IN LIEU OF DIVIDEND'   # description of a payment in lieu and of its tax
     StatusSuffixes = 'DQ'       # OTC fifth letter: D - new issue after a reverse split, Q - bankruptcy
     NoAsset = -1
     NoActionID = '<missing>'    # stands for 'actionID' of a corporate action that has no such attribute at all
@@ -1069,7 +1070,7 @@ class StatementIBKR(StatementXML):
     def _join_taxes_in_lieu(self, taxes: list) -> list:
         key_func = lambda x: (x['account'], x['symbol'], x['currency'], x['description'], x['timestamp'], x['reported'])
         taxes_sorted = sorted(taxes, key=key_func)
-        tax_in_lieu = [x for x in taxes_sorted if x['amount'] < 0 and 'PAYMENT IN LIEU OF DIVIDEND' in x['description']]
+        tax_in_lieu = [x for x in taxes_sorted if x['amount'] < 0 and self.InLieuMarker in x['description']]
         other_taxes = [x for x in taxes_sorted if x not in tax_in_lieu]
         lieu_aggregated = []
         for _, group in groupby(tax_in_lieu, key=key_func):
@@ -1245,17 +1246,23 @@ class StatementIBKR(StatementXML):
         known = [x['id'] for x in candidates]
         candidates += [x for x in self._stored_dividends(tax) if x['id'] not in known]
         if action_id:
-            matched = [x for x in candidates if x.get('number') == action_id]
+            matched = self._of_tax_kind([x for x in candidates if x.get('number') == action_id], tax)
             if len(matched) == 1:
                 return matched[0]
             if matched:
                 self._refuse_unmatched_tax(tax, matched, self.tr("several payments carry this corporate action id"))
-        same_day = [x for x in candidates if ts2d(x['timestamp']) == ts2d(tax['timestamp'])]
+        same_day = self._of_tax_kind([x for x in candidates if ts2d(x['timestamp']) == ts2d(tax['timestamp'])], tax)
         if len(same_day) == 1:
             return same_day[0]
         self._refuse_unmatched_tax(tax, same_day if same_day else candidates,
                                    self.tr("no single payment of that day to fall back on") if action_id
                                    else self.tr("the statement gives no corporate action id to match on"))
+
+    # Several payments narrowed to the kind of the tax: a dividend and the payment in lieu of it share actionID and day
+    def _of_tax_kind(self, payments: list, tax) -> list:
+        in_lieu = lambda x: self.InLieuMarker in (x['description'] or '')   # a note typed by hand may be empty
+        same_kind = [x for x in payments if in_lieu(x) == in_lieu(tax)]
+        return same_kind if len(payments) > 1 and same_kind else payments
 
     # Dividends of the account and asset of the given tax that are already in the database
     def _db_dividends(self, tax) -> list:
