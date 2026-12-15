@@ -277,6 +277,7 @@ class Ledger(QObject, JalDB):
                 (self.values[(book, operation.account_id(), asset_id)] != Decimal('0')):
             rounding_error = Decimal('0') - self.values[(book, operation.account_id(), asset_id)]
             self.values[(book, operation.account_id(), asset_id)] += rounding_error
+            value += rounding_error   # the row carries what moved its accumulator
         _ = self._exec("INSERT INTO ledger (timestamp, otype, oid, opart, book_account, asset_id, "
                        "account_id, amount, value, amount_acc, value_acc, peer_id, category_id, tag_id) "
                        "VALUES(:timestamp, :otype, :oid, :opart, :book, :asset_id, :account_id, "

@@ -284,8 +284,9 @@ class LedgerTransaction(JalDB):
                               + f"Date: {ts2dt(self.timestamp())}, Asset amount: {available}, "
                               + f"Required: {qty}, Operation: {self.dump()}")
         processed_qty, processed_value = self._consume_lots(ledger.lots, qty, asset, account)
-        ledger.appendTransaction(self, BookAccount.Assets, -processed_qty, asset_id=asset.id(), value=-processed_value)
-        self._post_fee_cost(ledger, processed_value, part, peer)
+        crumb = ledger.appendTransaction(self, BookAccount.Assets, -processed_qty, asset_id=asset.id(),
+                                         value=-processed_value)
+        self._post_fee_cost(ledger, processed_value - crumb, part, peer)
 
     # The lot half of _dispose_at_basis(): 'qty' of 'asset' taken out of the lots of 'account' at basis
     def _consume_lots(self, engine, qty, asset, account) -> (Decimal, Decimal):
@@ -1812,15 +1813,18 @@ class Swap(FeeCarrier, LedgerTransaction):
         processed_qty, basis, value = self.process_lots(ledger.lots)
         if self._cross_chain and conversion:   # sale proceeds stay unrounded: the arriving lot is opened from them
             basis = self._transit_value(basis, self._account, self._in_account)
+        elif not conversion:   # a sale is rounded once, so the profit is exactly what the other postings leave
+            basis, value = round(basis, self._account.precision()), round(value, self._account.precision())
         # Withdraw the disposed asset at its cost basis and realize the profit/loss of the disposal
         rounding_error = ledger.appendTransaction(self, BookAccount.Assets, -self._out_qty,
                                                   asset_id=self._out_asset.id(), value=-basis)
-        if conversion:   # As Conversion does, the lots carry 'basis' and a rounding crumb stays with the position
+        if conversion:   # As Conversion does, the lots carry 'basis' and the rounding crumb moves on with the asset
             if self._cross_chain:   # the asset itself travels, as a Bridge carries it; its quantity is never zero
                 ledger.appendTransaction(self, BookAccount.Transfers, self._out_qty, asset_id=self._out_asset.id(),
-                                         value=basis)
+                                         value=basis - rounding_error)
             else:
-                ledger.appendTransaction(self, BookAccount.Assets, self._in_qty, asset_id=self._in_asset.id(), value=basis)
+                ledger.appendTransaction(self, BookAccount.Assets, self._in_qty, asset_id=self._in_asset.id(),
+                                         value=basis - rounding_error)
             return
         ledger.appendTransaction(self, BookAccount.Incomes, -(value - basis + rounding_error), part=self.PART_PROFIT,
                                  category=PredefinedCategory.Profit, peer=self._peer_id)
@@ -2497,8 +2501,10 @@ class Transfer(FeeCarrier, LedgerTransaction):
                                   + f"Required: {transfer_amount}, Operation: {self.dump()}")
             processed_qty, processed_value = self.process_lots(ledger.lots)
             processed_value = self._transit_value(processed_value, self._withdrawal_account, self._deposit_account)
-            ledger.appendTransaction(self, BookAccount.Assets, -processed_qty, asset_id=self._asset.id(), value=-processed_value)
-            ledger.appendTransaction(self, BookAccount.Transfers, transfer_amount, asset_id=self._asset.id(), value=processed_value)
+            crumb = ledger.appendTransaction(self, BookAccount.Assets, -processed_qty, asset_id=self._asset.id(),
+                                             value=-processed_value)
+            ledger.appendTransaction(self, BookAccount.Transfers, transfer_amount, asset_id=self._asset.id(),
+                                     value=processed_value - crumb)
         elif self._opart == Transfer.Incoming:
             if not self._has_out:
                 self.processPendingArrival(ledger, transfer_amount)
@@ -2810,16 +2816,20 @@ class CorporateAction(LedgerTransaction):
                               + f"Distributed: {100.0 * float(allocation)}%, Operation: {self.dump()}")
         processed_qty, processed_value = self.process_lots(ledger.lots)
         # Withdraw value with old quantity of old asset
-        ledger.appendTransaction(self, BookAccount.Assets, -sign * processed_qty, asset_id=self._asset.id(),
-                                 value=-sign * processed_value)
+        crumb = ledger.appendTransaction(self, BookAccount.Assets, -sign * processed_qty, asset_id=self._asset.id(),
+                                         value=-sign * processed_value)
         if self._subtype in CorporateAction.NoResults:  # Map value to costs and exit - nothing more to process
             category = PredefinedCategory.Losses if self._subtype == CorporateAction.WriteOff else PredefinedCategory.Profit
-            ledger.appendTransaction(self, BookAccount.Costs, processed_value, category=category, peer=self._broker)
+            ledger.appendTransaction(self, BookAccount.Costs, processed_value - crumb, category=category,
+                                     peer=self._broker)
             return
+        crumb_taker = [x for x in self._results if JalSymbol(x['symbol_id']).asset().type() != PredefinedAsset.Money][-1:]
         for result in self._results:
             asset = JalSymbol(result['symbol_id']).asset()
             qty = Decimal(result['qty'])
             value = ledger.lots.policy.action_result(self, result).share * processed_value
+            if crumb_taker and result is crumb_taker[0]:   # the last asset result takes the rounding crumb
+                value -= sign * crumb
             if asset.type() == PredefinedAsset.Money:
                 ledger.appendTransaction(self, BookAccount.Money, qty)
                 ledger.appendTransaction(self, BookAccount.Incomes, -qty, category=PredefinedCategory.Interest, peer=self._broker)
@@ -3052,10 +3062,10 @@ class Conversion(FeeCarrier, LedgerTransaction):
                                       + f"Required: {self._out_qty}, Operation: {self.dump()}",
                                       self, self._account.id(), self._out_symbol.id(), available, self._out_qty)
         processed_qty, processed_value = self.process_lots(ledger.lots)
-        ledger.appendTransaction(self, BookAccount.Assets, -processed_qty,
-                                 asset_id=self._out_asset.id(), value=-processed_value)
+        crumb = ledger.appendTransaction(self, BookAccount.Assets, -processed_qty,
+                                         asset_id=self._out_asset.id(), value=-processed_value)
         ledger.appendTransaction(self, BookAccount.Assets, self._in_qty,
-                                 asset_id=self._in_asset.id(), value=processed_value)
+                                 asset_id=self._in_asset.id(), value=processed_value - crumb)
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -3335,8 +3345,10 @@ class Bridge(FeeCarrier, LedgerTransaction):
                               + f"Required: {self._out_qty}, Operation: {self.dump()}")
         processed_qty, processed_value = self.process_lots(ledger.lots)
         processed_value = self._transit_value(processed_value, self._out_account, self._in_account)
-        ledger.appendTransaction(self, BookAccount.Assets, -processed_qty, asset_id=self._asset.id(), value=-processed_value)
-        ledger.appendTransaction(self, BookAccount.Transfers, self._out_qty, asset_id=self._asset.id(), value=processed_value)
+        crumb = ledger.appendTransaction(self, BookAccount.Assets, -processed_qty, asset_id=self._asset.id(),
+                                         value=-processed_value)
+        ledger.appendTransaction(self, BookAccount.Transfers, self._out_qty, asset_id=self._asset.id(),
+                                 value=processed_value - crumb)
 
     # The arriving leg only ever runs for a complete bridge (a pending half has no such part in the sequence):
     # re-open the lots the outgoing leg closed, then drain the value it parked in the Transfers book.
