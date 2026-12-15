@@ -1276,7 +1276,7 @@ class StatementIBKR(StatementXML):
         known = [x['id'] for x in candidates]
         candidates += [x for x in self._stored_dividends(tax) if x['id'] not in known]
         if action_id:
-            matched = self._of_tax_kind([x for x in candidates if x.get('number') == action_id], tax)
+            matched = [x for x in candidates if x.get('number') == action_id and self._in_lieu(x) == self._in_lieu(tax)]
             if len(matched) == 1:
                 return matched[0]
             if matched:
@@ -1290,10 +1290,13 @@ class StatementIBKR(StatementXML):
                             else self.tr("the statement gives no corporate action id to match on"))
         return None
 
-    # Several payments narrowed to the kind of the tax: a dividend and the payment in lieu of it share actionID and day
+    # A payment in lieu of a dividend, or its tax: it shares actionID and day with the dividend itself
+    def _in_lieu(self, record) -> bool:
+        return self.InLieuMarker in (record['description'] or '')   # a note typed by hand may be empty
+
+    # Several payments of one day narrowed to the kind of the tax; a lone one stays, its note may be typed by hand
     def _of_tax_kind(self, payments: list, tax) -> list:
-        in_lieu = lambda x: self.InLieuMarker in (x['description'] or '')   # a note typed by hand may be empty
-        same_kind = [x for x in payments if in_lieu(x) == in_lieu(tax)]
+        same_kind = [x for x in payments if self._in_lieu(x) == self._in_lieu(tax)]
         return same_kind if len(payments) > 1 and same_kind else payments
 
     # Dividends of the account and asset of the given tax that are already in the database

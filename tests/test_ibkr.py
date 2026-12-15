@@ -562,6 +562,24 @@ def test_ibkr_tax_of_another_kind_skips_a_payment_in_lieu_of_the_same_day(prepar
     assert ibkr.find_dividend4tax(_STOCK_DIVIDEND_TAX)['type'] == JSF.PAYMENT_STOCK_DIVIDEND
 
 
+# The only payment that carries the actionID is not taken by a tax of the other kind
+@pytest.mark.parametrize("payment, tax", [('CASH DIVIDEND USD 0.08 PER SHARE (Ordinary Dividend)',
+                                           'PAYMENT IN LIEU OF DIVIDEND (Ordinary Dividend) - US TAX'),
+                                          ('PAYMENT IN LIEU OF DIVIDEND (Ordinary Dividend)',
+                                           'CASH DIVIDEND USD 0.08 PER SHARE - US TAX')])
+def test_ibkr_tax_of_another_kind_skips_the_only_payment_of_its_action(prepare_db, payment, tax):
+    ibkr = StatementIBKR()
+    ibkr._data = {JSF.ASSET_PAYMENTS: [{'id': 1, 'type': JSF.PAYMENT_DIVIDEND, 'account': 1, 'symbol': 95,
+                                        'timestamp': d2t(250109), 'number': '145877100', 'amount': Decimal('72'),
+                                        'tax': Decimal('21.6'), 'description': 'MPT(US58463J3041) ' + payment}],
+                  JSF.ASSETS: [{'id': 1, JSF.SYMBOLS: [{'id': 95, 'symbol': 'MPT', 'isin': 'US58463J3041'}]}]}
+    ibkr._map_db_account = lambda _: 0
+    ibkr._map_db_asset_by_symbol = lambda _: 0
+    record = {'account': 1, 'symbol': 95, 'timestamp': d2t(260202), 'reported': d2t(260202), 'amount': Decimal('21.6'),
+              'action_id': '145877100', 'description': 'MPT(US58463J3041) ' + tax}
+    assert ibkr.find_dividend4tax(record) is None
+
+
 # Every tax that finds no payment is named in one refusal, with one dump of all their assets
 def test_ibkr_all_unmatched_taxes_are_refused_together(prepare_db, monkeypatch):
     dumps = []
