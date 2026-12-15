@@ -1458,7 +1458,11 @@ class Trade(FeeCarrier, LedgerTransaction):
             raise LedgerError(LedgerTransaction.tr("Can't process trade as bank isn't set for investment account: ") + self._account_name)
         deal_sign = Decimal('1.0').copy_sign(self._qty)  # 1 is buy and -1 is sell operation
         qty = abs(self._qty)
-        trade_value = self._price * qty + deal_sign * self.fee()
+        precision = self._account.precision()
+        # Postings are rounded once, here; the last of them (Profit, else the opened asset) takes the rounding crumb
+        trade_value = round(self._price * qty + deal_sign * self.fee(), precision)
+        fee_value = sum([round(x.amount(), precision) for x in self.fees() if not x.is_asset_fee()], Decimal('0'))
+        balance = fee_value - deal_sign * trade_value   # the sum of postings so far, as they land in the ledger
         processed_qty, processed_value = self.process_lots(ledger.lots)
         if deal_sign > 0:
             credit_value = ledger.takeCredit(self, self._account.id(), trade_value)
@@ -1466,16 +1470,20 @@ class Trade(FeeCarrier, LedgerTransaction):
             credit_value = ledger.returnCredit(self, self._account.id(), trade_value)
         if credit_value < trade_value:
             ledger.appendTransaction(self, BookAccount.Money, (-deal_sign) * (trade_value - credit_value))
+        open_value = deal_sign * round((qty - processed_qty) * self._price, precision)
         if processed_qty > 0:  # Add result of closed deals
             # decrease (sell operation) or increase (buy operation) amount of assets in ledger
+            close_value = deal_sign * round(processed_value, precision)
             rounding_error = ledger.appendTransaction(self, BookAccount.Assets, deal_sign * processed_qty,
-                                                      asset_id=self._asset.id(), value=deal_sign * processed_value)
-            ledger.appendTransaction(self, BookAccount.Incomes,
-                                     deal_sign * ((self._price * processed_qty) - processed_value + rounding_error),
+                                                      asset_id=self._asset.id(), value=close_value)
+            balance += close_value + rounding_error + open_value
+            ledger.appendTransaction(self, BookAccount.Incomes, -balance,
                                      part=self.PART_PROFIT, category=PredefinedCategory.Profit, peer=self._broker)
+        else:
+            open_value = -balance
         if processed_qty < qty:  # We have a reminder that opens a new position
             ledger.appendTransaction(self, BookAccount.Assets, deal_sign * (qty - processed_qty),
-                                     asset_id=self._asset.id(), value=deal_sign * (qty - processed_qty) * self._price)
+                                     asset_id=self._asset.id(), value=open_value)
         # The money side of a trade's fee is not a payment of its own - it is already inside 'trade_value' above,
         # which is what the deal cost the account - so only the expense is booked here. The money side is also all
         # of it: a charge in another denomination is not part of the deal at all (the scalar rule on FeeCarrier).
