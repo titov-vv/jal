@@ -11059,7 +11059,7 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
     <message>
         <location filename="../data_import/broker_statements/ibkr.py" line="1326"/>
         <source>the statement gives no corporate action id to match on</source>
-        <translation>отчёт не содержит actionID, чтобы найти сопадение</translation>
+        <translation>отчёт не содержит actionID, чтобы найти совпадение</translation>
     </message>
     <message>
         <location filename="../data_import/broker_statements/ibkr.py" line="1454"/>
@@ -12894,6 +12894,102 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
         <location filename="../data_export/tax_parameters.py" line="61"/>
         <source>There are no information about tax treaty in tax report parameters</source>
         <translation>Нет информации о СоИДН в параметрах налогового отчёта</translation>
+    </message>
+</context>
+<context>
+    <name>TaxPaymentsDialog</name>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="24"/>
+        <source>Withholding tax corrections</source>
+        <translation>Корректировки удержанного налога</translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="27"/>
+        <source>The statement corrects withholding tax of payments it doesn&apos;t identify. Choose the payment for each correction. A correction left without one stops the import.</source>
+        <translation>Отчёт корректирует удержанный налог платежей, которые он не указывает. Выберите платёж для каждой корректировки. Корректировка без платежа остановит импорт.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="32"/>
+        <source>Corrections</source>
+        <translation>Корректировки</translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="33"/>
+        <source>Asset</source>
+        <translation>Актив</translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="33"/>
+        <location filename="../widgets/tax_payments_dialog.py" line="38"/>
+        <source>Date</source>
+        <translation>Дата</translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="33"/>
+        <source>Reported</source>
+        <translation>Отражено</translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="33"/>
+        <location filename="../widgets/tax_payments_dialog.py" line="38"/>
+        <source>Tax</source>
+        <translation>Налог</translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="34"/>
+        <location filename="../widgets/tax_payments_dialog.py" line="38"/>
+        <source>Action ID</source>
+        <translation>Action ID</translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="34"/>
+        <source>Payment</source>
+        <translation>Платёж</translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="35"/>
+        <source>Undo</source>
+        <translation>Отменить</translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="37"/>
+        <source>Payments</source>
+        <translation>Платежи</translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="38"/>
+        <source>Amount</source>
+        <translation>Сумма</translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="39"/>
+        <source>Note</source>
+        <translation>Примечание</translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="40"/>
+        <source>Place</source>
+        <translation>Отнести</translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="102"/>
+        <source>Not matched: </source>
+        <translation>Не сопоставлено: </translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="103"/>
+        <source>A positive tax is given back, a negative one is charged.</source>
+        <translation>Положительный налог возвращён, отрицательный удержан.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="118"/>
+        <source>Placed: </source>
+        <translation>Отнесено: </translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="120"/>
+        <source>A correction left without a payment stops the import.</source>
+        <translation>Корректировка без платежа остановит импорт.</translation>
     </message>
 </context>
 <context>

@@ -4,6 +4,7 @@ from jal.data_import.statement import Statement, ImportQuestions
 from jal.widgets.token_select import SelectTokenActionDialog
 from jal.widgets.import_account_dialog import ImportAccountDialog
 from jal.widgets.card_import_dialog import CardImportDialog
+from jal.widgets.tax_payments_dialog import TaxPaymentsDialog
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -43,3 +44,7 @@ class ImportDialogs(ImportQuestions):
     def ask_card_decisions(self, title: str, rows: list, proposal: list):
         dialog = CardImportDialog(rows, proposal, QApplication.activeWindow(), title=title)
         return dialog.decisions() if dialog.exec() else None
+
+    def ask_tax_payments(self, rows: list, offers):
+        dialog = TaxPaymentsDialog(rows, offers, QApplication.activeWindow())
+        return dialog.picks() if dialog.exec() else None

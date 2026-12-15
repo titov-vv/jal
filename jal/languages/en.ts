@@ -12867,6 +12867,102 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
     </message>
 </context>
 <context>
+    <name>TaxPaymentsDialog</name>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="24"/>
+        <source>Withholding tax corrections</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="27"/>
+        <source>The statement corrects withholding tax of payments it doesn&apos;t identify. Choose the payment for each correction. A correction left without one stops the import.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="32"/>
+        <source>Corrections</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="33"/>
+        <source>Asset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="33"/>
+        <location filename="../widgets/tax_payments_dialog.py" line="38"/>
+        <source>Date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="33"/>
+        <source>Reported</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="33"/>
+        <location filename="../widgets/tax_payments_dialog.py" line="38"/>
+        <source>Tax</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="34"/>
+        <location filename="../widgets/tax_payments_dialog.py" line="38"/>
+        <source>Action ID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="34"/>
+        <source>Payment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="35"/>
+        <source>Undo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="37"/>
+        <source>Payments</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="38"/>
+        <source>Amount</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="39"/>
+        <source>Note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="40"/>
+        <source>Place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="102"/>
+        <source>Not matched: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="103"/>
+        <source>A positive tax is given back, a negative one is charged.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="118"/>
+        <source>Placed: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/tax_payments_dialog.py" line="120"/>
+        <source>A correction left without a payment stops the import.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>TaxReport</name>
     <message>
         <location filename="../data_export/taxes.py" line="147"/>

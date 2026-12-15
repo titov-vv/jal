@@ -1,10 +1,14 @@
-from PySide6.QtWidgets import QDialog, QMessageBox, QInputDialog
+from decimal import Decimal
 
-from tests.fixtures import project_root
+from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QInputDialog, QWidget
+
+from tests.fixtures import project_root, data_path, prepare_db
 from jal.constants import AssetLocation
 from jal.data_import.statement import Statement
 import jal.widgets.import_questions as import_questions
 from jal.widgets.import_questions import ImportDialogs
+from jal.widgets.tax_payments_dialog import TaxPaymentsDialog
+from tests.helpers import d2t
 
 
 # Stands in for SelectTokenActionDialog: reports the choice it is built with
@@ -63,3 +67,40 @@ def test_yes_no_questions_follow_the_answer(project_root, monkeypatch):
         assert dialogs.ask_rename('t', 'x') is expected
         assert dialogs.ask_venue_fill('t', 'x') is expected
         assert dialogs.ask_older_statement('t', 'x') is expected
+
+
+# The two corrections of one payment: the second fits only once the first is placed
+def _tax_rows():
+    record = lambda day, amount: {'timestamp': d2t(day), 'reported': d2t(day), 'amount': Decimal(amount),
+                                  'action_id': '777'}
+    rows = [{'records': [record(260202, '10'), record(260202, '-5')], 'asset': 'O (US7561091049)', 'reason': 'r1'},
+            {'records': [record(260210, '5'), record(260210, '-3')], 'asset': 'O (US7561091049)', 'reason': 'r2'}]
+    payment = {'id': 9, 'timestamp': d2t(250110), 'amount': Decimal('50'), 'tax': Decimal('10'), 'number': '',
+               'description': 'O CASH DIVIDEND'}
+    offers = lambda row, picks: [payment] if row == 0 or picks.get(0) == 9 else []
+    return rows, offers
+
+
+def test_tax_payments_dialog_places_and_undoes_corrections(prepare_db):
+    parent = QWidget()
+    rows, offers = _tax_rows()
+    dialog = TaxPaymentsDialog(rows, offers, parent)
+    assert dialog._selected_row() == 0 and dialog._selected_payment() == 9   # the only payment is proposed
+    assert dialog._corrections.topLevelItem(1).font(0).italic()            # nothing fits the second one yet
+    dialog._place()
+    assert dialog._selected_row() == 1 and dialog._selected_payment() == 9
+    assert dialog._corrections.topLevelItem(0).text(TaxPaymentsDialog.PAYMENT) != ''
+    dialog._place()
+    assert dialog.picks() == [9, 9]
+    assert not dialog._place_button.isEnabled() and dialog._undo_button.isEnabled()
+    dialog._select_row(0)
+    dialog._undo()                                                           # the second one rested on the first
+    assert dialog.picks() == [None, None]
+
+
+def test_tax_payments_answer_is_none_when_the_dialog_is_cancelled(prepare_db, monkeypatch):
+    rows, offers = _tax_rows()
+    for result, expected in ((QDialog.Accepted, [None, None]), (QDialog.Rejected, None)):
+        monkeypatch.setattr(TaxPaymentsDialog, 'exec', lambda self, r=result: r)
+        monkeypatch.setattr(QApplication, 'activeWindow', lambda parent=QWidget(): parent)
+        assert ImportDialogs().ask_tax_payments(rows, offers) == expected
