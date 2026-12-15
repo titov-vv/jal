@@ -10740,7 +10740,7 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
     <name>StatementIBKR</name>
     <message>
         <location filename="../data_import/broker_statements/ibkr.py" line="53"/>
-        <location filename="../data_import/broker_statements/ibkr.py" line="410"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="412"/>
         <source>Asset type isn&apos;t supported: </source>
         <translation>Тип ЦБ не поддерживается: </translation>
     </message>
@@ -10750,420 +10750,435 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
         <translation>Корпоративное действие не поддерживается: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="472"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="474"/>
         <source>Multiple account match for </source>
         <translation>Неоднозначное совпадение счёта для </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="455"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="457"/>
         <source>Can&apos;t get currencies for currency exchange: </source>
         <translation>Невозможно определить валюты для операции обмена валют: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="462"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="464"/>
         <source>Can&apos;t get account currency for account: </source>
         <translation>Невозможно определить валюту для счёта: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="518"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="520"/>
         <source>Load IB Flex-statement for account </source>
         <translation>Загрузка отчёта IB для счёта </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="548"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="550"/>
         <source>Securities loaded: </source>
         <translation>ЦБ загружены: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="557"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="559"/>
         <source>Trades loaded: </source>
         <translation>Сделок загружено: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="603"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="605"/>
         <source>Only internal transfers are supported: </source>
         <translation>Поддерживаются только внутренние переводы: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="612"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="614"/>
         <source>Unknown transfer direction: </source>
         <translation>Неизвестное направление перевода: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="619"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="621"/>
         <source>Outgoing asset transfer not implemented yet: </source>
         <translation>Исходящий перевод ЦБ ещё не реализован: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="632"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="634"/>
         <source>Option assignment</source>
         <translation>Исполнение проданного опциона</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="633"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="635"/>
         <source>Option exercise</source>
         <translation>Исполнение купленного опциона</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="634"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="636"/>
         <source>Option expiration</source>
         <translation>Экспирация опциона</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="635"/>
-        <location filename="../data_import/broker_statements/ibkr.py" line="636"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="637"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="638"/>
         <source>Option assignment/exercise</source>
         <translation>Исполнение/экспирация опциона</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="641"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="643"/>
         <source>Option E&amp;A&amp;E action isn&apos;t implemented: </source>
         <translation>Действие не поддерживается для опционов: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="646"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="648"/>
         <source>Original trade not found for Option E&amp;A&amp;E operation: </source>
         <translation>Не найдена сделка для исполнения/экспирации опциона: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="649"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="651"/>
         <source>Options E&amp;A&amp;E loaded: </source>
         <translation>Действия с опционами загружены: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="667"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="669"/>
         <source>every record has an &apos;actionID&apos; attribute</source>
         <translation>у каждой записи есть атрибут &apos;actionID&apos;</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="668"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="670"/>
         <source>Enable the field &apos;Action ID&apos; for the section &apos;Corporate Actions&apos; in the configuration of your Flex Query and get the statement again.</source>
         <translation>Включите поле &apos;Action ID&apos; для секции &apos;Corporate Actions&apos; в настройках вашего Flex-отчёта и получите отчёт заново.</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="672"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="674"/>
         <source>&apos;actionID&apos; attribute of every record has a value</source>
         <translation>атрибут &apos;actionID&apos; каждой записи имеет значение</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="676"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="678"/>
         <source>every record of an option has a &apos;figi&apos; attribute</source>
         <translation>у каждой записи об опционе есть атрибут &apos;figi&apos;</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="677"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="679"/>
         <source>Enable the field &apos;FIGI&apos; for the sections &apos;Corporate Actions&apos;, &apos;Trades&apos; and &apos;Financial Instrument Information&apos; in the configuration of your Flex Query and get the statement again.</source>
         <translation>Включите поле &apos;FIGI&apos; для секций &apos;Corporate Actions&apos;, &apos;Trades&apos; и &apos;Financial Instrument Information&apos; в настройках вашего Flex-отчёта и получите отчёт заново.</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="720"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="722"/>
         <source>records of one action have the same type, account and date</source>
         <translation>записи одного действия имеют одинаковые тип, счёт и дату</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="722"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="724"/>
         <source>an action has one record per asset</source>
         <translation>действие содержит одну запись на каждую ценную бумагу</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="724"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="726"/>
         <source>Corporate action type is not supported: </source>
         <translation>Тип корпоративного действия не поддерживается: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="661"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="663"/>
         <source>Corporate actions loaded: </source>
         <translation>Корпоративные действия загружены: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="134"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="136"/>
         <source>&amp;Interactive Brokers</source>
         <translation>&amp;Interactive Brokers</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="136"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="138"/>
         <source>IBKR flex-query (*.xml)</source>
         <translation>IBKR flex-отчёт (*.xml)</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="370"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="372"/>
         <source>Interactive Brokers report type not found</source>
         <translation>Тип отчёта Interactive Brokers не определён</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="372"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="374"/>
         <source>You try to import Trade confimation report, not Activity report</source>
         <translation>Вы пытаетесь загрузить отчёт о подтверждённых сделках вместо отчёта по Активности</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="374"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="376"/>
         <source>Unknown Interactive Brokers report type: </source>
         <translation>Неизвестный тип отчёта Interactive Brokers: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="491"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="493"/>
         <source>Can&apos;t resolve an exact symbol for: </source>
         <translation>Невозможно определить символ для: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="508"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="510"/>
         <source>Can&apos;t find account for a given masked account: </source>
         <translation>Невозможно найти счёт по частичному номеру: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="509"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="511"/>
         <source>Please create one.</source>
         <translation>Пожалуйста создайте новый.</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="747"/>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1466"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="749"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1491"/>
         <source>Statement dump, with the account number masked: </source>
         <translation>Отладочный файл (номер счёта в нём скрыт): </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="849"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="851"/>
         <source>Can&apos;t parse Spin-off description </source>
         <translation>Невозможно распознать описание Выделения компании </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="853"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="855"/>
         <source>Spin-off initial asset not found </source>
         <translation>Исходная ЦБ для выделения компании не найдена </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="859"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="861"/>
         <source>Spin-off rounding error is too big </source>
         <translation>Ошибка округления Spin-off слишком большая </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="880"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="882"/>
         <source>Can&apos;t parse Stock Dividend description </source>
         <translation>Невозможно распознать описание Дивиденда акциями </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="901"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="903"/>
         <source>Can&apos;t parse Split description </source>
         <translation>Невозможно распознать описание Сплита </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="934"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="936"/>
         <source>Can&apos;t parse granted stock description </source>
         <translation>Невозможно разобрать описание начисления акций </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="943"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="945"/>
         <source>Stock award withholding matches no vesting </source>
         <translation>Для удержания налога не найдено начисление акций </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="947"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="949"/>
         <source>Multiple vesting matched withholding </source>
         <translation>Множественное совпадение начисления акций для удержания налога </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="956"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="958"/>
         <source>Stock grant operations loaded: </source>
         <translation>Начисления акций загружены: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1027"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1033"/>
         <source>Cash transactions loaded: </source>
         <translation>Денежные транзакции загружены: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1036"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1042"/>
         <source>Import cancelled, cash transactions of unsupported type were found:</source>
         <translation>Импорт прерван, найдены денежные транзакции неподдерживаемого типа:</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1059"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1050"/>
+        <source>Import cancelled, dividend and tax records have no &apos;actionID&apos; attribute:</source>
+        <translation>Импорт прерван, у записей дивидендов и налогов нет атрибута &apos;actionID&apos;:</translation>
+    </message>
+    <message>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1052"/>
+        <source>Enable the field &apos;Action ID&apos; for the section &apos;Cash Transactions&apos; in the configuration of your Flex Query and get the statement again.</source>
+        <translation>Включите поле &apos;Action ID&apos; для секции &apos;Cash Transactions&apos; в настройках вашего Flex-отчёта и получите отчёт заново.</translation>
+    </message>
+    <message>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1055"/>
+        <source>Import cancelled, dividend and tax records have an empty &apos;actionID&apos;:</source>
+        <translation>Импорт прерван, у записей дивидендов и налогов пустой атрибут &apos;actionID&apos;:</translation>
+    </message>
+    <message>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1084"/>
         <source>Payment was reversed by approximate description: </source>
         <translation>Платёж был отменён по примерному совпадению описания: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1060"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1085"/>
         <source>Payment was reversed with different reported date: </source>
         <translation>Платёж был отменён, но с несовпадающей датой отчёта: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1066"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1091"/>
         <source>Can&apos;t find match for reversal: </source>
         <translation>Невозможно найти платёж для отмены: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1058"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1083"/>
         <source>Payment was reversed: </source>
         <translation>Платёж был отменён: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1124"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1149"/>
         <source>Too many records for MLP tax: </source>
         <translation>Слишком много записей для налога по MLP: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1144"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1169"/>
         <source>Can&apos;t find trade for tax: </source>
         <translation>Не удалось найти сделку для налога: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1149"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1174"/>
         <source>Unexpected tax source: </source>
         <translation>Неизвестный источник налога: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1155"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1180"/>
         <source>Transaction taxes loaded: </source>
         <translation>Загружено налоговых транзакций: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1169"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1194"/>
         <source>Sales taxes loaded: </source>
         <translation>Загружено транзакций налога с продажи: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1177"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1202"/>
         <source>Unknown CFD charge description: </source>
         <translation>Описание комиссии CFD не распознано: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1193"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1218"/>
         <source>CFD charges loaded: </source>
         <translation>Комиссии CFD загружены: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1295"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1320"/>
         <source>several payments carry this corporate action id</source>
         <translation>несколько платежей имеют этот идентификатор</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1300"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1325"/>
         <source>no single payment of that day to fall back on</source>
         <translation>ни один из платежей в этот день не подходит</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1301"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1326"/>
         <source>the statement gives no corporate action id to match on</source>
         <translation>отчёт не содержит actionID, чтобы найти сопадение</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1429"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1454"/>
         <source>Withholding tax matches no payment: </source>
         <translation>Не найден платёж для удержанного налога: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1430"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1455"/>
         <source>    Payments considered: </source>
         <translation>    Платежи кандидаты: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="749"/>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1460"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="751"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1485"/>
         <source>Failed to collect debug information: </source>
         <translation>Не удалось сохранить отладочную информацию: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="727"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="729"/>
         <source>number of withdrawn (-) / received (+) records is </source>
         <translation>число записей списания (-) / зачисления (+) равно </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="728"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="730"/>
         <source> or </source>
         <translation> или </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="740"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="742"/>
         <source>Please create an issue at </source>
         <translation>Пожалуйста, создайте обращение (issue) на </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="741"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="743"/>
         <source> and attach the statement dump (its file name is in the log, the account number is masked in it) - it helps to make JAL better. The former way of import, that matched records by description, is kept under the git tag </source>
         <translation> и приложите дамп отчёта (имя файла указано в журнале, номер счёта в нём скрыт) - это помогает сделать JAL лучше. Прежний способ импорта, сопоставлявший записи по описанию, сохранён под git-тегом </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="737"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="739"/>
         <source>Corporate action isn&apos;t what JAL expects it to be.</source>
         <translation>Корпоративное действие отличается от того, что ожидает JAL.</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="738"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="740"/>
         <source>Expected: </source>
         <translation>Ожидается: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="738"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="740"/>
         <source>Found:</source>
         <translation>Найдено:</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="785"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="787"/>
         <source>A cancelled corporate action was dropped together with its cancellation. JAL has no example of such statement, please share yours at </source>
         <translation>Отменённое корпоративное действие удалено вместе с записью о его отмене. У JAL нет примера такого отчёта, пожалуйста, поделитесь своим на </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="790"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="792"/>
         <source>a cancellation repeats the record it cancels with an opposite quantity</source>
         <translation>отмена повторяет отменяемую запись с противоположным количеством</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="824"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="826"/>
         <source>an asset withdrawn for nothing in exchange has proceeds</source>
         <translation>за ценную бумагу, списанную без зачисления другой, получены деньги (proceeds)</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="836"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="838"/>
         <source>a merger that pays proceeds has &apos;CASH&apos; in its description</source>
         <translation>слияние с денежной выплатой содержит &apos;CASH&apos; в описании</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="903"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="905"/>
         <source>a split that changes ISIN has a withdrawn (-) and a received (+) record</source>
         <translation>сплит со сменой ISIN содержит запись списания (-) и запись зачисления (+)</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1185"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1210"/>
         <source>Unsupported CFD charge: </source>
         <translation>Неподдерживаемое начисление по CFD: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1242"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1267"/>
         <source>it gives back another tax than charged before</source>
         <translation>возвращается иная сумма налога, чем была удержана ранее</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1245"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1270"/>
         <source>it gives back another tax than the payment carries</source>
         <translation>возвращается иная сумма налога, чем указана в платеже</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1256"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1281"/>
         <source>tax corrections that were applied already</source>
         <translation>Корректировки налога, которые уже были применены</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1261"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1286"/>
         <source>Tax adjustment for dividend: </source>
         <translation>Корректировка налога для дивиденда: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1345"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1370"/>
         <source>Withholding tax placed by the user: </source>
         <translation>Удержанный налог отнесён к платежу пользователем: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1464"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1489"/>
         <source>    ...and more in the log: </source>
         <translation>    ...и ещё в журнале: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1468"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1493"/>
         <source>Import cancelled, withholding taxes that match no payment: </source>
         <translation>Импорт прерван, не найден платёж для удержанных налогов: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1519"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1544"/>
         <source>Can&apos;t find a FlexStatement in first {} bytes of {}</source>
         <translation>Тэг FlexStatement не найден в первых {} байтах {}</translation>
     </message>

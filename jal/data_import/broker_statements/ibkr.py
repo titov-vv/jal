@@ -123,7 +123,9 @@ class StatementIBKR(StatementXML):
     InLieuMarker = 'PAYMENT IN LIEU OF DIVIDEND'   # description of a payment in lieu and of its tax
     StatusSuffixes = 'DQ'       # OTC fifth letter: D - new issue after a reverse split, Q - bankruptcy
     NoAsset = -1
-    NoActionID = '<missing>'    # stands for 'actionID' of a corporate action that has no such attribute at all
+    NoActionID = '<missing>'    # stands for 'actionID' of a record that has no such attribute at all
+    CashActionIDTypes = ('Dividends', 'Payment In Lieu Of Dividends', 'Withholding Tax')   # must carry an actionID
+    CashActionIDSince = int(datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp())       # reported since then
     FormerCorpActionsTag = 'ibkr-corp-actions-by-description'
     CashTransactionTypes = ['Dividends', 'Payment In Lieu Of Dividends', 'Bond Interest Paid', 'Bond Interest Received',
                             'Withholding Tax', 'Deposits/Withdrawals', 'Other Fees', 'Commission Adjustments',
@@ -235,7 +237,7 @@ class StatementIBKR(StatementXML):
                                             ('amount', 'amount', Decimal, None),
                                             ('tradeID', 'number', str, ''),
                                             ('transactionID', 'tid', str, ''),
-                                            ('actionID', 'action_id', str, ''),
+                                            ('actionID', 'action_id', str, self.NoActionID),
                                             ('description', 'description', str, None)],
                                  'loader': self.load_cash_transactions},
             'ChangeInDividendAccruals': {'tag': 'ChangeInDividendAccrual',
@@ -958,6 +960,10 @@ class StatementIBKR(StatementXML):
     def load_cash_transactions(self, cash):
         cnt = 0
         self._refuse_unsupported_cash(cash)
+        self._refuse_cash_without_action_id(cash)
+        for record in cash:
+            if record['action_id'] == self.NoActionID:
+                record['action_id'] = ''
         # Records are picked by type here, as their fields (the type as well) are changed below
         of_type = lambda *types: [x for x in cash if x['type'] in types]
         without_tid = lambda records: [{key: x[key] for key in x if key != 'tid'} for x in records]
@@ -1034,6 +1040,25 @@ class StatementIBKR(StatementXML):
                      for x in unsupported]
             raise Statement_ImportError("\n".join(
                 [self.tr("Import cancelled, cash transactions of unsupported type were found:")] + found))
+
+    # A dividend and its taxes are linked by the actionID alone, so records reported since 2026 have to carry one
+    def _refuse_cash_without_action_id(self, cash):
+        checked = [x for x in cash if x['type'] in self.CashActionIDTypes and x['reported'] >= self.CashActionIDSince]
+        missing = [x for x in checked if x['action_id'] == self.NoActionID]
+        empty = [x for x in checked if not x['action_id']]
+        if missing:
+            refusal, records = [self.tr("Import cancelled, dividend and tax records have no 'actionID' attribute:")], \
+                missing
+            advice = [self.tr("Enable the field 'Action ID' for the section 'Cash Transactions' in the configuration "
+                              "of your Flex Query and get the statement again.")]
+        elif empty:
+            refusal, records, advice = [self.tr("Import cancelled, dividend and tax records have an empty 'actionID':")],\
+                empty, []
+        else:
+            return
+        found = [f"    {ts2d(x['timestamp'])} '{x['type']}' {remove_exponent(x['amount'])}: {x['description']}"
+                 for x in records]
+        raise Statement_ImportError("\n".join(refusal + found + advice))
 
     # Takes out of 'payments' the first record that is equal to 'target'. The comparison is repeated without the
     # fields of every next element of 'ignored' until something matches. Returns the index of that element, -1 if none

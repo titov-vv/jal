@@ -936,6 +936,52 @@ def test_ibkr_give_backs_find_dividend_and_payment_in_lieu_stored_without_action
     assert (dividend.number(), in_lieu.number()) == ('149000001', '149000001')   # matched by day, numbered again
 
 
+# Stored dividends with one tax and no actionID: two give-backs dated on their payment day find theirs, the one
+# dated on its report day is offered the only payment left - not one taken by another give-back, not a later one
+def test_ibkr_give_back_on_its_report_day_is_offered_the_only_free_payment(prepare_db):
+    payment = lambda i, day, tax: {'id': i, 'type': JSF.PAYMENT_DIVIDEND, 'account': 1, 'symbol': 95, 'number': '',
+                                   'timestamp': d2t(day), 'amount': Decimal('40'), 'tax': Decimal(tax),
+                                   'description': 'O CASH DIVIDEND'}
+    ibkr = StatementIBKR()
+    ibkr._data = {JSF.ASSET_PAYMENTS: [payment(1, 241010, '12'), payment(2, 250109, '12'), payment(3, 250717, '12'),
+                                       payment(4, 251009, '12'), payment(5, 260409, '0')],
+                  JSF.ASSETS: [{'id': 1, JSF.SYMBOLS: [{'id': 95, 'symbol': 'O', 'isin': 'US7561091049'}]}]}
+    ibkr._map_db_account = lambda _: 0
+    ibkr._map_db_asset_by_symbol = lambda _: 0
+    give_back = lambda day, action: {'account': 1, 'symbol': 95, 'timestamp': d2t(day), 'reported': d2t(260202),
+                                     'amount': Decimal('12'), 'action_id': action,
+                                     'description': 'O CASH DIVIDEND - US TAX'}
+    ibkr.questions = PickOnlyOffer()
+    assert ibkr.apply_taxes_withheld([give_back(260202, '101'), give_back(250717, '103'),
+                                      give_back(251009, '104')]) == 3
+    assert ibkr.questions.passes[0] == [[Decimal('40')]]
+    assert [(x['id'], x['tax'], x['number']) for x in ibkr._data[JSF.ASSET_PAYMENTS]] == \
+           [(1, Decimal('12'), ''), (2, Decimal('0'), '101'), (3, Decimal('0'), '103'), (4, Decimal('0'), '104'),
+            (5, Decimal('0'), '')]
+
+
+# Dividend and tax records reported since 2026 must carry an actionID: a missing attribute asks for the Flex Query
+# field, an empty one is refused as it is; a statement reported before 2026 loads without one
+@pytest.mark.parametrize("year, action_id, refusal", [
+    (2, None, "have no 'actionID' attribute:\n    10/04/2025 'Withholding Tax' 21: RLTY"),
+    (2, '', "have an empty 'actionID':\n    10/04/2025 'Withholding Tax' 21: RLTY"),
+    (1, None, None)])
+def test_ibkr_dividend_records_since_2026_need_an_action_id(tmp_path, project_root, data_path, prepare_db_taxes,
+                                                           year, action_id, refusal):
+    text = open(data_path + f'ibkr_dividend_in_lieu_year{year}.xml', encoding='utf-8').read()
+    replacement = '' if action_id is None else f'actionID="{action_id}" '
+    (tmp_path / 'statement.xml').write_text(text.replace('actionID="149000001" ', replacement), encoding='utf-8')
+    statement = StatementIBKR()
+    if refusal is None:
+        statement.load(str(tmp_path / 'statement.xml'))
+        assert [x['number'] for x in statement._data[JSF.ASSET_PAYMENTS]] == ['', '']
+        return
+    with pytest.raises(Statement_ImportError) as error:
+        statement.load(str(tmp_path / 'statement.xml'))
+    assert refusal in str(error.value)
+    assert ("Enable the field 'Action ID'" in str(error.value)) == (action_id is None)
+
+
 # Places rows one by one, as a user would, on the only payment offered, while any row has one. Keeps the rows asked
 # and the amounts of the payments each pass offered.
 class PickOnlyOffer(ImportQuestions):
