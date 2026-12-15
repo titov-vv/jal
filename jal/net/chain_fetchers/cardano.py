@@ -115,23 +115,26 @@ class CardanoFetcher(ChainFetcher):
                 return collected
         raise Statement_ImportError(self.tr("Too many pages returned by Koios, the history is incomplete"))
 
-    # Full details of the given transactions as {hash: tx_info}, asked for in batches that fit the body limit
-    def _transaction_details(self, hashes: list) -> dict:
-        details = {}
+    # Full details of the listed transactions, asked for in batches that fit the body limit and yielded oldest first;
+    # a block split between two batches is held back until all of it has arrived
+    def _transaction_details(self, listed: list):
+        pending = []
         batch = []
-        for tx_hash in hashes + [None]:
-            if tx_hash is not None and len(json.dumps(self._tx_info_body(batch + [tx_hash]))) <= _BODY_LIMIT:
-                batch.append(tx_hash)
+        for item in listed + [None]:
+            if item is not None and len(json.dumps(self._tx_info_body(batch + [item['tx_hash']]))) <= _BODY_LIMIT:
+                batch.append(item['tx_hash'])
                 continue
             if batch:
-                for entry in self._post("tx_info", self._tx_info_body(batch)):
-                    if isinstance(entry, dict) and entry.get('tx_hash') in batch:
-                        details[entry['tx_hash']] = entry
-            batch = [tx_hash]
-        missing = [x for x in hashes if x not in details]
-        if missing:    # Koios answers an unknown hash with nothing at all, so a gap is checked explicitly
-            raise Statement_ImportError(self.tr("Koios returned no details of transaction ") + missing[0])
-        return details
+                answer = {x['tx_hash']: x for x in self._post("tx_info", self._tx_info_body(batch))
+                          if isinstance(x, dict) and x.get('tx_hash') in batch}
+                missing = [x for x in batch if x not in answer]
+                if missing:    # Koios answers an unknown hash with nothing at all, so a gap is checked explicitly
+                    raise Statement_ImportError(self.tr("Koios returned no details of transaction ") + missing[0])
+                pending += answer.values()
+                complete = [x for x in pending if item is None or int(x['block_height']) < item['block_height']]
+                pending = [x for x in pending if item is not None and int(x['block_height']) >= item['block_height']]
+                yield sorted(complete, key=self._order_of)
+            batch = [item['tx_hash']] if item is not None else []
 
     @staticmethod
     def _tx_info_body(hashes: list) -> dict:
@@ -151,15 +154,15 @@ class CardanoFetcher(ChainFetcher):
         for transaction in recent:
             self._skip(self.tr("transaction is too recent, it will be imported next time"), transaction['tx_hash'])
         listed = [x for x in listed if x['block_height'] <= confirmed]
-        details = self._transaction_details([x['tx_hash'] for x in listed])
-        for transaction in sorted(details.values(), key=self._order_of):
-            try:
-                self._classify(transaction)
-            except _HaltImport as halt:
-                self._skip(self.tr("import stopped at an unsupported transaction (") + halt.reason
-                           + self.tr("); it will be retried next time"), transaction['tx_hash'])
-                break
-            self._advance(transaction)
+        for transactions in self._transaction_details(listed):
+            for transaction in transactions:
+                try:
+                    self._classify(transaction)
+                except _HaltImport as halt:
+                    self._skip(self.tr("import stopped at an unsupported transaction (") + halt.reason
+                               + self.tr("); it will be retried next time"), transaction['tx_hash'])
+                    return json.dumps(self._state)
+                self._advance(transaction)
         return json.dumps(self._state)
 
     @staticmethod

@@ -143,6 +143,25 @@ def test_long_history_is_paged_and_batched(make_fetcher, ada_wallet, monkeypatch
     assert len([x for x in koios.calls if x[0] == "tx_info"]) > 1                # FakeKoios checks each body size
 
 
+def test_halt_stops_asking_for_details(make_fetcher, ada_wallet):
+    chain = {tx_hash(n): 10 + n for n in range(1, 31)}
+    koios = FakeKoios(chain)
+    fetcher = make_fetcher(koios, halt_at={tx_hash(2)})
+    run(fetcher, ada_wallet)
+    assert fetcher.classified == [tx_hash(1)]
+    assert len([x for x in koios.calls if x[0] == "tx_info"]) == 1
+
+
+def test_block_split_between_batches_keeps_its_order(make_fetcher, ada_wallet):
+    chain = {tx_hash(n): 20 for n in range(30, 0, -1)}     # block index runs against the listing's hash order
+    chain[tx_hash(31)] = 30
+    koios = FakeKoios(chain)
+    fetcher = make_fetcher(koios)
+    run(fetcher, ada_wallet)
+    assert fetcher.classified == [tx_hash(n) for n in range(30, 0, -1)] + [tx_hash(31)]
+    assert len([x for x in koios.calls if x[0] == "tx_info"]) > 2
+
+
 def test_missing_details_stop_the_fetch(make_fetcher, ada_wallet):
     koios = FakeKoios({tx_hash(1): 10, tx_hash(2): 20})
     koios.unknown = {tx_hash(2)}
