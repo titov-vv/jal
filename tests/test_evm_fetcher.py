@@ -2208,6 +2208,52 @@ def test_lido_tokens_are_marked_at_first_import(eth_wallet, monkeypatch):
     assert [c for c in _chain_calls if c[0] in (STETH, WSTETH)] == []
 
 
+# Sending stETH calls the stETH contract, which is registered as Lido: a plain transfer() of it is still a transfer
+def _steth_send(tx_hash="0x53" + "0" * 62) -> dict:
+    return {"txlist": [_tx(tx_hash, 100, WALLET, STETH, value=0, gas_used='60000', method='0xa9059cbb',
+                           function='transfer(address _recipient, uint256 _amount)')],
+            "tokentx": [_steth_tx(tx_hash, 100, WALLET, OTHER_WALLET, 5 * 10 ** 14)],
+            "txlistinternal": []}
+
+
+def test_a_steth_send_is_a_transfer(eth_wallet, monkeypatch):
+    other = _own_wallet(OTHER_WALLET)
+    fetcher, data = _drive(eth_wallet, monkeypatch, _steth_send())
+
+    assert fetcher.skipped() == {} and _conversions(data) == [] and _swaps(data) == []
+    transfer, = _transfers(data)
+    assert transfer['symbol'][0] in _symbol_ids_of(data, STETH) and transfer['withdrawal'] == Decimal('0.0005')
+    assert transfer['account'][0] == 1 and fetcher.mapped_id(JSF.ACCOUNTS, transfer['account'][1]) == other.id()
+    assert transfer['fee'] == Decimal('60000') * Decimal('1000000000') / Decimal('10') ** 18
+
+
+# Any other one-way call to the stETH contract is still not taken for a transfer
+def test_a_steth_outflow_by_another_method_still_halts(eth_wallet, monkeypatch):
+    pages = _steth_send()
+    pages["txlist"][0].update({'methodId': '0x12345678', 'input': '0x12345678', 'functionName': ''})
+    fetcher, data = _drive(eth_wallet, monkeypatch, pages)
+    assert _transfers(data) == [] and fetcher.skipped() != {}
+
+
+# The receiving wallet stores the move first; the sender's fetch then adds only its gas to it
+def test_a_steth_send_seen_from_both_wallets_is_imported_once(eth_wallet, monkeypatch):
+    other = _own_wallet(OTHER_WALLET)
+    pages = _steth_send()
+    receiver, _data = _drive(other, monkeypatch, {"tokentx": pages["tokentx"]})
+    receiver.match_db_ids()
+    receiver.import_into_db()
+    assert len(JalAccount(other.id()).dump_transfers()) == 1
+    assert not JalAccount(eth_wallet.id()).dump_fees()
+
+    sender, _data = _drive(eth_wallet, monkeypatch, pages)
+    sender.match_db_ids()
+    sender.import_into_db()
+    assert len(JalAccount(other.id()).dump_transfers()) == 1
+    assert len(JalAccount(eth_wallet.id()).dump_transfers()) == 1
+    fee, = JalAccount(eth_wallet.id()).dump_fees()
+    assert Decimal(fee[5]) == Decimal('0.00006') and fee[3] == eth_wallet.id()
+
+
 # ----------------------------------------------------------------------------------------------------------------------
 # Circle's Bridging Kit takes the USDC and burns it through CCTP V2, so the send is one asset out and nothing back
 def test_a_cctp_bridging_kit_send_is_a_pending_send_half(eth_wallet, monkeypatch):

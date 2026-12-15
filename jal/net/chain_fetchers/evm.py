@@ -42,6 +42,7 @@ _MAX_BLOCK = 999999999999
 _ZERO_ADDRESS = '0x' + '0' * 40    # a token is minted from it and burnt to it
 _EXECUTION_REVERTED = 3            # JSON-RPC error code of an 'eth_call' the contract reverted
 _METHOD_APPROVE = '0x095ea7b3'    # approve(address,uint256) selector, the one gas-only call worth naming apart
+_TOKEN_SEND_METHODS = ('0xa9059cbb', '0x23b872dd')    # transfer(address,uint256), transferFrom(address,address,uint256)
 
 # What a transaction that moved NOTHING was, read from the method it called. Curated by hand like the protocol
 # registry and for the same reason: a wrong entry mis-files a record, and an unknown name is answered honestly by the
@@ -299,6 +300,8 @@ class EVMFetcher(ChainFetcher):
         protocol = self._protocol_name(contract)
         if category is None and own and self._is_fluid_token(contract):
             category = ProtocolCategory.LENDING
+        if category is not None and self._is_token_send(own_record, contract, outs, ins):
+            category, protocol = None, ''    # a registered contract that is also a token (stETH) only being sent
 
         # Nothing moved: an approval, a reverted transaction, or a contract call whose only effect was spam we
         # filtered out. If it was the wallet's own transaction the event itself is recorded, with its gas as the cost.
@@ -506,6 +509,14 @@ class EVMFetcher(ChainFetcher):
             return
         self._account.set_data(AccountData.StakeAccounts,
                                json.dumps({key: str(amount) for key, amount in self._supplied.items()}))
+
+    # True if the wallet's own call is a plain transfer of the very token the called contract is
+    def _is_token_send(self, own_record, contract: str, outs: dict, ins: dict) -> bool:
+        if own_record is None or own_record.get('methodId', '') not in _TOKEN_SEND_METHODS:
+            return False
+        if ins or len(outs) != 1:
+            return False
+        return self._norm(self._asset_address(next(iter(outs)))) == contract
 
     # ------------------------------------------------------------------------------------------------------------------
     # Resolves a protocol the wallet reached THROUGH a token instead of calling it, as the (contract, category,
