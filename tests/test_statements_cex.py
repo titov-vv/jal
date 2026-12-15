@@ -321,7 +321,7 @@ def test_bitget_trade_fee_is_folded_into_the_side_it_was_charged_in(bitget):
     buy = _one(trades, number='9000000000000000001')
     assert buy['quantity'] == Decimal('199.8')
     assert buy['fee'] == Decimal('0')
-    assert buy['quantity'] * buy['price'] == Decimal('180')
+    assert round(buy['quantity'] * buy['price'], 24) == Decimal('180')   # the derived price keeps 28 digits
     # sell: the fee then lands in the quote asset instead, so the proceeds are what is reduced
     sell = _one(trades, number='9000000000000000002')
     assert sell['quantity'] == Decimal('-100')

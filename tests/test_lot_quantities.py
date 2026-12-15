@@ -45,8 +45,8 @@ def test_conversion_allocates_the_delivered_quantity_over_the_lots(prepare_db_fi
     Ledger().rebuild(from_timestamp=0)
 
     assert _lots(1, 5) == [
-        (Decimal('4516.76331'), Decimal('0.999999999803524694172791776')),
-        (Decimal('2999.321832'), Decimal('1.001449703169971084948814349'))
+        (Decimal('4516.76331'), Decimal('0.99999999980352469417279177597563')),
+        (Decimal('2999.321832'), Decimal('1.0014497031699710849488143493446'))
     ]
     assert _book_amount(1, 5) == Decimal('7516.085142')
     assert _lots_total(1, 5) == _book_amount(1, 5)
@@ -65,9 +65,9 @@ def test_corporate_action_allocates_the_result_quantity_over_the_lots(prepare_db
                                   [(5, Decimal('7'), Decimal('1'))])])
     Ledger().rebuild(from_timestamp=0)
 
-    third = Decimal('2.333333333333333333333333333')      # 7/3 as far as the decimal context goes
+    third = Decimal('2.3333333333333333333333333333333')      # 7/3 as far as the decimal context goes
     assert _lots(1, 5) == [(third, third), (third, third),
-                           (Decimal('2.333333333333333333333333334'), Decimal('2.333333333333333333333333334'))]
+                           (Decimal('2.3333333333333333333333333333334'), Decimal('2.3333333333333333333333333333334'))]
     assert _book_amount(1, 5) == Decimal('7')
     assert _lots_total(1, 5) == _book_amount(1, 5)      # the last lot took the remainder, not its own scaled share
 
@@ -90,7 +90,7 @@ def test_currency_crossing_transfer_leaves_the_quantity_alone(prepare_db):
     assert _book_amount(2, 4) == Decimal('3')
     lot = JalAccount(2).open_trades_list(JalAsset(4))[0]
     assert (lot.open_price(), lot.p_adjustment(), lot.fx_adjustment()) == \
-           (Decimal('1000'), Decimal('1'), Decimal('0.9333333333333333333333333333'))   # the rate is kept apart
+           (Decimal('1000'), Decimal('1'), Decimal('0.93333333333333333333333333333333'))   # the rate is kept apart
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -105,7 +105,7 @@ def test_partial_consumption_subtracts_what_was_taken(prepare_db_fifo):
                            (t2, 5, '999.321832', 4, '999')])
     Ledger().rebuild(from_timestamp=0)
 
-    assert _lots(1, 5) == [(Decimal('2000'), Decimal('1.001449703169971084948814349'))]
+    assert _lots(1, 5) == [(Decimal('2000'), Decimal('1.0014497031699710849488143493446'))]
     assert _book_amount(1, 5) == Decimal('2000')      # 2999.321832 - 999.321832, exact in the books
 
 
@@ -149,3 +149,26 @@ def test_rebuild_is_quiet_on_an_open_short_position(prepare_db_fifo, caplog):
 
     assert _book_amount(1, 4) == Decimal('-6')
     assert [x.message for x in caplog.records if x.levelno == logging.WARNING] == []
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# A precision-24 account (NEAR) keeps every digit of a quantity and a value above 10,000: bought, sent to another
+# precision-24 account and sold there, the position and its profit stay exact to the last of the 24 decimals.
+def test_precision_24_amounts_above_ten_thousand(prepare_db_fifo):
+    JalAccount(1).set_data(AccountData.Precision, 24)
+    JalAccountCreator(currency_id=2, number='', name='Wallet', investing=1, organization=1, precision=24,
+                      account_type=PredefinedAccountType.Broker).commit()
+    create_stocks([('COIN', 'Coin')], currency_id=2)   # asset id 4
+    create_actions([(d2t(220101), 1, 1, [(PredefinedCategory.StartingBalance, 100000.0)])])
+    qty = Decimal('12345.000000000000000000000001')
+    create_trades(1, [(d2t(220102), d2t(220102), 4, qty, Decimal('2'), Decimal('0'))])
+    create_transfers([(d2t(220103), 1, qty, 2, qty, 4)])
+    create_trades(2, [(d2t(220104), d2t(220104), 4, -qty, Decimal('3'), Decimal('0'))])
+    Ledger().rebuild(from_timestamp=0)
+
+    assert _book_amount(1, 4) == Decimal('0')
+    assert _book_amount(2, 4) == Decimal('0')
+    assert JalAccount(1).get_asset_amount(d2t(220105), 2) == Decimal('110000') - 2 * qty
+    assert JalAccount(2).get_asset_amount(d2t(220105), 2) == 3 * qty
+    [deal] = JalAccount(2).closed_trades_list(asset=JalAsset(4))
+    assert deal.qty() == qty and deal.profit() == qty

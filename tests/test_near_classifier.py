@@ -155,8 +155,6 @@ def test_unsupported_shapes_halt(near_wallet, rows):
     assert halted(fetcher) and not data[JSF.TRANSFERS] and not data[JSF.ASSET_PAYMENTS]
 
 
-# All 24 decimals of a NEAR amount survive the import and the ledger of a precision-24 wallet. 9999 NEAR is the
-# largest whole part that fits: the ledger rounds in the default 28-digit Decimal context (Ledger.appendTransaction).
 # A meta-transaction: the relayer signs and pays, the wallet's call reaches it as a DELEGATE_ACTION receipt
 def relayed(height: int, tx_hash: str, deposit=0) -> list:
     return [txn(height, tx_hash, RELAYER, WALLET, "DELEGATE_ACTION", deposit, 362_008_045_101_600_000_000),
@@ -176,11 +174,12 @@ def test_relayed_call_with_coins_halts(near_wallet):
     assert halted(fetcher) and not data[JSF.TRANSFERS]
 
 
+# All 24 decimals of a NEAR amount survive the import and the ledger of a precision-24 wallet, past 10,000 NEAR
 def test_amount_keeps_every_digit_through_import(near_wallet):
-    amount = 9_999 * NEAR + 1
+    amount = 12_345_678 * NEAR + 1
     fetcher, _ = fetch(near_wallet, receipt(100, "in", FRIEND, WALLET, amount))
     fetcher.import_fetched()
-    expected = Decimal("9999.000000000000000000000001")
+    expected = Decimal("12345678.000000000000000000000001")
     [stored] = JalDB._read_to_list("SELECT withdrawal FROM transfers WHERE number='in'")
     assert Decimal(stored) == expected
     Ledger().rebuild(from_timestamp=0)

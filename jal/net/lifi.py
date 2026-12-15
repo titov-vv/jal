@@ -69,7 +69,7 @@ def _token_address(token: dict, location_id: int) -> str:
 
 # The amount arrives as an integer count of the token's smallest unit, which the token's own decimals scale into a
 # quantity. The scaling shifts the exponent of the value instead of dividing it: a division is performed in the
-# current decimal context and would silently round an amount of more than 28 significant digits, which is exactly the
+# current decimal context and would silently round an amount of more than 32 significant digits, which is exactly the
 # kind of quiet loss a quantity compared against on-chain data must not suffer.
 def _quantity(amount, decimals: int):
     try:

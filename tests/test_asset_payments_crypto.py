@@ -221,7 +221,7 @@ def test_decimal_values_are_deduplicated(wallet):
 
 def test_format_decimal_is_lossless():
     from jal.db.helpers import format_decimal
-    # normalize() rounds to the active decimal context - 28 significant digits by default - which silently
+    # normalize() rounds to the active decimal context - 32 significant digits in jal - which silently
     # truncated high-precision amounts. A token with 18 decimals held in a large balance exceeds that easily,
     # and this is the canonical spelling every value written to the database goes through.
     for text in ['0', '0.00', '40', '9.478350', '0.000001', '1E-18',

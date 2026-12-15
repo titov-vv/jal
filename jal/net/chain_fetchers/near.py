@@ -409,7 +409,7 @@ class NearFetcher(ChainFetcher):
         except (KeyError, TypeError, ValueError):
             raise Statement_ImportError(f"Unreadable NEAR block time: {row}")
 
-    # Amounts are summed as integer yocto; a division would round to the 28 digits of the default Decimal context
+    # Amounts are summed as integer yocto; a division would round to the 32 digits of the Decimal context
     @staticmethod
     def _yocto(value) -> int:
         try:

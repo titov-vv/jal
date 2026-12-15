@@ -57,7 +57,7 @@ class Setup:
     TOKEN_DUST_THRESHOLD = '1'                       # Incoming token transfer below this value is treated as dust
     # Relative difference between two quantities of the same asset below which they are considered to be the same
     # number, used when open positions are matched by FIFO (see LotEngine._walk). It has to sit
-    # between the rounding of a quantity adjustment (~1E-28 of the amount, the precision of the decimal context) and
+    # between the rounding of a quantity adjustment (~1E-32 of the amount, the precision of the decimal context) and
     # the smallest difference that may be real (one unit of an 18-decimals token, ~1E-22 of a four-digit amount).
     LOT_QTY_TOLERANCE = '1E-25'
     # Absolute floor of that tolerance: a crumb of a bigger amount may surface in a tiny disposal; below one unit

@@ -17,8 +17,8 @@ DECIMAL_PRECISION = 60
 # meaningful. normalize() drops trailing zeros and puts round numbers in exponent form ('40' -> '4E+1'); both
 # Decimal() and SQLite's CAST read that back correctly.
 def format_decimal(d) -> str:
-    # normalize() rounds to the precision of the active decimal context, 28 significant digits by default. That
-    # silently truncates a high-precision amount - 12345678901234.123456789012345678 loses its last four digits -
+    # normalize() rounds to the precision of the active decimal context, 32 significant digits in jal. That
+    # silently truncates a high-precision amount - 1234567890123456789.123456789012345678 loses its last five digits -
     # so the context is widened here to keep the canonical form exact.
     with localcontext() as context:
         context.prec = DECIMAL_PRECISION

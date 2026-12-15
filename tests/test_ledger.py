@@ -409,11 +409,11 @@ def test_fifo(prepare_db_fifo):
     # The merger of 30 L into 20 M and the split of 25 M into 5 both allocate what they produce over the lots they
     # carry, so the lots hold the position exactly and the crumb of the 2/3 ratio sits in the lot the allocation gave
     # the remainder to - the second one here, rather than in whatever the last deal had to make up.
-    assert [x.qty() for x in trades] == [Decimal('1'), Decimal('1.333333333333333333333333334'),
-                                         Decimal('2.666666666666666666666666666')]
+    assert [x.qty() for x in trades] == [Decimal('1'), Decimal('1.3333333333333333333333333333334'),
+                                         Decimal('2.6666666666666666666666666666666')]
     assert sum([x.qty() for x in trades]) == Decimal('5')   # the whole position was sold, all of it is in the deals
     assert [x.profit() for x in trades] == [Decimal('99.80'), Decimal('141.4000000000000000000000000'),
-                                            Decimal('32.79999999999999999999999997')]
+                                                Decimal('32.799999999999999999999999999997')]
     assert JalAccount(1).open_trades_list(JalAsset(15)) == []   # and no dust position is left behind
 
     # Stock dividend
