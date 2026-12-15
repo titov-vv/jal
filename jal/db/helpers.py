@@ -58,7 +58,9 @@ def localize_decimal(value: Decimal, precision: int = None, percent: bool = Fals
     if precision:
         f_str += f".{precision}"
     f_str += "f}"
-    formatted_number = f_str.format(value)
+    with localcontext() as context:   # a half rounds up, as money amounts are rounded
+        context.rounding = ROUND_HALF_UP
+        formatted_number = f_str.format(value)
     pos = formatted_number.find('.')
     if pos==0:
         formatted_number = '0' + formatted_number
