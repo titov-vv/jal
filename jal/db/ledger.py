@@ -111,6 +111,7 @@ class Ledger(QObject, JalDB):
     update_progress = Signal(float)  # Signal is emitted to report current % of execution
     SILENT_REBUILD_THRESHOLD = 1000
     MAX_ABSORBED_RESIDUES = 32       # Loop protection. A rebase residue is booked one per closing of a position, so a ledger may legitimately hold several.
+    MAX_UNBALANCED_LISTED = 10       # Operations named in the log when a rebuilt ledger does not balance
 
     def __init__(self):
         super().__init__()
@@ -437,6 +438,7 @@ class Ledger(QObject, JalDB):
             logging.info(self.tr("Ledger is complete. Elapsed time: ") + f"{datetime.now() - start_time}" +
                          self.tr(", new frontier: ") + f"{ts2dt(last_timestamp)}")
             self.report_position_mismatches()
+            self.report_unbalanced_operations(frontier)
 
         self.updated.emit()
 
@@ -464,6 +466,33 @@ class Ledger(QObject, JalDB):
             logging.warning(self.tr("Open lots don't add up to the position, check the account precision: ")
                             + f"{account.name()} - {JalAsset(asset_id).symbol()}: "
                             + f"{held} vs {amount}, precision {account.precision()}")
+
+    # Every operation nets to zero per account currency over all books: money rows by amount, asset rows by value.
+    # Checks each operation with a row since 'frontier', all of its rows included.
+    def report_unbalanced_operations(self, frontier: int):
+        sums = defaultdict(Decimal)
+        dates = {}
+        # Summed in Python because the amounts are decimals kept as TEXT and SQL SUM() would coerce them to float.
+        query = self._exec("SELECT l.otype, l.oid, l.timestamp, l.book_account, l.asset_id, l.amount, l.value, "
+                           "a.currency_id FROM ledger AS l JOIN accounts AS a ON a.id=l.account_id "
+                           "WHERE l.oid IN (SELECT DISTINCT oid FROM ledger WHERE timestamp >= :frontier)",
+                           [(":frontier", frontier)], forward_only=True)
+        while query.next():
+            otype, oid, timestamp, book, asset_id, amount, value, currency_id = self._read_record(query)
+            carries_asset = book == BookAccount.Assets or (book == BookAccount.Transfers and asset_id != currency_id)
+            sums[(otype, oid, currency_id)] += Decimal(value if carries_asset else amount)
+            dates[oid] = min(timestamp, dates.get(oid, timestamp))
+        unbalanced = sorted([(dates[oid], otype, oid, currency_id, total)
+                             for (otype, oid, currency_id), total in sums.items() if total])
+        for timestamp, otype, oid, currency_id, total in unbalanced[:self.MAX_UNBALANCED_LISTED]:
+            part = self._read("SELECT opart FROM ledger_sequence WHERE operation_id=:oid ORDER BY seq_no LIMIT 1",
+                              [(":oid", oid)])
+            operation = LedgerTransaction.get_operation(otype, oid, part if part else 0)
+            logging.warning(self.tr("Operation doesn't balance in the ledger: ") + f"{ts2dt(timestamp)} "
+                            + f"{operation.name()} #{oid}, {total} {JalAsset(currency_id).symbol()}")
+        if len(unbalanced) > self.MAX_UNBALANCED_LISTED:
+            logging.warning(self.tr("More operations don't balance in the ledger: ")
+                            + f"{len(unbalanced) - self.MAX_UNBALANCED_LISTED}")
 
     # Finishes a ledger that halted one crumb short of the withdrawal that closes a rebasing position - see
     # RebaseResidue for what is and isn't booked here. The pass drives the rebuild itself because the halt is the
