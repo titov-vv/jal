@@ -316,6 +316,13 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
         self._init_base(table, columns, parent)
         self._drag_and_drop = False  # This is required to prevent deletion of initial element after drag&drop movement
         self._filter_text = ''
+        self._editing = False        # True while this model's own transaction level is open
+
+    # Opens one transaction level for the whole editing session; submitAll()/revertAll() decide it
+    def _start_editing(self):
+        if not self._editing:
+            self.start_transaction()
+            self._editing = True
 
     def _order_by(self) -> str:
         return f"ORDER BY {self._sort_by}" if self._sort_by is not None else ''
@@ -400,7 +407,7 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
         column = self._columns[index.column()].name
         if column == self._default_name and not self._name_is_free(value, item_id):
             return False
-        self.start_transaction()
+        self._start_editing()
         if self._exec(f"UPDATE {self._table} SET {column}=:value WHERE id=:id",
                       [(":id", item_id), (":value", value)]) is None:
             return False
@@ -463,7 +470,7 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
         encoded_data = data.data(self.DRAG_DROP_MIME_TYPE)
         stream = QDataStream(encoded_data, QIODevice.ReadOnly)
         item_id = stream.readUInt64()
-        self.start_transaction()
+        self._start_editing()
         if parent.isValid():
             self._exec(f"UPDATE {self._table} SET pid=:pid WHERE id=:id",
                        [(":id", item_id), (":pid", parent.internalId())])
@@ -512,7 +519,7 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
         else:
             parent_id = parent.internalId()
         self.beginInsertRows(parent, row, row + count - 1)
-        self.start_transaction()
+        self._start_editing()
         _ = self._exec(f"INSERT INTO {self._table}(pid, {self._default_name}) VALUES (:pid, :default_value)",
                        [(":pid", parent_id), (":default_value", self.valid_new_name())])
         self.endInsertRows()
@@ -533,7 +540,7 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
             parent_id = parent.internalId()
 
         self.beginRemoveRows(parent, row, row + count - 1)
-        self.start_transaction()
+        self._start_editing()
         order_by = self._order_by()
         query = self._exec(f"SELECT id FROM {self._table} WHERE pid=:pid {order_by} LIMIT :row_c OFFSET :row_n",
                            [(":pid", parent_id), (":row_c", count), (":row_n", row)])
@@ -557,12 +564,16 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
         return True
 
     def submitAll(self):
-        self.commit_transaction()
+        if self._editing:
+            self._editing = False
+            self.commit_transaction()
         self.layoutChanged.emit()
         return True
 
     def revertAll(self):
-        self.rollback_transaction()
+        if self._editing:
+            self._editing = False
+            self.rollback_transaction()
         self.layoutChanged.emit()
 
     # find item by ID and return its index (caller is responsible for view operations, e.g. expanding parents)

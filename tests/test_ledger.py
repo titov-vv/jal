@@ -846,7 +846,7 @@ def test_a_rebuild_commits_its_own_transaction(two_accounts_and_an_asset):
 
     Ledger().rebuild(from_timestamp=0)
 
-    assert not JalDB._in_transaction
+    assert not JalDB.in_transaction()
     assert JalDB._read("SELECT COUNT(*) FROM ledger") > 0
 
 
@@ -857,7 +857,7 @@ def test_a_rebuild_inside_an_open_transaction_leaves_it_undecided(two_accounts_a
 
     Ledger().rebuild(from_timestamp=0)
 
-    assert JalDB._in_transaction
+    assert JalDB.in_transaction()
     assert JalDB._read("SELECT COUNT(*) FROM ledger") > 0
     JalDB().rollback_transaction()
     assert JalDB._read("SELECT COUNT(*) FROM trades") == 0
@@ -896,7 +896,7 @@ def test_a_crashed_rebuild_leaves_the_previous_ledger(two_accounts_and_an_asset,
     with pytest.raises(RuntimeError):
         Ledger().rebuild(from_timestamp=0)
 
-    assert not JalDB._in_transaction
+    assert not JalDB.in_transaction()
     assert _rebuilt_tables() == before
     assert JalSettings().getInt('RebuildDB') == 1
 
@@ -911,13 +911,13 @@ def test_a_rebuild_stopped_by_a_ledger_error_keeps_what_it_wrote(two_accounts_an
     with pytest.raises(LedgerError):
         Ledger().rebuild(from_timestamp=0)
 
-    assert not JalDB._in_transaction
+    assert not JalDB.in_transaction()
     assert JalDB._read("SELECT COUNT(*) FROM ledger WHERE timestamp=:ts", [(":ts", _EARLIER)]) > 0
     assert JalDB._read("SELECT COUNT(*) FROM ledger WHERE timestamp=:ts", [(":ts", _EARLIER + 60)]) == 0
     assert JalDB._read("SELECT COUNT(*) FROM trades_closed") == 0
 
 
-# A crash inside an editor's transaction rolls nothing back: the editor's pending edits stay pending
+# A crash inside an editor's transaction undoes only the rebuild: the editor's pending edits stay pending
 def test_a_crashed_rebuild_inside_an_open_transaction_keeps_it_open(two_accounts_and_an_asset, monkeypatch):
     JalDB().start_transaction()
     create_trades(1, [(_EARLIER, _EARLIER, 4, Decimal('10'), Decimal('100'), Decimal('0'))])
@@ -926,6 +926,23 @@ def test_a_crashed_rebuild_inside_an_open_transaction_keeps_it_open(two_accounts
     with pytest.raises(RuntimeError):
         Ledger().rebuild(from_timestamp=0)
 
-    assert JalDB._in_transaction
+    assert JalDB.in_transaction()
     assert JalDB._read("SELECT COUNT(*) FROM trades") == 1
+    JalDB().rollback_transaction()
+
+
+# ... and the ledger it had wiped is back as it was before the rebuild
+def test_a_crashed_rebuild_inside_an_open_transaction_restores_the_ledger(two_accounts_and_an_asset, monkeypatch):
+    create_trades(1, [(_EARLIER, _EARLIER, 4, Decimal('10'), Decimal('100'), Decimal('0')),
+                      (_EARLIER + 60, _EARLIER + 60, 4, Decimal('-4'), Decimal('120'), Decimal('0'))])
+    Ledger().rebuild(from_timestamp=0)
+    before = _rebuilt_tables()
+    JalDB().start_transaction()
+    _trade_fails_from(monkeypatch, 2, RuntimeError("a bug"))
+
+    with pytest.raises(RuntimeError):
+        Ledger().rebuild(from_timestamp=0)
+
+    assert JalDB.in_transaction()
+    assert _rebuilt_tables() == before
     JalDB().rollback_transaction()

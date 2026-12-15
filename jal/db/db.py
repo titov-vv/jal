@@ -109,7 +109,7 @@ class JalDB:
     _tables = []
     _sql_call_count = 0
     _trace_sql_requests = os.environ.get('TRACE_SQL', '').upper() == 'YES'
-    _in_transaction = False   # True while an explicit transaction is open (see start_transaction())
+    _transaction_depth = 0    # nesting level of explicit transactions (see start_transaction())
     _operation_tally = None   # {table: [stored, skipped]} while a statement import counts what it does
     _statements = None        # {(sql_text, forward_only): prepared query} while statements are reused
     _statements_users = 0     # nesting depth of start_statement_reuse()
@@ -180,7 +180,7 @@ class JalDB:
         if Version(sqlite_version) < Version(Setup.SQLITE_MIN_VERSION):
             db.close()
             return JalDBError(JalDBError.OutdatedSqlite)
-        JalDB._in_transaction = False   # a freshly opened database has nothing pending, whatever was left behind
+        JalDB._transaction_depth = 0    # a freshly opened database has nothing pending, whatever was left behind
         self.invalidate_cache()         # ... and nothing cached from the one that was open before
         JalDB._tables = db.tables(QSql.Tables) + db.tables(QSql.Views)  # Bitwise 'OR' somehow doesn't work here :(
         if not JalDB._tables:
@@ -296,7 +296,7 @@ class JalDB:
             else:
                 logging.error(f"SQL failure: '{error.message()}' for query '{sql_text}' with params '{params}'")
             return None
-        if commit and not cls._in_transaction:
+        if commit and not JalDB._transaction_depth:
             db.commit()
         return query
 
@@ -501,29 +501,48 @@ class JalDB:
         self.enable_fk(True)
         return JalDBError(JalDBError.NoError)
 
-    # Opens an explicit db transaction. While it is active, commit requests coming from regular
-    # queries (commit() method or _exec(commit=True)) are suppressed so the whole transaction is
-    # decided by commit_transaction()/rollback_transaction() only.
-    # A caller that edits step by step (a model that keeps the edits pending until the user commits them)
-    # may call it before every step - the transaction is opened once and stays open until it is decided.
+    # Opens an explicit transaction; commits of regular queries are suppressed until commit/rollback_transaction().
+    # Calls nest: an inner level is an SQLite savepoint deciding only its own edits; each start needs one decision.
     def start_transaction(self):
-        if not JalDB._in_transaction:
-            self.connection().transaction()
-        JalDB._in_transaction = True
+        if JalDB._transaction_depth:
+            self._savepoint("SAVEPOINT", JalDB._transaction_depth)
+        elif not self.connection().transaction():
+            logging.warning(f"Failed to start transaction: '{self.connection().lastError().text()}'")
+        JalDB._transaction_depth += 1
 
     def commit_transaction(self):
-        JalDB._in_transaction = False
-        if not self.connection().commit():
+        if not JalDB._transaction_depth:
+            logging.warning("Commit requested with no transaction open")
+            return
+        JalDB._transaction_depth -= 1
+        if JalDB._transaction_depth:
+            self._savepoint("RELEASE", JalDB._transaction_depth)
+        elif not self.connection().commit():
             logging.warning(f"Failed to commit transaction: '{self.connection().lastError().text()}'")
 
     def rollback_transaction(self):
-        JalDB._in_transaction = False
-        if not self.connection().rollback():
-            logging.warning(f"Failed to rollback transaction: '{self.connection().lastError().text()}'")
+        if not JalDB._transaction_depth:
+            logging.warning("Rollback requested with no transaction open")
+        else:
+            JalDB._transaction_depth -= 1
+            if JalDB._transaction_depth:
+                self._savepoint("ROLLBACK TO", JalDB._transaction_depth)
+                self._savepoint("RELEASE", JalDB._transaction_depth)   # ROLLBACK TO leaves the savepoint open
+            elif not self.connection().rollback():
+                logging.warning(f"Failed to rollback transaction: '{self.connection().lastError().text()}'")
         self.invalidate_cache()   # a cache may hold rows that were rolled back
 
+    @classmethod
+    def in_transaction(cls) -> bool:
+        return JalDB._transaction_depth > 0
+
+    def _savepoint(self, command: str, level: int):
+        query = QSqlQuery(self.connection())
+        if not query.exec(f"{command} jal_level_{level}"):
+            logging.error(f"Failed to {command} jal_level_{level}: '{query.lastError().text()}'")
+
     def commit(self):
-        if not JalDB._in_transaction:
+        if not JalDB._transaction_depth:
             self.connection().commit()
 
     # This method creates a db record in 'table' name that describes relevant operation.

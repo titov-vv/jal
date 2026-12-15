@@ -358,6 +358,6 @@ def test_editor_commits_a_saved_action(prepare_db_fifo):
     widget.model.setData(widget.model.index(0, widget.model.fieldIndex("type")), CorporateAction.Delisting)
     widget.model.setData(widget.model.index(0, widget.model.fieldIndex("symbol_id")), symbol_id_for(4))
     assert widget._save()
-    assert not JalDB._in_transaction
+    assert not JalDB.in_transaction()
     JalDB.connection().rollback()
     assert JalDB._read("SELECT count(*) FROM asset_actions") == 1

@@ -358,8 +358,7 @@ class Ledger(QObject, JalDB):
         self.show_progress.emit(True)
         logging.info(self.tr("Re-building ledger since: ") + f"{ts2dt(frontier)}")
         start_time = datetime.now()
-        own_transaction = not JalDB._in_transaction   # an editor's pending edits are joined, not committed
-        self.start_transaction()
+        self.start_transaction()   # inside an editor's transaction it is a savepoint: the editor decides the rest
         self.start_statement_reuse()
         try:
             LedgerLotStore().wipe_from(frontier)
@@ -416,15 +415,14 @@ class Ledger(QObject, JalDB):
         finally:   # a crash is rolled back, a LedgerError or a cancel keeps what was written
             self.stop_statement_reuse()
             self.lots.forget()
-            if own_transaction:
-                if crashed:
-                    self.rollback_transaction()
-                    self.amounts.clear()
-                    self.values.clear()
-                    PortfolioLots.forget()
-                else:
-                    self.commit_transaction()
-        if crashed and own_transaction:
+            if crashed:
+                self.rollback_transaction()
+                self.amounts.clear()
+                self.values.clear()
+                PortfolioLots.forget()
+            else:
+                self.commit_transaction()
+        if crashed:
             logging.error(self.tr("Exception happened. Ledger was left as it was before the rebuild. "
                                   "Please correct errors listed in log"))
         elif exception_happened:

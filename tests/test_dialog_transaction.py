@@ -58,7 +58,7 @@ def test_account_edits_are_committed_by_ok(prepare_db):
     dialog = _edit_account(owner)
     JalSettings().setValue('DlgGeometry_probe', 'x')
     dialog.accept()
-    assert not JalDB._in_transaction
+    assert not JalDB.in_transaction()
     assert _account_number() == 'TAMPERED'
     assert JalSettings().getStr('DlgGeometry_probe', 'none') == 'x'
 
@@ -69,5 +69,5 @@ def test_cancel_undoes_asset_edits_after_a_settings_write(prepare_db):
     dialog = _edit_asset(owner)
     JalSettings().setValue('DlgGeometry_probe', 'x')
     dialog.reject()
-    assert not JalDB._in_transaction
+    assert not JalDB.in_transaction()
     assert _asset_name() == name
