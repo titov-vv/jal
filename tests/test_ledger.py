@@ -573,6 +573,39 @@ def test_a_vesting_is_valued_by_its_own_price_without_any_quote(prepare_db_fifo)
 
 
 #-----------------------------------------------------------------------------------------------------------------------
+# A valued receipt is balanced by an Incomes row of the same value: Dividends for a stock dividend, Income for a
+# vesting, with the broker as peer. A crypto income enters at zero cost and books none.
+@pytest.mark.parametrize("subtype, category, booked", [
+    (AssetIncome.StockDividend, PredefinedCategory.Dividends, Decimal('108')),
+    (AssetIncome.StockVesting, PredefinedCategory.Income, Decimal('108')),
+    (AssetIncome.StakingReward, None, Decimal('0'))])
+def test_asset_income_books_its_value_as_income(prepare_db_fifo, subtype, category, booked):
+    create_stocks([('A', 'A SHARE')], currency_id=2)   # id = 4
+    create_stock_dividends([(subtype, 1643907900, 1, 4, 2.0, 2, 54.0, 0.0, 'Received +2 A')])
+
+    Ledger().rebuild(from_timestamp=0)
+
+    oid = operation_id(LedgerTransaction.AssetIncome)
+    rows = JalDB._exec("SELECT book_account, opart, amount, value, category_id, peer_id FROM ledger "
+                       "WHERE otype=:otype AND oid=:oid", [(":otype", LedgerTransaction.AssetIncome), (":oid", oid)])
+    total = Decimal('0')
+    incomes = []
+    while rows.next():
+        book, opart, amount, value, category_id, peer_id = JalDB._read_record(rows)
+        total += Decimal(value) if book == BookAccount.Assets else Decimal(amount)
+        if book == BookAccount.Incomes:
+            incomes.append((opart, Decimal(amount), category_id, peer_id))
+    assert total == Decimal('0')
+    assert LedgerAmounts("value")[BookAccount.Assets, 1, 4] == booked
+    if category is None:
+        assert incomes == []
+    else:
+        assert incomes == [(AssetIncome.PART_VALUE, -booked, category, JalAccount(1).organization())]
+        income_part = nth_operation(LedgerTransaction.AssetIncome, opart=AssetIncome.PART_VALUE)
+        assert income_part.value_change(part_only=True) == [booked]   # money, not the 2 shares
+
+
+#-----------------------------------------------------------------------------------------------------------------------
 # ... and the price travels with the operation, so moving the payment cannot come apart from it. Under the pairing
 # by exact timestamp this very edit orphaned the price and the next rebuild stopped on the payment it could no
 # longer value.

@@ -1267,8 +1267,23 @@ class AssetIncome(AssetPaymentBase):
         LendingInterest: TaxStatus.Taxable
     }
 
+    # The category of the Incomes row that balances a valued receipt; crypto income enters at zero and books none
+    IncomeCategory = {
+        StockDividend: PredefinedCategory.Dividends,
+        StockVesting: PredefinedCategory.Income
+    }
+
     def taxable(self) -> int:
         return self._subtype_tax_status()
+
+    # The income part is money: the value the Incomes row booked, not the quantity received
+    def value_change(self, part_only=False) -> list:
+        if part_only and self._opart == self.PART_VALUE and not self.is_fee_row():
+            income = self._read("SELECT amount FROM ledger WHERE otype=:otype AND oid=:oid AND opart=:opart "
+                                "AND book_account=:book", [(":otype", self._otype), (":oid", self._oid),
+                                                           (":opart", self.PART_VALUE), (":book", BookAccount.Incomes)])
+            return [-Decimal(income)] if income is not None else [Decimal('NaN')]
+        return super().value_change(part_only)
 
     # A received asset opens a lot at the price it is valued at
     def process_lots(self, engine, parked=None):
@@ -1289,8 +1304,11 @@ class AssetIncome(AssetPaymentBase):
             raise LedgerError(LedgerTransaction.tr("Not supported action: asset income closes short trade.") +
                               f" Operation: {self.dump()}")
         self.process_lots(ledger.lots)
-        ledger.appendTransaction(self, BookAccount.Assets, self._amount,
-                                 asset_id=self._asset.id(), value=self._amount * ledger.lots.policy.income_cost(self))
+        value = self._amount * ledger.lots.policy.income_cost(self)
+        ledger.appendTransaction(self, BookAccount.Assets, self._amount, asset_id=self._asset.id(), value=value)
+        if value:
+            ledger.appendTransaction(self, BookAccount.Incomes, -value, part=self.PART_VALUE,
+                                     category=self.IncomeCategory[self._subtype], peer=self._peer_id)
         if self._tax:
             ledger.appendTransaction(self, BookAccount.Money, -self._tax)
             ledger.appendTransaction(self, BookAccount.Costs, self._tax,

@@ -135,6 +135,17 @@ received*. For a stock dividend or vesting you also state the
 at zero, so their whole value is a gain until you sell them. What they were worth on arrival is read
 from the downloaded prices.
 
+The value of a stock dividend or vesting is also booked as income, so it shows in the
+[Income & spending](10-reports.md#income--spending) report under a fixed built-in category:
+
+| Type | Income category |
+|---|---|
+| **Stock Dividend** | *Dividends* — the same as a cash dividend. |
+| **Stock Vesting** | *Income* — shares granted are treated like pay. |
+
+The category is fixed by the type and can't be chosen per operation. Vestings may get a category of
+their own in a later version.
+
 ## Corporate actions
 
 When a company splits its shares, changes its ticker, merges into another or spins one off, your

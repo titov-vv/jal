@@ -29,6 +29,8 @@ Most reports share the same two controls:
   summed into a column of their own.
 * The first column is the total for the whole span.
 * Green is money in, red is money out.
+* Shares received as a stock dividend or vesting count at the value you stated for them: under
+  *Dividends* and *Income* respectively (see [Asset Income](06-investments.md#asset-income--the-asset-itself)).
 
 Right-click any figure and choose **Show operations** to see the payments behind it.
 
