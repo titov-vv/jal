@@ -55,7 +55,7 @@ def localize_decimal(value: Decimal, precision: int = None, percent: bool = Fals
     if sign:
         f_str += '+'
     f_str += ','
-    if precision:
+    if precision is not None:
         f_str += f".{precision}"
     f_str += "f}"
     with localcontext() as context:   # a half rounds up, as money amounts are rounded

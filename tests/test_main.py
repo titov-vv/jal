@@ -51,6 +51,8 @@ def test_number_formatting(russian_locale):
     assert localize_decimal(Decimal('-321.0')) == '-321'
     assert localize_decimal(Decimal('3.285'), precision=2) == '3,29'      # a half rounds up, as in tax reports
     assert localize_decimal(Decimal('-0.025'), precision=2) == '-0,03'
+    assert localize_decimal(Decimal('123.5'), precision=0) == '124'
+    assert localize_decimal(Decimal('1234.4'), precision=0) == '1\xa0234'
 
 
 # An amount whose kind isn't fixed by the account it belongs to keeps the digits it really has: at least the two of
