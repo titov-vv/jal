@@ -4,7 +4,6 @@ from copy import deepcopy
 from datetime import datetime, timezone
 from itertools import groupby
 from decimal import Decimal
-from typing import Optional
 from lxml import etree
 
 from PySide6.QtWidgets import QApplication
@@ -1202,26 +1201,37 @@ class StatementIBKR(StatementXML):
     #
     # A negative amount is tax being taken, a positive one is tax being given back. IBKR doesn't adjust a tax: it
     # gives back the whole tax the payment carries and charges the new one, so a positive record is a check as well.
-    # Returns the number of records applied; stops the import after all of them if any tax found no payment.
+    # Records that find no payment, or don't fit the one they found, are put to the user (see _place_taxes).
+    # Returns the number of records applied; stops the import after all of them if any tax is left without a payment.
     def apply_taxes_withheld(self, taxes: list) -> int:
         TaxFullPattern = r"^(?P<description>.*) - (?P<country>\w\w) TAX$"
 
         self._unmatched_taxes = []
         corrections = {}    # payment id -> (payment, its tax records)
+        unplaced = []       # (tax, payments considered, reason) of the records without a payment
         for tax in taxes:
             parts = re.match(TaxFullPattern, tax['description'], re.IGNORECASE)
             if parts:   # a description without a country leaves the country of the asset as it is
                 self.set_asset_country(tax['symbol'], parts.groupdict()['country'].lower())
-            dividend = self.find_dividend4tax(tax)
-            if dividend is not None:
+            dividend, considered, reason = self.find_dividend4tax(tax)
+            if dividend is None:
+                unplaced.append((tax, considered, reason))
+            else:
                 corrections.setdefault(dividend['id'], (dividend, []))[1].append(tax)
+        for payment_id, (dividend, records) in list(corrections.items()):
+            reason = self._tax_chain(dividend, records)[2]
+            if reason:
+                del corrections[payment_id]
+                unplaced += [(x, [dividend], reason) for x in records]
+        self._place_taxes(unplaced, corrections)
         count = sum(self._apply_taxes_to_payment(dividend, records) for dividend, records in corrections.values())
         self._refuse_unmatched_taxes()
         return count
 
-    # Records are read by report date with give-backs first. The tax they start from is the first give-back; a payment
-    # that already holds the tax they end with was corrected before (a statement imported again) and is left as it is.
-    def _apply_taxes_to_payment(self, dividend, records: list) -> int:
+    # The tax the records of a payment start from and end with: (start, end, '', None), or (start, None, reason,
+    # the record) if they don't fit the payment. Records are read by report date with give-backs first. The tax they
+    # start from is the first give-back; a payment that already holds the tax they end with was corrected before.
+    def _tax_chain(self, dividend, records: list) -> tuple:
         records = sorted(records, key=lambda x: (x['reported'], x['amount'] < 0))
         stored = dividend.get('tax', Decimal('0'))
         returns = [i for i, x in enumerate(records) if x['amount'] > 0]
@@ -1229,14 +1239,20 @@ class StatementIBKR(StatementXML):
         new_tax = start
         for record in records:
             if record['amount'] > 0 and record['amount'] != new_tax:
-                self._unmatched_tax(record, [dividend], self.tr("it gives back another tax than charged before"))
-                return 0
+                return start, None, self.tr("it gives back another tax than charged before"), record
             new_tax -= record['amount']
+        if stored != start and stored != new_tax:
+            return start, None, self.tr("it gives back another tax than the payment carries"), records[returns[0]]
+        return start, new_tax, '', None
+
+    # A payment that already holds the tax the records end with (a statement imported again) is left as it is
+    def _apply_taxes_to_payment(self, dividend, records: list) -> int:
+        stored = dividend.get('tax', Decimal('0'))
+        start, new_tax, reason, record = self._tax_chain(dividend, records)
+        if reason:
+            self._unmatched_tax(record, [dividend], reason)
+            return 0
         if stored != start:
-            if stored != new_tax:
-                self._unmatched_tax(records[returns[0]], [dividend],
-                                    self.tr("it gives back another tax than the payment carries"))
-                return 0
             self._skip(self.tr("tax corrections that were applied already"),
                        f"{ts2dt(dividend['timestamp'])} {dividend['description']}")
             return 0
@@ -1245,49 +1261,127 @@ class StatementIBKR(StatementXML):
             logging.info(self.tr("Tax adjustment for dividend: ") +
                          f"{remove_exponent(stored)} -> {remove_exponent(new_tax)}"
                          f" ({ts2dt(dividend['timestamp'])} {dividend['description']})")
+        actions = {x.get('action_id') for x in records} - {'', None}
+        if not dividend.get('number') and len(actions) == 1:   # the next correction then matches by actionID
+            dividend['number'] = actions.pop()
         dividend["tax"] = new_tax
         # append new dividend if it came from DB and haven't been loaded in self._data yet
         if len([1 for x in self._data[JSF.ASSET_PAYMENTS] if x['id'] == dividend['id']]) == 0:
             self._data[JSF.ASSET_PAYMENTS].append(dividend)
         return len(records)
 
-    # The dividend a withholding tax belongs to, None if there is no single one. A tax that cannot be placed stops the
-    # import (once all taxes are tried), because the alternative is a statement that looks imported while a payment silently keeps a tax that
-    # was corrected months ago - and nothing afterwards would say so.
+    # The dividend a withholding tax belongs to: (payment, None, '') or, if there is no single one, (None, the payments
+    # considered, the reason). A tax that the user can't place either stops the import (once all taxes are tried),
+    # because the alternative is a statement that looks imported while a payment silently keeps a tax that was
+    # corrected months ago - and nothing afterwards would say so.
     #
     # Candidates come from this statement and from the database alike, because a correction reaches JAL months after
     # the payment it corrects and usually in the statement of the following year, by which time the payment is
-    # stored. They are looked up by the actionID. Anything else is left for the user to sort out by hand and said so
-    # plainly.
+    # stored. They are looked up by the actionID. Anything else is put to the user, never guessed.
     #
     # A payment stored before this id was recorded carries none, and so does a statement old enough to predate it.
     # Either case falls back to the day the payment was made, which is what the statements offered instead. The
     # fallback is deliberately narrow - the same day, the same account, the same asset, and exactly one candidate,
     # never a best guess among several - and it dies out on its own as such payments age out of the corrections
     # window.
-    def find_dividend4tax(self, tax) -> Optional[dict]:
+    def find_dividend4tax(self, tax) -> tuple:
         action_id = tax.get('action_id', '')
+        candidates = self._tax_candidates(tax)
+        if action_id:
+            matched = [x for x in candidates if x.get('number') == action_id and self._in_lieu(x) == self._in_lieu(tax)]
+            if len(matched) == 1:
+                return matched[0], None, ''
+            if matched:
+                return None, matched, self.tr("several payments carry this corporate action id")
+        same_day = self._of_tax_kind([x for x in candidates if ts2d(x['timestamp']) == ts2d(tax['timestamp'])], tax)
+        if len(same_day) == 1:
+            return same_day[0], None, ''
+        return (None, same_day if same_day else candidates,
+                self.tr("no single payment of that day to fall back on") if action_id
+                else self.tr("the statement gives no corporate action id to match on"))
+
+    # Dividends of the account and asset of the tax, from this statement and from the database
+    def _tax_candidates(self, tax) -> list:
         candidates = [x for x in self._data[JSF.ASSET_PAYMENTS]
                       if (x['type'] == JSF.PAYMENT_DIVIDEND or x['type'] == JSF.PAYMENT_STOCK_DIVIDEND)
                       and x['symbol'] == tax['symbol'] and x['account'] == tax['account']]
         # A stored payment that an earlier tax of this same statement already pulled in is not a second candidate -
         # it is the very record now sitting in the statement, and the one there carries the tax applied since.
         known = [x['id'] for x in candidates]
-        candidates += [x for x in self._stored_dividends(tax) if x['id'] not in known]
-        if action_id:
-            matched = [x for x in candidates if x.get('number') == action_id and self._in_lieu(x) == self._in_lieu(tax)]
-            if len(matched) == 1:
-                return matched[0]
-            if matched:
-                self._unmatched_tax(tax, matched, self.tr("several payments carry this corporate action id"))
-                return None
-        same_day = self._of_tax_kind([x for x in candidates if ts2d(x['timestamp']) == ts2d(tax['timestamp'])], tax)
-        if len(same_day) == 1:
-            return same_day[0]
-        self._unmatched_tax(tax, same_day if same_day else candidates,
-                            self.tr("no single payment of that day to fall back on") if action_id
-                            else self.tr("the statement gives no corporate action id to match on"))
-        return None
+        return candidates + [x for x in self._stored_dividends(tax) if x['id'] not in known]
+
+    # Asks the user for the payment of each correction that has none, and adds the answers to 'corrections'. The
+    # offers follow the picks: a payment corrected by one row may fit the next. A row left without a payment is kept
+    # for the refusal.
+    def _place_taxes(self, unplaced: list, corrections: dict) -> None:
+        rows = self._correction_rows(unplaced)
+        payments = {k: v[0] for k, v in corrections.items()}   # one record per payment, whichever row offers it
+        for records, _, _ in rows:
+            for payment in self._tax_candidates(records[0]):
+                payments.setdefault(payment['id'], payment)
+
+        # Payments that may take the given row, with the other rows placed as in 'picks' {row: payment id}
+        def offers(row: int, picks: dict) -> list:
+            placed = {k: list(v[1]) for k, v in corrections.items()}
+            for i, payment_id in picks.items():
+                if i != row and payment_id is not None:
+                    placed.setdefault(payment_id, []).extend(rows[i][0])
+            return self._payments_for_tax(rows[row][0], payments, placed)
+
+        questions = [{'records': records, 'asset': self._tax_asset_name(records[0]), 'reason': reason}
+                     for records, _, reason in rows]
+        asked = any(offers(i, {}) for i in range(len(rows)))
+        picks = list((self.questions.ask_tax_payments(questions, offers) if asked else None) or [])
+        picks += [None] * (len(rows) - len(picks))   # a short answer must not drop a row unrefused
+        chosen = {i: x for i, x in enumerate(picks) if x is not None}
+        valid = [picks[i] in [x['id'] for x in offers(i, chosen)] for i in range(len(rows))]   # before any is added
+        for i, (records, considered, reason) in enumerate(rows):
+            payment = payments.get(picks[i]) if valid[i] else None
+            if payment is None:
+                for tax in records:
+                    self._unmatched_tax(tax, considered, reason)
+                continue
+            for tax in records:
+                logging.info(self.tr("Withholding tax placed by the user: ") + f"{self._tax_text(tax)} -> "
+                             f"{ts2d(payment['timestamp'])} amount {remove_exponent(payment['amount'])}")
+            corrections.setdefault(payment['id'], (payment, []))[1].extend(records)
+
+    # Records without a payment as rows of one correction each: (records, payments considered, reason). IBKR books
+    # a give-back and the new charge under one actionID and report date; a record without an actionID stays alone.
+    def _correction_rows(self, unplaced: list) -> list:
+        rows = {}
+        for i, (tax, considered, reason) in enumerate(unplaced):
+            key = (tax['account'], tax['symbol'], self._in_lieu(tax), tax.get('action_id', ''),
+                   ts2d(tax['reported'])) if tax.get('action_id') else i
+            records, known, reasons = rows.setdefault(key, ([], [], []))
+            records.append(tax)
+            known += [x for x in considered if x['id'] not in [y['id'] for y in known]]
+            if reason not in reasons:
+                reasons.append(reason)
+        return [(records, known, "; ".join(reasons)) for records, known, reasons in rows.values()]
+
+    # Payments a correction may belong to: of its kind, without another actionID, paid in its window and fitting
+    # together with the records 'placed' on them {payment id: records}; 'payments' {id: payment} gives one record each
+    def _payments_for_tax(self, records: list, payments: dict, placed: dict) -> list:
+        tax = records[0]
+        since = min(self._tax_window_start(x['timestamp']) for x in records)
+        until = max(day_end(x['timestamp']) for x in records)
+        offered = []
+        for candidate in self._tax_candidates(tax):
+            payment = payments.get(candidate['id'], candidate)
+            if (self._in_lieu(payment) == self._in_lieu(tax)
+                    and (payment.get('number') or '') in ('', tax.get('action_id', ''))
+                    and since <= payment['timestamp'] <= until
+                    and not self._tax_chain(payment, placed.get(payment['id'], []) + records)[2]):
+                offered.append(payment)
+        return offered
+
+    # The first moment of the payments a tax of the given time may correct: IBKR corrects the previous year by March
+    @staticmethod
+    def _tax_window_start(timestamp: int) -> int:
+        moment = datetime.fromtimestamp(timestamp, tz=timezone.utc)
+        year = moment.year - 1 if moment.month <= 3 else moment.year
+        return int(datetime(year, 1, 1, tzinfo=timezone.utc).timestamp())
 
     # A payment in lieu of a dividend, or its tax: it shares actionID and day with the dividend itself
     def _in_lieu(self, record) -> bool:
@@ -1331,10 +1425,7 @@ class StatementIBKR(StatementXML):
 
     # Logs a tax that found no payment, with the reason and the payments considered, and keeps it for the refusal
     def _unmatched_tax(self, tax, candidates: list, reason: str) -> None:
-        symbol = self._symbol(tax['symbol'])
-        description = (f"{symbol['symbol']} ({symbol.get('isin', '')})"
-                       f" {ts2d(tax['timestamp'])} reported {ts2d(tax['reported'])}"
-                       f" amount {remove_exponent(tax['amount'])} action {tax.get('action_id') or '-'}")
+        description = self._tax_text(tax)
         lines = [self.tr("Withholding tax matches no payment: ") + reason, f"    {description}",
                  self.tr("    Payments considered: ") + f"{len(candidates)}"]
         lines += [f"      {ts2d(x['timestamp'])} amount {remove_exponent(x['amount'])}"
@@ -1342,6 +1433,16 @@ class StatementIBKR(StatementXML):
         for line in lines:
             logging.error(line)
         self._unmatched_taxes.append((tax, description, lines))
+
+    # The asset of a tax record as "SYMBOL (ISIN)"
+    def _tax_asset_name(self, tax) -> str:
+        symbol = self._symbol(tax['symbol'])
+        return f"{symbol['symbol']} ({symbol.get('isin', '')})"
+
+    # A tax record in one line, as the refusal and the log name it
+    def _tax_text(self, tax) -> str:
+        return (f"{self._tax_asset_name(tax)} {ts2d(tax['timestamp'])} reported {ts2d(tax['reported'])}"
+                f" amount {remove_exponent(tax['amount'])} action {tax.get('action_id') or '-'}")
 
     # Stops the import if any tax found no payment: one message for all of them and one dump of their assets, with
     # the account number masked. A failure to write the dump must not hide the refusal.

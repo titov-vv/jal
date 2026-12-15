@@ -4152,7 +4152,7 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>IRS_Modelo3</name>
     <message>
-        <location filename="../data_export/irs_modelo3.py" line="59"/>
+        <location filename="../data_export/irs_modelo3.py" line="60"/>
         <source>No Anexo J code for this kind of income: </source>
         <translation>Нет кода Anexo J для этого вида дохода: </translation>
     </message>
@@ -5408,536 +5408,536 @@ do you want to save them?</source>
     </message>
     <message>
         <location filename="../db/operations.py" line="883"/>
-        <location filename="../db/operations.py" line="948"/>
+        <location filename="../db/operations.py" line="950"/>
         <source>Payment fee</source>
         <translation>Комиссия выплаты</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="950"/>
+        <location filename="../db/operations.py" line="952"/>
         <source>Tax: </source>
         <translation>Налог: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1032"/>
-        <location filename="../db/operations.py" line="1158"/>
-        <location filename="../db/operations.py" line="2625"/>
-        <location filename="../db/operations.py" line="3473"/>
+        <location filename="../db/operations.py" line="1034"/>
+        <location filename="../db/operations.py" line="1160"/>
+        <location filename="../db/operations.py" line="2627"/>
+        <location filename="../db/operations.py" line="3475"/>
         <source>UNDEFINED</source>
         <translation>НЕОПРЕДЕЛЕНО</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1033"/>
+        <location filename="../db/operations.py" line="1035"/>
         <source>Dividend</source>
         <translation>Дивиденд</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1034"/>
+        <location filename="../db/operations.py" line="1036"/>
         <source>Bond Interest</source>
         <translation>Купон</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1035"/>
+        <location filename="../db/operations.py" line="1037"/>
         <source>Asset fee/tax</source>
         <translation>Комиссия / налог за ЦБ</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1036"/>
+        <location filename="../db/operations.py" line="1038"/>
         <source>Depositary fee</source>
         <translation>Депозитарная комиссия</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1037"/>
+        <location filename="../db/operations.py" line="1039"/>
         <source>Position financing</source>
         <translation>Плата за финансирование позиции</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1038"/>
+        <location filename="../db/operations.py" line="1040"/>
         <source>Transaction tax</source>
         <translation>Налог на транзакцию</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1053"/>
+        <location filename="../db/operations.py" line="1055"/>
         <source>Dividend payment for:</source>
         <translation>Выплата дивиденда для:</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1084"/>
+        <location filename="../db/operations.py" line="1086"/>
         <source>Can&apos;t process dividend as bank isn&apos;t set for investment account: </source>
         <translation>Невозможно обработать дивиденд, т.к. не указан банк для инвестиционного счёта: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1159"/>
+        <location filename="../db/operations.py" line="1161"/>
         <source>Stock Dividend</source>
         <translation>Дивиденд акциями</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1160"/>
+        <location filename="../db/operations.py" line="1162"/>
         <source>Stock Vesting</source>
         <translation>Передача акций</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1161"/>
+        <location filename="../db/operations.py" line="1163"/>
         <source>Staking reward</source>
         <translation>Вознаграждение от стейкинга</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1162"/>
+        <location filename="../db/operations.py" line="1164"/>
         <source>Reward</source>
         <translation>Вознаграждение</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1163"/>
+        <location filename="../db/operations.py" line="1165"/>
         <source>Dust attack</source>
         <translation>Пыль</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1164"/>
+        <location filename="../db/operations.py" line="1166"/>
         <source>Rebase adjustment</source>
         <translation>Корректировка переоценки</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1165"/>
+        <location filename="../db/operations.py" line="1167"/>
         <source>Token account rent returned</source>
         <translation>Возврат аренды токена</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1166"/>
+        <location filename="../db/operations.py" line="1168"/>
         <source>Lending interest</source>
         <translation>Проценты по лендингу</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1189"/>
+        <location filename="../db/operations.py" line="1191"/>
         <source>Received:</source>
         <translation>Получено:</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1196"/>
+        <location filename="../db/operations.py" line="1198"/>
         <source>No price for a stock dividend or vesting: {} on {}. Open the operation, state the price it was granted at and rebuild the ledger.</source>
         <translation>Нет цены для дивиденда акциями или передачи акций: {} на {}. Откройте операцию, укажите цену, по которой актив был выдан, и пересчитайте итоги.</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1209"/>
+        <location filename="../db/operations.py" line="1211"/>
         <source>No price data for stock dividend/vesting: </source>
         <translation>Не задана цена для выплаты ценными бумагами: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1225"/>
+        <location filename="../db/operations.py" line="1227"/>
         <source>No price data to value an asset-denominated payment: </source>
         <translation>Нет котировок для оценки платежа в единицах актива: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1300"/>
+        <location filename="../db/operations.py" line="1302"/>
         <source>Can&apos;t process asset income as bank isn&apos;t set for investment account: </source>
         <translation>Невозможно обработать доход активом, т.к. не указан банк для инвестиционного счёта: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1305"/>
+        <location filename="../db/operations.py" line="1307"/>
         <source>Not supported action: asset income closes short trade.</source>
         <translation>Неподдерживаемое действие: доход активом закрывает короткую позицию.</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1369"/>
+        <location filename="../db/operations.py" line="1371"/>
         <source>Sell</source>
         <translation>Продажа</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1372"/>
+        <location filename="../db/operations.py" line="1374"/>
         <source>Buy</source>
         <translation>Покупка</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1479"/>
+        <location filename="../db/operations.py" line="1481"/>
         <source>Can&apos;t process trade as bank isn&apos;t set for investment account: </source>
         <translation>Невозможно обработать сделку, т.к. не задан банк для инвестиционного счёта: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1634"/>
+        <location filename="../db/operations.py" line="1636"/>
         <source>Swap (conversion)</source>
         <translation>Обмен (конвертация)</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1635"/>
+        <location filename="../db/operations.py" line="1637"/>
         <source>Outgoing swap (conversion)</source>
         <translation>Исходящий обмен (конвертация)</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1636"/>
+        <location filename="../db/operations.py" line="1638"/>
         <source>Incoming swap (conversion)</source>
         <translation>Входящий обмен (конвертация)</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1638"/>
+        <location filename="../db/operations.py" line="1640"/>
         <source>Swap</source>
         <translation>Обмен</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1638"/>
+        <location filename="../db/operations.py" line="1640"/>
         <source>Outgoing swap</source>
         <translation>Исходящий обмен</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1639"/>
+        <location filename="../db/operations.py" line="1641"/>
         <source>Incoming swap</source>
         <translation>Входящий обмен</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1640"/>
-        <location filename="../db/operations.py" line="1731"/>
+        <location filename="../db/operations.py" line="1642"/>
+        <location filename="../db/operations.py" line="1733"/>
         <source>Swap fee</source>
         <translation>Комиссия обмена</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1714"/>
+        <location filename="../db/operations.py" line="1716"/>
         <source>There are no quotes to value the swap. Date: </source>
         <translation>Нет котировок для оценки обмена. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1787"/>
+        <location filename="../db/operations.py" line="1789"/>
         <source>Can&apos;t process swap as organization isn&apos;t set for account: </source>
         <translation>Невозможно обработать обмен, т.к. для счёта не указана организация: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1789"/>
+        <location filename="../db/operations.py" line="1791"/>
         <source>Swap assets aren&apos;t set. Operation: </source>
         <translation>Не указаны активы обмена. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1791"/>
+        <location filename="../db/operations.py" line="1793"/>
         <source>Can&apos;t process swap of an asset into itself. Operation: </source>
         <translation>Невозможно выполнить обмен актива в самого себя. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1793"/>
+        <location filename="../db/operations.py" line="1795"/>
         <source>Swap quantities must be positive. Operation: </source>
         <translation>Количества в обмене должны быть положительными. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1795"/>
+        <location filename="../db/operations.py" line="1797"/>
         <source>Swap can&apos;t receive an asset before it was exchanged. Operation: </source>
         <translation>Обмен не может получить актив раньше, чем он был обменян. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1811"/>
+        <location filename="../db/operations.py" line="1813"/>
         <source>Asset amount is not enough for swap processing. Date: </source>
         <translation>Недостаточное количество актива для обработки обмена. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1887"/>
+        <location filename="../db/operations.py" line="1889"/>
         <source>Processed asset amount is less than swap amount. Date: </source>
         <translation>Обработанное количество актива меньше суммы обмена. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1849"/>
+        <location filename="../db/operations.py" line="1851"/>
         <source>Asset disposal not found for swap.</source>
         <translation>Не найдено списание актива для обмена.</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1871"/>
+        <location filename="../db/operations.py" line="1873"/>
         <source>There is no FX rate to convert swap proceeds. Date: </source>
         <translation>Нет валютного курса для пересчёта выручки от обмена. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1954"/>
+        <location filename="../db/operations.py" line="1956"/>
         <source>Outgoing transfer</source>
         <translation>Исходящий перевод</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1955"/>
+        <location filename="../db/operations.py" line="1957"/>
         <source>Incoming transfer</source>
         <translation>Входящий перевод</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1956"/>
-        <location filename="../db/operations.py" line="2085"/>
+        <location filename="../db/operations.py" line="1958"/>
+        <location filename="../db/operations.py" line="2087"/>
         <source>Transfer fee</source>
         <translation>Комиссия за перевод</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1957"/>
+        <location filename="../db/operations.py" line="1959"/>
         <source>Outgoing asset transfer</source>
         <translation>Исходящий перевод ЦБ</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1958"/>
+        <location filename="../db/operations.py" line="1960"/>
         <source>Incoming asset transfer</source>
         <translation>Входящий перевод ЦБ</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1959"/>
+        <location filename="../db/operations.py" line="1961"/>
         <source>Asset transfer fee</source>
         <translation>Комиссия за перевод ЦБ</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="1974"/>
-        <location filename="../db/operations.py" line="1979"/>
-        <location filename="../db/operations.py" line="3244"/>
+        <location filename="../db/operations.py" line="1976"/>
+        <location filename="../db/operations.py" line="1981"/>
+        <location filename="../db/operations.py" line="3246"/>
         <source>(pending)</source>
         <translation>(в ожидании)</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2090"/>
+        <location filename="../db/operations.py" line="2092"/>
         <source>Cost basis:</source>
         <translation>Стоимость позиции:</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2104"/>
+        <location filename="../db/operations.py" line="2106"/>
         <source>Error. Zero rate</source>
         <translation>Ошибка. Курс равен нулю</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2257"/>
-        <location filename="../db/operations.py" line="2270"/>
+        <location filename="../db/operations.py" line="2259"/>
+        <location filename="../db/operations.py" line="2272"/>
         <source>Arrival precedes departure, transfer is left unsettled: </source>
         <translation>Прибытие раньше отправления, перевод остаётся незавершённым: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2278"/>
+        <location filename="../db/operations.py" line="2280"/>
         <source>Transfer settled by transaction hash: </source>
         <translation>Перевод завершён по хэшу транзакции: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2501"/>
+        <location filename="../db/operations.py" line="2503"/>
         <source>Asset amount is not enough for asset transfer processing. Date: </source>
         <translation>Количество актива недостаточно для обработки перевода. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2538"/>
+        <location filename="../db/operations.py" line="2540"/>
         <source>Processed asset amount is less than transfer amount. Date: </source>
         <translation>Обработанное количество меньше, чем количество в трансфере. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2520"/>
+        <location filename="../db/operations.py" line="2522"/>
         <source>Asset withdrawal not found for transfer.</source>
         <translation>Списание актива не найдено для трансфера.</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2626"/>
+        <location filename="../db/operations.py" line="2628"/>
         <source>Symbol change</source>
         <translation>Смена символа</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2627"/>
+        <location filename="../db/operations.py" line="2629"/>
         <source>Split</source>
         <translation>Сплит</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2628"/>
+        <location filename="../db/operations.py" line="2630"/>
         <source>Spin-off</source>
         <translation>Выделение компании (спин-офф)</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2629"/>
+        <location filename="../db/operations.py" line="2631"/>
         <source>Merger</source>
         <translation>Реорганизация компании</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2630"/>
+        <location filename="../db/operations.py" line="2632"/>
         <source>Delisting</source>
         <translation>Делистинг</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2631"/>
+        <location filename="../db/operations.py" line="2633"/>
         <source>Write-off</source>
         <translation>Списание</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2750"/>
+        <location filename="../db/operations.py" line="2752"/>
         <source>Asset isn&apos;t a part of corporate action results: </source>
         <translation>ЦБ не является результатом корпоративного действия: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2797"/>
+        <location filename="../db/operations.py" line="2799"/>
         <source>Corporate action type isn&apos;t defined. Date: </source>
         <translation>Не задан тип корпоративного события. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2806"/>
+        <location filename="../db/operations.py" line="2808"/>
         <source>Asset amount is not enough for corporate action processing. Date: </source>
         <translation>Количество ценных бумаг недостаточно для обработки корпоративного события. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2810"/>
+        <location filename="../db/operations.py" line="2812"/>
         <source>Unhandled case: Corporate action covers not full open position. Date: </source>
         <translation>Неподдерживаемый случай: Корпоративное событие покрывает не всю открытую позицию. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2770"/>
+        <location filename="../db/operations.py" line="2772"/>
         <source>Corporate action of this type isn&apos;t supported for a short position. Date: </source>
         <translation>Корпоративное событие этого типа не поддерживается для короткой позиции. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2773"/>
+        <location filename="../db/operations.py" line="2775"/>
         <source>Corporate action on a short position has to result in a short position. Date: </source>
         <translation>Результатом корпоративного события над короткой позицией должна быть короткая позиция. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2816"/>
+        <location filename="../db/operations.py" line="2818"/>
         <source>Results value of corporate action doesn&apos;t match 100% of initial asset value. </source>
         <translation>Результаты корпоративного события не распределяют 100% стоимости изначального актива. </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2940"/>
-        <location filename="../db/operations.py" line="2977"/>
+        <location filename="../db/operations.py" line="2942"/>
+        <location filename="../db/operations.py" line="2979"/>
         <source>Wrapping fee</source>
         <translation>Комиссия обёртки</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2953"/>
+        <location filename="../db/operations.py" line="2955"/>
         <source>Move: </source>
         <translation>Перемещение: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2955"/>
+        <location filename="../db/operations.py" line="2957"/>
         <source>Supply to </source>
         <translation>Внесение в </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2957"/>
+        <location filename="../db/operations.py" line="2959"/>
         <source>Withdraw from </source>
         <translation>Вывод из </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="2958"/>
+        <location filename="../db/operations.py" line="2960"/>
         <source>Wrapping</source>
         <translation>Обёртка</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3048"/>
+        <location filename="../db/operations.py" line="3050"/>
         <source>Wrapping assets aren&apos;t set. Operation: </source>
         <translation>Не указаны активы обёртки. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3050"/>
+        <location filename="../db/operations.py" line="3052"/>
         <source>Can&apos;t wrap an asset into itself. Operation: </source>
         <translation>Невозможно обернуть актив в самого себя. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3052"/>
+        <location filename="../db/operations.py" line="3054"/>
         <source>Wrapping quantities must be positive. Operation: </source>
         <translation>Количества в обёртке должны быть положительными. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3062"/>
+        <location filename="../db/operations.py" line="3064"/>
         <source>Asset amount is not enough for wrapping processing. Date: </source>
         <translation>Недостаточное количество актива для обработки обёртки. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3034"/>
+        <location filename="../db/operations.py" line="3036"/>
         <source>Processed asset amount is less than wrapped amount. Date: </source>
         <translation>Обработанное количество актива меньше обёрнутого количества. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3016"/>
+        <location filename="../db/operations.py" line="3018"/>
         <source>There are no quotes to value the wrapping. Date: </source>
         <translation>Нет котировок для оценки обёртывания. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3134"/>
+        <location filename="../db/operations.py" line="3136"/>
         <source>Outgoing bridge</source>
         <translation>Исходящий бридж</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3135"/>
+        <location filename="../db/operations.py" line="3137"/>
         <source>Incoming bridge</source>
         <translation>Входящий бридж</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3136"/>
+        <location filename="../db/operations.py" line="3138"/>
         <source>Bridge fee</source>
         <translation>Комиссия бриджа</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3137"/>
+        <location filename="../db/operations.py" line="3139"/>
         <source>Bridge in-kind fee</source>
         <translation>Комиссия бриджа активом</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3273"/>
+        <location filename="../db/operations.py" line="3275"/>
         <source>Bridge (awaiting matching):</source>
         <translation>Бридж (ожидает сопоставления):</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3277"/>
+        <location filename="../db/operations.py" line="3279"/>
         <source>In-kind fee:</source>
         <translation>Комиссия активом:</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3323"/>
+        <location filename="../db/operations.py" line="3325"/>
         <source>Bridge must move the same asset between accounts. Operation: </source>
         <translation>Бридж должен переносить один и тот же актив между счетами. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3326"/>
+        <location filename="../db/operations.py" line="3328"/>
         <source>Bridge between the same account isn&apos;t supported. Operation: </source>
         <translation>Бридж в рамках одного счёта не поддерживается. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3328"/>
+        <location filename="../db/operations.py" line="3330"/>
         <source>Bridge can&apos;t receive more asset than was sent. Operation: </source>
         <translation>Бридж не может получить актива больше, чем было отправлено. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3330"/>
+        <location filename="../db/operations.py" line="3332"/>
         <source>Bridge receive can&apos;t precede its send. Operation: </source>
         <translation>Получение по бриджу не может предшествовать отправке. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3345"/>
+        <location filename="../db/operations.py" line="3347"/>
         <source>Asset amount is not enough for bridge processing. Date: </source>
         <translation>Недостаточное количество актива для обработки бриджа. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3381"/>
+        <location filename="../db/operations.py" line="3383"/>
         <source>Processed asset amount is less than bridge amount. Date: </source>
         <translation>Обработанное количество актива меньше суммы бриджа. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3362"/>
+        <location filename="../db/operations.py" line="3364"/>
         <source>Asset withdrawal not found for bridge.</source>
         <translation>Не найдено списание актива для бриджа.</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3407"/>
+        <location filename="../db/operations.py" line="3409"/>
         <source>There is no FX rate to convert bridge cost basis. Date: </source>
         <translation>Нет валютного курса для пересчёта стоимости позиции бриджа. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3474"/>
+        <location filename="../db/operations.py" line="3476"/>
         <source>Authorization</source>
         <translation>Разрешение</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3475"/>
+        <location filename="../db/operations.py" line="3477"/>
         <source>Failed transaction</source>
         <translation>Неудавшаяся транзакция</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3476"/>
+        <location filename="../db/operations.py" line="3478"/>
         <source>Position command</source>
         <translation>Команда позиции</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3477"/>
+        <location filename="../db/operations.py" line="3479"/>
         <source>No-op</source>
         <translation>Без изменений</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3478"/>
+        <location filename="../db/operations.py" line="3480"/>
         <source>Contract call</source>
         <translation>Вызов контракта</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3479"/>
+        <location filename="../db/operations.py" line="3481"/>
         <source>Token account rent</source>
         <translation>Аренда токена</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3543"/>
+        <location filename="../db/operations.py" line="3545"/>
         <source>Rent</source>
         <translation>Аренда</translation>
     </message>
     <message>
-        <location filename="../db/operations.py" line="3543"/>
+        <location filename="../db/operations.py" line="3545"/>
         <source>Gas</source>
         <translation>Газ</translation>
     </message>
@@ -10076,443 +10076,443 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>Statement</name>
     <message>
-        <location filename="../data_import/statement.py" line="436"/>
+        <location filename="../data_import/statement.py" line="442"/>
         <source>Failed to read JSON from file: </source>
         <translation>Невозможно прочитать JSON из файла: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="438"/>
+        <location filename="../data_import/statement.py" line="444"/>
         <source>Failed to read file: </source>
         <translation>Невозможно прочесть файл: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="443"/>
+        <location filename="../data_import/statement.py" line="449"/>
         <source>Unsupported db_ids domain: </source>
         <translation>Неподдерживаемый домен db_ids: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="834"/>
+        <location filename="../data_import/statement.py" line="840"/>
         <source>Statement is not a valid JSF document</source>
         <translation>JSF-документ некорректен</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="841"/>
+        <location filename="../data_import/statement.py" line="847"/>
         <source>Invalid statement section: </source>
         <translation>Неверная секция отчёта: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="844"/>
+        <location filename="../data_import/statement.py" line="850"/>
         <source>Invalid asset record: </source>
         <translation>Неверная запись ЦБ: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="918"/>
+        <location filename="../data_import/statement.py" line="924"/>
         <source>Statement period starts before last recorded operation for the account </source>
         <translation>Период отчёта начинается раньше даты последней операции для счёта </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="919"/>
+        <location filename="../data_import/statement.py" line="925"/>
         <source>Continue import?</source>
         <translation>Продолжить импорт?</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="940"/>
+        <location filename="../data_import/statement.py" line="946"/>
         <source>Can&apos;t create asset: </source>
         <translation>Невозможно создать ЦБ: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="953"/>
+        <location filename="../data_import/statement.py" line="959"/>
         <source>Unmatched currency for symbol: </source>
         <translation>Не найдена валюта для символа: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1085"/>
+        <location filename="../data_import/statement.py" line="1091"/>
         <source>Invalid category for income/spending: </source>
         <translation>Неверная категория дохода/расхода: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1112"/>
+        <location filename="../data_import/statement.py" line="1118"/>
         <source>Unmatched symbol for transfer: </source>
         <translation>Не найден символ для трансфера: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1132"/>
+        <location filename="../data_import/statement.py" line="1138"/>
         <source>Both ends of a transfer are unknown: </source>
         <translation>Оба конца перевода неизвестны: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1261"/>
+        <location filename="../data_import/statement.py" line="1267"/>
         <source>Unmatched symbol for trade: </source>
         <translation>Не найден символ для сделки: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1350"/>
+        <location filename="../data_import/statement.py" line="1356"/>
         <source>Unmatched symbol for payment: </source>
         <translation>Не найден символ для платежа: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1439"/>
         <location filename="../data_import/statement.py" line="1445"/>
+        <location filename="../data_import/statement.py" line="1451"/>
         <source>Unmatched symbol for corporate action: </source>
         <translation>Не найден символ для корпоративного события: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1662"/>
+        <location filename="../data_import/statement.py" line="1668"/>
         <source>Can&apos;t resolve an exact symbol for: </source>
         <translation>Невозможно определить символ для: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1050"/>
+        <location filename="../data_import/statement.py" line="1056"/>
         <source>Unmatched currency for account: </source>
         <translation>Невозможно сопоставить валюту для счёта: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="478"/>
+        <location filename="../data_import/statement.py" line="484"/>
         <source>Kept as two assets, as their FIGIs differ: </source>
         <translation>Оставлены два актива, так как их FIGI различаются: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="500"/>
+        <location filename="../data_import/statement.py" line="506"/>
         <source>Symbol change</source>
         <translation>Смена символа</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="501"/>
+        <location filename="../data_import/statement.py" line="507"/>
         <source>Is this the same security under a new name? &apos;No&apos; keeps two assets.</source>
         <translation>Это та же ценная бумага под новым именем? «Нет» оставит два актива.</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="505"/>
+        <location filename="../data_import/statement.py" line="511"/>
         <source>Asset name</source>
         <translation>Название актива</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="506"/>
+        <location filename="../data_import/statement.py" line="512"/>
         <source>Rename the asset?</source>
         <translation>Переименовать актив?</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="895"/>
+        <location filename="../data_import/statement.py" line="901"/>
         <source>incomes/spendings</source>
         <translation>доходы/расходы</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="895"/>
+        <location filename="../data_import/statement.py" line="901"/>
         <source>transfers</source>
         <translation>переводы</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="896"/>
+        <location filename="../data_import/statement.py" line="902"/>
         <source>trades</source>
         <translation>сделки</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="896"/>
+        <location filename="../data_import/statement.py" line="902"/>
         <source>swaps</source>
         <translation>обмены</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="896"/>
+        <location filename="../data_import/statement.py" line="902"/>
         <source>bridges</source>
         <translation>бриджи</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="897"/>
+        <location filename="../data_import/statement.py" line="903"/>
         <source>conversions</source>
         <translation>обёртки</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="897"/>
+        <location filename="../data_import/statement.py" line="903"/>
         <source>asset payments</source>
         <translation>выплаты по ЦБ</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="898"/>
+        <location filename="../data_import/statement.py" line="904"/>
         <source>asset incomes</source>
         <translation>доходы активом</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="898"/>
+        <location filename="../data_import/statement.py" line="904"/>
         <source>corporate actions</source>
         <translation>корпоративные действия</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="899"/>
+        <location filename="../data_import/statement.py" line="905"/>
         <source>chain actions</source>
         <translation>действия в блокчейне</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="902"/>
+        <location filename="../data_import/statement.py" line="908"/>
         <source>Operations imported (new / already present): </source>
         <translation>Импортировано операций (новых / уже имеющихся): </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="874"/>
+        <location filename="../data_import/statement.py" line="880"/>
         <source>Operation times corrected from the statement: </source>
         <translation>Время операций исправлено по отчёту: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="640"/>
+        <location filename="../data_import/statement.py" line="646"/>
         <source>Token can&apos;t be merged into an asset that lists the same ticker on this chain under another contract: </source>
         <translation>Токен нельзя объединить с активом, у которого в этом блокчейне уже есть тот же тикер с другим контрактом: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="808"/>
+        <location filename="../data_import/statement.py" line="814"/>
         <source>Several accounts are marked with the same import ID: </source>
         <translation>Несколько счетов отмечены одним и тем же ID импорта: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="814"/>
+        <location filename="../data_import/statement.py" line="820"/>
         <source>No account is chosen for the import: </source>
         <translation>Не выбран счёт для импорта: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="817"/>
+        <location filename="../data_import/statement.py" line="823"/>
         <source>The account chosen for the import is in another currency: </source>
         <translation>Счёт, выбранный для импорта, ведётся в другой валюте: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="821"/>
+        <location filename="../data_import/statement.py" line="827"/>
         <source>The account chosen for the import is marked for another one: </source>
         <translation>Счёт, выбранный для импорта, уже отмечен для другого: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="828"/>
+        <location filename="../data_import/statement.py" line="834"/>
         <source>No account is marked to receive these statement rows yet: </source>
         <translation>Ни один счёт ещё не отмечен для этих строк выписки: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="829"/>
+        <location filename="../data_import/statement.py" line="835"/>
         <source>Choose it - it will be marked with this import ID for the next imports.</source>
         <translation>Выберите его - он будет отмечен этим ID импорта для следующих импортов.</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="904"/>
+        <location filename="../data_import/statement.py" line="910"/>
         <source>Statement brought no operations</source>
         <translation>В отчёте нет операций</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="961"/>
+        <location filename="../data_import/statement.py" line="967"/>
         <source>Trading venue isn&apos;t known to JAL, its listings are kept without one: </source>
         <translation>Торговая площадка неизвестна JAL, символы сохранены без неё: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="966"/>
+        <location filename="../data_import/statement.py" line="972"/>
         <source>The ledger has no currency this venue is quoted in: </source>
         <translation>В базе нет валюты, в которой котируется эта площадка: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1034"/>
+        <location filename="../data_import/statement.py" line="1040"/>
         <source>New listing, venue unknown</source>
         <translation>Новый символ, площадка неизвестна</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1035"/>
         <location filename="../data_import/statement.py" line="1041"/>
+        <location filename="../data_import/statement.py" line="1047"/>
         <source>Trading venue</source>
         <translation>Торговая площадка</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1036"/>
+        <location filename="../data_import/statement.py" line="1042"/>
         <source>The statement doesn&apos;t say where this was traded: </source>
         <translation>В отчёте не указано, где совершались сделки: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1041"/>
+        <location filename="../data_import/statement.py" line="1047"/>
         <source>Is this listing traded on </source>
         <translation>Этот символ торгуется на площадке </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1069"/>
+        <location filename="../data_import/statement.py" line="1075"/>
         <source>Can&apos;t create account: </source>
         <translation>Невозможно создать счёт: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1076"/>
+        <location filename="../data_import/statement.py" line="1082"/>
         <source>Unmatched account for income/spending: </source>
         <translation>Невозможно сопоставить счёт для операции прихода/расхода: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1106"/>
+        <location filename="../data_import/statement.py" line="1112"/>
         <source>Unmatched account for transfer: </source>
         <translation>Невозможно сопоставить счёт для перевода: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1117"/>
+        <location filename="../data_import/statement.py" line="1123"/>
         <source>Impossible to convert asset type in transfer: </source>
         <translation>Невозможно конвертировать тип актива в трансфере: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1151"/>
+        <location filename="../data_import/statement.py" line="1157"/>
         <source>Unmatched fee symbol for transfer: </source>
         <translation>Не найден символ комиссии для перевода: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1178"/>
+        <location filename="../data_import/statement.py" line="1184"/>
         <source>Transfer crosses currencies and is stored at zero cost basis, state it in the transfer: </source>
         <translation>Перевод между валютами сохранён с нулевой стоимостью позиции, укажите её в переводе: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1244"/>
+        <location filename="../data_import/statement.py" line="1250"/>
         <source>transfers that could not be settled with the leg already stored</source>
         <translation>Переводы, которые не могут быть урегулированы с сохранённой частью</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1246"/>
+        <location filename="../data_import/statement.py" line="1252"/>
         <source>Transfer was not settled and was not stored, its leg stays pending: </source>
         <translation>Перевод не был урегулировал или сохранён, его часть в ожидании: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1258"/>
+        <location filename="../data_import/statement.py" line="1264"/>
         <source>Unmatched account for trade: </source>
         <translation>Невозможно сопоставить счёт для сделки: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1277"/>
+        <location filename="../data_import/statement.py" line="1283"/>
         <source>Unmatched account for swap: </source>
         <translation>Не найден счёт для обмена: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1281"/>
+        <location filename="../data_import/statement.py" line="1287"/>
         <source>Unmatched symbol for swap: </source>
         <translation>Не найден символ для обмена: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1299"/>
+        <location filename="../data_import/statement.py" line="1305"/>
         <source>Unmatched account for bridge: </source>
         <translation>Не найден счёт для бриджа: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1302"/>
+        <location filename="../data_import/statement.py" line="1308"/>
         <source>Unmatched symbol for bridge: </source>
         <translation>Не найден символ для бриджа: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1325"/>
+        <location filename="../data_import/statement.py" line="1331"/>
         <source>Unmatched account for conversion: </source>
         <translation>Не найден счёт для конвертации: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1329"/>
+        <location filename="../data_import/statement.py" line="1335"/>
         <source>Unmatched symbol for conversion: </source>
         <translation>Не найден символ для конвертации: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1346"/>
+        <location filename="../data_import/statement.py" line="1352"/>
         <source>Unmatched account for payment: </source>
         <translation>Невозможно сопоставить счёт для выплаты: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1357"/>
+        <location filename="../data_import/statement.py" line="1363"/>
         <source>Unmatched fee symbol for payment: </source>
         <translation>Не найден символ комиссии для выплаты: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1362"/>
+        <location filename="../data_import/statement.py" line="1368"/>
         <source>Unmatched fee account for payment: </source>
         <translation>Не найден счёт комиссии для выплаты: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1405"/>
+        <location filename="../data_import/statement.py" line="1411"/>
         <source>Unsupported payment type: </source>
         <translation>Неподдерживаемый тип выплаты: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1436"/>
+        <location filename="../data_import/statement.py" line="1442"/>
         <source>Unmatched account for corporate action: </source>
         <translation>Невозможно сопоставить счёт для корпоративного действия: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1451"/>
+        <location filename="../data_import/statement.py" line="1457"/>
         <source>Unsupported corporate action: </source>
         <translation>Неподдерживаемое корпоративное действие: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1465"/>
+        <location filename="../data_import/statement.py" line="1471"/>
         <source>Multiple accounts found: </source>
         <translation>Несколько счетов найдено: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1488"/>
+        <location filename="../data_import/statement.py" line="1494"/>
         <source>Asset id not found</source>
         <translation>ЦБ id не найден</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1497"/>
-        <location filename="../data_import/statement.py" line="1505"/>
+        <location filename="../data_import/statement.py" line="1503"/>
+        <location filename="../data_import/statement.py" line="1511"/>
         <source>Symbol id not found: </source>
         <translation>ID символа не найден: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1514"/>
-        <location filename="../data_import/statement.py" line="1531"/>
-        <location filename="../data_import/statement.py" line="1583"/>
+        <location filename="../data_import/statement.py" line="1520"/>
+        <location filename="../data_import/statement.py" line="1537"/>
+        <location filename="../data_import/statement.py" line="1589"/>
         <source>Multiple match for </source>
         <translation>Неоднозначное совпадение для </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1543"/>
+        <location filename="../data_import/statement.py" line="1549"/>
         <source>Multiple currency match for </source>
         <translation>Неоднозначное совпадение валюты для </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1556"/>
+        <location filename="../data_import/statement.py" line="1562"/>
         <source>Can&apos;t find exact symbol for asset: </source>
         <translation>Не найден символ для ЦБ: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1595"/>
+        <location filename="../data_import/statement.py" line="1601"/>
         <source>Asset found in the database is listed under several tickers, it can&apos;t be matched by one: </source>
         <translation>Актив, найденный в базе данных, зарегистрирован под несколькими тикерами, его нельзя сопоставить по одному из них: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1621"/>
+        <location filename="../data_import/statement.py" line="1627"/>
         <source>Can&apos;t find asset on moex.com: </source>
         <translation>Не удалось найти ЦБ на moex.com: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1625"/>
+        <location filename="../data_import/statement.py" line="1631"/>
         <source>Unsupported asset type from moex.com: </source>
         <translation>Неподдерживаемый тип ЦБ с moex.com: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1630"/>
+        <location filename="../data_import/statement.py" line="1636"/>
         <source>Unknown online search source: </source>
         <translation>Неизвестный источник для онлайн поиска: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1633"/>
+        <location filename="../data_import/statement.py" line="1639"/>
         <source>Can&apos;t locate asset in statement data: </source>
         <translation>Невозможно найти ЦБ в отчёте: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="920"/>
+        <location filename="../data_import/statement.py" line="926"/>
         <source>Statement import was cancelled</source>
         <translation>Импорт отчёта прерван</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="838"/>
-        <location filename="../data_import/statement.py" line="908"/>
+        <location filename="../data_import/statement.py" line="844"/>
+        <location filename="../data_import/statement.py" line="914"/>
         <source>Statement period is invalid</source>
         <translation>Неверный период отчёта</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="451"/>
+        <location filename="../data_import/statement.py" line="457"/>
         <source>Some sections are not supported: </source>
         <translation>Некоторые секции не поддерживаются: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="304"/>
+        <location filename="../data_import/statement.py" line="310"/>
         <source>Debug information is saved in </source>
         <translation>Отладочная информация сохранена в </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="307"/>
+        <location filename="../data_import/statement.py" line="313"/>
         <source>Failed to write statement dump into: </source>
         <translation>Ошибка при сохранении отладочной информации: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="917"/>
+        <location filename="../data_import/statement.py" line="923"/>
         <source>Confirmation</source>
         <translation>Подтверждение</translation>
     </message>
@@ -10739,426 +10739,431 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>StatementIBKR</name>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="54"/>
-        <location filename="../data_import/broker_statements/ibkr.py" line="411"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="53"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="410"/>
         <source>Asset type isn&apos;t supported: </source>
         <translation>Тип ЦБ не поддерживается: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="86"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="85"/>
         <source>Corporate action isn&apos;t supported: </source>
         <translation>Корпоративное действие не поддерживается: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="473"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="472"/>
         <source>Multiple account match for </source>
         <translation>Неоднозначное совпадение счёта для </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="456"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="455"/>
         <source>Can&apos;t get currencies for currency exchange: </source>
         <translation>Невозможно определить валюты для операции обмена валют: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="463"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="462"/>
         <source>Can&apos;t get account currency for account: </source>
         <translation>Невозможно определить валюту для счёта: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="519"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="518"/>
         <source>Load IB Flex-statement for account </source>
         <translation>Загрузка отчёта IB для счёта </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="549"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="548"/>
         <source>Securities loaded: </source>
         <translation>ЦБ загружены: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="558"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="557"/>
         <source>Trades loaded: </source>
         <translation>Сделок загружено: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="604"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="603"/>
         <source>Only internal transfers are supported: </source>
         <translation>Поддерживаются только внутренние переводы: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="613"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="612"/>
         <source>Unknown transfer direction: </source>
         <translation>Неизвестное направление перевода: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="620"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="619"/>
         <source>Outgoing asset transfer not implemented yet: </source>
         <translation>Исходящий перевод ЦБ ещё не реализован: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="633"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="632"/>
         <source>Option assignment</source>
         <translation>Исполнение проданного опциона</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="634"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="633"/>
         <source>Option exercise</source>
         <translation>Исполнение купленного опциона</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="635"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="634"/>
         <source>Option expiration</source>
         <translation>Экспирация опциона</translation>
     </message>
     <message>
+        <location filename="../data_import/broker_statements/ibkr.py" line="635"/>
         <location filename="../data_import/broker_statements/ibkr.py" line="636"/>
-        <location filename="../data_import/broker_statements/ibkr.py" line="637"/>
         <source>Option assignment/exercise</source>
         <translation>Исполнение/экспирация опциона</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="642"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="641"/>
         <source>Option E&amp;A&amp;E action isn&apos;t implemented: </source>
         <translation>Действие не поддерживается для опционов: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="647"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="646"/>
         <source>Original trade not found for Option E&amp;A&amp;E operation: </source>
         <translation>Не найдена сделка для исполнения/экспирации опциона: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="650"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="649"/>
         <source>Options E&amp;A&amp;E loaded: </source>
         <translation>Действия с опционами загружены: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="668"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="667"/>
         <source>every record has an &apos;actionID&apos; attribute</source>
         <translation>у каждой записи есть атрибут &apos;actionID&apos;</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="669"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="668"/>
         <source>Enable the field &apos;Action ID&apos; for the section &apos;Corporate Actions&apos; in the configuration of your Flex Query and get the statement again.</source>
         <translation>Включите поле &apos;Action ID&apos; для секции &apos;Corporate Actions&apos; в настройках вашего Flex-отчёта и получите отчёт заново.</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="673"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="672"/>
         <source>&apos;actionID&apos; attribute of every record has a value</source>
         <translation>атрибут &apos;actionID&apos; каждой записи имеет значение</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="677"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="676"/>
         <source>every record of an option has a &apos;figi&apos; attribute</source>
         <translation>у каждой записи об опционе есть атрибут &apos;figi&apos;</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="678"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="677"/>
         <source>Enable the field &apos;FIGI&apos; for the sections &apos;Corporate Actions&apos;, &apos;Trades&apos; and &apos;Financial Instrument Information&apos; in the configuration of your Flex Query and get the statement again.</source>
         <translation>Включите поле &apos;FIGI&apos; для секций &apos;Corporate Actions&apos;, &apos;Trades&apos; и &apos;Financial Instrument Information&apos; в настройках вашего Flex-отчёта и получите отчёт заново.</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="721"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="720"/>
         <source>records of one action have the same type, account and date</source>
         <translation>записи одного действия имеют одинаковые тип, счёт и дату</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="723"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="722"/>
         <source>an action has one record per asset</source>
         <translation>действие содержит одну запись на каждую ценную бумагу</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="725"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="724"/>
         <source>Corporate action type is not supported: </source>
         <translation>Тип корпоративного действия не поддерживается: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="662"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="661"/>
         <source>Corporate actions loaded: </source>
         <translation>Корпоративные действия загружены: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="135"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="134"/>
         <source>&amp;Interactive Brokers</source>
         <translation>&amp;Interactive Brokers</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="137"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="136"/>
         <source>IBKR flex-query (*.xml)</source>
         <translation>IBKR flex-отчёт (*.xml)</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="371"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="370"/>
         <source>Interactive Brokers report type not found</source>
         <translation>Тип отчёта Interactive Brokers не определён</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="373"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="372"/>
         <source>You try to import Trade confimation report, not Activity report</source>
         <translation>Вы пытаетесь загрузить отчёт о подтверждённых сделках вместо отчёта по Активности</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="375"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="374"/>
         <source>Unknown Interactive Brokers report type: </source>
         <translation>Неизвестный тип отчёта Interactive Brokers: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="492"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="491"/>
         <source>Can&apos;t resolve an exact symbol for: </source>
         <translation>Невозможно определить символ для: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="509"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="508"/>
         <source>Can&apos;t find account for a given masked account: </source>
         <translation>Невозможно найти счёт по частичному номеру: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="510"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="509"/>
         <source>Please create one.</source>
         <translation>Пожалуйста создайте новый.</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="748"/>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1357"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="747"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1466"/>
         <source>Statement dump, with the account number masked: </source>
         <translation>Отладочный файл (номер счёта в нём скрыт): </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="850"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="849"/>
         <source>Can&apos;t parse Spin-off description </source>
         <translation>Невозможно распознать описание Выделения компании </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="854"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="853"/>
         <source>Spin-off initial asset not found </source>
         <translation>Исходная ЦБ для выделения компании не найдена </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="860"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="859"/>
         <source>Spin-off rounding error is too big </source>
         <translation>Ошибка округления Spin-off слишком большая </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="881"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="880"/>
         <source>Can&apos;t parse Stock Dividend description </source>
         <translation>Невозможно распознать описание Дивиденда акциями </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="902"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="901"/>
         <source>Can&apos;t parse Split description </source>
         <translation>Невозможно распознать описание Сплита </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="935"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="934"/>
         <source>Can&apos;t parse granted stock description </source>
         <translation>Невозможно разобрать описание начисления акций </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="944"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="943"/>
         <source>Stock award withholding matches no vesting </source>
         <translation>Для удержания налога не найдено начисление акций </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="948"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="947"/>
         <source>Multiple vesting matched withholding </source>
         <translation>Множественное совпадение начисления акций для удержания налога </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="957"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="956"/>
         <source>Stock grant operations loaded: </source>
         <translation>Начисления акций загружены: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1028"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1027"/>
         <source>Cash transactions loaded: </source>
         <translation>Денежные транзакции загружены: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1037"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1036"/>
         <source>Import cancelled, cash transactions of unsupported type were found:</source>
         <translation>Импорт прерван, найдены денежные транзакции неподдерживаемого типа:</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1060"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1059"/>
         <source>Payment was reversed by approximate description: </source>
         <translation>Платёж был отменён по примерному совпадению описания: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1061"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1060"/>
         <source>Payment was reversed with different reported date: </source>
         <translation>Платёж был отменён, но с несовпадающей датой отчёта: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1067"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1066"/>
         <source>Can&apos;t find match for reversal: </source>
         <translation>Невозможно найти платёж для отмены: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1059"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1058"/>
         <source>Payment was reversed: </source>
         <translation>Платёж был отменён: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1125"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1124"/>
         <source>Too many records for MLP tax: </source>
         <translation>Слишком много записей для налога по MLP: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1145"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1144"/>
         <source>Can&apos;t find trade for tax: </source>
         <translation>Не удалось найти сделку для налога: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1150"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1149"/>
         <source>Unexpected tax source: </source>
         <translation>Неизвестный источник налога: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1156"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1155"/>
         <source>Transaction taxes loaded: </source>
         <translation>Загружено налоговых транзакций: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1170"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1169"/>
         <source>Sales taxes loaded: </source>
         <translation>Загружено транзакций налога с продажи: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1178"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1177"/>
         <source>Unknown CFD charge description: </source>
         <translation>Описание комиссии CFD не распознано: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1194"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1193"/>
         <source>CFD charges loaded: </source>
         <translation>Комиссии CFD загружены: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1283"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1295"/>
         <source>several payments carry this corporate action id</source>
         <translation>несколько платежей имеют этот идентификатор</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1289"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1300"/>
         <source>no single payment of that day to fall back on</source>
         <translation>ни один из платежей в этот день не подходит</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1290"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1301"/>
         <source>the statement gives no corporate action id to match on</source>
         <translation>отчёт не содержит actionID, чтобы найти сопадение</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1330"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1429"/>
         <source>Withholding tax matches no payment: </source>
         <translation>Не найден платёж для удержанного налога: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1331"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1430"/>
         <source>    Payments considered: </source>
         <translation>    Платежи кандидаты: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="750"/>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1351"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="749"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1460"/>
         <source>Failed to collect debug information: </source>
         <translation>Не удалось сохранить отладочную информацию: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="728"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="727"/>
         <source>number of withdrawn (-) / received (+) records is </source>
         <translation>число записей списания (-) / зачисления (+) равно </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="729"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="728"/>
         <source> or </source>
         <translation> или </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="741"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="740"/>
         <source>Please create an issue at </source>
         <translation>Пожалуйста, создайте обращение (issue) на </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="742"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="741"/>
         <source> and attach the statement dump (its file name is in the log, the account number is masked in it) - it helps to make JAL better. The former way of import, that matched records by description, is kept under the git tag </source>
         <translation> и приложите дамп отчёта (имя файла указано в журнале, номер счёта в нём скрыт) - это помогает сделать JAL лучше. Прежний способ импорта, сопоставлявший записи по описанию, сохранён под git-тегом </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="738"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="737"/>
         <source>Corporate action isn&apos;t what JAL expects it to be.</source>
         <translation>Корпоративное действие отличается от того, что ожидает JAL.</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="739"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="738"/>
         <source>Expected: </source>
         <translation>Ожидается: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="739"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="738"/>
         <source>Found:</source>
         <translation>Найдено:</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="786"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="785"/>
         <source>A cancelled corporate action was dropped together with its cancellation. JAL has no example of such statement, please share yours at </source>
         <translation>Отменённое корпоративное действие удалено вместе с записью о его отмене. У JAL нет примера такого отчёта, пожалуйста, поделитесь своим на </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="791"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="790"/>
         <source>a cancellation repeats the record it cancels with an opposite quantity</source>
         <translation>отмена повторяет отменяемую запись с противоположным количеством</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="825"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="824"/>
         <source>an asset withdrawn for nothing in exchange has proceeds</source>
         <translation>за ценную бумагу, списанную без зачисления другой, получены деньги (proceeds)</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="837"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="836"/>
         <source>a merger that pays proceeds has &apos;CASH&apos; in its description</source>
         <translation>слияние с денежной выплатой содержит &apos;CASH&apos; в описании</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="904"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="903"/>
         <source>a split that changes ISIN has a withdrawn (-) and a received (+) record</source>
         <translation>сплит со сменой ISIN содержит запись списания (-) и запись зачисления (+)</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1186"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1185"/>
         <source>Unsupported CFD charge: </source>
         <translation>Неподдерживаемое начисление по CFD: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1232"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1242"/>
         <source>it gives back another tax than charged before</source>
         <translation>возвращается иная сумма налога, чем была удержана ранее</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1238"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1245"/>
         <source>it gives back another tax than the payment carries</source>
         <translation>возвращается иная сумма налога, чем указана в платеже</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1240"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1256"/>
         <source>tax corrections that were applied already</source>
         <translation>Корректировки налога, которые уже были применены</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1245"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1261"/>
         <source>Tax adjustment for dividend: </source>
         <translation>Корректировка налога для дивиденда: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1355"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1345"/>
+        <source>Withholding tax placed by the user: </source>
+        <translation>Удержанный налог отнесён к платежу пользователем: </translation>
+    </message>
+    <message>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1464"/>
         <source>    ...and more in the log: </source>
         <translation>    ...и ещё в журнале: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1359"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1468"/>
         <source>Import cancelled, withholding taxes that match no payment: </source>
         <translation>Импорт прерван, не найден платёж для удержанных налогов: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/ibkr.py" line="1410"/>
+        <location filename="../data_import/broker_statements/ibkr.py" line="1519"/>
         <source>Can&apos;t find a FlexStatement in first {} bytes of {}</source>
         <translation>Тэг FlexStatement не найден в первых {} байтах {}</translation>
     </message>
@@ -12907,7 +12912,7 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
         <translation>Файл для сохранения расчёта в формате Excel</translation>
     </message>
     <message>
-        <location filename="../data_export/irs_modelo3.py" line="34"/>
+        <location filename="../data_export/irs_modelo3.py" line="35"/>
         <source>Create XML records to introduce in Modelo-3 form</source>
         <translation>Создать XML-записи для вставки в форму Modelo-3</translation>
     </message>
@@ -12984,12 +12989,12 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
         <translation>Выберите параметры налогового отчёта</translation>
     </message>
     <message>
-        <location filename="../data_export/tax_reports/portugal.py" line="58"/>
+        <location filename="../data_export/tax_reports/portugal.py" line="59"/>
         <source>Convert at the rate of the disposal date only (CIRS art. 23)</source>
         <translation>Пересчитывать только по курсу на дату реализации (CIRS art. 23)</translation>
     </message>
     <message>
-        <location filename="../data_export/tax_reports/portugal.py" line="60"/>
+        <location filename="../data_export/tax_reports/portugal.py" line="61"/>
         <source>     (unchecked: each leg at the rate of its own trade date)</source>
         <translation>     (без отметки: каждая часть сделки - по курсу на дату её совершения)</translation>
     </message>
@@ -13014,7 +13019,7 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
         <translation>Использовать название брокера как источник выплаты</translation>
     </message>
     <message>
-        <location filename="../data_export/tax_reports/russia.py" line="45"/>
+        <location filename="../data_export/tax_reports/russia.py" line="46"/>
         <source>Do not use settlement date for currency rates</source>
         <translation>Не использовать дату поставки для курсов валют</translation>
     </message>
@@ -13044,17 +13049,17 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
         <translation>Сохранить 3-НДФЛ в:</translation>
     </message>
     <message>
-        <location filename="../data_export/irs_modelo3.py" line="35"/>
+        <location filename="../data_export/irs_modelo3.py" line="36"/>
         <source>Save IRS Modelo 3 tax data to:</source>
         <translation>Сохранить налоговые данные IRS Modelo 3 в:</translation>
     </message>
     <message>
-        <location filename="../data_export/irs_modelo3.py" line="38"/>
+        <location filename="../data_export/irs_modelo3.py" line="39"/>
         <source>Merge lots of one security bought on one day and sold on one day</source>
         <translation>Объединять лоты одной бумаги, купленные в один день и проданные в один день</translation>
     </message>
     <message>
-        <location filename="../data_export/irs_modelo3.py" line="45"/>
+        <location filename="../data_export/irs_modelo3.py" line="46"/>
         <source>XML files (*.xml)</source>
         <translation>XML files (*.xml)</translation>
     </message>

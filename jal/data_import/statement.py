@@ -128,6 +128,7 @@ class ImportQuestions:
         self.venue = AssetLocation.UNDEFINED                     # a record without a venue gets a new listing
         self.venue_fill = False                                  # a listing without a venue stays without one
         self.card_decisions = None                               # card rows: None cancels the import
+        self.tax_payments = None                                 # taxes without a payment stay without one
 
     def ask_older_statement(self, title: str, text: str) -> bool:
         return self.older_statement
@@ -158,6 +159,11 @@ class ImportQuestions:
     # Returns one decision per row ({'import', 'peer', 'category', 'description'}), or None to cancel
     def ask_card_decisions(self, title: str, rows: list, proposal: list):
         return self.card_decisions
+
+    # Returns the chosen payment id or None for each row ({'records', 'asset', 'reason'}), or None to cancel;
+    # offers(row, {row: payment id}) gives the payments a row may take with the other rows placed so
+    def ask_tax_payments(self, rows: list, offers):
+        return self.tax_payments
 
 
 # -----------------------------------------------------------------------------------------------------------------------
@@ -1364,7 +1370,7 @@ class Statement(QObject):   # derived from QObject to have proper string transla
             if operation['type'] == JSF.PAYMENT_DIVIDEND:
                 if db_payment_id:  # Dividend exists, only tax to be updated
                     dividend = LedgerTransaction.get_operation(LedgerTransaction.AssetPayment, db_payment_id)
-                    dividend.update_tax(operation['tax'])
+                    dividend.update_tax(operation['tax'], operation.get('number', ''))
                 else:
                     operation['type'] = AssetPayment.Dividend
                     LedgerTransaction.create_new(LedgerTransaction.AssetPayment, operation)
@@ -1374,7 +1380,7 @@ class Statement(QObject):   # derived from QObject to have proper string transla
             elif operation['type'] == JSF.PAYMENT_STOCK_DIVIDEND:
                 if db_payment_id:  # The grant exists, only tax to be updated
                     dividend = LedgerTransaction.get_operation(LedgerTransaction.AssetIncome, db_payment_id)
-                    dividend.update_tax(operation['tax'])
+                    dividend.update_tax(operation['tax'], operation.get('number', ''))
                 else:
                     operation['type'] = AssetIncome.StockDividend
                     LedgerTransaction.create_new(LedgerTransaction.AssetIncome, operation)

@@ -936,9 +936,11 @@ class AssetPaymentBase(FeeCarrier, LedgerTransaction):
         self._exec(f"UPDATE {self._db_table} SET amount=:amount WHERE oid=:oid",
                    [(":oid", self._oid), (":amount", format_decimal(amount))])
 
-    def update_tax(self, new_tax: Decimal) -> None:
-        _ = self._exec(f"UPDATE {self._db_table} SET tax=:tax WHERE oid=:oid",
-                       [(":oid", self._oid), (":tax", self.typed_value(Decimal, new_tax))], commit=True)
+    # A payment stored without a number takes the given one (the corporate action a tax correction was placed by)
+    def update_tax(self, new_tax: Decimal, number: str = '') -> None:
+        _ = self._exec(f"UPDATE {self._db_table} SET tax=:tax, number=CASE WHEN number='' THEN :number ELSE number END "
+                       f"WHERE oid=:oid", [(":oid", self._oid), (":tax", self.typed_value(Decimal, new_tax)),
+                                           (":number", number)], commit=True)
 
     # The value part and the tax part are drawn and posted under their own numbers, so each of them answers for
     # itself; the fee is a row of its own, named by the subclass-independent block above.

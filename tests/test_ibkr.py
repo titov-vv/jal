@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QMessageBox
 
 from tests.fixtures import project_root, data_path, prepare_db, prepare_db_taxes
 from jal.data_import.broker_statements.ibkr import StatementIBKR
-from jal.data_import.statement import JSF, Statement, Statement_ImportError
+from jal.data_import.statement import JSF, Statement, Statement_ImportError, ImportQuestions
 from tests.helpers import d2t
 from jal import __version__
 from jal.db.ledger import Ledger, LedgerAmounts
@@ -370,7 +370,7 @@ def test_ibkr_q1_tax_correction_does_not_match_future_dividend(prepare_db):
 
     tax = {'account': 1, 'symbol': 95, 'timestamp': d2t(250301), 'reported': d2t(250301), 'amount': Decimal('4.12'),
            'action_id': '', 'description': 'O(US7561091049) CASH DIVIDEND USD 0.264 PER SHARE - US TAX'}
-    assert ibkr.find_dividend4tax(tax) is None
+    assert ibkr.find_dividend4tax(tax)[0] is None
     with pytest.raises(Statement_ImportError):
         ibkr.apply_taxes_withheld([tax])
 
@@ -521,7 +521,7 @@ def test_ibkr_find_db_stock_dividend_for_tax_correction(prepare_db, monkeypatch)
     tax = {'account': 1, 'symbol': 294, 'timestamp': 1672258800, 'reported': 1672258800, 'amount': Decimal('0.48'),
            'action_id': '22598209889',
            'description': 'BCV (US0596951063) STOCK DIVIDEND US0596951063 18507808 FOR 1000000000 - CH TAX'}
-    dividend = ibkr.find_dividend4tax(tax)
+    dividend = ibkr.find_dividend4tax(tax)[0]
 
     assert dividend is not None
     assert dividend['id'] == 1   # first free statement payment id, reserved for the db record
@@ -561,7 +561,7 @@ def test_ibkr_unmatched_tax_refusal_lists_stock_dividend(prepare_db, monkeypatch
 # A tax that is not in lieu of a dividend passes over a payment in lieu of the same day
 def test_ibkr_tax_of_another_kind_skips_a_payment_in_lieu_of_the_same_day(prepare_db):
     ibkr = _statement_with_stock_dividend('BCV (US0596951063) PAYMENT IN LIEU OF DIVIDEND (Ordinary Dividend)')
-    assert ibkr.find_dividend4tax(_STOCK_DIVIDEND_TAX)['type'] == JSF.PAYMENT_STOCK_DIVIDEND
+    assert ibkr.find_dividend4tax(_STOCK_DIVIDEND_TAX)[0]["type"] == JSF.PAYMENT_STOCK_DIVIDEND
 
 
 # The only payment that carries the actionID is not taken by a tax of the other kind
@@ -579,7 +579,7 @@ def test_ibkr_tax_of_another_kind_skips_the_only_payment_of_its_action(prepare_d
     ibkr._map_db_asset_by_symbol = lambda _: 0
     record = {'account': 1, 'symbol': 95, 'timestamp': d2t(260202), 'reported': d2t(260202), 'amount': Decimal('21.6'),
               'action_id': '145877100', 'description': 'MPT(US58463J3041) ' + tax}
-    assert ibkr.find_dividend4tax(record) is None
+    assert ibkr.find_dividend4tax(record)[0] is None
 
 
 # Every tax that finds no payment is named in one refusal, with one dump of all their assets
@@ -933,6 +933,110 @@ def test_ibkr_give_backs_find_dividend_and_payment_in_lieu_stored_without_action
     JalDB._exec("UPDATE asset_payments SET number=''", commit=True)
     in_lieu, dividend = _import_in_lieu_year(data_path, 2)
     assert (dividend.tax(), in_lieu.tax()) == (Decimal('0'), Decimal('0'))
+    assert (dividend.number(), in_lieu.number()) == ('149000001', '149000001')   # matched by day, numbered again
+
+
+# Places rows one by one, as a user would, on the only payment offered, while any row has one. Keeps the rows asked
+# and the amounts of the payments each pass offered.
+class PickOnlyOffer(ImportQuestions):
+    def __init__(self):
+        super().__init__()
+        self.asked = []
+        self.passes = []
+
+    def ask_tax_payments(self, rows: list, offers):
+        self.asked += rows
+        picks = {}
+        while True:
+            offered = [offers(i, picks) if i not in picks else [] for i in range(len(rows))]
+            self.passes.append([[x['amount'] for x in row] for row in offered])
+            row = next((i for i, x in enumerate(offered) if len(x) == 1), None)
+            if row is None:
+                return [picks.get(i) for i in range(len(rows))]
+            picks[row] = offered[row][0]['id']
+
+
+# The year-2 give-backs of payments stored without an actionID, the dividend's one dated on the given day
+def _import_in_lieu_give_backs_on(tmp_path, data_path, day: str, questions: ImportQuestions):
+    _import_in_lieu_year(data_path, 1)
+    JalDB._exec("UPDATE asset_payments SET number=''", commit=True)
+    text = open(data_path + 'ibkr_dividend_in_lieu_year2.xml', encoding='utf-8').read()
+    text = text.replace('dateTime="20250410;202000" settleDate="20250410" amount="21"',
+                        f'dateTime="{day};202000" settleDate="{day}" amount="21"')
+    (tmp_path / 'year2.xml').write_text(text, encoding='utf-8')
+    statement = StatementIBKR()
+    statement.questions = questions
+    statement.load(str(tmp_path / 'year2.xml'))
+    statement.match_db_ids()
+    statement.import_into_db()
+
+
+# A give-back dated on its report day finds no payment by itself; the user places it and the payment takes its actionID
+def test_ibkr_user_places_a_give_back_dated_on_its_report_day(tmp_path, project_root, data_path, prepare_db_taxes):
+    questions = PickOnlyOffer()
+    _import_in_lieu_give_backs_on(tmp_path, data_path, '20260202', questions)
+    assert [(x['asset'], [y['amount'] for y in x['records']]) for x in questions.asked] == \
+           [('RLTY (US2222222222)', [Decimal('21')])]
+    assert questions.passes[0] == [[Decimal('70')]]   # the payment in lieu is of another kind
+    account = [x for x in JalAccount.get_all_accounts() if x.number() == 'U7654321F'][0]
+    in_lieu, dividend = sorted(AssetPayment.get_list(account.id()), key=lambda x: x.amount())
+    assert (dividend.tax(), dividend.number()) == (Decimal('0'), '149000001')
+    assert (in_lieu.tax(), in_lieu.number()) == (Decimal('0'), '149000001')    # matched by its day
+
+
+# Without an answer the give-back stops the import as before
+def test_ibkr_give_back_left_unplaced_halts_the_import(tmp_path, project_root, data_path, prepare_db_taxes,
+                                                       monkeypatch):
+    monkeypatch.setattr(StatementIBKR, 'save_debug_info', lambda self, assets: None)
+    with pytest.raises(Statement_ImportError, match="withholding taxes that match no payment: 1"):
+        _import_in_lieu_give_backs_on(tmp_path, data_path, '20260202', ImportQuestions())
+
+
+# A give-back after March can't correct a payment of the previous year, so nothing is offered and nothing asked
+def test_ibkr_give_back_outside_its_window_is_not_offered(tmp_path, project_root, data_path, prepare_db_taxes,
+                                                          monkeypatch):
+    monkeypatch.setattr(StatementIBKR, 'save_debug_info', lambda self, assets: None)
+    questions = PickOnlyOffer()
+    with pytest.raises(Statement_ImportError):
+        _import_in_lieu_give_backs_on(tmp_path, data_path, '20260401', questions)
+    assert questions.asked == []
+
+
+@pytest.mark.parametrize("day, since", [(260101, 250101), (260331, 250101), (260401, 260101), (261231, 260101)])
+def test_ibkr_tax_window_reaches_the_previous_year_until_march(day, since):
+    assert StatementIBKR._tax_window_start(d2t(day) + 3600) == d2t(since)
+
+
+# A correction that doesn't fit the payment it matched fits nothing else either: nothing to offer, nothing asked
+def test_ibkr_correction_that_does_not_fit_its_payment_is_refused(monkeypatch):
+    monkeypatch.setattr(Statement, 'save_debug_info', lambda self, **kwargs: None)
+    ibkr, taxes = ibkr_with_corrected_payment('4')
+    ibkr.questions = PickOnlyOffer()
+    with pytest.raises(Statement_ImportError, match="match no payment: 2"):
+        ibkr.apply_taxes_withheld(taxes)
+    assert ibkr.questions.asked == []
+
+
+# Two corrections of one payment, each a give-back and a new charge: the second fits only once the first is placed
+def test_ibkr_second_correction_is_offered_once_the_first_is_placed():
+    ibkr = StatementIBKR()
+    ibkr._data = {
+        JSF.ASSET_PAYMENTS: [{'id': 1, 'type': JSF.PAYMENT_DIVIDEND, 'account': 1, 'symbol': 95, 'number': '',
+                              'timestamp': d2t(250110), 'amount': Decimal('50'), 'tax': Decimal('10'),
+                              'description': 'O CASH DIVIDEND'}],
+        JSF.ASSETS: [{'id': 1, JSF.SYMBOLS: [{'id': 95, 'symbol': 'O', 'isin': 'US7561091049'}]}]
+    }
+    ibkr._map_db_account = lambda _: 0
+    ibkr._map_db_asset_by_symbol = lambda _: 0
+    tax = lambda day, amount: {'account': 1, 'symbol': 95, 'timestamp': d2t(day), 'reported': d2t(day),
+                               'amount': Decimal(amount), 'action_id': '777', 'description': 'O CASH DIVIDEND - US TAX'}
+    ibkr.questions = PickOnlyOffer()
+    assert ibkr.apply_taxes_withheld([tax(260210, '5'), tax(260210, '-3'), tax(260202, '10'), tax(260202, '-5')]) == 4
+    assert [[y['amount'] for y in x['records']] for x in ibkr.questions.asked] == \
+           [[Decimal('5'), Decimal('-3')], [Decimal('10'), Decimal('-5')]]
+    assert ibkr.questions.passes == [[[], [Decimal('50')]], [[Decimal('50')], []], [[], []]]
+    assert (ibkr._data[JSF.ASSET_PAYMENTS][0]['tax'], ibkr._data[JSF.ASSET_PAYMENTS][0]['number']) == \
+           (Decimal('3'), '777')
 
 
 # An ADR fee names the asset it was charged on and is stored as a fee of that asset; a fee that names none stays
