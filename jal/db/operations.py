@@ -1809,10 +1809,11 @@ class Swap(FeeCarrier, LedgerTransaction):
     # one parks the proceeds as money, or the out asset at its basis, in the Transfers book for its receiving leg.
     def processOutgoing(self, ledger):
         available = ledger.getAmount(BookAccount.Assets, self._account.id(), self._out_asset.id())
-        if available < self._out_qty:
-            raise LedgerError(LedgerTransaction.tr("Asset amount is not enough for swap processing. Date: ")
-                              + f"{ts2dt(self._timestamp)}, Asset amount: {available}, "
-                              + f"Required: {self._out_qty}, Operation: {self.dump()}")
+        if available < self._out_qty:   # in fields too: a sold rebasing token may realize its accrual here
+            raise LedgerAssetShortage(LedgerTransaction.tr("Asset amount is not enough for swap processing. Date: ")
+                                      + f"{ts2dt(self._timestamp)}, Asset amount: {available}, "
+                                      + f"Required: {self._out_qty}, Operation: {self.dump()}",
+                                      self, self._account.id(), self._out_symbol.id(), available, self._out_qty)
         conversion = ledger.lots.policy.treatment(self).basis == jal.db.basis_policy.Basis.CARRY
         processed_qty, basis, value = self.process_lots(ledger.lots)
         if self._cross_chain and conversion:   # sale proceeds stay unrounded: the arriving lot is opened from them
@@ -2499,10 +2500,12 @@ class Transfer(FeeCarrier, LedgerTransaction):
         transfer_amount = self._withdrawal
         if self._opart == Transfer.Outgoing:   # Withdraw asset from source account
             asset_amount = ledger.getAmount(BookAccount.Assets, self._withdrawal_account.id(), self._asset.id())
-            if asset_amount < transfer_amount:
-                raise LedgerError(LedgerTransaction.tr("Asset amount is not enough for asset transfer processing. Date: ")
-                                  + f"{ts2dt(self._withdrawal_timestamp)}, Asset amount: {asset_amount}, "
-                                  + f"Required: {transfer_amount}, Operation: {self.dump()}")
+            if asset_amount < transfer_amount:   # in fields too: a sent rebasing token may realize its accrual here
+                raise LedgerAssetShortage(
+                    LedgerTransaction.tr("Asset amount is not enough for asset transfer processing. Date: ")
+                    + f"{ts2dt(self._withdrawal_timestamp)}, Asset amount: {asset_amount}, "
+                    + f"Required: {transfer_amount}, Operation: {self.dump()}",
+                    self, self._withdrawal_account.id(), self._data['symbol_id'], asset_amount, transfer_amount)
             processed_qty, processed_value = self.process_lots(ledger.lots)
             processed_value = self._transit_value(processed_value, self._withdrawal_account, self._deposit_account)
             crumb = ledger.appendTransaction(self, BookAccount.Assets, -processed_qty, asset_id=self._asset.id(),

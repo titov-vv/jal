@@ -59,6 +59,7 @@ _REGISTRY = {
         '0xcca852bc40e560adc3b1cc58ca5b55638ce826c9': (ProtocolCategory.HUB, 'Aave v4 Core Hub'),
         '0xae7ab96520de3a18e5e111b5eaab095312d7fe84': (ProtocolCategory.LENDING, 'Lido stETH'),
         '0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0': (ProtocolCategory.LENDING, 'Lido wstETH'),
+        '0x889edc2edab5f40e902b864ad4d7ade8e412f9b1': (ProtocolCategory.CUSTODY, 'Lido withdrawal queue'),
         '0xb3fa262d0fb521cc93be83d87b322b8a23daf3f0': (ProtocolCategory.BRIDGE, 'Circle CCTP'),  # Bridging Kit
     },
     AssetLocation.ARB_BLOCKCHAIN: {

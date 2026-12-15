@@ -341,6 +341,8 @@ class EVMFetcher(ChainFetcher):
             if ins and not outs:
                 return self._emit_rewards(timestamp, ins, tx['hash'], gas, protocol)
             raise _HaltImport(self.tr("unrecognized reward-claim shape"))
+        if category == ProtocolCategory.CUSTODY and contract == lido.WITHDRAWAL_QUEUE.get(self.location_id):
+            return self._emit_lido_queue(timestamp, outs, ins, tx['hash'], gas, contract)
         if category == ProtocolCategory.CUSTODY and contract == stakelink.PRIORITY_POOL \
                 and self._emit_stakelink(timestamp, outs, ins, tx['hash'], gas):
             return
@@ -989,6 +991,45 @@ class EVMFetcher(ChainFetcher):
         if paid > principal:
             self._add_payment(JSF.PAYMENT_STAKING_REWARD, timestamp, stlink, paid - principal, tx_hash, note=protocol)
         return True
+
+    # Lido withdrawal queue. A request parks the stETH in the wallet's box (an exit that realizes its accrual); a claim
+    # returns the claimed requests' stETH from the box and converts it into the ETH paid, as a stake.link claim does.
+    def _emit_lido_queue(self, timestamp: int, outs: dict, ins: dict, tx_hash: str, gas: Decimal,
+                         queue: str) -> None:
+        protocol = protocol_name(self.location_id, queue)
+        steth = lido.STETH[self.location_id]
+        native = self._native_asset_id()
+        fee_asset_id = native if gas > Decimal('0') else None
+        box_name = self._account.name() + ": " + self.tr("Lido withdrawals")
+        if outs and not ins:
+            asset_id, sent = next(iter(outs.items()))
+            if len(outs) != 1 or self._asset_address(asset_id) != steth:
+                raise _HaltImport(self.tr("Lido withdrawal request of anything but stETH"))
+            box = self._wallet_box_account(protocol, box_name, filling=True)
+            if not box:
+                raise _HaltImport(self.tr("no account to hold a Lido withdrawal request: ") + box_name)
+            self._add_transfer(timestamp, asset_id, abs(sent['amount']), False, tx_hash, note=protocol,
+                               fee=gas, fee_asset_id=fee_asset_id, far_side=box)
+            return
+        if outs or list(ins) != [native]:
+            raise _HaltImport(self.tr("unrecognized Lido withdrawal queue shape"))
+        received = ins[native]['amount']
+        claimed = lido.claimed_requests(self._receipt_logs(tx_hash), queue, self._address())
+        if not claimed or Decimal(sum(claimed.values())) / _WEI != received:
+            raise _HaltImport(self.tr("Lido claim that disagrees with its WithdrawalClaimed events"))
+        ids = sorted(claimed)
+        requested = lido.requested_steth(self._eth_call(queue, lido.status_call(ids)), len(ids), self._address())
+        if requested is None:
+            raise _HaltImport(self.tr("Lido claim whose requests can't be read"))
+        box = self._wallet_box_account(protocol, box_name, filling=False)
+        if not box:
+            raise _HaltImport(self.tr("Lido claim whose request JAL never saw"))
+        steth_id = self._token_asset_id('stETH', 'Liquid staked Ether 2.0', address=steth)
+        principal = Decimal(sum(requested)) / _WEI
+        # One second earlier: the conversion takes this stETH
+        self._add_transfer(timestamp - 1, steth_id, principal, True, tx_hash, note=protocol, far_side=box)
+        self._add_conversion(timestamp, steth_id, principal, native, received, tx_hash, note=protocol,
+                             fee=gas, fee_asset_id=fee_asset_id)
 
     # Logs of a transaction's receipt; an unreadable answer stops the fetch, as a failed 'eth_call' does
     def _receipt_logs(self, tx_hash: str) -> list:

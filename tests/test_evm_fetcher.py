@@ -2255,6 +2255,156 @@ def test_a_steth_send_seen_from_both_wallets_is_imported_once(eth_wallet, monkey
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# Lido withdrawal queue: a request parks stETH in the wallet's box, a claim converts it into the ETH paid
+LIDO_QUEUE = "0x889edc2edab5f40e902b864ad4d7ade8e412f9b1"
+_CLAIMED_TOPIC = "0x6ad26c5e238e7d002799f9a5db07e81ef14e37386ae03496d7a7ef04713e145b"
+_REQUESTED = 3201542603280933040        # the stETH of a real full request, in wei
+_REQUEST_ID = 144798
+
+
+def _at(record, timestamp):
+    record['timeStamp'] = str(timestamp)
+    return record
+
+
+def _queue_request(steth_wei=_REQUESTED, block=300, timestamp=1758800000) -> dict:
+    r1 = "0x71" + "0" * 62
+    return {"txlist": [_at(_tx(r1, block, WALLET, LIDO_QUEUE, gas_used='150000', method='0xacf41e4d',
+                               function='requestWithdrawalsWithPermit(uint256[] _amounts, address _owner, '
+                                        'tuple _permit)'), timestamp)],
+            "tokentx": [_at(_steth_tx(r1, block, WALLET, LIDO_QUEUE, steth_wei), timestamp)],
+            "txlistinternal": []}
+
+
+def _queue_claim(eth_wei, block=400, timestamp=1759800000) -> dict:
+    c1 = "0x72" + "0" * 62
+    return {"txlist": [_at(_tx(c1, block, WALLET, LIDO_QUEUE, gas_used='80000', method='0xf8444436',
+                               function='claimWithdrawal(uint256 _requestId)'), timestamp)],
+            "tokentx": [],
+            "txlistinternal": [_at(_internal_tx(c1, block, LIDO_QUEUE, WALLET, eth_wei), timestamp)]}
+
+
+def _merged(*parts) -> dict:
+    return {key: sum((x.get(key, []) for x in parts), []) for key in ("txlist", "tokentx", "txlistinternal")}
+
+
+# The queue's own word on a claim: the WithdrawalClaimed event and the request's status
+def _stub_claim(monkeypatch, eth_wei, logged_wei=None, steth_wei=_REQUESTED, owner=WALLET):
+    from jal.net import lido
+    word = lambda x: '0x' + format(x, '064x')
+    _stub_receipt(monkeypatch, [{'address': LIDO_QUEUE, 'topics': [_CLAIMED_TOPIC, word(_REQUEST_ID),
+                                                                   '0x' + _address_word(owner),
+                                                                   '0x' + _address_word(WALLET)],
+                                 'data': word(eth_wei if logged_wei is None else logged_wei)}])
+    status = format(steth_wei, '064x') + format(0, '064x') + _address_word(owner) + format(1758800000, '064x') \
+        + format(1, '064x') + format(1, '064x')
+    monkeypatch.setitem(_chain_answers, (LIDO_QUEUE, lido.status_call([_REQUEST_ID])),
+                        '0x' + format(32, '064x') + format(1, '064x') + status)
+
+
+def _box_id(data) -> int:
+    return next(a['id'] for a in data[JSF.ACCOUNTS] if a['name'] == 'ETH wallet: Lido withdrawals')
+
+
+def test_a_lido_withdrawal_request_parks_steth_in_a_box(eth_wallet, monkeypatch):
+    fetcher, data = _drive(eth_wallet, monkeypatch, _queue_request())
+
+    assert fetcher.skipped() == {} and _conversions(data) == [] and _swaps(data) == []
+    transfer, = _transfers(data)
+    assert transfer['symbol'][0] in _symbol_ids_of(data, STETH)
+    assert transfer['withdrawal'] == Decimal('3.20154260328093304')
+    assert transfer['account'] == [1, _box_id(data), 1] and transfer['description'] == 'Lido withdrawal queue'
+    assert transfer['fee'] == Decimal('150000') * Decimal('1000000000') / Decimal('10') ** 18
+
+
+# The claimed stETH comes back from the box a second before it converts into the ETH paid, the gas on the conversion
+def test_a_lido_claim_converts_the_requested_steth_into_eth(eth_wallet, monkeypatch):
+    _stub_claim(monkeypatch, _REQUESTED)
+    fetcher, data = _drive(eth_wallet, monkeypatch, _merged(_queue_request(), _queue_claim(_REQUESTED)))
+
+    assert fetcher.skipped() == {}
+    request, back = _transfers(data)
+    assert back['account'] == [_box_id(data), 1, 1] and back['withdrawal'] == Decimal('3.20154260328093304')
+    assert back['fee'] == Decimal('0') and back['timestamp'] == 1759800000 - 1
+    conversion, = _conversions(data)
+    assert conversion['out_symbol'] in _symbol_ids_of(data, STETH)
+    assert conversion['out_qty'] == conversion['in_qty'] == Decimal('3.20154260328093304')
+    assert conversion['in_symbol'] in _eth_symbol_ids(data) and conversion['timestamp'] == 1759800000
+    assert conversion['fee_qty'] == Decimal('80000') * Decimal('1000000000') / Decimal('10') ** 18
+
+
+# After a slashing the queue pays less ETH than the stETH requested: the conversion simply takes less in
+def test_a_slashed_lido_claim_converts_into_less_eth(eth_wallet, monkeypatch):
+    paid = _REQUESTED - 10 ** 15
+    _stub_claim(monkeypatch, paid)
+    fetcher, data = _drive(eth_wallet, monkeypatch, _merged(_queue_request(), _queue_claim(paid)))
+
+    assert fetcher.skipped() == {}
+    conversion, = _conversions(data)
+    assert conversion['out_qty'] == Decimal('3.20154260328093304')
+    assert conversion['in_qty'] == Decimal('3.20054260328093304')
+
+
+@pytest.mark.parametrize("logged, owner", [(_REQUESTED + 1, WALLET), (_REQUESTED, OTHER_WALLET)])
+def test_a_lido_claim_disagreeing_with_the_queue_halts(eth_wallet, monkeypatch, logged, owner):
+    _stub_claim(monkeypatch, _REQUESTED, logged_wei=logged, owner=owner)
+    fetcher, data = _drive(eth_wallet, monkeypatch, _merged(_queue_request(), _queue_claim(_REQUESTED)))
+    assert _conversions(data) == [] and len(_transfers(data)) == 1
+    assert any('Lido claim' in reason for reason in fetcher.skipped())
+
+
+def test_a_lido_claim_whose_request_was_never_seen_halts(eth_wallet, monkeypatch):
+    _stub_claim(monkeypatch, _REQUESTED)
+    fetcher, data = _drive(eth_wallet, monkeypatch, _queue_claim(_REQUESTED))
+    assert _conversions(data) == [] and _transfers(data) == []
+    assert any('never saw' in reason for reason in fetcher.skipped())
+
+
+def test_a_lido_request_of_wsteth_halts(eth_wallet, monkeypatch):
+    pages = _queue_request()
+    pages["tokentx"] = [_token_tx(pages["tokentx"][0]['hash'], 300, WALLET, LIDO_QUEUE, 10 ** 18, contract=WSTETH,
+                                  symbol='wstETH', name='Wrapped liquid staked Ether 2.0', decimals='18')]
+    fetcher, data = _drive(eth_wallet, monkeypatch, pages)
+    assert _transfers(data) == [] and any('anything but stETH' in reason for reason in fetcher.skipped())
+
+
+# The whole exit through the ledger: the full request realizes the accrual measured before it, the claim ends with
+# the ETH in the wallet and nothing left in the box
+def test_a_full_lido_exit_realizes_the_accrual_at_the_request(eth_wallet, monkeypatch):
+    from jal.db.chain_balance import JalChainBalance
+    from jal.db.db import JalDB
+    from jal.db.ledger import Ledger
+    from jal.db.operations import AssetIncome
+    eth_wallet.set_data(AccountData.Precision, 18)
+    f0, s1 = "0x70" + "0" * 62, "0x73" + "0" * 62
+    funding = {"txlist": [_at(_tx(f0, 50, OTHER_WALLET, WALLET, value=4 * 10 ** 18), 1758000000),
+                          _at(_tx(s1, 100, WALLET, STETH, value=3 * 10 ** 18, method='0xa1903eab',
+                                  function='submit(address id)'), 1758100000)],
+               "tokentx": [_at(_steth_tx(s1, 100, ZERO, WALLET, 3 * 10 ** 18 - 2), 1758100000)]}
+    requested = 3 * 10 ** 18 + 5 * 10 ** 14
+    _stub_claim(monkeypatch, requested, steth_wei=requested)
+    fetcher, data = _drive(eth_wallet, monkeypatch, _merged(funding, _queue_request(requested),
+                                                            _queue_claim(requested)))
+    assert fetcher.skipped() == {}
+    fetcher.import_fetched()
+    steth = JalSymbol.find_by_identifier(SymbolId.ETH_ADDRESS, STETH).asset()
+    JalChainBalance().store(1758700000, eth_wallet.id(), steth.id(), Decimal('3.0005'))
+
+    ledger = Ledger()
+    assert ledger.absorb_residues() == 1 and ledger.stopped_by is None
+    income = JalDB()._read_to_list("SELECT timestamp, type, amount FROM asset_incomes", named=True)
+    assert [(int(x['timestamp']), int(x['type']), Decimal(x['amount'])) for x in income] == \
+           [(1758800000 - 1, AssetIncome.StakingReward, Decimal('0.000500000000000002'))]
+    box = next(x for x in JalAccount.get_all_accounts(include_hidden=True) if x.name() == 'ETH wallet: Lido withdrawals')
+    assert eth_wallet.get_asset_amount(1759900000, steth.id()) == Decimal('0')
+    assert box.get_asset_amount(1759900000, steth.id()) == Decimal('0')
+    eth = JalDB()._read("SELECT asset_id FROM asset_symbol WHERE symbol='ETH' AND location_id=:l",
+                        [(":l", AssetLocation.ETH_BLOCKCHAIN)])
+    # 4 in, 3 staked, 3.0005 claimed back, gas 0.000021 + 0.00015 + 0.00008
+    assert eth_wallet.get_asset_amount(1759900000, eth) == Decimal('4.000249')
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 # Circle's Bridging Kit takes the USDC and burns it through CCTP V2, so the send is one asset out and nothing back
 def test_a_cctp_bridging_kit_send_is_a_pending_send_half(eth_wallet, monkeypatch):
     kit = "0xb3fa262d0fb521cc93be83d87b322b8a23daf3f0"

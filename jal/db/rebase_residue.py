@@ -5,7 +5,7 @@ from jal.constants import Setup
 from jal.db.account import JalAccount
 from jal.db.chain_balance import JalChainBalance
 from jal.db.db import JalDB
-from jal.db.helpers import remove_exponent, now_ts
+from jal.db.helpers import remove_exponent
 from jal.db.operations import AssetIncome, LedgerAssetShortage, LedgerTransaction
 from jal.db.symbol import JalSymbol
 from jal.net import lido, stakelink
@@ -156,23 +156,19 @@ class RebaseResidue(JalDB):
         return True
 
     # How much more the chain says this position held than the books did at the moment the ledger stopped, or None
-    # when the chain was never read for it.
-    #
-    # The measurement is taken as the LATEST one there is, deliberately unlike the date gating that the reports
-    # apply. A report asks "what did this position hold on that date" and must never answer with a quantity measured
-    # afterwards; this asks "how much accrual is known about at all", which is a fact about the position and not
-    # about the date the withdrawal happens to carry.
+    # when the chain was never read for it before that moment. A reading taken after an exit sees the emptied position.
     def _tracked_delta(self, shortage: LedgerAssetShortage):
         asset_id = JalSymbol(shortage.symbol_id).asset().id()
-        snapshot = JalChainBalance().latest(shortage.account_id, asset_id, now_ts())
+        snapshot = JalChainBalance().latest(shortage.account_id, asset_id, shortage.operation.timestamp())
         if snapshot is None:
             return None
         return snapshot['amount'] - shortage.available
 
     # Why this shortage can't be recognized as accrued interest, or '' when it can
     def refusal_to_realize(self, shortage: LedgerAssetShortage) -> str:
-        if shortage.operation.type() != LedgerTransaction.Conversion:
-            return self.tr("only a wrapping can surrender a rebasing receipt token")
+        if shortage.operation.type() not in (LedgerTransaction.Conversion, LedgerTransaction.Swap,
+                                             LedgerTransaction.Transfer):
+            return self.tr("only a wrapping, a swap or a transfer can surrender a rebasing token")
         if shortage.shortage() <= Decimal('0'):
             return self.tr("nothing is missing")
         # The flag is the whole licence to do this. Only a token whose quantity can grow on its own may have a
@@ -182,7 +178,7 @@ class RebaseResidue(JalDB):
             return self.tr("the asset is not marked as rebasing")
         accrued = self._tracked_delta(shortage)
         if accrued is None:
-            return self.tr("the on-chain balance of this position has never been read")
+            return self.tr("the on-chain balance of this position wasn't read before this operation")
         if accrued <= Decimal('0'):
             return self.tr("the chain holds no more than the books do")
         # THE GUARD, and the reason this is safe where a size-and-value heuristic is not. Restated from 'the shortage

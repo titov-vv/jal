@@ -4,8 +4,9 @@ import pytest
 
 from tests.fixtures import project_root, data_path, prepare_db, prepare_db_fifo
 from tests.helpers import d2t, create_stocks, create_trades, create_quotes, create_conversions, symbol_id_for, \
-    operation_id, nth_operation
-from jal.constants import AccountData, AssetData, BookAccount, PredefinedCategory
+    operation_id, nth_operation, create_swaps, create_transfers
+from jal.constants import AccountData, AssetData, BookAccount, PredefinedCategory, PredefinedAccountType
+from jal.db.account import JalAccountCreator
 from jal.db.ledger import Ledger, LedgerAmounts
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
@@ -386,9 +387,10 @@ _CHAIN_QTY = Decimal('7810.33702')           # what the chain says is really the
 _ACCRUED = _CHAIN_QTY - _LEDGER_QTY          # 173.11141
 
 
-# Builds the position and stops the ledger on a withdrawal of 'withdrawn'. 'measured' is what the chain was last seen
-# holding - None when it was never read.
-def _rebasing_position(withdrawn, measured=_CHAIN_QTY):
+# Builds the position and stops the ledger on an exit of 'withdrawn': a withdrawal, or a sale ('swap') or a send to
+# account 2 ('transfer'). 'measured' is what the chain was last seen holding - None when it was never read - and
+# 'measured_on' when it was read, before the exit by default.
+def _rebasing_position(withdrawn, measured=_CHAIN_QTY, exit_by='conversion', measured_on=d2t(220215)):
     from jal.db.chain_balance import JalChainBalance
     from jal.constants import AssetData
     from jal.db.db import JalDB
@@ -397,14 +399,22 @@ def _rebasing_position(withdrawn, measured=_CHAIN_QTY):
     t_buy, t_supply, t_exit = d2t(220101), d2t(220201), d2t(220301)
     create_trades(1, [(t_buy, t_buy, 4, _LEDGER_QTY, Decimal('1'), Decimal('0'))])
     create_conversions(1, [(t_supply, 4, str(_LEDGER_QTY), 5, str(_LEDGER_QTY))])
-    create_conversions(1, [(t_exit, 5, str(withdrawn), 4, str(withdrawn))])
+    if exit_by == 'conversion':
+        create_conversions(1, [(t_exit, 5, str(withdrawn), 4, str(withdrawn))])
+    elif exit_by == 'swap':
+        create_swaps(1, [(t_exit, 5, str(withdrawn), 4, str(withdrawn))])
+    else:
+        JalAccountCreator(currency_id=2, number='', name='Wallet 2', investing=1, organization=1,
+                          account_type=PredefinedAccountType.Broker).commit()
+        JalAccount(2).set_data(AccountData.Precision, 18)
+        create_transfers([(t_exit, 1, withdrawn, 2, withdrawn, 5)])
     create_quotes(5, 2, [(t_buy, Decimal('1')), (t_exit, Decimal('1'))])   # what the interest is worth is reported at this quote
     # Only a token whose quantity can grow on its own may have a shortage explained as interest
     JalDB()._exec("INSERT OR REPLACE INTO asset_data(asset_id, datatype, value) VALUES(5, :dt, '1')",
                   [(":dt", AssetData.Rebasing)], commit=True)
     JalAsset(5).invalidate_cache()
     if measured is not None:
-        JalChainBalance().store(d2t(220401), 1, 5, measured)
+        JalChainBalance().store(measured_on, 1, 5, measured)
     return t_exit
 
 
@@ -540,3 +550,63 @@ def test_an_unflagged_asset_is_never_absorbed_as_accrual(prepare_db_fifo):
         Ledger().rebuild(from_timestamp=0)
     assert RebaseResidue().refusal_to_realize(stop.value) != ''
     assert not RebaseResidue().absorb(stop.value)
+
+
+# A rebasing token sold or sent in full hands over the rebased balance: the exit realizes the accrual as a withdrawal
+# does, and the position ends at zero
+@pytest.mark.parametrize("exit_by", ['swap', 'transfer'])
+def test_a_full_sale_or_send_realizes_the_accrual(prepare_db_fifo, exit_by):
+    t_exit = _rebasing_position(_CHAIN_QTY, exit_by=exit_by)
+    _mark_protocol(5, 'Lido')
+    ledger = Ledger()
+    assert ledger.absorb_residues() == 1
+    assert ledger.stopped_by is None
+
+    payments = JalDB()._read_to_list("SELECT timestamp, type, amount FROM asset_incomes WHERE account_id=1", named=True)
+    assert [(int(x['timestamp']), int(x['type']), Decimal(x['amount'])) for x in payments] == \
+           [(t_exit - 1, AssetIncome.StakingReward, _ACCRUED)]
+    assert JalAccount(1).get_asset_amount(t_exit, 5) == Decimal('0')
+    if exit_by == 'transfer':
+        assert JalAccount(2).get_asset_amount(t_exit, 5) == _CHAIN_QTY
+
+
+# A reading taken after the exit sees the emptied position; the one taken before it is what the exit is judged by
+def test_a_reading_after_the_exit_is_not_used(prepare_db_fifo):
+    from jal.db.chain_balance import JalChainBalance
+    _rebasing_position(_CHAIN_QTY, exit_by='swap')
+    JalChainBalance().store(d2t(220401), 1, 5, Decimal('0.000000000000000001'))
+    assert Ledger().absorb_residues() == 1
+    payments = JalDB()._read_to_list("SELECT amount FROM asset_incomes WHERE account_id=1", named=True)
+    assert [Decimal(x['amount']) for x in payments] == [_ACCRUED]
+
+
+# Read only after the exit, the position has no measurement to judge the exit by, and the ledger stays stopped
+@pytest.mark.parametrize("exit_by", ['conversion', 'swap', 'transfer'])
+def test_a_position_read_only_after_the_exit_is_refused(prepare_db_fifo, exit_by):
+    _rebasing_position(_CHAIN_QTY, exit_by=exit_by, measured_on=d2t(220401))
+    with pytest.raises(LedgerAssetShortage) as stop:
+        Ledger().rebuild(from_timestamp=0)
+    assert RebaseResidue().refusal_to_realize(stop.value) != ''
+    assert Ledger().absorb_residues() == 0
+    assert JalDB._read("SELECT COUNT(*) FROM asset_incomes") == 0
+
+
+# The guard holds for a sale and a send as it does for a withdrawal: more than the chain held is a missed movement
+@pytest.mark.parametrize("exit_by", ['swap', 'transfer'])
+def test_a_sale_or_send_beyond_the_measured_balance_still_halts(prepare_db_fifo, exit_by):
+    _rebasing_position(_CHAIN_QTY + Decimal('100'), exit_by=exit_by)
+    assert Ledger().absorb_residues() == 0
+    assert JalDB._read("SELECT COUNT(*) FROM asset_incomes") == 0
+
+
+# A sale or a send of a token not marked rebasing is never explained as accrual, nor absorbed as a crumb
+@pytest.mark.parametrize("exit_by", ['swap', 'transfer'])
+def test_a_sale_or_send_of_an_unflagged_asset_still_halts(prepare_db_fifo, exit_by):
+    from jal.constants import AssetData
+    _rebasing_position(_LEDGER_QTY + Decimal('0.000000000000000003'), exit_by=exit_by)
+    JalDB()._exec("DELETE FROM asset_data WHERE asset_id=5 AND datatype=:dt",
+                  [(":dt", AssetData.Rebasing)], commit=True)
+    JalAsset(5).invalidate_cache()
+    ledger = Ledger()
+    assert ledger.absorb_residues() == 0
+    assert isinstance(ledger.stopped_by, LedgerAssetShortage)
