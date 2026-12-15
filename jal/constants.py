@@ -43,6 +43,7 @@ class Setup:
     STATEMENT_PATH = "broker_statements"
     RECEIPT_PATH = "shop_receipts"
     STATEMENT_DUMP = "statement_error_log_"
+    LEDGER_DUMP = "ledger_balance_log_"
     TEMPLATE_PATH = "templates"
     TAX_REPORT_PATH = "tax_reports"
     UPDATE_PREFIX = 'jal_delta_'

@@ -81,3 +81,25 @@ def test_rebuild_runs_the_check(ledger, caplog, monkeypatch):
     monkeypatch.setattr(Ledger, "report_unbalanced_operations", lambda self, frontier: called.append(frontier))
     Ledger().rebuild(from_timestamp=T_OUT)
     assert called == [T_OUT]
+
+
+# An unbalanced operation leaves a dump beside the database: versions, the operation, its postings and the position
+# each posting found; a balanced ledger leaves none
+def test_unbalanced_operation_is_dumped_for_a_report(ledger, caplog, tmp_path):
+    ledger.report_unbalanced_operations(0)
+    assert list(tmp_path.glob('ledger_balance_log_*.txt')) == []
+    JalDB._exec("UPDATE ledger SET value='-2' WHERE otype=:otype AND book_account=:assets AND timestamp=:out",
+                [(":otype", LedgerTransaction.Bridge), (":assets", BookAccount.Assets), (":out", T_OUT)])
+    with caplog.at_level(logging.WARNING):
+        ledger.report_unbalanced_operations(0)
+
+    dumps = list(tmp_path.glob('ledger_balance_log_*.txt'))
+    assert len(dumps) == 1
+    assert str(dumps[0]) in caplog.text                                # its path ends the warnings
+    text = dumps[0].read_text(encoding='utf-8')
+    assert text.startswith("JAL ledger balance dump") and ", schema " in text
+    assert "0.01 USD" in text                                        # the unbalanced line
+    assert "'out_qty': '2'" in text                                   # the operation itself
+    assert "Assets 'Acc1' (precision 2) A: amount -2, value -2," in text   # its corrupted posting
+    before = text[text.index("Before:"):]
+    assert "Assets 'Acc1' (precision 2) A: amount 2, value 2.01, amount_acc 2, value_acc 2.01" in before

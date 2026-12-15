@@ -1,3 +1,4 @@
+import os
 import sys
 import logging
 import traceback
@@ -6,6 +7,7 @@ from datetime import datetime
 from decimal import Decimal
 from PySide6.QtCore import Signal, Slot, QObject, QDate
 from PySide6.QtWidgets import QDialog, QMessageBox, QApplication
+from jal import __version__
 from jal.constants import BookAccount, Setup, SymbolId, PredefinedAsset
 from jal.db.helpers import format_decimal
 from jal.db.db import JalDB
@@ -484,15 +486,63 @@ class Ledger(QObject, JalDB):
             dates[oid] = min(timestamp, dates.get(oid, timestamp))
         unbalanced = sorted([(dates[oid], otype, oid, currency_id, total)
                              for (otype, oid, currency_id), total in sums.items() if total])
-        for timestamp, otype, oid, currency_id, total in unbalanced[:self.MAX_UNBALANCED_LISTED]:
-            part = self._read("SELECT opart FROM ledger_sequence WHERE operation_id=:oid ORDER BY seq_no LIMIT 1",
-                              [(":oid", oid)])
-            operation = LedgerTransaction.get_operation(otype, oid, part if part else 0)
-            logging.warning(self.tr("Operation doesn't balance in the ledger: ") + f"{ts2dt(timestamp)} "
-                            + f"{operation.name()} #{oid}, {total} {JalAsset(currency_id).symbol()}")
+        operations = {}
+        for timestamp, otype, oid, currency_id, total in unbalanced:
+            if oid not in operations:
+                part = self._read("SELECT opart FROM ledger_sequence WHERE operation_id=:oid ORDER BY seq_no LIMIT 1",
+                                  [(":oid", oid)])
+                operations[oid] = LedgerTransaction.get_operation(otype, oid, part if part else 0)
+        lines = [f"{ts2dt(timestamp)} {operations[oid].name()} #{oid}, {total} {JalAsset(currency_id).symbol()}"
+                 for timestamp, otype, oid, currency_id, total in unbalanced]
+        for line in lines[:self.MAX_UNBALANCED_LISTED]:
+            logging.warning(self.tr("Operation doesn't balance in the ledger: ") + line)
         if len(unbalanced) > self.MAX_UNBALANCED_LISTED:
             logging.warning(self.tr("More operations don't balance in the ledger: ")
                             + f"{len(unbalanced) - self.MAX_UNBALANCED_LISTED}")
+        if unbalanced:
+            self._save_balance_dump(lines, list(operations.values()))
+
+    # Writes what an unbalanced operation is made of into a text file beside the database, for a bug report
+    def _save_balance_dump(self, lines: list, operations: list):
+        dump_name = os.path.dirname(JalSettings.path(JalSettings.PATH_DB_FILE)) + os.sep + Setup.LEDGER_DUMP + \
+                    datetime.now().strftime("%y-%m-%d_%H-%M-%S") + ".txt"
+        separator = "-" * 64 + "\n"
+        books = {v: k for k, v in vars(BookAccount).items() if isinstance(v, int)}
+        columns = "SELECT l.id, l.timestamp, l.opart, l.book_account, l.account_id, l.asset_id, l.amount, l.value, " \
+                  "l.amount_acc, l.value_acc FROM ledger AS l "
+
+        def rows(query) -> str:
+            text = ''
+            while query.next():
+                row_id, timestamp, opart, book, account_id, asset_id, amount, value, amount_acc, value_acc = \
+                    self._read_record(query)
+                account = JalAccount(account_id)
+                text += f"  #{row_id} {ts2dt(timestamp)} part {opart} {books.get(book, book)} '{account.name()}' " \
+                        f"(precision {account.precision()}) {JalAsset(asset_id).symbol()}: amount {amount}, value {value}, " \
+                        f"amount_acc {amount_acc}, value_acc {value_acc}\n"
+            return text
+
+        try:
+            schema = self._read("SELECT value FROM settings WHERE name='SchemaVersion'")
+            with open(dump_name, 'w', encoding='utf-8') as dump_file:
+                dump_file.write(f"JAL ledger balance dump, {datetime.now().strftime('%y/%m/%d %H:%M:%S')}\n")
+                dump_file.write(f"JAL {__version__}, schema {schema}\n" + separator)
+                dump_file.write("Unbalanced:\n" + "\n".join(lines) + "\n")
+                for operation in operations:
+                    dump_file.write(separator + f"{operation.name()} #{operation.oid()}\n{operation.dump()}\n")
+                    dump_file.write("Postings:\n" + rows(self._exec(
+                        columns + "WHERE l.otype=:otype AND l.oid=:oid ORDER BY l.id",
+                        [(":otype", operation.type()), (":oid", operation.oid())])))
+                    # the position each posting found: the last row of its book, account and asset before the operation
+                    dump_file.write("Before:\n" + rows(self._exec(
+                        columns + "WHERE l.id IN (SELECT MAX(p.id) FROM ledger AS p JOIN ledger AS o "
+                        "ON o.book_account=p.book_account AND o.account_id=p.account_id AND o.asset_id=p.asset_id "
+                        "WHERE o.otype=:otype AND o.oid=:oid AND p.id < (SELECT MIN(id) FROM ledger "
+                        "WHERE otype=:otype AND oid=:oid) GROUP BY p.book_account, p.account_id, p.asset_id) "
+                        "ORDER BY l.id", [(":otype", operation.type()), (":oid", operation.oid())])))
+            logging.warning(self.tr("Details of unbalanced operations are saved in ") + dump_name)
+        except Exception as e:
+            logging.error(self.tr("Failed to write ledger balance dump into: ") + dump_name + ": " + str(e))
 
     # Finishes a ledger that halted one crumb short of the withdrawal that closes a rebasing position - see
     # RebaseResidue for what is and isn't booked here. The pass drives the rebuild itself because the halt is the
