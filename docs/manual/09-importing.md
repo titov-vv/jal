@@ -37,11 +37,48 @@ Pick one or more files and JAL does the rest. For Interactive Brokers, set the F
 the broker's site to include trades, cash transactions, corporate actions and open positions; after
 that, exporting is a click.
 
-Keep every field of sections switched on (*Select All*). **Action ID** is the  one JAL cannot do without: 
-it is how JAL mergers lines for the same event, and a statement that has no **Action ID** can be refused 
-with a message saying so. **FIGI** is the other one - it allows JAL to identify assets correctly 
-(especially if you trade options: it is how JAL recognizes an option that got another symbol when its 
-underlying asset was split).
+Keep every field of sections switched on (*Select All*). **Action ID** is the one JAL cannot do without:
+it is how JAL merges lines for the same event, and a statement that has no **Action ID** can be refused
+with a message saying so. Corporate actions need it always; dividends, payments in lieu of dividends and
+withholding taxes need it from 2026 on, as it is the only thing that ties a tax to its dividend. **FIGI** is
+the other one - it allows JAL to identify assets correctly (especially if you trade options: it is how JAL
+recognizes an option that got another symbol when its underlying asset was split).
+
+### Interactive Brokers: tax corrections
+
+Interactive Brokers often revises the tax it withheld from a dividend months after the payment, usually
+early in the next year. It never adjusts a tax: it gives the whole tax back and charges the new one, and
+it may do so more than once. The statement that carries such a correction is the one of the year it
+was made in, so the dividend it corrects is usually already in JAL.
+
+JAL finds that dividend by the **Action ID** the broker gives to the dividend, its tax and every
+correction of it. A dividend imported by an older version of JAL may have no Action ID; then JAL looks for
+the one dividend of that day. When neither finds exactly one payment, the import shows you the
+corrections it could not place, and you choose:
+
+![Placing tax corrections](img/dlg_tax_corrections.png)
+
+- **Corrections** (left) lists them, one line per correction: the asset, the date, the day it was
+  reported, the tax records — a plus sign is tax given back, a minus sign tax charged — and the Action ID.
+  The tooltip says why JAL could not place it.
+- **Payments** (right) shows the dividends the selected correction may belong to. Only dividends that
+  could take it are offered: of the same kind (a dividend, or a payment in lieu of one), with no other
+  Action ID, paid no earlier than the 1st of January of the year before (for a correction made by the end
+  of March, otherwise of the same year) and not later than the correction, and — when the correction gives
+  tax back — holding exactly that tax. When only one fits, it is already selected.
+- **Place** (or a double click on the payment) assigns the payment to the correction. The line turns grey,
+  shows the payment, and the next correction is selected.
+- A line in *italics* has nothing to offer yet. A second correction of the same dividend gives back the
+  tax set by the first one, so it becomes placeable once the first one is placed.
+- **Undo** frees the selected line, and every placed line that fits only on top of it.
+- **OK** goes on with the import. A correction left without a payment stops it, as does **Cancel**; nothing
+  is written then.
+
+When no correction has a payment to offer, there is nothing to choose: the import stops at once and lists
+them.
+
+The dividend that takes a correction gets the new tax, and its **#** field gets the Action ID if it had
+none, so the next correction of the same dividend finds it by itself.
 
 ### Trading 212
 

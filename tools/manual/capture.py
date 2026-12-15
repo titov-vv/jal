@@ -420,6 +420,28 @@ def capture_deposit_dialogs(window):
     interest.reject()
 
 
+def capture_tax_corrections(window):
+    from decimal import Decimal
+    from jal.widgets.tax_payments_dialog import TaxPaymentsDialog
+    record = lambda day, amount, action: {'timestamp': to_ts(day), 'reported': to_ts("2026-02-02"),
+                                          'amount': Decimal(amount), 'action_id': action}
+    reason = "no single payment of that day to fall back on"
+    rows = [{'records': [record("2026-02-02", '2.70', '4417'), record("2026-02-02", '-1.80', '4417')],
+             'asset': "ACME (US0000000017)", 'reason': reason},
+            {'records': [record("2026-02-02", '2.76', '5109'), record("2026-02-02", '-1.84', '5109')],
+             'asset': "ACME (US0000000017)", 'reason': reason}]
+    payment = lambda oid, day, amount, tax: {'id': oid, 'timestamp': to_ts(day), 'amount': Decimal(amount),
+                                             'tax': Decimal(tax), 'number': '', 'description': "ACME quarterly dividend"}
+    april, october = payment(1, "2025-04-11", '18.00', '2.70'), payment(2, "2025-10-10", '18.40', '2.76')
+    dialog = TaxPaymentsDialog(rows, lambda row, picks: [[april], [october]][row], window)
+    dialog.show()
+    QApplication.processEvents()
+    dialog._place()     # the first correction placed, the second one selected with its payment proposed
+    QApplication.processEvents()
+    save(dialog, "dlg_tax_corrections")
+    dialog.reject()
+
+
 def capture_dialogs(window):
     from jal.widgets.preferences_dialog import PreferencesDialog
     preferences = PreferencesDialog(window)
@@ -528,6 +550,7 @@ def main():
     capture_position_windows(window)
     capture_portfolios(window)
     capture_deposit_dialogs(window)
+    capture_tax_corrections(window)
     capture_dialogs(window)
     capture_readme(window, operations)
     window.close()
