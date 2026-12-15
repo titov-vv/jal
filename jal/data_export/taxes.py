@@ -10,7 +10,7 @@ from jal.db.asset import JalAsset
 from jal.db.category import JalCategory
 from jal.db.peer import JalPeer
 from jal.db.db import JalDB
-from jal.db.helpers import is_day_marker
+from jal.db.helpers import is_day_marker, round_half_up
 from jal.db.lots import LedgerLotStore, ScratchLotStore, replay
 from jal.db.basis_policy import Basis, Clock, Treatment, BasisPolicy, JalPolicy
 from jal.db.symbol import JalSymbol
@@ -646,7 +646,7 @@ class TaxReport:
             return []
         rate = format((self.parameters.rate(TaxParameters.CAPITAL_GAIN) * 100).normalize(), 'f')
         return [{'report_template': "estimate", 'label': self.texts['estimate_gain'].format(base=title, rate=rate),
-                 'amount': round(amount, 2)}]
+                 'amount': round_half_up(amount, 2)}]
 
     @staticmethod
     def _section_estimate(name: str, section: list) -> list:

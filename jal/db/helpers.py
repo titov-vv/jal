@@ -25,6 +25,11 @@ def format_decimal(d) -> str:
         return str(d.normalize())
 
 
+# Rounds a Decimal to 'digits' decimals, a half away from zero (3.285 -> 3.29), as money amounts are rounded
+def round_half_up(value: Decimal, digits: int = 2) -> Decimal:
+    return value.quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP)
+
+
 # Removes exponent and trailing zeros from Decimal number
 def remove_exponent(d) -> Decimal:
     return d.quantize(Decimal(1)) if d == d.to_integral() else d.normalize()

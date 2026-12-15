@@ -4,6 +4,7 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP
 from jal.constants import PredefinedAsset, PredefinedCategory, SymbolId
 from jal.db.asset import JalAsset
 from jal.db.symbol import JalSymbol
+from jal.db.helpers import round_half_up
 from jal.db.operations import LedgerTransaction, AssetPayment, AssetIncome, CorporateAction, Swap, Conversion
 from jal.db.basis_policy import Basis, Clock, Treatment, JalPolicy
 from jal.data_export.taxes import TaxReport, GAIN, INCOME, exchange_estimate
@@ -245,8 +246,8 @@ class TaxesPortugal(TaxReport):
                 'rate': rate,
                 'country': country.name(language='en'),
                 'tax_treaty': "Y" if self.has_tax_treaty_with(country.code(), dividend) else "N",
-                'amount_eur': round(dividend.amount(self.account_currency.id()) * rate, 2),
-                'tax_eur': round(dividend.tax() * rate, 2),
+                'amount_eur': round_half_up(dividend.amount(self.account_currency.id()) * rate, 2),
+                'tax_eur': round_half_up(dividend.tax() * rate, 2),
                 'note': note,
                 **self.coded(TaxParameters.DIVIDEND)
             }
@@ -274,20 +275,20 @@ class TaxesPortugal(TaxReport):
         open_currency = open_op.account().currency()
         o_rate = self.rate(open_currency, o_ts)
         c_rate = self.rate(self.account_currency.id(), c_ts)
-        o_amount_eur = round(trade.native_open_amount() * o_rate, 2)
+        o_amount_eur = round_half_up(trade.native_open_amount() * o_rate, 2)
         o_fee_eur = trade.native_open_fee() * o_rate
         c_amount, c_fee = trade.close_amount(), trade.close_fee()
-        c_amount_eur = round(c_amount * c_rate, 2)
+        c_amount_eur = round_half_up(c_amount * c_rate, 2)
         c_fee_eur = c_fee * c_rate
-        fees_eur = round(o_fee_eur + c_fee_eur, 2)
-        o_amount = round(trade.open_amount(), 2)
-        fees = round(trade.fee(), 2)
+        fees_eur = round_half_up(o_fee_eur + c_fee_eur, 2)
+        o_amount = round_half_up(trade.open_amount(), 2)
+        fees = round_half_up(trade.fee(), 2)
         if long:
             income_eur, spending_eur = c_amount_eur, o_amount_eur + fees_eur
-            profit = round(c_amount, 2) - (o_amount + fees)
+            profit = round_half_up(c_amount, 2) - (o_amount + fees)
         else:
             income_eur, spending_eur = o_amount_eur, c_amount_eur + fees_eur
-            profit = o_amount - (round(c_amount, 2) + fees)
+            profit = o_amount - (round_half_up(c_amount, 2) + fees)
         notes = []
         if open_currency != self.account_currency.id():
             notes.append(self.texts['cost_currency'].format(JalAsset(open_currency).symbol()))
@@ -315,7 +316,7 @@ class TaxesPortugal(TaxReport):
             'c_price': close_op.price(),
             'c_fee': c_fee,
             'c_fee_eur': c_fee_eur,
-            'c_amount': round(c_amount, 2),
+            'c_amount': round_half_up(c_amount, 2),
             'c_amount_eur': c_amount_eur,
             'income_eur': income_eur,
             'spending_eur': spending_eur,
@@ -353,8 +354,8 @@ class TaxesPortugal(TaxReport):
     def _short_open_row(self, piece) -> dict:
         sale = piece['open']
         rate = self.rate(sale.account().currency(), sale.timestamp())
-        amount, fee = round(piece['amount'], 2), piece['fee']
-        income_eur, fee_eur = round(piece['amount'] * rate, 2), fee * rate
+        amount, fee = round_half_up(piece['amount'], 2), piece['fee']
+        income_eur, fee_eur = round_half_up(piece['amount'] * rate, 2), fee * rate
         return {
             'report_template': "short_open",
             **self.coded(TaxParameters.STOCK),
@@ -371,9 +372,9 @@ class TaxesPortugal(TaxReport):
             'o_amount': amount,
             'o_amount_eur': income_eur,
             'income_eur': income_eur,
-            'spending_eur': round(fee_eur, 2),
-            'profit': amount - round(fee, 2),
-            'profit_eur': income_eur - round(fee_eur, 2),
+            'spending_eur': round_half_up(fee_eur, 2),
+            'profit': amount - round_half_up(fee, 2),
+            'profit_eur': income_eur - round_half_up(fee_eur, 2),
             'note': self.texts['short_open']
         }
 
@@ -463,9 +464,9 @@ class TaxesPortugal(TaxReport):
                 'symbol': income.symbol().symbol(),
                 'qty': income.amount(),
                 'price': price,
-                'value': round(value, 2),
+                'value': round_half_up(value, 2),
                 'rate': rate,
-                'value_eur': round(value * rate, 2),
+                'value_eur': round_half_up(value * rate, 2),
                 'note': '' if quoted else self.texts['no_quote']
             })
             self.mark_printed(income)
@@ -494,7 +495,7 @@ class TaxesPortugal(TaxReport):
                     'description': f"{payment.symbol().symbol()}: {payment.note()}",
                     'rate': rate,
                     'amount': amount,
-                    'amount_eur': round(amount * rate, 2),
+                    'amount_eur': round_half_up(amount * rate, 2),
                     'note': self.transaction_tax_note(payment) if subtype == AssetPayment.TransactionTax else ''
                 })
                 self.mark_printed(payment)
@@ -512,7 +513,7 @@ class TaxesPortugal(TaxReport):
                     'description': fee['note'],
                     'rate': rate,
                     'amount': amount,
-                    'amount_eur': round(amount * rate, 2),
+                    'amount_eur': round_half_up(amount * rate, 2),
                     'note': ''
                 })
             if fees:
@@ -535,7 +536,7 @@ class TaxesPortugal(TaxReport):
                     'payment_date': self._moment(operation.timestamp(), operation.timestamp_is_day()),
                     'rate': rate,
                     'amount': amount,
-                    'amount_eur': round(amount * rate, 2),
+                    'amount_eur': round_half_up(amount * rate, 2),
                     'description': interest['note'],
                     'note': '',
                     **self.coded(TaxParameters.INTEREST)
@@ -555,7 +556,7 @@ class TaxesPortugal(TaxReport):
                 'payment_date': self._moment(payment['timestamp'], payment['day_only']),
                 'rate': rate,
                 'amount': payment['amount'],
-                'amount_eur': round(payment['amount'] * rate, 2),
+                'amount_eur': round_half_up(payment['amount'] * rate, 2),
                 'description': payment['note'],
                 'note': '',
                 **self.coded(TaxParameters.INTEREST)
@@ -574,7 +575,7 @@ class TaxesPortugal(TaxReport):
                 'payment_date': self._moment(coupon.timestamp(), coupon.timestamp_is_day()),
                 'rate': rate,
                 'amount': coupon.amount(),
-                'amount_eur': round(coupon.amount() * rate, 2),
+                'amount_eur': round_half_up(coupon.amount() * rate, 2),
                 'description': f"{self.texts['coupon']} {coupon.symbol().symbol()}: {coupon.note()}".strip(),
                 'note': '',
                 **self.coded(TaxParameters.COUPON)

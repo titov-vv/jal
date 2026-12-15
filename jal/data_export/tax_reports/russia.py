@@ -5,6 +5,7 @@ from jal.db.operations import LedgerTransaction, AssetPayment, AssetIncome, Corp
 from jal.db.basis_policy import Basis, Clock, Treatment, JalPolicy
 from jal.db.asset import JalAsset
 from jal.db.peer import JalPeer
+from jal.db.helpers import round_half_up
 from jal.data_export.taxes import TaxReport, GAIN, INCOME
 from jal.data_export.tax_parameters import TaxParameters
 from jal.data_export.tax_options import TaxOption
@@ -234,9 +235,9 @@ class TaxesRussia(TaxReport):
                 'country': country.name(language='ru'),
                 'country_iso': country.iso_code(),  # it is required for DLSG export
                 'tax_treaty': "Да" if self.has_tax_treaty_with(country.code(), dividend) else "Нет",
-                'amount_rub': round(amount_rub, 2),
-                'tax_rub': round(tax_rub, 2),
-                'tax2pay': None if tax2pay is None else round(tax2pay, 2),
+                'amount_rub': round_half_up(amount_rub, 2),
+                'tax_rub': round_half_up(tax_rub, 2),
+                'tax2pay': None if tax2pay is None else round_half_up(tax2pay, 2),
                 'note': note
             }
             dividends_report.append(line)
@@ -282,14 +283,14 @@ class TaxesRussia(TaxReport):
             corporate_actions = trade.modified_by()
             report_template = "corporate_action" if any([x.type()==LedgerTransaction.CorporateAction for x in corporate_actions]) else "trade"
             rates = self._deal_rates(trade)
-            o_amount_rub = round(trade.native_open_amount() * rates['os_rate'], 2)
-            c_amount_rub = round(trade.close_amount() * rates['cs_rate'], 2)
-            fee_rub = round(trade.native_open_fee() * rates['o_rate'] + trade.close_fee() * rates['c_rate'], 2)
+            o_amount_rub = round_half_up(trade.native_open_amount() * rates['os_rate'], 2)
+            c_amount_rub = round_half_up(trade.close_amount() * rates['cs_rate'], 2)
+            fee_rub = round_half_up(trade.native_open_fee() * rates['o_rate'] + trade.close_fee() * rates['c_rate'], 2)
             notes = []
             if trade.qty() >= Decimal('0'):  # Long trade
-                income = round(trade.close_amount(), 2)
+                income = round_half_up(trade.close_amount(), 2)
                 income_rub = c_amount_rub
-                spending = round(trade.open_amount(), 2) + round(trade.fee(), 2)
+                spending = round_half_up(trade.open_amount(), 2) + round_half_up(trade.fee(), 2)
                 spending_rub = o_amount_rub + fee_rub
             else:                            # Short trade
                 # Check were there any dividends during short position holding
@@ -305,14 +306,14 @@ class TaxesRussia(TaxReport):
                     self.mark_printed(dividend)
                 if short_dividend_rub > Decimal('0'):
                     notes.append(f"Удержан дивиденд: {short_dividend_rub:.2f} RUB ({short_dividend:.2f} {self.account_currency.symbol()})")
-                income = round(trade.open_amount(), 2)
+                income = round_half_up(trade.open_amount(), 2)
                 income_rub = o_amount_rub
-                spending = round(trade.close_amount(), 2) + round(trade.fee(), 2) + short_dividend
+                spending = round_half_up(trade.close_amount(), 2) + round_half_up(trade.fee(), 2) + short_dividend
                 spending_rub = c_amount_rub + fee_rub + short_dividend_rub
             if rates['open_currency'] != self.account_currency.id():
                 notes.append(self.texts['cost_currency'].format(JalAsset(rates['open_currency']).symbol()))
             notes += self._modifier_notes(trade)
-            o_amount_full = round(trade.open_amount(full=True), 2)
+            o_amount_full = round_half_up(trade.open_amount(full=True), 2)
             line = {
                 'report_template': report_template,
                 **self.coded(self.TRADE_CODES[trade.asset().type()]),
@@ -332,9 +333,9 @@ class TaxesRussia(TaxReport):
                 'o_price': trade.open_price(),
                 'cost_basis': Decimal('100') * trade.native_cost_basis(),
                 'o_amount': o_amount_full,
-                'o_amount_rub': round(trade.open_amount(full=True) * rates['os_rate'], 2),
+                'o_amount_rub': round_half_up(trade.open_amount(full=True) * rates['os_rate'], 2),
                 'o_fee': trade.open_fee(full=True),
-                'o_fee_rub': round(trade.open_fee(full=True) * rates['o_rate'], 2),
+                'o_fee_rub': round_half_up(trade.open_fee(full=True) * rates['o_rate'], 2),
                 'c_type': "Продажа" if trade.qty() >= Decimal('0') else "Покупка",
                 'c_number': trade.close_operation().number(),
                 'c_date': self._moment(trade.close_operation().timestamp(), trade.close_operation().timestamp_is_day()),
@@ -342,10 +343,10 @@ class TaxesRussia(TaxReport):
                 'cs_date': self.settlement_date(trade.close_operation()),
                 'cs_rate': rates['cs_rate'],
                 'c_price': trade.close_operation().price(),
-                'c_amount': round(trade.close_amount(), 2),
+                'c_amount': round_half_up(trade.close_amount(), 2),
                 'c_amount_rub': c_amount_rub,
                 'c_fee': trade.close_fee(),
-                'c_fee_rub': round(trade.close_fee() * rates['c_rate'], 2),
+                'c_fee_rub': round_half_up(trade.close_fee() * rates['c_rate'], 2),
                 'income': income,    # this field is required for DLSG
                 'income_rub': income_rub,
                 'spending_rub': spending_rub,
@@ -383,8 +384,8 @@ class TaxesRussia(TaxReport):
         currency = sale.account().currency()
         o_rate = self.rate(currency, sale.timestamp())
         os_rate = self.rate(currency, self.rate_moment(sale, self.option['no_settlement']))
-        income, fee = round(piece['amount'], 2), piece['fee']
-        income_rub, spending_rub = round(piece['amount'] * os_rate, 2), round(fee * o_rate, 2)
+        income, fee = round_half_up(piece['amount'], 2), piece['fee']
+        income_rub, spending_rub = round_half_up(piece['amount'] * os_rate, 2), round_half_up(fee * o_rate, 2)
         return {
             'report_template': "short_open",
             **self.coded(TaxParameters.STOCK),
@@ -415,7 +416,7 @@ class TaxesRussia(TaxReport):
     # -----------------------------------------------------------------------------------------------------------------------
     # Accrued interest of a bond trade in RUB, at the official rate of the trade date
     def _accrued_rub(self, operation) -> Decimal:
-        return round(operation.accrued_interest() * self.rate(operation.account().currency(), operation.timestamp()), 2)
+        return round_half_up(operation.accrued_interest() * self.rate(operation.account().currency(), operation.timestamp()), 2)
 
     def prepare_bonds(self):
         self._deal_headers()
@@ -427,18 +428,18 @@ class TaxesRussia(TaxReport):
         for trade in trades:
             rates = self._deal_rates(trade)
             open_op, close_op = trade.open_operation(), trade.close_operation()
-            o_amount_rub = round(trade.native_open_amount() * rates['os_rate'], 2)
-            c_amount_rub = round(trade.close_amount() * rates['cs_rate'], 2)
-            fee_rub = round(trade.native_open_fee() * rates['o_rate'] + trade.close_fee() * rates['c_rate'], 2)
+            o_amount_rub = round_half_up(trade.native_open_amount() * rates['os_rate'], 2)
+            c_amount_rub = round_half_up(trade.close_amount() * rates['cs_rate'], 2)
+            fee_rub = round_half_up(trade.native_open_fee() * rates['o_rate'] + trade.close_fee() * rates['c_rate'], 2)
             if trade.qty() >= Decimal('0'):  # Long trade
-                income = round(trade.close_amount(), 2) + close_op.accrued_interest()
+                income = round_half_up(trade.close_amount(), 2) + close_op.accrued_interest()
                 income_rub = c_amount_rub + self._accrued_rub(close_op)
-                spending = round(trade.open_amount(), 2) + trade.fee() - open_op.accrued_interest()
+                spending = round_half_up(trade.open_amount(), 2) + trade.fee() - open_op.accrued_interest()
                 spending_rub = o_amount_rub + fee_rub - self._accrued_rub(open_op)
             else:                            # Short trade
-                income = round(trade.open_amount(), 2) + open_op.accrued_interest()
+                income = round_half_up(trade.open_amount(), 2) + open_op.accrued_interest()
                 income_rub = o_amount_rub + self._accrued_rub(open_op)
-                spending = round(trade.close_amount(), 2) + trade.fee() - close_op.accrued_interest()
+                spending = round_half_up(trade.close_amount(), 2) + trade.fee() - close_op.accrued_interest()
                 spending_rub = c_amount_rub + fee_rub - self._accrued_rub(close_op)
             line = {
                 'report_template': "bond_trade",
@@ -459,10 +460,10 @@ class TaxesRussia(TaxReport):
                 'o_price': trade.open_price(),
                 'o_int': -open_op.accrued_interest(),
                 'o_int_rub': -self._accrued_rub(open_op),
-                'o_amount':  round(trade.open_amount(), 2),
+                'o_amount':  round_half_up(trade.open_amount(), 2),
                 'o_amount_rub': o_amount_rub,
                 'o_fee': trade.open_fee(),
-                'o_fee_rub': round(trade.native_open_fee() * rates['o_rate'], 2),
+                'o_fee_rub': round_half_up(trade.native_open_fee() * rates['o_rate'], 2),
                 'c_type': "Продажа" if trade.qty() >= Decimal('0') else "Покупка",
                 'c_number': close_op.number(),
                 'c_date': self._moment(close_op.timestamp(), close_op.timestamp_is_day()),
@@ -472,10 +473,10 @@ class TaxesRussia(TaxReport):
                 'c_price': close_op.price(),
                 'c_int': close_op.accrued_interest(),
                 'c_int_rub': self._accrued_rub(close_op),
-                'c_amount': round(trade.close_amount(), 2),
+                'c_amount': round_half_up(trade.close_amount(), 2),
                 'c_amount_rub': c_amount_rub,
                 'c_fee': trade.close_fee(),
-                'c_fee_rub': round(trade.close_fee() * rates['c_rate'], 2),
+                'c_fee_rub': round_half_up(trade.close_fee() * rates['c_rate'], 2),
                 'income': income,  # this field is required for DLSG
                 'income_rub': income_rub,
                 'spending_rub': spending_rub,
@@ -494,7 +495,7 @@ class TaxesRussia(TaxReport):
         for interest in interests:
             amount = interest.amount()
             rate = self.rate(self.account_currency.id(), interest.timestamp())
-            amount_rub = round(amount * rate, 2)
+            amount_rub = round_half_up(amount * rate, 2)
             line = {
                 'report_template': "bond_interest",
                 **self.coded(TaxParameters.COUPON),
@@ -566,13 +567,13 @@ class TaxesRussia(TaxReport):
                 notes.append(self.texts['income_lot'])   # the policy opened it at its quote
             # o_amount is in the cost currency, a_open in the account currency - the one 'income' and 'profit' use
             o_amount = trade.native_open_amount()
-            o_amount_rub = round(o_amount * rates['os_rate'], 2)
+            o_amount_rub = round_half_up(o_amount * rates['os_rate'], 2)
             a_open = trade.open_amount()
             o_fee, a_open_fee = trade.native_open_fee(), trade.open_fee()
             c_amount, c_fee = trade.close_amount(), trade.close_fee()
             c_price = trade.close_price()
-            c_amount_rub = round(c_amount * rates['cs_rate'], 2)
-            fee_rub = round(o_fee * rates['o_rate'] + c_fee * rates['c_rate'], 2)
+            c_amount_rub = round_half_up(c_amount * rates['cs_rate'], 2)
+            fee_rub = round_half_up(o_fee * rates['o_rate'] + c_fee * rates['c_rate'], 2)
             if rates['open_currency'] != self.account_currency.id():
                 notes.append(self.texts['cost_currency'].format(JalAsset(rates['open_currency']).symbol()))
             notes += self._modifier_notes(trade)
@@ -594,10 +595,10 @@ class TaxesRussia(TaxReport):
                 'os_date': self.settlement_date(open_op),
                 'os_rate': rates['os_rate'],
                 'o_price': o_amount / abs(trade.qty()),   # per unit as held now
-                'o_amount': round(o_amount, 2),
+                'o_amount': round_half_up(o_amount, 2),
                 'o_amount_rub': o_amount_rub,
                 'o_fee': o_fee,
-                'o_fee_rub': round(o_fee * rates['o_rate'], 2),
+                'o_fee_rub': round_half_up(o_fee * rates['o_rate'], 2),
                 'c_type': "Продажа" if long else "Покупка",
                 'c_number': close_op.number(),
                 'c_date': self._moment(close_op.timestamp(), close_op.timestamp_is_day()),
@@ -605,14 +606,14 @@ class TaxesRussia(TaxReport):
                 'cs_date': self.settlement_date(close_op),
                 'cs_rate': rates['cs_rate'],
                 'c_price': c_price,
-                'c_amount': round(c_amount, 2),
+                'c_amount': round_half_up(c_amount, 2),
                 'c_amount_rub': c_amount_rub,
                 'c_fee': c_fee,
-                'c_fee_rub': round(c_fee * rates['c_rate'], 2),
-                'income': round(income, 2),    # this field is required for DLSG
+                'c_fee_rub': round_half_up(c_fee * rates['c_rate'], 2),
+                'income': round_half_up(income, 2),    # this field is required for DLSG
                 'income_rub': income_rub,
                 'spending_rub': spending_rub,
-                'profit': round(income - spending, 2),
+                'profit': round_half_up(income - spending, 2),
                 'profit_rub': income_rub - spending_rub,
                 'note': "\n".join(notes)
             }
@@ -649,9 +650,9 @@ class TaxesRussia(TaxReport):
                 'symbol': income.symbol().symbol(),
                 'qty': income.amount(),
                 'price': price,
-                'value': round(income.amount() * price, 2),
+                'value': round_half_up(income.amount() * price, 2),
                 'rate': self.rate(self.account_currency.id(), income.timestamp()),
-                'value_rub': round(income.amount() * unit_rub, 2),
+                'value_rub': round_half_up(income.amount() * unit_rub, 2),
                 'note': ''
             })
             self.mark_printed(income)
@@ -680,7 +681,7 @@ class TaxesRussia(TaxReport):
                     'description': f"{payment.symbol().symbol()}: {payment.note()}",
                     'rate': rate,
                     'amount': amount,
-                    'amount_rub': round(amount * rate, 2),
+                    'amount_rub': round_half_up(amount * rate, 2),
                     'note': self.transaction_tax_note(payment) if subtype == AssetPayment.TransactionTax else ''
                 })
                 self.mark_printed(payment)
@@ -698,7 +699,7 @@ class TaxesRussia(TaxReport):
                     'description': fee['note'],
                     'rate': rate,
                     'amount': amount,
-                    'amount_rub': round(amount * rate, 2),
+                    'amount_rub': round_half_up(amount * rate, 2),
                     'note': ''
                 })
             if fees:
@@ -708,7 +709,7 @@ class TaxesRussia(TaxReport):
 
     def _interest_tax(self, amount_rub: Decimal):
         tax = self.base_estimate(TaxParameters.INTEREST, amount_rub)
-        return None if tax is None else round(tax, 2)
+        return None if tax is None else round_half_up(tax, 2)
 
     RATE_BASES = (("Ценные бумаги", 'profit'), ("ПФИ", 'profit'), ("Дивиденды", 'gross'), ("Криптовалюты", 'profit'))
 
@@ -746,7 +747,7 @@ class TaxesRussia(TaxReport):
                     'payment_date': self._moment(operation.timestamp(), operation.timestamp_is_day()),
                     'rate': rate,
                     'amount': amount,
-                    'amount_rub': round(amount * rate, 2),
+                    'amount_rub': round_half_up(amount * rate, 2),
                     'tax2pay': self._interest_tax(amount * rate),
                     'description': interest['note'],
                     'note': '',
@@ -767,7 +768,7 @@ class TaxesRussia(TaxReport):
                 'payment_date': self._moment(payment['timestamp'], payment['day_only']),
                 'rate': rate,
                 'amount': payment['amount'],
-                'amount_rub': round(payment['amount'] * rate, 2),
+                'amount_rub': round_half_up(payment['amount'] * rate, 2),
                 'tax2pay': self._interest_tax(payment['amount'] * rate),
                 'description': payment['note'],
                 'note': '',

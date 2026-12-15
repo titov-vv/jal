@@ -15,7 +15,7 @@ from jal.constants import Setup, JalGlobals
 from jal.db.db import JalDB, JalDBError
 from jal.db.settings import JalSettings
 from jal.db.asset import JalAsset
-from jal.db.helpers import localize_decimal, localize_amount, localize_compact_amount
+from jal.db.helpers import localize_decimal, localize_amount, localize_compact_amount, round_half_up
 from jal.widgets.helpers import is_english
 from jal.db.backup_restore import JalBackup
 from tests.helpers import pop2minor_digits, d2t, d2dt, dt2t
@@ -86,6 +86,14 @@ def test_compact_amount_formatting(russian_locale):
     assert localize_compact_amount(Decimal('0')) == '0,00'
     assert localize_compact_amount(Decimal('0.0051')) == '0,01'  # it rounds to a visible amount, so it stays plain
     assert localize_compact_amount(None) == '' and localize_compact_amount(Decimal('NaN')) == Setup.NULL_VALUE
+
+
+def test_round_half_up():
+    assert round_half_up(Decimal('3.285')) == Decimal('3.29')      # round() would give 3.28
+    assert round_half_up(Decimal('0.025')) == Decimal('0.03')
+    assert round_half_up(Decimal('-3.285')) == Decimal('-3.29')    # a half goes away from zero
+    assert round_half_up(Decimal('3.28499')) == Decimal('3.28')
+    assert round_half_up(Decimal('1.5'), 0) == Decimal('2')
 
 
 def test_helpers():

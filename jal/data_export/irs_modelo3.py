@@ -4,6 +4,7 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP
 from PySide6.QtWidgets import QApplication
 
 from jal.data_export.tax_parameters import TaxParameters
+from jal.db.helpers import round_half_up
 from jal.data_export.tax_options import TaxOption
 from jal.data_export.tax_grouping import Grouping, merge_deals
 from jal.data_export.tax_reports.portugal import TaxesPortugal
@@ -69,7 +70,7 @@ class IRS_Modelo3:
                 self._tax_form += self._sale_line(row, country) + "\n"
         for row, country in self._trades(tax_report.get(self.DERIVATIVES, []), parameters):
             self._tax_form += AnexoJ_9_2B_template.format(cc=country, code=self._code(row),
-                                                          income=round(row['profit_eur'], 2)) + "\n"
+                                                          income=round_half_up(row['profit_eur'], 2)) + "\n"
 
     # The trade rows of a section, each with the broker country of its account
     @staticmethod
@@ -85,7 +86,7 @@ class IRS_Modelo3:
     # A short sale is realized by its opening sale and acquired by its closing purchase; the expenses are rounded
     # for each deal, as its cost on the sheet is
     def _sale_line(self, row, country) -> str:
-        fee = sum(round(x['o_fee_eur'] + x['c_fee_eur'], 2) for x in row.get('merged', [row]))
+        fee = sum(round_half_up(x['o_fee_eur'] + x['c_fee_eur'], 2) for x in row.get('merged', [row]))
         if row['qty'] < Decimal('0'):
             c_date, c_amount, o_date, o_amount = row['o_date'], row['o_amount_eur'], row['c_date'], row['c_amount_eur']
         else:
@@ -95,7 +96,7 @@ class IRS_Modelo3:
         return AnexoJ_catG_template.format(cc=country, code=self._code(row), stock='S', fee=fee,
                                            c_y=c_date.year, c_m=c_date.month, c_d=c_date.day,
                                            o_y=o_date.year, o_m=o_date.month, o_d=o_date.day,
-                                           c_amount=round(c_amount, 2), o_amount=round(o_amount, 2))
+                                           c_amount=round_half_up(c_amount, 2), o_amount=round_half_up(o_amount, 2))
 
     # Save tax form in XML-file format to be inserted into IRS Modelo 3 <AnexoJq092AT01> XML section.
     def save(self, filename):

@@ -232,7 +232,7 @@ class JalClosedTrade(JalDB):
     def open_fee(self, currency_id: int = 0, rate_ts: int = 0, full: bool = False) -> Decimal:
         cost_basis = Decimal('1') if full else self.cost_basis()
         if self._open_op.type() == jal.db.operations.LedgerTransaction.Trade:
-            o_fee = cost_basis * self._open_op.fee() * abs(self._qty / (self._open_op.qty() * self.q_adjustment()))
+            o_fee = cost_basis * self._open_op.fee() * abs(self._qty) / abs(self._open_op.qty() * self.q_adjustment())
             timestamp = rate_ts if rate_ts else self._open_op.timestamp()
             return self.adjusted(o_fee, currency_id, timestamp)
         else:
@@ -241,7 +241,7 @@ class JalClosedTrade(JalDB):
     # The same share of the opening fee without the rates of transfers between currencies - in the opening account's currency
     def native_open_fee(self) -> Decimal:
         if self._open_op.type() == jal.db.operations.LedgerTransaction.Trade:
-            return self.native_cost_basis() * self._open_op.fee() * abs(self._qty / (self._open_op.qty() * self.q_adjustment()))
+            return self.native_cost_basis() * self._open_op.fee() * abs(self._qty) / abs(self._open_op.qty() * self.q_adjustment())
         return Decimal('0')
 
     # Fee of closing part of the deal
@@ -249,7 +249,7 @@ class JalClosedTrade(JalDB):
     # rate_ts - defines timestamp of currency rate if not zero
     def close_fee(self, currency_id: int = 0, rate_ts: int = 0) -> Decimal:
         if self._close_op.type() == jal.db.operations.LedgerTransaction.Trade:
-            c_fee = self._close_op.fee() * abs(self._qty / self._close_op.qty())
+            c_fee = self._close_op.fee() * abs(self._qty) / abs(self._close_op.qty())
             timestamp = rate_ts if rate_ts else self._close_op.timestamp()
             return self.adjusted(c_fee, currency_id, timestamp)
         else:
@@ -260,9 +260,10 @@ class JalClosedTrade(JalDB):
         return self.open_fee(currency_id, rate_ts) + self.close_fee(currency_id, rate_ts)
 
     def profit(self, percent=False) -> Decimal:
-        profit = self._qty * self._close_price - self.open_price(adjusted=True) * self.open_qty(adjusted=True) - self.fee()
-        if percent:
-            profit = Decimal('100') * profit / abs(self.open_price(adjusted=True) * self.open_qty(adjusted=True)) if self._open_price else Decimal('0')
+        cost = self.open_price(adjusted=True) * self.open_qty(adjusted=True)
+        profit = self._qty * self._close_price - cost - self.fee()
+        if percent:   # 0 for a deal that carries no cost
+            profit = Decimal('100') * profit / abs(cost) if cost else Decimal('0')
         return profit
 
     # Returns a list of LedgerTransactions that modified position after its opening
