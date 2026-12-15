@@ -606,6 +606,29 @@ def test_asset_income_books_its_value_as_income(prepare_db_fifo, subtype, catego
 
 
 #-----------------------------------------------------------------------------------------------------------------------
+# A stock dividend's tax on an account without cash is borrowed, so the next purchase borrows only its own cost
+def test_stock_dividend_tax_without_cash_takes_credit(prepare_db):
+    JalAccountCreator(currency_id=2, number='U7654321', name='No cash', investing=1, organization=1).commit()   # 1
+    create_stocks([('A', 'A SHARE')], currency_id=2)   # id = 4
+    create_stock_dividends([(AssetIncome.StockDividend, d2t(220101), 1, 4, 2.0, 2, 54.0, 10.68, 'Dividend +2 A')])
+    create_trades(1, [(d2t(220201), d2t(220201), 4, 1.0, 50.0, 0.35)])
+
+    Ledger().rebuild(from_timestamp=0)
+
+    amounts = LedgerAmounts("amount_acc")
+    assert amounts[BookAccount.Money, 1, 2] == Decimal('0')
+    assert amounts[BookAccount.Liabilities, 1, 2] == Decimal('-61.03')   # 10.68 tax + 50.35 purchase
+    for otype in (LedgerTransaction.AssetIncome, LedgerTransaction.Trade):
+        rows = JalDB._exec("SELECT book_account, amount, value FROM ledger WHERE otype=:otype",
+                           [(":otype", otype)])
+        total = Decimal('0')
+        while rows.next():
+            book, amount, value = JalDB._read_record(rows, cast=[int, Decimal, Decimal])
+            total += value if book == BookAccount.Assets else amount
+        assert total == Decimal('0')
+
+
+#-----------------------------------------------------------------------------------------------------------------------
 # ... and the price travels with the operation, so moving the payment cannot come apart from it. Under the pairing
 # by exact timestamp this very edit orphaned the price and the next rebuild stopped on the payment it could no
 # longer value.

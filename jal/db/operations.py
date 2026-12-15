@@ -1311,7 +1311,9 @@ class AssetIncome(AssetPaymentBase):
             ledger.appendTransaction(self, BookAccount.Incomes, -value, part=self.PART_VALUE,
                                      category=self.IncomeCategory[self._subtype], peer=self._peer_id)
         if self._tax:
-            ledger.appendTransaction(self, BookAccount.Money, -self._tax)
+            credit_taken = ledger.takeCredit(self, self._account.id(), self._tax)
+            if credit_taken < self._tax:
+                ledger.appendTransaction(self, BookAccount.Money, -(self._tax - credit_taken))
             ledger.appendTransaction(self, BookAccount.Costs, self._tax,
                                      part=self.PART_TAX, category=PredefinedCategory.Taxes, peer=self._peer_id)
 
