@@ -1248,7 +1248,6 @@ class StatementIBKR(StatementXML):
         dividend["tax"] = new_tax
         # append new dividend if it came from DB and haven't been loaded in self._data yet
         if len([1 for x in self._data[JSF.ASSET_PAYMENTS] if x['id'] == dividend['id']]) == 0:
-            dividend['type'] = JSF.PAYMENT_DIVIDEND
             self._data[JSF.ASSET_PAYMENTS].append(dividend)
         return len(records)
 
@@ -1301,6 +1300,10 @@ class StatementIBKR(StatementXML):
 
     # Dividends of the account and asset of the given tax that are already in the database
     def _db_dividends(self, tax) -> list:
+        return [payment for _, payment in self._typed_db_dividends(tax)]
+
+    # The same dividends as (statement payment type, payment) pairs
+    def _typed_db_dividends(self, tax) -> list:
         try:
             db_account = self._map_db_account(tax['account'])
             db_asset = self._map_db_asset_by_symbol(tax['symbol'])
@@ -1308,13 +1311,15 @@ class StatementIBKR(StatementXML):
             return []
         if not db_account or not db_asset:
             return []
-        return (AssetPayment.get_list(db_account, db_asset, AssetPayment.Dividend) +
-                AssetIncome.get_list(db_account, db_asset, AssetIncome.StockDividend))
+        return ([(JSF.PAYMENT_DIVIDEND, x) for x in AssetPayment.get_list(db_account, db_asset, AssetPayment.Dividend)] +
+                [(JSF.PAYMENT_STOCK_DIVIDEND, x)
+                 for x in AssetIncome.get_list(db_account, db_asset, AssetIncome.StockDividend)])
 
     # The same dividends in the shape a statement record has.
     def _stored_dividends(self, tax) -> list:
         return [{
             "id": self.statement_payment_id(payment.oid()),
+            "type": payment_type,   # the table the tax is written back to
             "account": tax['account'],
             "symbol": tax['symbol'],
             "timestamp": payment.timestamp(),
@@ -1322,7 +1327,7 @@ class StatementIBKR(StatementXML):
             "amount": payment.amount(),
             "tax": payment.tax(),
             "description": payment.note()
-        } for payment in self._db_dividends(tax)]
+        } for payment_type, payment in self._typed_db_dividends(tax)]
 
     # Logs a tax that found no payment, with the reason and the payments considered, and keeps it for the refusal
     def _unmatched_tax(self, tax, candidates: list, reason: str) -> None:

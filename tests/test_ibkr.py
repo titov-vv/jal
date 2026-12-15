@@ -526,6 +526,8 @@ def test_ibkr_find_db_stock_dividend_for_tax_correction(prepare_db, monkeypatch)
     assert dividend is not None
     assert dividend['id'] == 1   # first free statement payment id, reserved for the db record
     assert ibkr._id_map[JSF.ASSET_PAYMENTS] == {1: 332}
+    assert ibkr.apply_taxes_withheld([tax]) == 1    # the corrected record stays a stock dividend, not a dividend
+    assert [(x['type'], x['tax']) for x in ibkr._data[JSF.ASSET_PAYMENTS]] == [(JSF.PAYMENT_STOCK_DIVIDEND, Decimal('0'))]
 
 
 def _statement_with_stock_dividend(payment_description) -> StatementIBKR:
