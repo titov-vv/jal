@@ -8,10 +8,21 @@ from jal.db.asset import JalAsset
 from jal.db.common_models import AccountListModel
 from jal.ui.reports.ui_account_balance_report import Ui_AccountBalanceHistoryReportWidget
 from jal.widgets.mdi import MdiWidget
-from jal.widgets.helpers import timestamp_range, DateFormat, ts2axis
+from jal.db.clock import day_finish, local_datetime
+from jal.widgets.helpers import DateFormat, ts2axis
 from jal.widgets.account_dialog import AccountListDialog
 
 JAL_REPORT_CLASS = "AccountBalanceHistoryReport"
+
+
+# The end of each local day from the day of 'begin' (not before 'first') to the day of 'end', both included
+def balance_points(begin: int, end: int, first: int) -> list:
+    day, last = local_datetime(max(begin, first)).date(), local_datetime(end).date()
+    points = []
+    while day <= last:
+        points.append(day_finish(day))
+        day = day.addDays(1)
+    return points
 
 # ----------------------------------------------------------------------------------------------------------------------
 class BalanceChartWidget(QWidget):
@@ -43,14 +54,14 @@ class BalanceChartWidget(QWidget):
         self.axisX = QDateTimeAxis()
         self.axisX.setFormat(DateFormat.date(qt=True))
         self.axisX.setLabelsAngle(-90)
-        self.axisX.setTitleText("Date")
+        self.axisX.setTitleText(self.tr("Date"))
         min_ts = ts2axis(min([x['timestamp'] for x in balances]))
         max_ts = ts2axis(max([x['timestamp'] for x in balances]))
         self.axisX.setRange(QDateTime().fromSecsSinceEpoch(min_ts), QDateTime().fromSecsSinceEpoch(max_ts))
 
         # Create new Y-axis
         self.axisY = QValueAxis()
-        self.axisY.setTitleText("Balance, " + currency_name)
+        self.axisY.setTitleText(self.tr("Balance, ") + currency_name)
 
         # Arrange chart
         self.chartView.chart().addSeries(self.balances_series)
@@ -104,8 +115,11 @@ class AccountBalanceHistoryReportWindow(MdiWidget):
             self.chart.clear()
             return
         account = JalAccount(self.ui.ReportAccountEdit.selected_id)
-        balances = []
-        date_range = self.ui.ReportRange.getRange()
-        for ts in timestamp_range(date_range[0], date_range[1]):
-            balances.append({'timestamp': ts, 'balance': account.balance(ts)})
+        first = account.ledger_start()
+        begin, end = self.ui.ReportRange.getRange()
+        points = balance_points(begin, end, first) if first else []
+        if not points:   # no ledger rows, or the range ends before the first one
+            self.chart.clear()
+            return
+        balances = [{'timestamp': ts, 'balance': account.balance(ts)} for ts in points]
         self.chart.updateView(balances, JalAsset(account.currency()).symbol())

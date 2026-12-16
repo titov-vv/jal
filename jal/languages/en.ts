@@ -65,7 +65,7 @@
 <context>
     <name>AccountBalanceHistoryReport</name>
     <message>
-        <location filename="../reports/account_balance.py" line="71"/>
+        <location filename="../reports/account_balance.py" line="82"/>
         <source>&amp;Account balance history</source>
         <translation type="unfinished"></translation>
     </message>
@@ -91,7 +91,7 @@
 <context>
     <name>AccountBalanceHistoryReportWindow</name>
     <message>
-        <location filename="../reports/account_balance.py" line="82"/>
+        <location filename="../reports/account_balance.py" line="93"/>
         <source>Account balance history</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1386,6 +1386,19 @@ Do you want to delete the account anyway?</source>
     </message>
 </context>
 <context>
+    <name>BalanceChartWidget</name>
+    <message>
+        <location filename="../reports/account_balance.py" line="57"/>
+        <source>Date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/account_balance.py" line="64"/>
+        <source>Balance, </source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BalancesModel</name>
     <message>
         <location filename="../db/balances_model.py" line="81"/>
@@ -2563,98 +2576,98 @@ Do you want to delete the category anyway?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="240"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="245"/>
         <source>Pending transfers could not be settled: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="245"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="250"/>
         <source>Settling of transfers was interrupted by user</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="248"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="253"/>
         <source>Transfers settled from the route they were sent by: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="286"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="291"/>
         <source>Cross-chain check of swaps could not be completed: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="291"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="296"/>
         <source>Check of swaps was interrupted by user</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="296"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="301"/>
         <source>Check these swaps</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="297"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="302"/>
         <source>The aggregator that routed these operations describes them differently than they are booked. Each one has to be corrected by hand - what the ledger says about them is wrong:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="304"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="309"/>
         <source>fetching page</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="309"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="314"/>
         <source>checking swaps</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="314"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="319"/>
         <source>settling transfers</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="330"/>
-        <location filename="../net/chain_fetchers/fetchers.py" line="336"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="335"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="341"/>
         <source>Token lists</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="331"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="336"/>
         <source>Token allow/block lists are not loaded yet. They are needed to tell real tokens from unsolicited spam airdrops during import, and will be downloaded now.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="337"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="342"/>
         <source>Token lists could not be loaded (see log for details). Fetching now could hide real tokens as spam, so the import was stopped. Try again later, or load the lists manually from the Import menu.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="372"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="377"/>
         <source>Tokens were hidden as dust/spam, review them in the token blacklist</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="381"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="386"/>
         <source>Some wallets could not be fetched</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="382"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="387"/>
         <source>Fetching failed for these wallets:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="361"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="366"/>
         <source>Some transactions were not imported:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="362"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="367"/>
         <source>Not everything was imported</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="363"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="368"/>
         <source>These transactions were recognized but not imported:</source>
         <translation></translation>
     </message>
@@ -5212,42 +5225,42 @@ Application will be terminated now</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="648"/>
+        <location filename="../db/account.py" line="652"/>
         <source>The account is closed already</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="651"/>
+        <location filename="../db/account.py" line="655"/>
         <source>The account has operations at or after the closure date</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="653"/>
+        <location filename="../db/account.py" line="657"/>
         <source>The ledger isn&apos;t up to date, rebuild it first</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="656"/>
+        <location filename="../db/account.py" line="660"/>
         <source>The account has a debt: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="660"/>
+        <location filename="../db/account.py" line="664"/>
         <source>The account holds money in another currency: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="662"/>
+        <location filename="../db/account.py" line="666"/>
         <source>The account has a negative balance: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="670"/>
+        <location filename="../db/account.py" line="674"/>
         <source>The account has a short position: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="677"/>
+        <location filename="../db/account.py" line="681"/>
         <source>The account is still owed: </source>
         <translation type="unfinished"></translation>
     </message>
@@ -8982,7 +8995,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
     </message>
     <message>
         <location filename="../db/rebase_residue.py" line="97"/>
-        <location filename="../db/rebase_residue.py" line="173"/>
+        <location filename="../db/rebase_residue.py" line="174"/>
         <source>nothing is missing</source>
         <translation></translation>
     </message>
@@ -9022,32 +9035,32 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/rebase_residue.py" line="171"/>
+        <location filename="../db/rebase_residue.py" line="172"/>
         <source>only a wrapping, a swap or a transfer can surrender a rebasing token</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/rebase_residue.py" line="178"/>
+        <location filename="../db/rebase_residue.py" line="179"/>
         <source>the asset is not marked as rebasing</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/rebase_residue.py" line="181"/>
+        <location filename="../db/rebase_residue.py" line="182"/>
         <source>the on-chain balance of this position wasn&apos;t read before this operation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/rebase_residue.py" line="183"/>
+        <location filename="../db/rebase_residue.py" line="184"/>
         <source>the chain holds no more than the books do</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/rebase_residue.py" line="195"/>
+        <location filename="../db/rebase_residue.py" line="196"/>
         <source>the missing quantity exceeds the last known on-chain balance - refresh on-chain balances and rebuild</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/rebase_residue.py" line="198"/>
+        <location filename="../db/rebase_residue.py" line="199"/>
         <source>the account&apos;s precision is too coarse to hold the accrued quantity</source>
         <translation></translation>
     </message>
@@ -9908,27 +9921,27 @@ Choose another asset, create a new one or discard the token.</source>
 <context>
     <name>StakingDetailsModel</name>
     <message>
-        <location filename="../reports/staking.py" line="326"/>
+        <location filename="../reports/staking.py" line="325"/>
         <source>Date/Time</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="326"/>
+        <location filename="../reports/staking.py" line="325"/>
         <source>Operation</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="326"/>
+        <location filename="../reports/staking.py" line="325"/>
         <source>Asset</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="326"/>
+        <location filename="../reports/staking.py" line="325"/>
         <source>Quantity</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="327"/>
+        <location filename="../reports/staking.py" line="326"/>
         <source>Balance</source>
         <translation></translation>
     </message>
@@ -9994,7 +10007,7 @@ Choose another asset, create a new one or discard the token.</source>
 <context>
     <name>StakingReport</name>
     <message>
-        <location filename="../reports/staking.py" line="406"/>
+        <location filename="../reports/staking.py" line="405"/>
         <source>&amp;Staked positions</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10040,42 +10053,42 @@ Choose another asset, create a new one or discard the token.</source>
 <context>
     <name>StakingReportWindow</name>
     <message>
-        <location filename="../reports/staking.py" line="432"/>
+        <location filename="../reports/staking.py" line="431"/>
         <source>Staked positions</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="495"/>
+        <location filename="../reports/staking.py" line="494"/>
         <source>Show claim history</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="502"/>
+        <location filename="../reports/staking.py" line="501"/>
         <source>Show accrual chart</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="506"/>
+        <location filename="../reports/staking.py" line="505"/>
         <source>Rename position...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="520"/>
+        <location filename="../reports/staking.py" line="519"/>
         <source>Staked position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="550"/>
+        <location filename="../reports/staking.py" line="549"/>
         <source>This position still holds </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="551"/>
+        <location filename="../reports/staking.py" line="550"/>
         <source>. It can only be closed once what is in it has been unstaked and the transfer back has been settled.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/staking.py" line="555"/>
+        <location filename="../reports/staking.py" line="554"/>
         <source>Close this position?
 
 Everything it recorded stays in place - it simply stops being listed as staked.</source>

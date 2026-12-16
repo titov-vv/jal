@@ -493,19 +493,24 @@ class JalAccount(JalDB):
             assets.append({"asset": JalAsset(asset_id), "amount": amount, "value": value})
         return assets
 
-    # Return amount of asset accumulated on account at given timestamp
+    # Timestamp of the account's first ledger row, 0 if it has none
+    def ledger_start(self) -> int:
+        first = self._read("SELECT MIN(timestamp) FROM ledger WHERE account_id=:account_id", [(":account_id", self._id)])
+        return 0 if first is None else int(first)
+
+    # Return amount of asset accumulated on account at given timestamp (ordered by timestamp first: no sort in the index)
     def get_asset_amount(self, timestamp: int, asset_id: int) -> Decimal:
         asset =JalAsset(asset_id)
         if asset.type() == PredefinedAsset.Money:
             money = self._read("SELECT amount_acc FROM ledger "
                                "WHERE account_id=:account_id AND asset_id=:asset_id AND timestamp<=:timestamp "
-                               "AND book_account=:money ORDER BY id DESC LIMIT 1",
+                               "AND book_account=:money ORDER BY timestamp DESC, id DESC LIMIT 1",
                                [(":account_id", self._id), (":asset_id", asset_id),
                                 (":timestamp", timestamp), (":money", BookAccount.Money)])
             money = Decimal('0') if money is None else Decimal(money)
             debt = self._read("SELECT amount_acc FROM ledger "
                               "WHERE account_id=:account_id AND asset_id=:asset_id AND timestamp<=:timestamp "
-                              "AND book_account=:liabilities ORDER BY id DESC LIMIT 1",
+                              "AND book_account=:liabilities ORDER BY timestamp DESC, id DESC LIMIT 1",
                               [(":account_id", self._id), (":asset_id", asset_id),
                                (":timestamp", timestamp), (":liabilities", BookAccount.Liabilities)])
             debt = Decimal('0') if debt is None else Decimal(debt)
@@ -513,7 +518,7 @@ class JalAccount(JalDB):
         else:
             value = self._read("SELECT amount_acc FROM ledger "
                                "WHERE account_id=:account_id AND asset_id=:asset_id AND timestamp<=:timestamp "
-                               "AND book_account=:assets ORDER BY id DESC LIMIT 1",
+                               "AND book_account=:assets ORDER BY timestamp DESC, id DESC LIMIT 1",
                                [(":account_id", self._id), (":asset_id", asset_id),
                                 (":timestamp", timestamp), (":assets", BookAccount.Assets)])
             amount = Decimal(value) if value is not None else Decimal('0')
