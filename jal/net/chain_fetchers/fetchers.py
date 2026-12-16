@@ -206,19 +206,24 @@ class ChainFetchers(QObject):
                 self.load_completed.emit(fetcher.period()[1], totals)
         except KeyboardInterrupt:   # the wallet being read was abandoned - see ChainFetcher._wait_for()
             logging.warning(self.tr("Interrupted by user"))
+        except BaseException:
+            self.show_progress.emit(False)
+            raise
+        # Still running: a report's dialog spins the event loop, where the main window would offer a ledger repair
+        try:
+            self._report_skipped(skipped)
+            self._report_quarantined(descriptor['name'], quarantined)
+            self._report_failures(failed)
+            # The three checks below refine what was just imported and each of them costs network requests of its
+            # own, so a run the user stopped does not go on to spend them. Nothing is lost by that: all three are
+            # idempotent and pick up whatever they skipped at the next fetch (the swap audit remembers how far it has
+            # looked, the other two find their own work in the database each time).
+            if imported_any and not self._cancelled:
+                self._settle_transfers()
+                self._absorb_rebase_residue()
+                self._audit_swaps()
         finally:
             self.show_progress.emit(False)
-        self._report_skipped(skipped)
-        self._report_quarantined(descriptor['name'], quarantined)
-        self._report_failures(failed)
-        # The three checks below refine what was just imported and each of them costs network requests of its own, so
-        # a run the user stopped does not go on to spend them. Nothing is lost by that: all three are idempotent and
-        # pick up whatever they skipped at the next fetch (the swap audit remembers how far it has looked, the other
-        # two find their own work in the database each time).
-        if imported_any and not self._cancelled:
-            self._settle_transfers()
-            self._absorb_rebase_residue()
-            self._audit_swaps()
         if not imported_any:
             self.load_failed.emit()
 

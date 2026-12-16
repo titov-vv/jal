@@ -110,6 +110,29 @@ def test_a_fetch_that_is_not_stopped_reads_every_wallet(registry, wallets):
     assert registry.checks == ['_settle_transfers', '_absorb_rebase_residue', '_audit_swaps']
 
 
+# The run counts as running through its reports and checks too, and ends with nothing left running
+def test_a_run_is_running_until_its_reports_and_checks_are_over(registry, monkeypatch):
+    running = []
+    registry.show_progress.connect(lambda visible: running.append(1 if visible else -1))
+    depth_at = {}
+    for step in ('_report_skipped', '_report_quarantined', '_report_failures',
+                 '_settle_transfers', '_absorb_rebase_residue', '_audit_swaps'):
+        monkeypatch.setattr(registry, step, lambda *args, name=step: depth_at.update({name: sum(running)}))
+    _load(registry)
+    assert depth_at == {'_report_skipped': 1, '_report_quarantined': 1, '_report_failures': 1,
+                        '_settle_transfers': 1, '_absorb_rebase_residue': 1, '_audit_swaps': 1}
+    assert sum(running) == 0
+
+
+def test_a_run_that_fails_unexpectedly_is_no_longer_running(registry):
+    running = []
+    registry.show_progress.connect(lambda visible: running.append(1 if visible else -1))
+    _FakeFetcher.interrupt_on_import = lambda: (_ for _ in ()).throw(RuntimeError("broken"))
+    with pytest.raises(RuntimeError):
+        _load(registry)
+    assert sum(running) == 0
+
+
 # Tokens hidden as spam are named once per run, in a warning, and a run that hid nothing says nothing
 def test_a_run_names_the_tokens_it_has_hidden(registry, caplog):
     with caplog.at_level('WARNING'):
