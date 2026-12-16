@@ -7,7 +7,7 @@ first — that is the only preparation.
 
 ## Step 1 — Python
 
-You need **Python 3.9 or newer**.
+You need **Python 3.10 or newer**.
 
 * **Windows**: download the installer from [python.org](https://www.python.org/) and run it. On the
   first page of the installer tick **“Add Python to PATH”**, and leave the *pip* option switched on.
@@ -22,7 +22,7 @@ To check, open a terminal (*Command Prompt* or *PowerShell* on Windows) and type
 python --version
 ```
 
-If it answers with a version of 3.9 or higher, you are ready. (On some systems the command is
+If it answers with a version of 3.10 or higher, you are ready. (On some systems the command is
 `python3` instead of `python`; use whichever answers.)
 
 ## Step 2 — JAL

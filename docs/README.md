@@ -48,7 +48,7 @@ JAL is tailored for those who want a clear insight into their personal incomes, 
 The [**User manual**](https://titov-vv.github.io/jal/manual/) explains the whole program from the first start onwards - accounts and operations, investments, crypto, statement imports, every report, taxes, backups and troubleshooting. It is also reachable from menu *Help->User manual*.
 
 ## 📥 Installation
-JAL runs on Windows, macOS and Linux and needs **Python 3.9 or newer**. In a terminal:
+JAL runs on Windows, macOS and Linux and needs **Python 3.10 or newer**. In a terminal:
 ```
 pip install jal
 ```
