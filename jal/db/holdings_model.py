@@ -299,7 +299,7 @@ class HoldingsModel(ReportTreeModel):
             # nobody traded. With 'qty' raised and 'value_i' untouched, AssetTreeItem's own
             # 'p/l = quote * qty - value_i' shows the accrual as unrealized profit by construction - which is
             # exactly what it is, and why this needs no column of its own.
-            accrual = JalChainBalance().accrual(account.id(), asset.id(), asset_data['amount'], self._date)
+            accrual = JalChainBalance().accrual(account.id(), asset.id(), self._date)
             font = 'italic' if quote_age > OLD_QUOTE_AGE else 'normal'
             font = 'strikeout' if asset.days2expiration() < 0 else font
             expiry_header = self.tr("Exp:")
@@ -544,7 +544,7 @@ class AccountHoldingsModel(HoldingsModel):
             name = ' · '.join([x for x in (box.name(), box.protocol()) if x])
             for holding in box.holdings(self._date):
                 asset = holding['asset']
-                accrual = JalChainBalance().accrual(box.id(), asset.id(), holding['amount'], self._date)
+                accrual = JalChainBalance().accrual(box.id(), asset.id(), self._date)
                 records.append(self._valued_record(self.STAKED, box.account(), asset, name,
                                                    holding['amount'] + accrual['delta'], box.opened_at(),
                                                    box.protocol(), accrual['measured'] if accrual['delta'] else 0))

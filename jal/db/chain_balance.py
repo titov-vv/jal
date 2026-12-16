@@ -75,6 +75,7 @@ class JalChainBalance(JalDB):
     # ------------------------------------------------------------------------------------------------------------------
     # How much MORE the chain holds of (account, asset) than the books do, as {'delta', 'measured'} - the quantity a
     # report has to add to the ledger one, and the moment it was measured (0 when nothing was ever measured).
+    # The books are taken at the reading's moment (delta_at_reading()), so a later deposit or withdrawal doesn't move it.
     #
     # This is the single place the display rule is stated, because it is used by the Balances tree, the Asset
     # Portfolio and the Staked positions report, and the three must never disagree about what a position holds.
@@ -89,14 +90,19 @@ class JalChainBalance(JalDB):
     #    raise. Subtracting it here would quietly hide the very discrepancy that matters, so the display falls back
     #    to the ledger and lets the books be seen for what they say.
     #  * it is suppressed entirely while a PENDING LEG exists for the position (see _has_pending_leg).
-    def accrual(self, account_id: int, asset_id: int, ledger_amount: Decimal, timestamp: int) -> dict:
+    def accrual(self, account_id: int, asset_id: int, timestamp: int) -> dict:
         snapshot = self.latest(account_id, asset_id, timestamp)
         if snapshot is None:
             return {'delta': Decimal('0'), 'measured': 0}
-        delta = snapshot['amount'] - ledger_amount
+        delta = self.delta_at_reading(account_id, asset_id, snapshot)
         if delta <= Decimal('0') or self._has_pending_leg(account_id, asset_id, timestamp):
             return {'delta': Decimal('0'), 'measured': snapshot['timestamp']}
         return {'delta': delta, 'measured': snapshot['timestamp']}
+
+    # A reading minus the books at the reading's own moment: movements after it don't change what it measured
+    def delta_at_reading(self, account_id: int, asset_id: int, snapshot: dict) -> Decimal:
+        books = jal.db.account.JalAccount(account_id).get_asset_amount(snapshot['timestamp'], asset_id)
+        return snapshot['amount'] - books
 
     # True while a movement of this asset has been imported but not yet ASSIGNED to both of its ends.
     #

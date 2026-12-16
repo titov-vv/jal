@@ -631,8 +631,7 @@ class JalAccount(JalDB):
         assets = self.assets_list(timestamp)
         for asset_data in assets:
             asset = asset_data['asset']
-            accrued = jal.db.chain_balance.JalChainBalance().accrual(self._id, asset.id(), asset_data['amount'],
-                                                                    timestamp)['delta']
+            accrued = jal.db.chain_balance.JalChainBalance().accrual(self._id, asset.id(), timestamp)['delta']
             asset_value = (asset_data['amount'] + accrued) * asset.quote(timestamp, self.currency())[1]
             value += asset_value
         value += jal.db.receivable.JalReceivable().value(self._id, timestamp, self.currency())

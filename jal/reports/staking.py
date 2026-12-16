@@ -205,8 +205,7 @@ class StakingListModel(QAbstractTableModel):
                 # 'amount' stays the booked principal and the accrual is shown beside it rather than folded into it,
                 # so the two can be told apart - which is the whole point here. The VALUE is of both together,
                 # because that is what the position is worth and what the total at the bottom has to add up to.
-                accrued = JalChainBalance().accrual(box.id(), holding['asset'].id(), holding['amount'],
-                                                    self._timestamp)['delta']
+                accrued = JalChainBalance().accrual(box.id(), holding['asset'].id(), self._timestamp)['delta']
                 self._data.append(self._box_row(box, holding['asset'], holding['amount'], accrued,
                                                 (holding['amount'] + accrued) * rate, accrued * rate))
         self._data += self._wrapped_rows()
@@ -248,8 +247,8 @@ class StakingListModel(QAbstractTableModel):
                 # Only a REBASING token's growth is quantity the books are short of. A share token (Fluid, stkAAVE)
                 # keeps its quantity and accrues in price, so its growth is in 'Value' already and an 'Accrued'
                 # figure here would state a second, different quantity in the same column.
-                accrued = JalChainBalance().accrual(account.id(), asset.id(), holding['amount'],
-                                                    self._timestamp)['delta'] if asset.rebasing() else Decimal('0')
+                accrued = JalChainBalance().accrual(account.id(), asset.id(), self._timestamp)['delta'] \
+                    if asset.rebasing() else Decimal('0')
                 rows.append({'kind': ROW_WRAPPED, 'box': None, 'name': account.name(), 'protocol': asset.protocol(),
                              'chain': account.chain(), 'currency_id': account.currency(),
                              'address': account.address(), 'since': self._opened_at(account, asset),

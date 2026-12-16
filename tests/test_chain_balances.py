@@ -400,13 +400,26 @@ def test_accrual_is_what_the_chain_holds_beyond_the_books(hl_wallet):
     box = _staked_box()
     _measure(box.id(), HYPE, '11.99462482')
 
-    assert JalChainBalance().accrual(box.id(), HYPE, Decimal('11.92275902'), NOW)['delta'] == Decimal('0.07186580')
+    assert JalChainBalance().accrual(box.id(), HYPE, NOW)['delta'] == Decimal('0.07186580')
+
+
+# A deposit or a withdrawal after the reading doesn't change what the reading measured
+@pytest.mark.parametrize("moved, accrued", [('-5', '0.07186580'), ('3', '0.07186580')])
+def test_a_movement_after_the_reading_leaves_the_accrual_alone(hl_wallet, moved, accrued):
+    box = _staked_box()
+    _measure(box.id(), HYPE, '11.99462482', timestamp=d2t(260701))
+    if Decimal(moved) > 0:
+        _stake(WALLET, box.id(), Decimal(moved), timestamp=d2t(260720))
+    else:
+        _stake(box.id(), WALLET, -Decimal(moved), timestamp=d2t(260720))
+
+    assert JalChainBalance().accrual(box.id(), HYPE, NOW)['delta'] == Decimal(accrued)
 
 
 # An asset nobody ever measured must behave exactly as it did before this feature existed
 def test_an_unmeasured_position_accrues_nothing(hl_wallet):
     box = _staked_box()
-    assert JalChainBalance().accrual(box.id(), HYPE, Decimal('11.92275902'), NOW)['delta'] == Decimal('0')
+    assert JalChainBalance().accrual(box.id(), HYPE, NOW)['delta'] == Decimal('0')
 
 
 # A chain holding LESS than the books is never a correction to display. It means an outgoing movement was missed or a
@@ -415,7 +428,7 @@ def test_a_chain_balance_below_the_ledger_is_never_subtracted(hl_wallet):
     box = _staked_box()
     _measure(box.id(), HYPE, '5.0')
 
-    assert JalChainBalance().accrual(box.id(), HYPE, Decimal('11.92275902'), NOW)['delta'] == Decimal('0')
+    assert JalChainBalance().accrual(box.id(), HYPE, NOW)['delta'] == Decimal('0')
 
 
 # The phantom-accrual case, measured on the real account: a staking deposit that has been imported but not yet
@@ -432,7 +445,7 @@ def test_an_unassigned_leg_suppresses_the_accrual_entirely(hl_wallet):
         'number': '', 'note': '', 'symbol_id': symbol_id_for(HYPE)})
     Ledger().rebuild(from_timestamp=0)
 
-    assert JalChainBalance().accrual(box.id(), HYPE, Decimal('6.79524'), NOW)['delta'] == Decimal('0')
+    assert JalChainBalance().accrual(box.id(), HYPE, NOW)['delta'] == Decimal('0')
 
 
 # ...and it heals itself the moment the leg is assigned, WITHOUT the stored snapshot having to be taken again - which
@@ -441,7 +454,7 @@ def test_assigning_the_leg_restores_the_accrual_without_a_new_measurement(hl_wal
     box = _staked_box()          # the leg is assigned, so the box holds the full 11.92275902
     _measure(box.id(), HYPE, '11.99462482')
 
-    assert JalChainBalance().accrual(box.id(), HYPE, Decimal('11.92275902'), NOW)['delta'] == Decimal('0.07186580')
+    assert JalChainBalance().accrual(box.id(), HYPE, NOW)['delta'] == Decimal('0.07186580')
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -598,7 +611,7 @@ def test_a_rebasing_token_balance_is_scaled_by_its_decimals(evm_wallet, monkeypa
     assert ChainBalanceReader().read_rebasing_assets(NOW) == 1
     assert JalChainBalance().latest(EVM_WALLET, ATOKEN, NOW)['amount'] == Decimal('7810.337020')
     # ...and this is the interest no event ever announced, becoming the accrual.
-    accrual = JalChainBalance().accrual(EVM_WALLET, ATOKEN, Decimal('7637.22561'), NOW)
+    accrual = JalChainBalance().accrual(EVM_WALLET, ATOKEN, NOW)
     assert accrual['delta'] == Decimal('173.111410')
 
 
@@ -876,7 +889,7 @@ def test_the_stakelink_position_is_the_queue_plus_the_unclaimed_stlink(link_wall
 
     assert ChainBalanceReader().read_staking_boxes(NOW) == 1
     assert JalChainBalance().latest(box.id(), LINK, NOW)['amount'] == Decimal('64.795746667946949683')
-    accrual = JalChainBalance().accrual(box.id(), LINK, box.holdings(NOW)[0]['amount'], NOW)
+    accrual = JalChainBalance().accrual(box.id(), LINK, NOW)
     assert accrual['delta'] == Decimal('0.702315078484304860')
 
 
@@ -1084,7 +1097,7 @@ def test_the_aave_v4_position_is_what_the_spoke_says_was_supplied(link_wallet, m
 
     assert ChainBalanceReader().read_staking_boxes(NOW) == 1
     assert JalChainBalance().latest(box.id(), LINK, NOW)['amount'] == Decimal('78.569082')
-    accrual = JalChainBalance().accrual(box.id(), LINK, box.holdings(NOW)[0]['amount'], NOW)
+    accrual = JalChainBalance().accrual(box.id(), LINK, NOW)
     assert accrual['delta'] == Decimal('0.000171')
     # the hub is asked for the asset, the spoke for the reserve of that hub's asset and then for the wallet
     assert (aave.CORE_HUB, aave.SELECTOR_HUB_ASSET_ID + '0' * 24 + LINK_CONTRACT[2:]) in asked

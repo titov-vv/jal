@@ -570,6 +570,20 @@ def test_a_full_sale_or_send_realizes_the_accrual(prepare_db_fifo, exit_by):
         assert JalAccount(2).get_asset_amount(t_exit, 5) == _CHAIN_QTY
 
 
+# A sale between the reading and the exit is not accrual: the exit realizes only what the reading measured then
+def test_a_sale_after_the_reading_is_not_realized_as_accrual(prepare_db_fifo):
+    sold = Decimal('7000')
+    t_exit = _rebasing_position(_CHAIN_QTY - sold, exit_by='transfer')
+    create_swaps(1, [(d2t(220220), 5, str(sold), 4, str(sold))])
+    _mark_protocol(5, 'Lido')
+    assert Ledger().absorb_residues() == 1
+
+    payments = JalDB()._read_to_list("SELECT amount FROM asset_incomes WHERE account_id=1", named=True)
+    assert [Decimal(x['amount']) for x in payments] == [_ACCRUED]
+    assert JalAccount(1).get_asset_amount(t_exit, 5) == Decimal('0')
+    assert JalAccount(2).get_asset_amount(t_exit, 5) == _CHAIN_QTY - sold
+
+
 # A reading taken after the exit sees the emptied position; the one taken before it is what the exit is judged by
 def test_a_reading_after_the_exit_is_not_used(prepare_db_fifo):
     from jal.db.chain_balance import JalChainBalance

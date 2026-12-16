@@ -155,14 +155,15 @@ class RebaseResidue(JalDB):
                      + f"{symbol.symbol()} " + JalAccount(shortage.account_id).name())
         return True
 
-    # How much more the chain says this position held than the books did at the moment the ledger stopped, or None
-    # when the chain was never read for it before that moment. A reading taken after an exit sees the emptied position.
+    # How much more the chain held than the books at the last reading before the stop, or None without such a reading.
+    # Measured at the reading, not at the stop: a sale or send between the two would count as accrual otherwise.
     def _tracked_delta(self, shortage: LedgerAssetShortage):
         asset_id = JalSymbol(shortage.symbol_id).asset().id()
-        snapshot = JalChainBalance().latest(shortage.account_id, asset_id, shortage.operation.timestamp())
+        balances = JalChainBalance()
+        snapshot = balances.latest(shortage.account_id, asset_id, shortage.operation.timestamp())
         if snapshot is None:
             return None
-        return snapshot['amount'] - shortage.available
+        return balances.delta_at_reading(shortage.account_id, asset_id, snapshot)
 
     # Why this shortage can't be recognized as accrued interest, or '' when it can
     def refusal_to_realize(self, shortage: LedgerAssetShortage) -> str:
