@@ -5264,6 +5264,11 @@ Application will be terminated now</source>
         <source>The account is still owed: </source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../db/lots.py" line="383"/>
+        <source>Can&apos;t prepare the storage of the lot replay, restart JAL and try again</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>JalOperationsTabs</name>
@@ -13032,7 +13037,7 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_export/taxes.py" line="379"/>
+        <location filename="../data_export/taxes.py" line="382"/>
         <source>Tax replay</source>
         <translation type="unfinished"></translation>
     </message>

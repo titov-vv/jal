@@ -5270,6 +5270,11 @@ Application will be terminated now</source>
         <source>The account is still owed: </source>
         <translation>Счету еще причитается: </translation>
     </message>
+    <message>
+        <location filename="../db/lots.py" line="383"/>
+        <source>Can&apos;t prepare the storage of the lot replay, restart JAL and try again</source>
+        <translation>Не удалось подготовить хранилище для пересчёта лотов, перезапустите JAL и повторите попытку</translation>
+    </message>
 </context>
 <context>
     <name>JalOperationsTabs</name>
@@ -13062,7 +13067,7 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
         <translation>Не заданы параметры налогового отчёта для года: </translation>
     </message>
     <message>
-        <location filename="../data_export/taxes.py" line="379"/>
+        <location filename="../data_export/taxes.py" line="382"/>
         <source>Tax replay</source>
         <translation>Пересчёт лотов для налогов</translation>
     </message>

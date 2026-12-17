@@ -15,6 +15,7 @@ from jal.db.db import JalDB
 from jal.db.ledger import Ledger
 from jal.db.lots import LedgerLotStore, ScratchLotStore
 from jal.db.basis_policy import JalPolicy
+from jal.db.asset_models import SymbolsListModel
 from jal.db.operations import LedgerTransaction, LedgerError, AssetIncome, CorporateAction
 from jal.data_export.taxes import TaxReportStop, TaxReportCancelled
 from jal.db.tax_override import JalTaxOverride, TaxOverride
@@ -448,3 +449,46 @@ def test_ru_bases_estimated_apart(prepare_db_taxes):
         (taxes.texts['estimate_gain'].format(base="Ценные бумаги", rate="13"), Decimal('0.00')),
         (taxes.texts['estimate_gain'].format(base="Криптовалюты", rate="13"), Decimal('17563.00')),   # of 135 100
         (taxes.texts['estimate_total'], Decimal('17563.00'))]
+
+
+# A stock and an option, each bought and sold twice, among more symbols than a Qt model reads at once (256)
+def _create_many_symbols():
+    create_assets([("STK", "Stock", "", USD, PredefinedAsset.Stock, 0),
+                   ("OPT", "Option", "", USD, PredefinedAsset.Derivative, 0)]
+                  + [(f"X{i}", f"Extra {i}", "", USD, PredefinedAsset.Stock, 0) for i in range(300)])
+    create_quotes(USD, RUB, [(d2t(250110), 100)])
+    for asset in (4, 5):
+        create_trades(1, [(d2t(250110), d2t(250110), asset, 10, 10, 1, "B1"),
+                          (d2t(250111), d2t(250111), asset, -10, 12, 1, "S1"),
+                          (d2t(250112), d2t(250112), asset, 5, 11, 1, "B2"),
+                          (d2t(250113), d2t(250113), asset, -5, 13, 1, "S2")])
+    Ledger().rebuild(from_timestamp=0)
+
+
+# The half-read symbol list keeps the store from being detached: every report still has each deal once
+def test_reports_in_a_row_beside_a_half_read_model(prepare_db_taxes, caplog):
+    _create_many_symbols()
+    model = SymbolsListModel()
+    assert model.canFetchMore()
+    reports = [TaxesRussia().prepare_tax_report(2025, 1) for _ in range(3)]
+    assert 'lots_replay' in [x[1] for x in JalDB._read_to_list("PRAGMA database_list")]   # the case is the one meant
+    for section in ("Акции", "ПФИ"):
+        assert [(x['o_number'], x['c_number']) for x in deal_rows(reports[0][section])] == [("B1", "S1"), ("B2", "S2")]
+    assert reports[1] == reports[0] and reports[2] == reports[0]
+    assert [x for x in caplog.records if x.levelname == "ERROR"] == []
+    model.clear()   # the query is let go, and the next report detaches the store
+    assert TaxesRussia().prepare_tax_report(2025, 1) == reports[0]
+    assert 'lots_replay' not in [x[1] for x in JalDB._read_to_list("PRAGMA database_list")]
+
+
+# A store that can't be prepared stops the report instead of giving it wrong deals
+def test_report_stops_without_its_store(prepare_db_taxes, monkeypatch):
+    create_ru_scenario()
+    execute = JalDB._exec.__func__
+    monkeypatch.setattr(JalDB, "_exec", classmethod(
+        lambda cls, sql, *args, **kwargs: None if sql.startswith("ATTACH") else execute(cls, sql, *args, **kwargs)))
+    report = TaxesRussia()
+    with pytest.raises(TaxReportStop) as stop:
+        report.prepare_tax_report(2025, 1)
+    assert stop.value.replay
+    assert not isinstance(report.lots, ScratchLotStore)

@@ -1,4 +1,5 @@
 from decimal import Decimal
+from PySide6.QtSql import QSqlQuery
 from jal.constants import Setup
 from jal.db.db import JalDB
 from jal.db.helpers import format_decimal
@@ -347,35 +348,51 @@ class LotEngine:
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# A replay's own lot store: the lot tables in an in-memory database attached as 'schema', outside any transaction
+# A replay's own lot store: the lot tables in an in-memory database attached as 'schema', outside any transaction.
+# SQLite refuses to detach it while any query of the connection is open (as a half-read Qt model keeps one), so a store
+# left attached is taken over, emptied.
 class ScratchLotStore(LedgerLotStore):
     REALIZED = True
 
     def __init__(self, schema: str = 'lots_replay'):
         super().__init__(schema)
         self._schema = schema
-        self._exec(f"ATTACH DATABASE :file AS {schema}", [(":file", ':memory:')])
-        self._exec(f"CREATE TABLE {schema}.trades_opened (id INTEGER PRIMARY KEY UNIQUE NOT NULL, "
+        if schema not in [x[1] for x in self._read_to_list("PRAGMA database_list")]:
+            self._run(f"ATTACH DATABASE :file AS {schema}", [(":file", ':memory:')])
+        self._run(f"CREATE TABLE IF NOT EXISTS {schema}.trades_opened (id INTEGER PRIMARY KEY UNIQUE NOT NULL, "
                    "timestamp INTEGER NOT NULL, otype INTEGER NOT NULL, oid INTEGER NOT NULL, m_otype INTEGER NOT NULL, "
                    "m_oid INTEGER NOT NULL, account_id INTEGER NOT NULL, asset_id INTEGER NOT NULL, price TEXT NOT NULL, "
                    "remaining_qty TEXT NOT NULL, c_price TEXT NOT NULL DEFAULT ('1'), c_fx TEXT NOT NULL DEFAULT ('1'), "
                    "c_qty TEXT NOT NULL DEFAULT ('1'), slice_id INTEGER, acquired INTEGER NOT NULL DEFAULT (0))")
-        self._exec(f"CREATE INDEX {schema}.open_trades_by_position ON trades_opened (account_id, asset_id, timestamp)")
-        self._exec(f"CREATE TRIGGER {schema}.trades_opened_set_slice AFTER INSERT ON trades_opened "
+        self._run(f"CREATE INDEX IF NOT EXISTS {schema}.open_trades_by_position ON trades_opened (account_id, asset_id, timestamp)")
+        self._run(f"CREATE TRIGGER IF NOT EXISTS {schema}.trades_opened_set_slice AFTER INSERT ON trades_opened "
                    "WHEN NEW.slice_id IS NULL BEGIN UPDATE trades_opened SET slice_id = NEW.id WHERE id = NEW.id; END")
-        self._exec(f"CREATE TABLE {schema}.trades_closed (id INTEGER PRIMARY KEY UNIQUE NOT NULL, "
+        self._run(f"CREATE TABLE IF NOT EXISTS {schema}.trades_closed (id INTEGER PRIMARY KEY UNIQUE NOT NULL, "
                    "account_id INTEGER NOT NULL, asset_id INTEGER NOT NULL, open_otype INTEGER NOT NULL, "
                    "open_oid INTEGER NOT NULL, open_timestamp INTEGER NOT NULL, open_price TEXT NOT NULL, "
                    "open_qty TEXT NOT NULL, close_otype INTEGER NOT NULL, close_oid INTEGER NOT NULL, "
                    "close_timestamp INTEGER NOT NULL, close_price TEXT NOT NULL, close_qty TEXT NOT NULL, "
                    "c_price TEXT NOT NULL DEFAULT ('1'), c_qty TEXT NOT NULL DEFAULT ('1'), "
                    "c_fx TEXT NOT NULL DEFAULT ('1'), realized INTEGER NOT NULL DEFAULT (0))")
+        self._clear()
+
+    # A store that isn't ready must stop its replay: the lots would mix with those of the previous one
+    def _run(self, sql_text: str, params=None):
+        if self._exec(sql_text, params) is None:
+            raise jal.db.operations.LedgerError(
+                JalDB.tr("Can't prepare the storage of the lot replay, restart JAL and try again"))
+
+    def _clear(self):
+        self._run(f"DELETE FROM {self._opened}")
+        self._run(f"DELETE FROM {self._closed}")
 
     def schema(self) -> str:
         return self._schema
 
+    # Empties the store and detaches it if SQLite lets; the refusal is expected, so it isn't logged
     def detach(self):
-        self._exec(f"DETACH DATABASE {self._schema}")
+        self._clear()
+        QSqlQuery(self.connection()).exec(f"DETACH DATABASE {self._schema}")
 
 
 # ----------------------------------------------------------------------------------------------------------------------

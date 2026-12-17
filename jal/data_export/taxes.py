@@ -278,7 +278,10 @@ class TaxReport:
         self.short_warnings, self._carried = [], []
         self._progress = kwargs.get('progress')
         self._cancelled = False
-        self.lots = ScratchLotStore()
+        try:
+            self.lots = ScratchLotStore()
+        except LedgerError as e:
+            raise TaxReportStop([], replay=str(e))
         try:
             self._replay()
             for account in self.accounts:
