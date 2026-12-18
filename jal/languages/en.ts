@@ -3555,37 +3555,37 @@ one for ParentCo and second for Subsidiary</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="343"/>
+        <location filename="../net/chain_fetchers/evm.py" line="345"/>
         <source>unrecognized reward-claim shape</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="369"/>
+        <location filename="../net/chain_fetchers/evm.py" line="371"/>
         <source>unrecognized swap shape</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="414"/>
+        <location filename="../net/chain_fetchers/evm.py" line="416"/>
         <source>asset exchange through an unregistered contract </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="416"/>
+        <location filename="../net/chain_fetchers/evm.py" line="418"/>
         <source>unrecognized multi-asset transaction</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="418"/>
+        <location filename="../net/chain_fetchers/evm.py" line="420"/>
         <source>incoming asset through an unregistered contract</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="907"/>
+        <location filename="../net/chain_fetchers/evm.py" line="917"/>
         <source>unrecognized cross-chain transaction shape</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="802"/>
+        <location filename="../net/chain_fetchers/evm.py" line="812"/>
         <source>token with a malformed contract address</source>
         <translation></translation>
     </message>
@@ -3601,8 +3601,8 @@ one for ParentCo and second for Subsidiary</source>
     </message>
     <message>
         <location filename="../net/chain_fetchers/evm.py" line="153"/>
-        <location filename="../net/chain_fetchers/evm.py" line="688"/>
-        <location filename="../net/chain_fetchers/evm.py" line="1047"/>
+        <location filename="../net/chain_fetchers/evm.py" line="690"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1057"/>
         <source>Blockchain API request failed: </source>
         <translation></translation>
     </message>
@@ -3622,93 +3622,98 @@ one for ParentCo and second for Subsidiary</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="336"/>
+        <location filename="../net/chain_fetchers/evm.py" line="325"/>
+        <source>BENQI unstaking is not supported yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/evm.py" line="338"/>
         <source>unrecognized lending/wrap shape</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="357"/>
-        <location filename="../net/chain_fetchers/evm.py" line="464"/>
+        <location filename="../net/chain_fetchers/evm.py" line="359"/>
+        <location filename="../net/chain_fetchers/evm.py" line="466"/>
         <source>unrecognized custody shape</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="472"/>
+        <location filename="../net/chain_fetchers/evm.py" line="474"/>
         <source>withdrawal whose deposit predates the sync cursor - interest not separated</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="505"/>
+        <location filename="../net/chain_fetchers/evm.py" line="507"/>
         <source>Unreadable staking state of account </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="746"/>
+        <location filename="../net/chain_fetchers/evm.py" line="756"/>
         <source>Address poisoning, imitating </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="831"/>
+        <location filename="../net/chain_fetchers/evm.py" line="841"/>
         <source>token transfer with an unreadable amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="834"/>
+        <location filename="../net/chain_fetchers/evm.py" line="844"/>
         <source>zero-amount token transfer</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="972"/>
+        <location filename="../net/chain_fetchers/evm.py" line="982"/>
         <source>stake.link deposit returned more stLINK than it took LINK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="981"/>
+        <location filename="../net/chain_fetchers/evm.py" line="991"/>
         <source>stake.link claim without a readable ClaimLSDTokens event</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="984"/>
+        <location filename="../net/chain_fetchers/evm.py" line="994"/>
         <source>stake.link claim that disagrees with its ClaimLSDTokens event</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1003"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1013"/>
         <source>Lido withdrawals</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1007"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1017"/>
         <source>Lido withdrawal request of anything but stETH</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1010"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1020"/>
         <source>no account to hold a Lido withdrawal request: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1015"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1025"/>
         <source>unrecognized Lido withdrawal queue shape</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1019"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1029"/>
         <source>Lido claim that disagrees with its WithdrawalClaimed events</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1023"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1033"/>
         <source>Lido claim whose requests can&apos;t be read</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1026"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1036"/>
         <source>Lido claim whose request JAL never saw</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="819"/>
+        <location filename="../net/chain_fetchers/evm.py" line="829"/>
         <source>token quarantined as dust/spam</source>
         <translation></translation>
     </message>
@@ -8461,7 +8466,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <location filename="../net/chain_fetchers/avalanche.py" line="48"/>
         <location filename="../net/chain_fetchers/bitcoin.py" line="396"/>
         <location filename="../net/chain_fetchers/cardano.py" line="348"/>
-        <location filename="../net/chain_fetchers/evm.py" line="1235"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1245"/>
         <location filename="../net/chain_fetchers/polkadot.py" line="502"/>
         <location filename="../net/chain_fetchers/solana.py" line="672"/>
         <location filename="../net/chain_fetchers/tron.py" line="416"/>
@@ -8539,12 +8544,12 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1236"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1246"/>
         <source>ETH dust threshold</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1237"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1247"/>
         <source>An incoming ETH transfer below this amount, from an address you never dealt with, is recorded as a dust attack instead of an ordinary transfer. Applies to every EVM chain whose native coin is ETH (Ethereum, Arbitrum, ...); a chain with a coin of its own has a threshold of its own.</source>
         <translation></translation>
     </message>

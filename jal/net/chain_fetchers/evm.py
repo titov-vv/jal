@@ -17,7 +17,7 @@ from jal.db.token_blacklist import normalize_address, is_evm_address
 from jal.net.chain_fetchers.fetcher import ChainFetcher
 from jal.net.chain_fetchers.protocols import protocol_category, protocol_name, ProtocolCategory
 from jal.net.web_request import WebRequest
-from jal.net import aave, fluid, lido, stakelink
+from jal.net import aave, benqi, fluid, lido, stakelink
 
 # This module has no JAL_FETCHER_CLASS on purpose: it is the shared base of the EVM chains, not a selectable chain
 # itself. Each concrete chain (Ethereum, Arbitrum, Avalanche, ...) is a thin subclass in its own module that only
@@ -321,6 +321,8 @@ class EVMFetcher(ChainFetcher):
         contract, category, protocol = self._forwarded_protocol(own, outs, ins, contract, category, protocol)
 
         if category == ProtocolCategory.LENDING:
+            if contract == benqi.SAVAX.get(self.location_id) and not self._is_benqi_stake(outs, ins):
+                raise _HaltImport(self.tr("BENQI unstaking is not supported yet"))
             # One asset in, one out - supplying to (or withdrawing from) a lending protocol, wrapping a coin, or
             # staking it: the position is kept, only its shape changes, so it is a basis-preserving Conversion.
             if len(outs) == 1 and len(ins) == 1:
@@ -704,8 +706,16 @@ class EVMFetcher(ChainFetcher):
 
     # (rebasing, protocol) of a liquid staking receipt token known by its address, None for any other contract
     def _receipt_marks(self, contract: str):
-        marks = lido.receipt_marks(self.location_id, contract)
-        return marks if marks is not None else stakelink.receipt_marks(self.location_id, contract)
+        for module in (lido, stakelink, benqi):
+            marks = module.receipt_marks(self.location_id, contract)
+            if marks is not None:
+                return marks
+        return None
+
+    # True for a BENQI submit(): the native coin out, sAVAX in; the unstake queue shares its contract
+    def _is_benqi_stake(self, outs: dict, ins: dict) -> bool:
+        return len(outs) == 1 and len(ins) == 1 and next(iter(outs)) == self._native_asset_id() \
+            and self._asset_address(next(iter(ins))) == benqi.SAVAX[self.location_id]
 
     # Pulls the native coin's entry out of 'deltas' and records it as a DustAttack payment instead, when it is
     # incoming, below the chain's threshold, and not from a wallet of the user's own - address-poisoning dust, the

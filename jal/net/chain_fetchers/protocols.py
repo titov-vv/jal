@@ -82,7 +82,9 @@ _REGISTRY = {
         '0xc6868edf1d2a7a8b759856cb8afa333210dfeda6': (ProtocolCategory.AGGREGATOR, 'Aori'),
         '0x4cd00e387622c35bddb9b4c962c136462338bc31': (ProtocolCategory.BRIDGE, 'Relay Depository'),
     },
-    AssetLocation.AVAX_BLOCKCHAIN: {},
+    AssetLocation.AVAX_BLOCKCHAIN: {
+        '0x2b2c81e08f1af8835a78bb2a90ae924ace0ea4be': (ProtocolCategory.LENDING, 'BENQI sAVAX'),
+    },
 }
 
 # Why stake.link's PriorityPool is CUSTODY and not LENDING or REWARD (verified on-chain, 2026-07-22; it is the first

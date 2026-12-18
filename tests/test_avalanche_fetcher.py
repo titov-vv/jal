@@ -112,6 +112,11 @@ def _token_tx(tx_hash, block, frm, to, value, contract=USDC_CONTRACT, symbol='US
             'tokenName': name, 'tokenDecimal': decimals}
 
 
+def _internal_tx(tx_hash, block, frm, to, value):
+    return {'hash': tx_hash, 'blockNumber': str(block), 'transactionIndex': '0', 'timeStamp': '1780000000',
+            'from': frm, 'to': to, 'value': str(value), 'isError': '0'}
+
+
 def _payments(data, payment_type) -> list:
     return [x for x in data.get(JSF.ASSET_PAYMENTS, []) if x['type'] == payment_type]
 
@@ -134,7 +139,7 @@ def test_recorded_history_is_classified(fetcher, avax_wallet):
     assert [x['counterparty_address'] for x in transfers] == [SENDER, RELAYER, SENDER]
     # The wallet initiated none of them, so it paid gas for none of them either
     assert _payments(data, JSF.PAYMENT_GAS_FEE) == []
-    # It has never sent a transaction on this chain - which is why the protocol registry for it is empty
+    # It has never sent a transaction on this chain
     assert fetcher._new_cursor == '88000000'
 
     # The airdrop that came with the poisoning dust is quarantined, and the dust itself is booked as what it is.
@@ -256,3 +261,67 @@ def test_chain_is_registered():
     assert AssetLocation.address_id_of(AssetLocation.AVAX_BLOCKCHAIN) == SymbolId.AVAX_ADDRESS
     from jal.net.chain_fetchers import avalanche
     assert getattr(avalanche, "JAL_FETCHER_CLASS") == "AvalancheFetcher"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# BENQI liquid staking: submit() takes AVAX and mints sAVAX, a share token; the same contract runs the unstake queue
+SAVAX = "0x2b2c81e08f1af8835a78bb2a90ae924ace0ea4be"
+ZERO = "0x" + "0" * 40
+
+
+def _savax_tx(tx_hash, block, frm, to, value):
+    return _token_tx(tx_hash, block, frm, to, value, contract=SAVAX, symbol='sAVAX', name='Staked AVAX',
+                     decimals='18')
+
+
+def _savax_symbol_ids(data) -> list:
+    return [s['id'] for a in data[JSF.ASSETS] for s in a[JSF.SYMBOLS] if s.get('address') == SAVAX]
+
+
+# The shape of a real submit(): 14.99 AVAX out, 11.53 sAVAX minted back
+def _benqi_stake(tx_hash="0xc1") -> dict:
+    return {"txlist": [_tx(tx_hash, 100, WALLET, SAVAX, value=14994554004078043942, gas_used='83597',
+                           gas_price='7500000157')],
+            "tokentx": [_savax_tx(tx_hash, 100, ZERO, WALLET, 11530225136248037181)]}
+
+
+def test_a_benqi_stake_is_a_conversion_into_savax(avax_wallet, monkeypatch):
+    fetcher, data = _drive(avax_wallet, monkeypatch, _benqi_stake())
+
+    assert fetcher.skipped() == {} and data[JSF.TRANSFERS] == []
+    stake, = data[JSF.CONVERSIONS]
+    assert stake['out_qty'] == Decimal('14.994554004078043942')
+    assert stake['in_symbol'] in _savax_symbol_ids(data) and stake['in_qty'] == Decimal('11.530225136248037181')
+    assert stake['fee_qty'] == Decimal('83597') * Decimal('7500000157') / Decimal('10') ** 18
+    assert stake['description'] == 'BENQI sAVAX'
+
+
+# sAVAX is a share token, so it is not rebasing, and it names BENQI from its first import
+def test_savax_is_marked_at_first_import(avax_wallet, monkeypatch):
+    fetcher, data = _drive(avax_wallet, monkeypatch, _benqi_stake())
+    fetcher.match_db_ids()
+    fetcher.import_into_db()
+
+    savax = JalSymbol.find_by_identifier(SymbolId.AVAX_ADDRESS, SAVAX).asset()
+    assert not savax.rebasing() and savax.protocol() == 'BENQI'
+
+
+# The unstake queue lives in the sAVAX contract: neither its request nor its payout may pass as a stake or a reward
+@pytest.mark.parametrize("pages", [
+    {"txlist": [_tx("0xd1", 200, WALLET, SAVAX)],                                        # requestUnlock()
+     "tokentx": [_savax_tx("0xd1", 200, WALLET, SAVAX, 5 * 10 ** 18)]},
+    {"txlist": [_tx("0xd2", 200, WALLET, SAVAX)],                                        # redeem()
+     "txlistinternal": [_internal_tx("0xd2", 200, SAVAX, WALLET, 6 * 10 ** 18)]},
+    {"txlist": [_tx("0xd3", 200, WALLET, SAVAX)],                                        # redeemOverdueShares()
+     "tokentx": [_savax_tx("0xd3", 200, SAVAX, WALLET, 5 * 10 ** 18)]},
+])
+def test_benqi_unstaking_halts(avax_wallet, monkeypatch, pages):
+    stake = _benqi_stake()
+    history = {action: stake.get(action, []) + pages.get(action, []) for action in ("txlist", "tokentx",
+                                                                                     "txlistinternal")}
+    fetcher, data = _drive(avax_wallet, monkeypatch, history)
+
+    assert len(data[JSF.CONVERSIONS]) == 1 and data[JSF.TRANSFERS] == []
+    assert _payments(data, JSF.PAYMENT_STAKING_REWARD) == []
+    assert any('BENQI unstaking' in reason for reason in fetcher.skipped())
+    assert fetcher._new_cursor == '100'
