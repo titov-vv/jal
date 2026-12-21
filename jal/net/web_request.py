@@ -25,6 +25,11 @@ MIN_REQUEST_GAP = {
     "https://mempool.space": 3.0,        # ~20 requests burst, refilled at ~1 per 3 s (measured 2026-12-21)
     "https://api.nearblocks.io": 10.5    # NearBlocks free tier: 6 calls a minute
 }
+# Requests a rate-limited source takes at once before its gap applies; kept below the measured burst, whose
+# server-side state is unknown at start. A 429 cancels it for the session.
+REQUEST_BURST = {
+    "https://mempool.space": 15
+}
 
 TOO_MANY_REQUESTS = 429
 # Waits in seconds before each repeat of a request answered 429, used when the answer has no Retry-After header
@@ -86,7 +91,7 @@ class WebRequest(QThread):
     # run at a time. Both are created from the GUI thread only, like the list above.
     _sessions = {}
     _source_locks = {}
-    _last_starts = {}    # source -> time.monotonic() its last request was sent at, written under the source's lock
+    _due = {}            # source -> time.monotonic() its pace allows the next request at, burst aside; under its lock
     _learned_gaps = {}   # source -> request gap learned from its 429 answers, written under the source's lock
 
     # 'expected_errors' lists the HTTP status codes that are an ANSWER rather than a failure for this request, and are
@@ -200,15 +205,18 @@ class WebRequest(QThread):
             cls._source_locks[source] = threading.Lock()
         return cls._sessions[source], cls._source_locks[source]
 
-    # Waits until the source's gap has passed since its last request was sent; runs in the worker thread.
+    # Waits until the source's pace allows the next request; runs in the worker thread.
     # Returns False if the request was abandoned meanwhile and must not be sent.
     def _keep_gap(self) -> bool:
         gap = max(MIN_REQUEST_GAP.get(self._source, 0), WebRequest._learned_gaps.get(self._source, 0))
         if gap:
-            delay = WebRequest._last_starts.get(self._source, 0) + gap - time.monotonic()
+            # Each request moves the source's due time one gap ahead; a burst lets it run that many gaps ahead of now
+            burst = 1 if self._source in WebRequest._learned_gaps else REQUEST_BURST.get(self._source, 1)
+            due = WebRequest._due.get(self._source, 0)
+            delay = due - (burst - 1) * gap - time.monotonic()
             if delay > 0 and self._abandoned.wait(delay):
                 return False
-        WebRequest._last_starts[self._source] = time.monotonic()
+            WebRequest._due[self._source] = max(due, time.monotonic()) + gap
         return True
 
     # Seconds to wait before repeating a request answered 429: the server's Retry-After if it gives one in seconds

@@ -7,7 +7,7 @@ import requests
 
 from tests.fixtures import project_root
 import jal.net.web_request as web_request
-from jal.net.web_request import EXTRA_ROOTS, MIN_REQUEST_GAP, ExtraRootAdapter, WebRequest
+from jal.net.web_request import EXTRA_ROOTS, MIN_REQUEST_GAP, REQUEST_BURST, ExtraRootAdapter, WebRequest
 
 ROOT_CN = 'Russian Trusted Root CA'
 
@@ -141,6 +141,30 @@ def test_min_gap_between_requests(project_root, local_server, monkeypatch):
     for _ in range(4):
         assert _get(free_url + '/echo').data() == '|'
     assert time.monotonic() - started < 0.5
+
+
+# A source with a burst takes that many requests at once and keeps its gap after them; a 429 cancels the burst
+def test_burst_before_gap(project_root, local_server, monkeypatch, fast_retries):
+    _server, base = local_server()
+    monkeypatch.setitem(MIN_REQUEST_GAP, base, 0.3)
+    monkeypatch.setitem(REQUEST_BURST, base, 3)
+    started = time.monotonic()
+    for _ in range(3):
+        assert _get(base + '/echo').data() == '|'
+    assert time.monotonic() - started < 0.25
+    for _ in range(2):
+        assert _get(base + '/echo').data() == '|'
+    assert time.monotonic() - started >= 0.6      # the 4th one gap after the burst, the 5th two
+
+    server, base = local_server()
+    monkeypatch.setitem(MIN_REQUEST_GAP, base, 0.3)
+    monkeypatch.setitem(REQUEST_BURST, base, 3)
+    server.refusals = 1
+    assert _get(base + '/limited').data() == 'served'
+    started = time.monotonic()
+    for _ in range(3):
+        assert _get(base + '/echo').data() == '|'
+    assert time.monotonic() - started >= 0.9      # paced from the first one, at the learned gap
 
 
 # wait_for() returns once the request has ended

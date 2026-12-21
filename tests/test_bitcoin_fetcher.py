@@ -7,8 +7,9 @@ from tests.fixtures import project_root, data_path, prepare_db
 from jal.constants import PredefinedAccountType, AssetLocation, AccountData
 from jal.data_import.statement import JSF, Statement_ImportError
 from jal.db.account import JalAccountCreator
-from jal.net.chain_fetchers.bitcoin import BitcoinFetcher, _GAP_LIMIT
-from jal.net.chain_fetchers.hd_wallet import ScriptType
+from jal.db.settings import JalSettings
+from jal.net.chain_fetchers.bitcoin import BitcoinFetcher, _GAP_LIMIT, _GAP_SETTING
+from jal.net.chain_fetchers.hd_wallet import ScriptType, HDAccount, RECEIVE_BRANCH, CHANGE_BRANCH
 
 # The fixture wallet is the published BIP84 test vector, so no address in this file belongs to anybody - a real
 # one must never be committed, as an on-chain address can't be anonymized. Its account key is serialized with
@@ -143,16 +144,80 @@ def test_unconfirmed_transaction_is_skipped(fetcher, btc_wallet):
     assert json.loads(fetcher._new_cursor)['addresses'][RECEIVE_1] != ''
 
 
-def test_both_branches_are_scanned_to_the_gap_limit(fetcher, btc_wallet):
+def test_cold_scan_probes_both_branches(fetcher, btc_wallet):
     fetcher.fetch(btc_wallet)
     probed = [x.split('/')[2] for x in fetcher.calls if len(x.split('/')) == 3]
-    # The change branch is where the change of the spend landed - a scan that skipped it would miss the address the
-    # wallet's own coins are on and read the spend as if everything had left.
-    assert CHANGE_0 in probed
-    # Receive: two used addresses and then the whole gap window; change: one used address and the gap window. The
-    # probes before that belong to the script-type detection, which ends on the first address it finds in use.
+    # CHANGE_0 is the change of a spend fetched with RECEIVE_0, so it is known without a probe - and still the wallet's
+    assert CHANGE_0 not in probed
+    assert CHANGE_0 in json.loads(fetcher._new_cursor)['addresses']
+    # Receive: two used addresses and the gap window; change: the gap window past CHANGE_0. The probes before that
+    # belong to the script-type detection, which ends on the first address it finds in use.
     scan = probed[probed.index(RECEIVE_0) + 1:]
-    assert len(scan) == (2 + _GAP_LIMIT) + (1 + _GAP_LIMIT)
+    assert len(scan) == 2 + 2 * _GAP_LIMIT
+
+
+# A copy of the fixture's spend reshaped into a new confirmed transaction: 'spent' is (address, satoshi) of its input
+def _spend(fixture_data, txid: str, height: int, spent: tuple, outputs: list, fee: int) -> dict:
+    template = [x for x in fixture_data['transactions'].values() if x['status'].get('block_height') == 800002][0]
+    transaction = json.loads(json.dumps(template))
+    transaction['txid'] = txid
+    transaction['status']['block_height'] = height
+    transaction['status']['block_time'] = 1750000000 + 100000 * (height - 800000)
+    transaction['vin'][0]['prevout']['scriptpubkey_address'], transaction['vin'][0]['prevout']['value'] = spent
+    transaction['vout'] = [{"scriptpubkey_address": a, "value": v} for a, v in outputs]
+    transaction['fee'] = fee
+    fixture_data['transactions'][txid] = transaction
+    return transaction
+
+
+def _address(fixture_data, branch: int, index: int) -> str:
+    return HDAccount(fixture_data['xpub']).address(branch, index, ScriptType.P2WPKH)
+
+
+# Once the cursor exists, change addresses are found in the transactions that paid them and never probed. Two spends
+# after the first fetch: RECEIVE_1 pays RECEIVER with change to CHANGE_1, then CHANGE_1 pays RECEIVER with change
+# to CHANGE_2 - the second is in the history of change addresses only, so it is reached through CHANGE_1.
+def test_change_is_found_without_probes(fetcher, btc_wallet, fixture_data):
+    fetcher.fetch(btc_wallet)
+    btc_wallet.set_data(AccountData.SyncCursor, fetcher._new_cursor)
+    change_1, change_2 = _address(fixture_data, CHANGE_BRANCH, 1), _address(fixture_data, CHANGE_BRANCH, 2)
+    first = _spend(fixture_data, 'a1' * 32, 800005, (RECEIVE_1, 844171), [(RECEIVER, 300000), (change_1, 543971)], 200)
+    second = _spend(fixture_data, 'a2' * 32, 800006, (change_1, 543971), [(RECEIVER, 100000), (change_2, 443771)], 200)
+    unconfirmed, *older = fixture_data['addresses'][RECEIVE_1]
+    fixture_data['addresses'][RECEIVE_1] = [unconfirmed, first['txid']] + older
+    fixture_data['addresses'][change_1] = [second['txid'], first['txid']]
+    fixture_data['addresses'][change_2] = [second['txid']]
+
+    later = BitcoinFetcher()
+    later._get = fetcher._get
+    calls = len(fetcher.calls)
+    data = later.fetch(btc_wallet)
+    probed = [x.split('/')[2] for x in fetcher.calls[calls:] if len(x.split('/')) == 3]
+    change = {_address(fixture_data, CHANGE_BRANCH, i) for i in range(2 * _GAP_LIMIT + 3)}
+    assert not change & set(probed)
+    assert len(probed) == _GAP_LIMIT                     # the receive gap window and nothing else
+    outgoing = sorted((x['withdrawal'], x['fee']) for x in _transfers(data) if x['account'][1] == 0)
+    assert outgoing == [(_btc(100000), _btc(200)), (_btc(300000), _btc(200))]     # the change stayed in the wallet
+    cursor = json.loads(later._new_cursor)['addresses']
+    assert cursor[change_1] == second['txid'] and cursor[change_2] == second['txid']
+
+
+# The gap setting bounds the probes of a fetch, and a payment beyond it stays unseen - the price of a smaller one
+def test_gap_setting_bounds_the_probes(fetcher, btc_wallet, fixture_data):
+    fetcher.fetch(btc_wallet)
+    btc_wallet.set_data(AccountData.SyncCursor, fetcher._new_cursor)
+    far = _address(fixture_data, RECEIVE_BRANCH, 2 + 3)               # past the gap of 3 after RECEIVE_1
+    payment = _spend(fixture_data, 'b1' * 32, 800005, (SENDER, 400000), [(far, 300000), (SENDER, 99800)], 200)
+    fixture_data['addresses'][far] = [payment['txid']]
+    for gap, probes, found in ((3, 3, False), (0, 1, False), (4, 3 + 1 + 4, True)):   # 4: three unused, the used one, a new gap
+        JalSettings().setValue(_GAP_SETTING, gap)
+        later = BitcoinFetcher()
+        later._get = fetcher._get
+        calls = len(fetcher.calls)
+        data = later.fetch(btc_wallet)
+        probed = [x for x in fetcher.calls[calls:] if len(x.split('/')) == 3]
+        assert len(probed) == probes
+        assert bool([x for x in _transfers(data) if x['withdrawal'] == _btc(300000)]) == found
 
 
 # The cursor names, for every address in use, the newest transaction that was imported for it - which is both where

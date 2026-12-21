@@ -28,6 +28,13 @@ belongs to that chain, so a typo cannot silently produce a wallet that fetches n
 > A Bitcoin wallet may hold an **extended public key** (`xpub…`) instead of a single address; JAL
 > then follows every address the key generates. An extended public key cannot spend anything, but it
 > does reveal your entire wallet history to anyone who has it — keep your database to yourself.
+>
+> To find the addresses in use, JAL asks about the receive addresses in turn and stops after a run of
+> unused ones — 20 by default, the **BTC address gap limit** in *Preferences → Blockchain*. Change
+> addresses need no asking: they are found in the wallet's own transactions. A smaller limit makes
+> every fetch quicker, and is safe as long as you always receive at the first unused address, which
+> is what Trezor Suite shows. A payment to an address beyond the limit stays unseen until the
+> addresses before it are used, or the limit is raised.
 
 > A Cardano wallet is identified by its **stake address** (`stake1…`, shown by the wallet as the
 > reward or staking address), which stands for all of the wallet's payment addresses at once. The
@@ -69,8 +76,10 @@ almost every request. Put your keys in **Settings → Preferences → Blockchain
 | **TronGrid API key** | Tron | trongrid.io |
 
 Bitcoin, Hyperliquid, Cardano, NEAR and Polkadot need no key, nor do the routing services JAL asks
-about cross-chain moves (LI.FI, Unit). NEAR's explorer answers about ten requests
-a minute without one, so a NEAR fetch may pause for a minute and then carry on by itself.
+about cross-chain moves (LI.FI, Unit). Some of them limit how fast they may be asked, and JAL keeps
+to that pace: NEAR's explorer answers about six requests a minute, and the Bitcoin one, after a
+first burst, about one every three seconds — so such a fetch may take a minute or more, and carries on
+by itself.
 
 ![Preferences](img/dlg_preferences.png)
 
@@ -424,6 +433,9 @@ the **protocol** attribute. *Staked since* is the date of the oldest lot still h
 filled only for a rebasing token (one whose quantity grows); a share token grows in price instead, and
 that is already in its *Value*. These positions **stay in the Asset Portfolio** as well, which is
 where their cost and unrealised profit are shown.
+
+Staking AVAX with **BENQI** on Avalanche is fetched as a wrapping of AVAX into **sAVAX**, a share
+token. Unstaking from BENQI is not read yet: such a transaction stops the fetch.
 
 A position is named when it is created, from whatever the import recognised, and that guess is
 usually worth correcting: right-click the row and choose **Rename position…** to give it a name of

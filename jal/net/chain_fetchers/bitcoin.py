@@ -6,7 +6,8 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP
 
 from jal.constants import AssetLocation
 from jal.data_import.statement import Statement_ImportError, JSF
-from jal.db.settings_registry import SettingsRegistry, SettingDescriptor
+from jal.db.settings import JalSettings
+from jal.db.settings_registry import SettingsRegistry, SettingDescriptor, SettingType
 from jal.db.token_blacklist import is_bitcoin_address, is_extended_public_key
 from jal.net.chain_fetchers.fetcher import ChainFetcher
 from jal.net.chain_fetchers.hd_wallet import HDAccount, ScriptType, RECEIVE_BRANCH, CHANGE_BRANCH, \
@@ -25,11 +26,12 @@ _MAX_PAGES = 100                   # stops a runaway paging loop on an address w
 _MAX_ADDRESSES = 1000              # ... and on a branch whose gap never closes, see _scan_branch()
 _SATOSHI = Decimal('100000000')    # 1 BTC = 10^8 satoshi, the unit every amount is reported in
 
-# How many consecutive unused addresses end the scan of a branch. 20 is the BIP44 standard, which is what wallets
-# that expose no setting for it (Trezor Suite among them) use: a wallet never leaves a longer hole behind, so an
-# address beyond the gap holds nothing. It is a constant rather than a setting on purpose - a value that disagrees
-# with the wallet's own would quietly hide part of the history.
+# How many consecutive unused addresses end the scan of a branch: the BIP44 standard, which wallets with no setting
+# for it (Trezor Suite among them) use. It is the default of the BtcGapLimit setting, which bounds the addresses
+# asked about through the API; a smaller one hides funds paid beyond it. The window searched locally in the fetched
+# transactions costs no request and always takes this one.
 _GAP_LIMIT = 20
+_GAP_SETTING = "BtcGapLimit"
 
 # Receive addresses probed when the script type of an extended key has to be established, see _script_type(). Index 0
 # alone would be enough for every wallet that hands out its addresses in order, and index 1 covers the one that
@@ -209,31 +211,65 @@ class BitcoinFetcher(ChainFetcher):
     # against. Transactions are collected in a dictionary because one of them commonly touches several addresses of
     # the same wallet (it spends a receive address and pays the change to another), and it must be classified once,
     # as a whole.
+    #
+    # An address counts as used if the cursor knows it, if it appears in a transaction already fetched, or - receive
+    # branch, and change branch on a cold scan - if the API says so. Change is paid only by the wallet's own spends,
+    # which the fetched history of the spent address already holds, so the change branch costs no probes once the
+    # cursor exists. Branches are walked again until no new address turns up: a fetched transaction can reveal an
+    # address that an earlier walk passed by.
     def _scan_wallet(self, wallet: HDAccount) -> tuple:
         script_type = self._script_type(wallet)
+        gap_limit = max(1, JalSettings().getInt(_GAP_SETTING, _GAP_LIMIT))
+        probe_change = not self._state['addresses']
         transactions = {}
         own = set()
-        for branch in (RECEIVE_BRANCH, CHANGE_BRANCH):
-            self._scan_branch(wallet, script_type, branch, transactions, own)
+        probed = {}      # address -> answer of the API, so that a walk repeated doesn't ask again
+        while True:
+            known = len(own)
+            self._scan_branch(wallet, script_type, RECEIVE_BRANCH, transactions, own, probed, gap_limit)
+            self._scan_branch(wallet, script_type, CHANGE_BRANCH, transactions, own,
+                              probed if probe_change else None, gap_limit if probe_change else _GAP_LIMIT)
+            if len(own) == known:
+                break
         return transactions, own
 
-    def _scan_branch(self, wallet: HDAccount, script_type: str, branch: int, transactions: dict, own: set) -> None:
+    # 'probed' is None for a branch searched in the fetched transactions only
+    def _scan_branch(self, wallet: HDAccount, script_type: str, branch: int, transactions: dict, own: set,
+                     probed, gap_limit: int) -> None:
+        seen = self._addresses_in(transactions.values())
         gap = 0
         index = 0
-        while gap < _GAP_LIMIT and index < _MAX_ADDRESSES:
+        while gap < gap_limit and index < _MAX_ADDRESSES:
             address = wallet.address(branch, index, script_type)
             index += 1
-            # An address the previous fetch already found in use is not probed again - it is known to be used, and
-            # its transactions have to be asked for anyway.
-            if address not in self._state['addresses'] and not self._address_is_used(address):
-                gap += 1
+            if address in own:
+                gap = 0
                 continue
+            if address not in self._state['addresses'] and address not in seen:
+                if probed is None:
+                    gap += 1
+                    continue
+                if address not in probed:
+                    probed[address] = self._address_is_used(address)
+                if not probed[address]:
+                    gap += 1
+                    continue
             gap = 0
             own.add(address)
             for transaction in self._transactions_of(address, self._state['addresses'].get(address, '')):
                 transactions[transaction.get('txid', '')] = transaction
+                seen |= self._addresses_in([transaction])
         if index >= _MAX_ADDRESSES:
             logging.warning(self.tr("Address scan stopped at the limit, the history may be incomplete"))
+
+    # Every address the transactions spend from or pay to
+    @classmethod
+    def _addresses_in(cls, transactions) -> set:
+        addresses = set()
+        for transaction in transactions:
+            addresses |= {cls._spent_output(x).get('scriptpubkey_address', '') for x in transaction.get('vin', [])}
+            addresses |= {x.get('scriptpubkey_address', '') for x in transaction.get('vout', [])}
+        return addresses
 
     # ------------------------------------------------------------------------------------------------------------------
     # Classifies every fetched transaction, oldest first, and records how far the import got.
@@ -398,3 +434,11 @@ SettingsRegistry.register(SettingDescriptor(
     tooltip=QT_TRANSLATE_NOOP("Preferences",
                               "An incoming BTC transfer below this amount, from an address you never dealt with, "
                               "is recorded as a dust attack instead of an ordinary transfer.")))
+SettingsRegistry.register(SettingDescriptor(
+    key=_GAP_SETTING,
+    page=QT_TRANSLATE_NOOP("Preferences", "Blockchain"),
+    label=QT_TRANSLATE_NOOP("Preferences", "BTC address gap limit"), type=SettingType.Integer, default=_GAP_LIMIT,
+    tooltip=QT_TRANSLATE_NOOP("Preferences",
+                              "How many unused receive addresses in a row end the scan of a Bitcoin wallet. 20 is "
+                              "the standard; a smaller value makes every fetch faster, but a payment to an address "
+                              "beyond it stays unseen until the addresses before it are used.")))

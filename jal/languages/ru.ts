@@ -1440,92 +1440,92 @@ Do you want to delete the account anyway?</source>
 <context>
     <name>BitcoinFetcher</name>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="83"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="85"/>
         <source>&amp;Bitcoin</source>
         <translation>&amp;Bitcoin</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="104"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="106"/>
         <source>Unreadable sync position of account </source>
         <translation>Нечитаемая позиция синхронизации счёта </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="120"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="122"/>
         <source>Unexpected answer from mempool.space: </source>
         <translation>Неожиданный ответ от mempool.space: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="129"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="131"/>
         <source>Unexpected address statistics from mempool.space: </source>
         <translation>Неожиданная статистика адреса от mempool.space: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="144"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="146"/>
         <source>Unexpected transaction list from mempool.space: </source>
         <translation>Неожиданный список транзакций от mempool.space: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="157"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="159"/>
         <source>Too many pages returned by mempool.space, the history may be incomplete</source>
         <translation>mempool.space вернул слишком много страниц, история может быть неполной</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="168"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="170"/>
         <source>Not a valid Bitcoin extended public key: </source>
         <translation>Недопустимый расширенный публичный ключ Bitcoin: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="178"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="180"/>
         <source>Not a valid Bitcoin address or extended public key: </source>
         <translation>Недопустимый адрес Bitcoin или расширенный публичный ключ: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="204"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="206"/>
         <source>This wallet has no transactions yet, its address type could not be confirmed</source>
         <translation>У этого кошелька ещё нет транзакций, тип адреса не удалось подтвердить</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="236"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="263"/>
         <source>Address scan stopped at the limit, the history may be incomplete</source>
         <translation>Сканирование адресов остановлено по достижении лимита, история может быть неполной</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="247"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="283"/>
         <source>transaction is not confirmed yet</source>
         <translation>транзакция ещё не подтверждена</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="252"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="288"/>
         <source>import stopped at an unsupported transaction (</source>
         <translation>импорт остановлен на неподдерживаемой транзакции (</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="253"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="289"/>
         <source>); it will be retried next time</source>
         <translation>); повтор будет выполнен при следующем импорте</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="293"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="329"/>
         <source>coinbase transaction - mined coins are income, not a transfer</source>
         <translation>coinbase-транзакция - добытые монеты являются доходом, а не переводом</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="309"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="345"/>
         <source>transaction that moved nothing of the wallet&apos;s</source>
         <translation>транзакция, не затронувшая средства кошелька</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="332"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="368"/>
         <source>transaction funded by the wallet and by somebody else at once</source>
         <translation>транзакция, профинансированная одновременно кошельком и кем-то ещё</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="337"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="373"/>
         <source>Miner fee of a transfer between the wallet&apos;s own addresses</source>
         <translation>Комиссия майнера за перевод между собственными адресами кошелька</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="367"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="403"/>
         <source>Several addresses: </source>
         <translation>Несколько адресов: </translation>
     </message>
@@ -8478,7 +8478,8 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <location filename="../db/settings_registry.py" line="167"/>
         <location filename="../db/settings_registry.py" line="175"/>
         <location filename="../net/chain_fetchers/avalanche.py" line="48"/>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="396"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="432"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="439"/>
         <location filename="../net/chain_fetchers/cardano.py" line="348"/>
         <location filename="../net/chain_fetchers/evm.py" line="1245"/>
         <location filename="../net/chain_fetchers/polkadot.py" line="502"/>
@@ -8548,14 +8549,24 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation>Входящий перевод AVAX меньше этой суммы, с адреса, с которым ранее не было операций, записывается как пылевая атака, а не как обычный перевод.</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="397"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="433"/>
         <source>BTC dust threshold</source>
         <translation>Порог пыли для BTC</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="398"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="434"/>
         <source>An incoming BTC transfer below this amount, from an address you never dealt with, is recorded as a dust attack instead of an ordinary transfer.</source>
         <translation>Входящий перевод BTC меньше этой суммы, с адреса, с которым ранее не было операций, записывается как пылевая атака, а не как обычный перевод.</translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="440"/>
+        <source>BTC address gap limit</source>
+        <translation>Предел разрыва адресов BTC</translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="441"/>
+        <source>How many unused receive addresses in a row end the scan of a Bitcoin wallet. 20 is the standard; a smaller value makes every fetch faster, but a payment to an address beyond it stays unseen until the addresses before it are used.</source>
+        <translation>Сколько неиспользованных адресов получения подряд завершают просмотр Bitcoin-кошелька. Стандартное значение - 20; меньшее ускоряет каждую загрузку, но платёж на адрес за этим пределом останется незамеченным, пока не будут использованы адреса перед ним.</translation>
     </message>
     <message>
         <location filename="../net/chain_fetchers/evm.py" line="1246"/>
@@ -14801,27 +14812,27 @@ The asset stays in the account it arrived on, at a cost basis of zero, and the l
 <context>
     <name>WebRequest</name>
     <message>
-        <location filename="../net/web_request.py" line="108"/>
+        <location filename="../net/web_request.py" line="113"/>
         <source>Request failed</source>
         <translation>Ошибка при запросе</translation>
     </message>
     <message>
-        <location filename="../net/web_request.py" line="108"/>
+        <location filename="../net/web_request.py" line="113"/>
         <source>Timeout</source>
         <translation>Таймаут</translation>
     </message>
     <message>
-        <location filename="../net/web_request.py" line="108"/>
+        <location filename="../net/web_request.py" line="113"/>
         <source>Error</source>
         <translation>Ошибка</translation>
     </message>
     <message>
-        <location filename="../net/web_request.py" line="109"/>
+        <location filename="../net/web_request.py" line="114"/>
         <source>Failed</source>
         <translation>Неуспешно</translation>
     </message>
     <message>
-        <location filename="../net/web_request.py" line="109"/>
+        <location filename="../net/web_request.py" line="114"/>
         <source>Rate limit reached, retrying in</source>
         <translation>Превышен лимит запросов, повтор через</translation>
     </message>

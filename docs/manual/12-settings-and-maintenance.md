@@ -20,8 +20,9 @@
 
 ### Blockchain
 
-API keys for the blockchain explorers, and the dust threshold — all explained in
-[chapter 8](08-crypto.md#api-keys).
+API keys for the blockchain explorers, the dust thresholds — explained in
+[chapter 8](08-crypto.md#api-keys) — and the *BTC address gap limit*, see
+[chapter 8](08-crypto.md#two-kinds-of-crypto-account).
 
 ### Import
 
