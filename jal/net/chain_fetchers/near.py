@@ -1,16 +1,12 @@
 import json
 import logging
-import time
 from decimal import Decimal
-
-from PySide6.QtCore import QThread
-from PySide6.QtWidgets import QApplication
 
 from jal.constants import AssetLocation, AccountData
 from jal.data_import.statement import Statement_ImportError, JSF
 from jal.db.token_blacklist import is_near_account
 from jal.net.chain_fetchers.fetcher import ChainFetcher
-from jal.net.web_request import WebRequest
+from jal.net.web_request import WebRequest, TOO_MANY_REQUESTS
 
 JAL_FETCHER_CLASS = "NearFetcher"
 
@@ -19,10 +15,6 @@ _API_ROOT = "https://api.nearblocks.io/v3/accounts"
 RPC_URL = "https://rpc.mainnet.fastnear.com"     # keyless NEAR JSON-RPC
 _PAGE_SIZE = 100            # the largest 'limit' v3 accepts
 _MAX_PAGES = 100            # stops a runaway paging loop
-_CALL_SPACING = 10.5        # seconds between NearBlocks calls; the free tier allows 6 a minute
-_RATE_WAIT = 20             # seconds to wait after an HTTP 429 before the call is repeated
-_RATE_RETRIES = 6
-_TOO_MANY_REQUESTS = 429
 # Blocks a transaction must be below the final block before import, so that its gas refunds have landed
 _REFUND_WAIT = 10
 # Blocks read below the cursor, so that a late refund of an imported transaction is recognized as such
@@ -69,7 +61,6 @@ class NearFetcher(ChainFetcher):
         self.name = self.tr("&NEAR")
         self._new_cursor = ''
         self._state = {}
-        self._last_call = 0.0     # time.monotonic() of the latest NearBlocks call
         self._stakes = None       # {pool: yocto staked there}, loaded by _fetch - see _pool_call
 
     def _load_state(self) -> dict:
@@ -85,20 +76,13 @@ class NearFetcher(ChainFetcher):
             return {'height': 0, 'hashes': []}
 
     # ------------------------------------------------------------------------------------------------------------------
-    # One page of a NearBlocks list. WebRequest answers '' for any HTTP error, so an answer that isn't the expected
-    # envelope stops the fetch - it must never read as "no transactions".
+    # One page of a NearBlocks list, paced and repeated after a 429 by WebRequest. It answers '' for any HTTP error,
+    # so an answer that isn't the expected envelope stops the fetch - it must never read as "no transactions".
     def _get(self, endpoint: str, params: dict) -> dict:
         url = f"{_API_ROOT}/{self._account.address()}/{endpoint}"
-        for _attempt in range(_RATE_RETRIES + 1):
-            self._pause(self._last_call + _CALL_SPACING - time.monotonic())
-            request = WebRequest(WebRequest.GET, url, params=params, expected_errors=(_TOO_MANY_REQUESTS,))
-            self._wait_for(request)
-            self._last_call = time.monotonic()
-            if request.status() != _TOO_MANY_REQUESTS:
-                break
-            logging.info(self.tr("NearBlocks rate limit reached, waiting ") + f"{_RATE_WAIT} s")
-            self._pause(_RATE_WAIT)
-        else:
+        request = WebRequest(WebRequest.GET, url, params=params)
+        self._wait_for(request)
+        if request.status() == TOO_MANY_REQUESTS:
             raise Statement_ImportError(self.tr("NearBlocks keeps refusing requests, try again later"))
         self._report_page()
         try:
@@ -108,15 +92,6 @@ class NearFetcher(ChainFetcher):
         if not isinstance(answer, dict) or not isinstance(answer.get('data'), list):
             raise Statement_ImportError(self.tr("Unexpected answer from NearBlocks: ") + f"{endpoint}: {request.data()}")
         return answer
-
-    # Waits without freezing the window; a press of 'Stop' ends the fetch here as in _wait_for()
-    def _pause(self, seconds: float) -> None:
-        deadline = time.monotonic() + seconds
-        while time.monotonic() < deadline:
-            QApplication.processEvents()
-            if self._cancelled:
-                raise KeyboardInterrupt
-            QThread.msleep(100)
 
     # Rows of a list from the newest down to block 'floor' (inclusive), newest first
     def _list(self, endpoint: str, floor: int) -> list:

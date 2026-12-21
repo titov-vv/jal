@@ -16,9 +16,9 @@ from jal.net.web_request import WebRequest
 JAL_FETCHER_CLASS = "BitcoinFetcher"
 
 # Esplora is the API of the Blockstream block explorer, served publicly by mempool.space as well: keyless, no
-# registration, ~10 requests per second. It is the only source this fetcher needs - '/address/{a}/txs' inlines the
-# 'prevout' of every input (its address and its value), so the wallet's balance change in a transaction is computed
-# from the one answer, with no extra call to resolve what the inputs were.
+# registration; WebRequest paces it to its rate limit (MIN_REQUEST_GAP). It is the only source this fetcher
+# needs - '/address/{a}/txs' inlines the 'prevout' of every input (its address and its value), so the wallet's balance
+# change in a transaction is computed from the one answer, with no extra call to resolve what the inputs were.
 _API_ROOT = "https://mempool.space/api"
 _PAGE_SIZE = 25                    # confirmed transactions per page, as the API documents it
 _MAX_PAGES = 100                   # stops a runaway paging loop on an address with a very long history

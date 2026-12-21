@@ -6509,207 +6509,202 @@ This looks like the quantity a rebasing position gained without reporting it, wh
 <context>
     <name>NearFetcher</name>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="69"/>
+        <location filename="../net/chain_fetchers/near.py" line="61"/>
         <source>&amp;NEAR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="84"/>
+        <location filename="../net/chain_fetchers/near.py" line="75"/>
         <source>Unreadable sync position of account </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="99"/>
-        <source>NearBlocks rate limit reached, waiting </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_fetchers/near.py" line="102"/>
+        <location filename="../net/chain_fetchers/near.py" line="86"/>
         <source>NearBlocks keeps refusing requests, try again later</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="109"/>
+        <location filename="../net/chain_fetchers/near.py" line="93"/>
         <source>Unexpected answer from NearBlocks: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="133"/>
+        <location filename="../net/chain_fetchers/near.py" line="108"/>
         <source>Too many pages returned by NearBlocks, the history is incomplete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="142"/>
+        <location filename="../net/chain_fetchers/near.py" line="117"/>
         <source>Unexpected final block from NEAR RPC: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="147"/>
+        <location filename="../net/chain_fetchers/near.py" line="122"/>
         <source>Not a valid NEAR account: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="155"/>
+        <location filename="../net/chain_fetchers/near.py" line="130"/>
         <source>transaction is too recent, it will be imported next time</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="162"/>
+        <location filename="../net/chain_fetchers/near.py" line="137"/>
         <source>import stopped at an unsupported transaction (</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="163"/>
+        <location filename="../net/chain_fetchers/near.py" line="138"/>
         <source>); it will be retried next time</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="190"/>
+        <location filename="../net/chain_fetchers/near.py" line="165"/>
         <source>NearBlocks row without a transaction hash: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="220"/>
+        <location filename="../net/chain_fetchers/near.py" line="195"/>
         <source>the wallet acted in a transaction it didn&apos;t sign</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="224"/>
+        <location filename="../net/chain_fetchers/near.py" line="199"/>
         <source>several transactions under one hash</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="229"/>
+        <location filename="../net/chain_fetchers/near.py" line="204"/>
         <source>a failed transaction with staking events</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="234"/>
+        <location filename="../net/chain_fetchers/near.py" line="209"/>
         <source>a failed transaction that kept part of its deposit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="235"/>
+        <location filename="../net/chain_fetchers/near.py" line="210"/>
         <source>Fee of a failed transaction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="239"/>
+        <location filename="../net/chain_fetchers/near.py" line="214"/>
         <source>a transaction of several actions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="242"/>
+        <location filename="../net/chain_fetchers/near.py" line="217"/>
         <source>a receipt of the transaction failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="245"/>
+        <location filename="../net/chain_fetchers/near.py" line="220"/>
         <source>the deposits of the transaction don&apos;t add up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="252"/>
+        <location filename="../net/chain_fetchers/near.py" line="227"/>
         <source>staking events outside a call to a staking pool</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="254"/>
+        <location filename="../net/chain_fetchers/near.py" line="229"/>
         <source>coins came back to the wallet in its own transaction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="260"/>
+        <location filename="../net/chain_fetchers/near.py" line="235"/>
         <source>Fee of a transfer to the wallet itself</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="262"/>
+        <location filename="../net/chain_fetchers/near.py" line="237"/>
         <source>Fee of an access key change</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="264"/>
+        <location filename="../net/chain_fetchers/near.py" line="239"/>
         <source>unsupported action </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="274"/>
+        <location filename="../net/chain_fetchers/near.py" line="249"/>
         <source>a staking event of another pool</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="281"/>
+        <location filename="../net/chain_fetchers/near.py" line="256"/>
         <source>a pool deposit that doesn&apos;t match its staking event</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="285"/>
+        <location filename="../net/chain_fetchers/near.py" line="260"/>
         <source>Staked to </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="289"/>
+        <location filename="../net/chain_fetchers/near.py" line="264"/>
         <source>a pool command that moved coins</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="296"/>
+        <location filename="../net/chain_fetchers/near.py" line="271"/>
         <source>a pool withdrawal that doesn&apos;t match its staking event</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="305"/>
+        <location filename="../net/chain_fetchers/near.py" line="280"/>
         <source>stake withdrawal whose deposit predates the sync cursor - yield not separated</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="316"/>
+        <location filename="../net/chain_fetchers/near.py" line="291"/>
         <source>Withdrawn from </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="320"/>
+        <location filename="../net/chain_fetchers/near.py" line="295"/>
         <source>Staking reward</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="330"/>
+        <location filename="../net/chain_fetchers/near.py" line="305"/>
         <source>Unreadable staking state of account </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="352"/>
+        <location filename="../net/chain_fetchers/near.py" line="327"/>
         <source>a relayed transaction with staking events</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="355"/>
+        <location filename="../net/chain_fetchers/near.py" line="330"/>
         <source>a relayed transaction that moved coins</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="356"/>
+        <location filename="../net/chain_fetchers/near.py" line="331"/>
         <source>relayed contract call that moved no NEAR (its gas was paid by the relayer)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="365"/>
+        <location filename="../net/chain_fetchers/near.py" line="340"/>
         <source>a refund or a failed receipt in a transaction the wallet didn&apos;t sign</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="367"/>
+        <location filename="../net/chain_fetchers/near.py" line="342"/>
         <source>a contract call to the wallet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="370"/>
+        <location filename="../net/chain_fetchers/near.py" line="345"/>
         <source>transaction that moved nothing of the wallet&apos;s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="374"/>
+        <location filename="../net/chain_fetchers/near.py" line="349"/>
         <source>Several senders: </source>
         <translation type="unfinished"></translation>
     </message>
@@ -14772,24 +14767,29 @@ The asset stays in the account it arrived on, at a cost basis of zero, and the l
 <context>
     <name>WebRequest</name>
     <message>
-        <location filename="../net/web_request.py" line="96"/>
+        <location filename="../net/web_request.py" line="108"/>
         <source>Request failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/web_request.py" line="96"/>
+        <location filename="../net/web_request.py" line="108"/>
         <source>Timeout</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/web_request.py" line="96"/>
+        <location filename="../net/web_request.py" line="108"/>
         <source>Error</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/web_request.py" line="97"/>
+        <location filename="../net/web_request.py" line="109"/>
         <source>Failed</source>
         <translation></translation>
+    </message>
+    <message>
+        <location filename="../net/web_request.py" line="109"/>
+        <source>Rate limit reached, retrying in</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

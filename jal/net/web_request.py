@@ -21,8 +21,18 @@ EXTRA_ROOTS = {
 
 # Minimum time in seconds between the starts of two requests to one source (scheme + host), for APIs that limit the rate
 MIN_REQUEST_GAP = {
-    "https://api.etherscan.io": 0.4      # Etherscan free tier: 3 calls per second
+    "https://api.etherscan.io": 0.4,     # Etherscan free tier: 3 calls per second
+    "https://mempool.space": 3.0,        # ~20 requests burst, refilled at ~1 per 3 s (measured 2026-12-21)
+    "https://api.nearblocks.io": 10.5    # NearBlocks free tier: 6 calls a minute
 }
+
+TOO_MANY_REQUESTS = 429
+# Waits in seconds before each repeat of a request answered 429, used when the answer has no Retry-After header
+RATE_LIMIT_WAITS = (2, 4, 8, 16, 32)
+MAX_RATE_LIMIT_WAIT = 60    # cap on a server's Retry-After
+# A 429 also slows the source down for the rest of the session: its gap doubles from FIRST up to MAX seconds
+FIRST_LEARNED_GAP = 0.5
+MAX_LEARNED_GAP = 5.0
 
 
 # Verifies a host against the standard CA bundle plus one extra root, which stays trusted for the mounted prefix only
@@ -77,11 +87,13 @@ class WebRequest(QThread):
     _sessions = {}
     _source_locks = {}
     _last_starts = {}    # source -> time.monotonic() its last request was sent at, written under the source's lock
+    _learned_gaps = {}   # source -> request gap learned from its 429 answers, written under the source's lock
 
     # 'expected_errors' lists the HTTP status codes that are an ANSWER rather than a failure for this request, and are
     # therefore logged as debug instead of as an error. An API asked "do you know this transaction?" replies 404 for
     # every transaction it does not, and a caller that asks about many of them would otherwise fill the log the user
     # reads with red lines that say nothing went wrong. The result is '' either way - an expected error is still no data.
+    # A 429 not listed there is waited out and repeated, see _request().
     def __init__(self, operation, url, params=None, headers=None, binary=False, expected_errors=()):
         super().__init__()
         self._data = ''
@@ -94,7 +106,8 @@ class WebRequest(QThread):
         self._expected_errors = expected_errors
         # Translated here because tr() is not safe on the worker thread
         self._texts = {'failed': self.tr("Request failed"), 'timeout': self.tr("Timeout"), 'error': self.tr("Error"),
-                       'status': self.tr("Failed")}
+                       'status': self.tr("Failed"), 'rate': self.tr("Rate limit reached, retrying in")}
+        self._abandoned = threading.Event()   # cuts short the wait before a repeat of a rate-limited request
         self._source = self._source_of(url)
         self._session, self._source_lock = self._session_for(url)
         # Requests that have ended are forgotten here rather than by the thread that ends them: run() executes in the
@@ -110,6 +123,8 @@ class WebRequest(QThread):
     # the ways out that never close a window.
     @classmethod
     def wait_for_all(cls) -> None:
+        for request in cls._running_requests:
+            request._abandoned.set()
         for request in cls._running_requests:
             request.wait(cls.FOREVER)
         cls._running_requests = []
@@ -159,6 +174,7 @@ class WebRequest(QThread):
     # Lets go of a request its caller gave up on while it may still run. It keeps its session and lock to the end,
     # and its source gets fresh ones, so the next request there doesn't wait behind it.
     def abandon(self) -> None:
+        self._abandoned.set()
         if self.isRunning() and WebRequest._sessions.get(self._source) is self._session:
             del WebRequest._sessions[self._source]
             del WebRequest._source_locks[self._source]
@@ -184,28 +200,53 @@ class WebRequest(QThread):
             cls._source_locks[source] = threading.Lock()
         return cls._sessions[source], cls._source_locks[source]
 
-    # Sleeps until MIN_REQUEST_GAP has passed since the last request to this source was sent; runs in the worker thread
-    def _keep_gap(self) -> None:
-        gap = MIN_REQUEST_GAP.get(self._source, 0)
+    # Waits until the source's gap has passed since its last request was sent; runs in the worker thread.
+    # Returns False if the request was abandoned meanwhile and must not be sent.
+    def _keep_gap(self) -> bool:
+        gap = max(MIN_REQUEST_GAP.get(self._source, 0), WebRequest._learned_gaps.get(self._source, 0))
         if gap:
             delay = WebRequest._last_starts.get(self._source, 0) + gap - time.monotonic()
-            if delay > 0:
-                time.sleep(delay)
+            if delay > 0 and self._abandoned.wait(delay):
+                return False
         WebRequest._last_starts[self._source] = time.monotonic()
+        return True
+
+    # Seconds to wait before repeating a request answered 429: the server's Retry-After if it gives one in seconds
+    @staticmethod
+    def _rate_limit_wait(response, default: float) -> float:
+        try:
+            return min(max(float(response.headers.get('Retry-After', '')), 0), MAX_RATE_LIMIT_WAIT)
+        except ValueError:
+            return default
+
+    def _send(self, operation, url, params, headers):
+        timeout = (self.CONNECT_TIMEOUT, self.READ_TIMEOUT)
+        if operation == WebRequest.GET:
+            return self._session.get(url, params=params, headers=headers, timeout=timeout)
+        elif operation == WebRequest.POST:
+            return self._session.post(url, data=params, headers=headers, timeout=timeout)
+        elif operation == WebRequest.POST_JSON:
+            return self._session.post(url, json=params, headers=headers, timeout=timeout)
+        else:
+            assert False
 
     def _request(self, operation, url, params=None, headers=None, binary=False, expected_errors=()):
-        timeout = (self.CONNECT_TIMEOUT, self.READ_TIMEOUT)
         try:
+            # The source's lock is held through the waits, so its other requests queue behind the rate limit too
             with self._source_lock:
-                self._keep_gap()
-                if operation == WebRequest.GET:
-                    response = self._session.get(url, params=params, headers=headers, timeout=timeout)
-                elif operation == WebRequest.POST:
-                    response = self._session.post(url, data=params, headers=headers, timeout=timeout)
-                elif operation == WebRequest.POST_JSON:
-                    response = self._session.post(url, json=params, headers=headers, timeout=timeout)
-                else:
-                    assert False
+                for default_wait in (*RATE_LIMIT_WAITS, None):
+                    if not self._keep_gap():
+                        return 0, ''
+                    response = self._send(operation, url, params, headers)
+                    if response.status_code != TOO_MANY_REQUESTS or TOO_MANY_REQUESTS in expected_errors \
+                            or default_wait is None:
+                        break
+                    gap = WebRequest._learned_gaps.get(self._source, FIRST_LEARNED_GAP / 2)
+                    WebRequest._learned_gaps[self._source] = min(gap * 2, MAX_LEARNED_GAP)
+                    wait = self._rate_limit_wait(response, default_wait)
+                    logging.info(self._texts['rate'] + f" {wait:g} s: {url}")
+                    if self._abandoned.wait(wait):
+                        break
         except Timeout:
             logging.error(self._texts['timeout'] + f" URL {url}")
             return 0, ''

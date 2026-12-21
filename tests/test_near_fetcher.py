@@ -8,7 +8,7 @@ from jal.constants import PredefinedAccountType, AssetLocation, AccountData
 from jal.data_import.statement import Statement_ImportError
 from jal.db.account import JalAccountCreator
 from jal.net.chain_fetchers import near
-from jal.net.chain_fetchers.near import NearFetcher, _HaltImport, _LOOKBACK, _RATE_RETRIES, _REFUND_WAIT
+from jal.net.chain_fetchers.near import NearFetcher, _HaltImport, _LOOKBACK, _REFUND_WAIT
 
 WALLET = "example.near"
 FINAL = 1000
@@ -206,21 +206,13 @@ def fake_web(monkeypatch, near_wallet):
     FakeRequest.answer = '{"data": [], "meta": {}}'
     fetcher = NearFetcher()
     fetcher._account = near_wallet
-    fetcher.pauses = []
-    fetcher._pause = lambda seconds: fetcher.pauses.append(seconds)
     yield fetcher
 
 
-def test_rate_limit_waits_and_retries(fake_web):
-    FakeRequest.statuses = [429, 429, 200]
-    assert fake_web._get("txns", {"limit": 100})['data'] == []
-    assert FakeRequest.made == 3
-    assert near._RATE_WAIT in fake_web.pauses
-
-
+# A 429 that WebRequest's own repeats didn't get past stops the fetch
 def test_rate_limit_gives_up(fake_web):
-    FakeRequest.statuses = [429] * (_RATE_RETRIES + 1)
-    with pytest.raises(Statement_ImportError):
+    FakeRequest.statuses = [429]
+    with pytest.raises(Statement_ImportError, match="keeps refusing"):
         fake_web._get("txns", {"limit": 100})
 
 

@@ -6,6 +6,7 @@ import pytest
 import requests
 
 from tests.fixtures import project_root
+import jal.net.web_request as web_request
 from jal.net.web_request import EXTRA_ROOTS, MIN_REQUEST_GAP, ExtraRootAdapter, WebRequest
 
 ROOT_CN = 'Russian Trusted Root CA'
@@ -39,12 +40,24 @@ def test_one_session_per_source():
 
 # ----------------------------------------------------------------------------------------------------------------------
 # A local server: /cookie sets a cookie, /echo returns the Cookie header it got, /slow holds the answer for a moment
-# and counts how many requests it serves at once, /hang holds it for longer
+# and counts how many requests it serves at once, /hang holds it for longer, /limited answers 429 'server.refusals'
+# times (with 'server.retry_after' as Retry-After, if set) before it answers
 class _Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         server = self.server
         headers = {}
-        if self.path == '/cookie':
+        if self.path == '/limited' and server.refusals > 0:
+            server.refusals -= 1
+            headers = {'Retry-After': server.retry_after} if server.retry_after else {}
+            self.send_response(429)
+            for name, value in headers.items():
+                self.send_header(name, value)
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return
+        if self.path == '/limited':
+            body = 'served'
+        elif self.path == '/cookie':
             headers['Set-Cookie'] = 'visit=1; Path=/'
             body = 'set'
         elif self.path == '/echo':
@@ -78,6 +91,7 @@ def local_server():
     def start():
         server = ThreadingHTTPServer(('127.0.0.1', 0), _Handler)
         server.guard, server.active, server.peak = threading.Lock(), 0, 0
+        server.refusals, server.retry_after = 0, ''
         threading.Thread(target=server.serve_forever, daemon=True).start()
         servers.append(server)
         return server, f"http://127.0.0.1:{server.server_address[1]}"
@@ -149,3 +163,73 @@ def test_stop_frees_the_source(project_root, local_server):
     assert hanging.isRunning()
     WebRequest.wait_for_all()
     assert hanging.data() == 'late'               # the abandoned request still ends by itself
+
+
+@pytest.fixture
+def fast_retries(monkeypatch):
+    monkeypatch.setattr(web_request, 'RATE_LIMIT_WAITS', (0.1, 0.1, 0.1))
+    monkeypatch.setattr(WebRequest, '_learned_gaps', {})
+
+
+# A 429 is waited out and repeated, and the source is paced from then on
+def test_rate_limit_is_retried(project_root, local_server, fast_retries):
+    server, base = local_server()
+    server.refusals = 2
+    request = _get(base + '/limited')
+    assert (request.status(), request.data()) == (200, 'served')
+    assert WebRequest._learned_gaps[base] == 2 * web_request.FIRST_LEARNED_GAP
+
+
+# A server's Retry-After takes the place of the default wait
+def test_rate_limit_honours_retry_after(project_root, local_server, fast_retries):
+    server, base = local_server()
+    server.refusals, server.retry_after = 1, '1'
+    started = time.monotonic()
+    assert _get(base + '/limited').data() == 'served'
+    assert time.monotonic() - started >= 1.0
+
+
+# Retries are limited, and the last 429 is the request's result
+def test_rate_limit_gives_up(project_root, local_server, fast_retries):
+    server, base = local_server()
+    server.refusals = 10
+    request = _get(base + '/limited')
+    assert (request.status(), request.data()) == (429, '')
+    assert server.refusals == 10 - 4                       # the first try and 3 repeats
+
+
+# A caller that handles 429 itself gets it at once
+def test_expected_rate_limit_is_not_retried(project_root, local_server, fast_retries):
+    server, base = local_server()
+    server.refusals = 1
+    request = WebRequest(WebRequest.GET, base + '/limited', expected_errors=(429,))
+    request.wait(WebRequest.FOREVER)
+    assert request.status() == 429 and server.refusals == 0
+    assert base not in WebRequest._learned_gaps
+
+
+# Abandoning a request ends its wait for a repeat
+def test_abandon_ends_rate_limit_wait(project_root, local_server, fast_retries):
+    server, base = local_server()
+    server.refusals, server.retry_after = 1, '30'
+    request = WebRequest(WebRequest.GET, base + '/limited')
+    with pytest.raises(KeyboardInterrupt):
+        WebRequest.wait_for(request, lambda: time.sleep(0.2) is None)
+    started = time.monotonic()
+    request.wait(WebRequest.FOREVER)
+    assert time.monotonic() - started < 1.0
+    assert request.status() == 429
+
+
+# Abandoning a request that waits for its source's gap ends the wait, and the request is never sent
+def test_abandon_ends_gap_wait(project_root, local_server, monkeypatch):
+    server, base = local_server()
+    monkeypatch.setitem(MIN_REQUEST_GAP, base, 30)
+    assert _get(base + '/limited').data() == 'served'
+    server.refusals = 1                                    # a request that reached the server would take it
+    request = WebRequest(WebRequest.GET, base + '/limited')
+    request.abandon()
+    started = time.monotonic()
+    request.wait(WebRequest.FOREVER)
+    assert time.monotonic() - started < 1.0
+    assert request.status() == 0 and server.refusals == 1
