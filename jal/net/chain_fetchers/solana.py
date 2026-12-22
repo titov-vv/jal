@@ -46,6 +46,8 @@ _STAKE_WITHDRAW = 'WITHDRAW'         # lamports move from a stake account back t
 _TOKEN_PROGRAMS = ('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb')
 _RENT_RELEASES = ('A', 'f')
 _ATA_PROGRAM = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL'   # creates token accounts: [payer, account, ...]
+# Settles jup.ag RFQ fills (JupiterZ), usually paid for by the market maker: accounts = [taker, maker, ...]
+_ORDER_ENGINE = '61DFfeTKM7trxYcPQCM78bJ794ddZprZpAwAnLiwTpYH'
 _WRAPPED_SOL = 'So11111111111111111111111111111111111111112'   # the mint of wrapped SOL (wSOL)
 
 
@@ -183,7 +185,7 @@ class SolanaFetcher(ChainFetcher):
         if self._calls(tx, jupiter.LOCKED_VOTER) or self._calls(tx, jupiter.DISTRIBUTOR):
             return self._process_jupiter_staking(tx, timestamp, signature, gas)
 
-        if own and self._process_swap(tx, timestamp, signature, gas):
+        if self._process_swap(tx, timestamp, signature, gas, own):
             return
         deltas, returned = self._wallet_deltas(tx)
         outs = {asset_id: data for asset_id, data in deltas.items() if data['amount'] < 0}
@@ -225,16 +227,20 @@ class SolanaFetcher(ChainFetcher):
             self._add_rent_return(timestamp, signature, returned, Decimal('0'))
         self._emit_transfers(timestamp, deltas, signature, gas, own)
 
-    # Books a swap made through a registered program, when exactly one asset left the wallet and one came in. Returns
-    # False, with nothing booked, for any other transaction.
-    def _process_swap(self, tx: dict, timestamp: int, signature: str, gas: Decimal) -> bool:
-        venue = next((protocol_name(self.location_id, x.get('programId', '')) for x in tx.get('instructions', [])
-                      if protocol_category(self.location_id, x.get('programId', '')) == ProtocolCategory.SWAP), '')
+    # Books a swap the wallet made through a registered program, when exactly one asset left the wallet and one came in.
+    # Returns False, with nothing booked, for any other transaction.
+    def _process_swap(self, tx: dict, timestamp: int, signature: str, gas: Decimal, own: bool) -> bool:
+        venue = self._swap_venue(tx, own)
         if not venue:
             return False
         rents = self._token_account_rents(tx)
         moved = dict(self._token_totals(tx, self._account.address()))
         native = self._native_delta(tx) + sum(rents.values())     # rent is not a part of the price
+        receiver = self._native_counterparty(tx, False)
+        wrapped, _ = self._wrapped_for_another(tx, receiver)
+        if Decimal('0') < wrapped < -native:     # the wallet also paid the rent of the maker's wSOL account
+            rents[receiver] = -native - wrapped
+            native = -wrapped
         if native != Decimal('0'):
             moved[''] = native     # no mint = the native coin
         outs = [mint for mint, amount in moved.items() if amount < Decimal('0')]
@@ -252,6 +258,19 @@ class SolanaFetcher(ChainFetcher):
         self._add_swap(timestamp, assets[outs[0]], -moved[outs[0]], assets[ins[0]], moved[ins[0]], signature,
                        note=venue, fee=gas, fee_asset_id=self._native_asset_id() if gas > Decimal('0') else None)
         return True
+
+    # Name of the registered swap program the wallet used, or ''. Whoever pays the fee made the swap, except for an RFQ
+    # fill: there the wallet is the taker the order engine names.
+    def _swap_venue(self, tx: dict, own: bool) -> str:
+        for instruction in tx.get('instructions', []):
+            program = instruction.get('programId', '')
+            if protocol_category(self.location_id, program) != ProtocolCategory.SWAP:
+                continue
+            if program == _ORDER_ENGINE:
+                own = instruction.get('accounts', [])[:1] == [self._account.address()]
+            if own:
+                return protocol_name(self.location_id, program)
+        return ''
 
     # Rent the wallet locked in (positive) or got back from (negative) token accounts, as {account: SOL}. An account
     # opened and closed within the transaction nets to zero. An account whose wSOL balance changed is left out: its

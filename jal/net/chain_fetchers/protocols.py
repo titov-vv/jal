@@ -88,6 +88,7 @@ _REGISTRY = {
     AssetLocation.SOL_BLOCKCHAIN: {     # program ids, base58 is case-sensitive
         # Not plain 'Jupiter': protocol_names() would find that in the notes of Jupiter staking too
         'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4': (ProtocolCategory.SWAP, 'Jupiter Swap'),
+        '61DFfeTKM7trxYcPQCM78bJ794ddZprZpAwAnLiwTpYH': (ProtocolCategory.SWAP, 'JupiterZ'),    # RFQ order engine
     },
 }
 

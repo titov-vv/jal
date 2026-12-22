@@ -567,6 +567,64 @@ def test_what_the_wrapped_sol_does_not_explain_stays_rent(fetcher, sol_wallet, m
     assert [t['withdrawal'] for t in _transfers(data) if t['symbol'][0] == sol] == [Decimal('6.15')]
 
 
+# The order engine of JupiterZ names the taker, which makes the fill a swap although the maker paid the fee
+def _order_engine(taker=WALLET):
+    return [{'programId': "61DFfeTKM7trxYcPQCM78bJ794ddZprZpAwAnLiwTpYH", 'data': '6eJf9oMKvMXiX5',
+             'accounts': [taker, MAKER], 'innerInstructions': []}]
+
+
+# The other direction: the maker's SOL is unwrapped and paid to the wallet. Shape and amounts of a real fill.
+def _rfq_sale_tx(recorded, taker=WALLET):
+    return dict(recorded, signature='RfqSignature', type='UNKNOWN', feePayer=MAKER, fee=10105,
+                instructions=_order_engine(taker),
+                accountData=[{'account': MAKER, 'nativeBalanceChange': -10105, 'tokenBalanceChanges': []},
+                             {'account': WALLET, 'nativeBalanceChange': 87248053, 'tokenBalanceChanges': []},
+                             {'account': MAKER_WSOL, 'nativeBalanceChange': -87248053, 'tokenBalanceChanges': [
+                                 {'userAccount': MAKER, 'mint': WSOL_MINT,
+                                  'rawTokenAmount': {'tokenAmount': '-87248053', 'decimals': 9}}]},
+                             {'account': WALLET_JUP, 'nativeBalanceChange': 0, 'tokenBalanceChanges': [
+                                 {'userAccount': WALLET, 'mint': JUP_MINT,
+                                  'rawTokenAmount': {'tokenAmount': '-5000000', 'decimals': 6}}]}],
+                nativeTransfers=[{'fromUserAccount': MAKER, 'toUserAccount': WALLET, 'amount': 87248053}],
+                tokenTransfers=[{'fromUserAccount': WALLET, 'toUserAccount': MAKER, 'tokenAmount': 5, 'mint': JUP_MINT}])
+
+
+def _check_rfq_swap(data, sold, bought):
+    assert _transfers(data) == [] and len(data[JSF.SWAPS]) == 1
+    swap = data[JSF.SWAPS][0]
+    assert (swap['out_symbol'], swap['out_qty']) == (_symbols_of(data, sold[0])[0], Decimal(sold[1]))
+    assert (swap['in_symbol'], swap['in_qty']) == (_symbols_of(data, bought[0])[0], Decimal(bought[1]))
+    assert swap['description'] == 'JupiterZ' and 'fee_qty' not in swap      # the maker paid the fee
+
+
+def test_token_sold_for_sol_through_jupiterz_is_a_swap(fetcher, sol_wallet, monkeypatch):
+    tx = _rfq_sale_tx(_recorded(fetcher)[0])
+    monkeypatch.setattr(SolanaFetcher, "_get_transactions", lambda self, until: [tx])
+    data = fetcher.fetch(sol_wallet)
+
+    _check_rfq_swap(data, ('JUP', '5'), ('SOL', '0.087248053'))
+    assert data.get(JSF.ASSET_PAYMENTS, []) == []       # the SOL isn't taken for a returned rent
+
+
+@pytest.mark.parametrize("rent", [0, 2039280])
+def test_token_bought_for_sol_through_jupiterz_is_a_swap(fetcher, sol_wallet, monkeypatch, rent):
+    tx = dict(_rfq_tx(_recorded(fetcher)[0], sent=6150000000 + rent), instructions=_order_engine())
+    monkeypatch.setattr(SolanaFetcher, "_get_transactions", lambda self, until: [tx])
+    data = fetcher.fetch(sol_wallet)
+
+    _check_rfq_swap(data, ('SOL', '6.15'), ('JUP', '1842.232262'))
+    assert sum(x['amount'] for x in _payments(data, JSF.PAYMENT_TOKEN_RENT)) == Decimal(rent) / 10 ** 9
+
+
+# A fill of somebody else's order that moves the wallet's assets stays two transfers
+def test_a_fill_with_another_taker_is_not_a_swap(fetcher, sol_wallet, monkeypatch):
+    tx = _rfq_sale_tx(_recorded(fetcher)[0], taker=OTHER)
+    monkeypatch.setattr(SolanaFetcher, "_get_transactions", lambda self, until: [tx])
+    data = fetcher.fetch(sol_wallet)
+
+    assert data.get(JSF.SWAPS, []) == [] and len(_transfers(data)) == 2
+
+
 # ----------------------------------------------------------------------------------------------------------------------
 # A swap through an AMM route of jup.ag, paid for by the wallet: the SOL arrives by closing a wSOL account opened in the
 # same transaction. Shape and amounts of a real swap, addresses replaced.
