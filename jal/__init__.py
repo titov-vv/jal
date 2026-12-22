@@ -1,4 +1,4 @@
-__version__ = "2026.12.4"
+__version__ = "2026.12.5"
 
 import decimal
 
