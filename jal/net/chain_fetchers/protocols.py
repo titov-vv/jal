@@ -85,6 +85,10 @@ _REGISTRY = {
     AssetLocation.AVAX_BLOCKCHAIN: {
         '0x2b2c81e08f1af8835a78bb2a90ae924ace0ea4be': (ProtocolCategory.LENDING, 'BENQI sAVAX'),
     },
+    AssetLocation.SOL_BLOCKCHAIN: {     # program ids, base58 is case-sensitive
+        # Not plain 'Jupiter': protocol_names() would find that in the notes of Jupiter staking too
+        'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4': (ProtocolCategory.SWAP, 'Jupiter Swap'),
+    },
 }
 
 # Why stake.link's PriorityPool is CUSTODY and not LENDING or REWARD (verified on-chain, 2026-07-22; it is the first

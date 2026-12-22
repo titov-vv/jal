@@ -566,6 +566,100 @@ def test_what_the_wrapped_sol_does_not_explain_stays_rent(fetcher, sol_wallet, m
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# A swap through an AMM route of jup.ag, paid for by the wallet: the SOL arrives by closing a wSOL account opened in the
+# same transaction. Shape and amounts of a real swap, addresses replaced.
+JUP_SWAP = "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4"
+ATA_PROGRAM = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+TEMP_WSOL = OTHER_ATA
+SWAP_FEE = 10407
+
+
+def _amm_tx(recorded, jup=-10000000, sol=32549014, rent=0, program=JUP_SWAP):
+    instructions = [{'programId': ATA_PROGRAM, 'data': '2', 'accounts': [WALLET, TEMP_WSOL, WALLET, WSOL_MINT],
+                     'innerInstructions': []},
+                    {'programId': program, 'data': '37MZM8vwf4KF', 'accounts': [WALLET, WALLET_JUP, TEMP_WSOL],
+                     'innerInstructions': []},
+                    {'programId': TOKEN_PROGRAM, 'data': 'A', 'accounts': [TEMP_WSOL, WALLET, WALLET],
+                     'innerInstructions': []}]
+    if rent > 0:
+        instructions.insert(0, {'programId': ATA_PROGRAM, 'data': '2', 'innerInstructions': [],
+                                'accounts': [WALLET, WALLET_JUP, WALLET, JUP_MINT]})
+    if rent < 0:
+        instructions.append({'programId': TOKEN_PROGRAM, 'data': 'A', 'innerInstructions': [],
+                             'accounts': [WALLET_JUP, WALLET, WALLET]})
+    return dict(recorded, signature='SwapSignature', type='SWAP', feePayer=WALLET, fee=SWAP_FEE,
+                instructions=instructions, tokenTransfers=[],
+                accountData=[{'account': WALLET, 'nativeBalanceChange': sol - rent - SWAP_FEE,
+                              'tokenBalanceChanges': []},
+                             {'account': TEMP_WSOL, 'nativeBalanceChange': 0, 'tokenBalanceChanges': []},
+                             {'account': WALLET_JUP, 'nativeBalanceChange': rent,
+                              'tokenBalanceChanges': [{'userAccount': WALLET, 'mint': JUP_MINT, 'tokenAccount': WALLET_JUP,
+                                                       'rawTokenAmount': {'tokenAmount': str(jup), 'decimals': 6}}]}],
+                nativeTransfers=[{'fromUserAccount': WALLET, 'toUserAccount': WALLET_JUP if rent > 0 else TEMP_WSOL,
+                                  'amount': abs(rent) or 754475},
+                                 {'fromUserAccount': TEMP_WSOL, 'toUserAccount': WALLET, 'amount': 33303489}])
+
+
+def _fetch_amm(fetcher, sol_wallet, monkeypatch, **shape):
+    tx = _amm_tx(_recorded(fetcher)[0], **shape)
+    monkeypatch.setattr(SolanaFetcher, "_get_transactions", lambda self, until: [tx])
+    return fetcher.fetch(sol_wallet)
+
+
+def test_token_sold_for_sol_through_jupiter_is_a_swap(fetcher, sol_wallet, monkeypatch):
+    data = _fetch_amm(fetcher, sol_wallet, monkeypatch)
+    sol, jup = _symbols_of(data, 'SOL')[0], _symbols_of(data, 'JUP')[0]
+
+    assert _transfers(data) == [] and data.get(JSF.ASSET_PAYMENTS, []) == [] and not fetcher.skipped()
+    assert len(data[JSF.SWAPS]) == 1
+    swap = data[JSF.SWAPS][0]
+    assert (swap['out_symbol'], swap['out_qty']) == (jup, Decimal('10'))
+    assert (swap['in_symbol'], swap['in_qty']) == (sol, Decimal('0.032549014'))       # after the platform fee
+    assert (swap['fee_symbol'], swap['fee_qty']) == (sol, Decimal('0.000010407'))
+    assert swap['description'] == 'Jupiter Swap' and swap['tx_hash'] == 'SwapSignature'
+
+
+# The rent of the token account opened for the bought token is neither a part of the price nor lost
+def test_rent_of_an_account_opened_by_a_swap_is_not_a_part_of_the_price(fetcher, sol_wallet, monkeypatch):
+    data = _fetch_amm(fetcher, sol_wallet, monkeypatch, jup=1842232262, sol=-6150000000, rent=2039280)
+    sol, jup = _symbols_of(data, 'SOL')[0], _symbols_of(data, 'JUP')[0]
+
+    swap = data[JSF.SWAPS][0]
+    assert (swap['out_symbol'], swap['out_qty']) == (sol, Decimal('6.15'))
+    assert (swap['in_symbol'], swap['in_qty']) == (jup, Decimal('1842.232262'))
+    rent = _payments(data, JSF.PAYMENT_TOKEN_RENT)
+    assert [x['amount'] for x in rent] == [Decimal('0.00203928')] and WALLET_JUP in rent[0]['description']
+    assert _transfers(data) == [] and _payments(data, JSF.PAYMENT_TOKEN_RENT_RETURN) == []
+
+
+def test_rent_of_an_account_closed_by_a_swap_is_not_a_part_of_the_proceeds(fetcher, sol_wallet, monkeypatch):
+    data = _fetch_amm(fetcher, sol_wallet, monkeypatch, rent=-2039280)
+
+    assert data[JSF.SWAPS][0]['in_qty'] == Decimal('0.032549014')
+    assert [x['amount'] for x in _payments(data, JSF.PAYMENT_TOKEN_RENT_RETURN)] == [Decimal('0.00203928')]
+
+
+def test_the_same_swap_through_an_unknown_program_halts(fetcher, sol_wallet, monkeypatch):
+    data = _fetch_amm(fetcher, sol_wallet, monkeypatch, program=OTHER)
+
+    assert data.get(JSF.SWAPS, []) == [] and _transfers(data) == []
+    assert any("unrecognized program" in reason for reason in fetcher.skipped())
+
+
+# Two assets paid for one: a registered program doesn't make that shape a swap
+def test_a_swap_program_moving_more_than_two_assets_halts(fetcher, sol_wallet, monkeypatch):
+    tx = _amm_tx(_recorded(fetcher)[0])
+    tx['accountData'].append({'account': ATA, 'nativeBalanceChange': 0, 'tokenBalanceChanges': [
+        {'userAccount': WALLET, 'mint': OTHER, 'rawTokenAmount': {'tokenAmount': '-5000000', 'decimals': 6}}]})
+    monkeypatch.setattr(SolanaFetcher, "_get_transactions", lambda self, until: [tx])
+    data = fetcher.fetch(sol_wallet)
+
+    assert data.get(JSF.SWAPS, []) == []
+    assert any("unrecognized program" in reason for reason in fetcher.skipped())
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 # The recorded fixture, read through the fetcher's own (monkeypatched) accessor so a test never re-opens the file
 def _recorded(fetcher) -> list:
     return fetcher._get_transactions('')

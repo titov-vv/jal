@@ -11,7 +11,7 @@ from jal.db.account import JalAccountCreator, JalAccount
 from jal.db.asset import JalAssetCreator
 from jal.db.symbol import JalSymbol
 from jal.db.settings import JalSettings
-from jal.db.token_blacklist import JalTokenBlacklist, is_evm_address
+from jal.db.token_blacklist import JalTokenBlacklist, is_evm_address, is_solana_address
 from jal.net.chain_fetchers.ethereum import EthereumFetcher
 from jal.net.chain_fetchers.fetcher import TransferMark
 from jal.net.chain_fetchers.protocols import _REGISTRY, ProtocolCategory, protocol_category, protocol_name
@@ -545,6 +545,10 @@ def test_protocol_registry_entries_are_a_known_category_and_a_name():
             category, name = entry
             assert category in categories, f"{address} has an unknown category {category}"
             assert name and isinstance(name, str), f"{address} has no protocol name"
+            if location_id == AssetLocation.SOL_BLOCKCHAIN:     # base58, where case carries meaning
+                assert is_solana_address(address)
+                assert protocol_category(location_id, address) == category
+                continue
             # The lookups take the address in whatever case the chain reported it
             assert protocol_category(location_id, address.upper()) == category
             assert protocol_name(location_id, address.upper()) == name

@@ -14,6 +14,7 @@ from jal.db.symbol import JalSymbol
 from jal.db.token_blacklist import is_solana_address
 from jal.net import jupiter
 from jal.net.chain_fetchers.fetcher import ChainFetcher
+from jal.net.chain_fetchers.protocols import ProtocolCategory, protocol_category, protocol_name
 from jal.net.token_lists import TokenListProvider
 from jal.net.web_request import WebRequest
 
@@ -44,6 +45,7 @@ _STAKE_WITHDRAW = 'WITHDRAW'         # lamports move from a stake account back t
 # lamports out to a destination: CloseAccount (9) and WithdrawExcessLamports (38)
 _TOKEN_PROGRAMS = ('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb')
 _RENT_RELEASES = ('A', 'f')
+_ATA_PROGRAM = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL'   # creates token accounts: [payer, account, ...]
 _WRAPPED_SOL = 'So11111111111111111111111111111111111111112'   # the mint of wrapped SOL (wSOL)
 
 
@@ -181,6 +183,8 @@ class SolanaFetcher(ChainFetcher):
         if self._calls(tx, jupiter.LOCKED_VOTER) or self._calls(tx, jupiter.DISTRIBUTOR):
             return self._process_jupiter_staking(tx, timestamp, signature, gas)
 
+        if own and self._process_swap(tx, timestamp, signature, gas):
+            return
         deltas, returned = self._wallet_deltas(tx)
         outs = {asset_id: data for asset_id, data in deltas.items() if data['amount'] < 0}
         ins = {asset_id: data for asset_id, data in deltas.items() if data['amount'] > 0}
@@ -201,8 +205,9 @@ class SolanaFetcher(ChainFetcher):
             return
 
         # A transaction the wallet signed that both spends and receives is a swap, a deposit into a protocol or a
-        # bridge - through a program this fetcher has no registry for. It must never be guessed at (the rule evm.py
-        # follows for an unregistered contract), so it halts and waits until this fetcher learns the shape.
+        # bridge - through an unregistered program, or in a shape _process_swap() doesn't take. It must never be
+        # guessed at (the rule evm.py follows for an unregistered contract), so it halts and waits until this fetcher
+        # learns the shape.
         if own and outs and ins:
             raise _HaltImport(self.tr("asset exchange through an unrecognized program"))
         if own and ins and not outs:
@@ -215,6 +220,58 @@ class SolanaFetcher(ChainFetcher):
         if returned:   # the gas rides a transfer leg
             self._add_rent_return(timestamp, signature, returned, Decimal('0'))
         self._emit_transfers(timestamp, deltas, signature, gas, own)
+
+    # Books a swap made through a registered program, when exactly one asset left the wallet and one came in. Returns
+    # False, with nothing booked, for any other transaction.
+    def _process_swap(self, tx: dict, timestamp: int, signature: str, gas: Decimal) -> bool:
+        venue = next((protocol_name(self.location_id, x.get('programId', '')) for x in tx.get('instructions', [])
+                      if protocol_category(self.location_id, x.get('programId', '')) == ProtocolCategory.SWAP), '')
+        if not venue:
+            return False
+        rents = self._token_account_rents(tx)
+        moved = dict(self._token_totals(tx, self._account.address()))
+        native = self._native_delta(tx) + sum(rents.values())     # rent is not a part of the price
+        if native != Decimal('0'):
+            moved[''] = native     # no mint = the native coin
+        outs = [mint for mint, amount in moved.items() if amount < Decimal('0')]
+        ins = [mint for mint, amount in moved.items() if amount > Decimal('0')]
+        if len(outs) != 1 or len(ins) != 1:
+            return False
+        assets = {mint: self._token_leg(tx, mint, moved[mint], '', timestamp, from_swap=True) if mint
+                  else self._native_asset_id() for mint in outs + ins}
+        if None in assets.values():
+            raise _HaltImport(self.tr("swap of a quarantined token"))
+        for address, amount in rents.items():
+            self._add_payment(JSF.PAYMENT_TOKEN_RENT if amount > Decimal('0') else JSF.PAYMENT_TOKEN_RENT_RETURN,
+                              timestamp, self._native_asset_id(), abs(amount), signature,
+                              note=self._rent_note(tx, address, amount < Decimal('0')))
+        self._add_swap(timestamp, assets[outs[0]], -moved[outs[0]], assets[ins[0]], moved[ins[0]], signature,
+                       note=venue, fee=gas, fee_asset_id=self._native_asset_id() if gas > Decimal('0') else None)
+        return True
+
+    # Rent the wallet locked in (positive) or got back from (negative) token accounts, as {account: SOL}. An account
+    # opened and closed within the transaction nets to zero. An account whose wSOL balance changed is left out: its
+    # lamports are the wrapped coins.
+    def _token_account_rents(self, tx: dict) -> dict:
+        address = self._account.address()
+        candidates = set()
+        for instruction in tx.get('instructions', []):
+            for call in [instruction] + instruction.get('innerInstructions', []):
+                accounts = call.get('accounts', [])
+                if len(accounts) < 2:
+                    continue
+                if call.get('programId', '') == _ATA_PROGRAM and accounts[0] == address:
+                    candidates.add(accounts[1])
+                if call.get('programId', '') in _TOKEN_PROGRAMS and call.get('data', '') in _RENT_RELEASES \
+                        and accounts[1] == address:
+                    candidates.add(accounts[0])
+        rents = {}
+        for entry in tx.get('accountData', []):
+            change = self._lamports(entry.get('nativeBalanceChange', 0))
+            wrapped = any(x.get('mint', '') == _WRAPPED_SOL for x in entry.get('tokenBalanceChanges', []))
+            if entry.get('account', '') in candidates and change != Decimal('0') and not wrapped:
+                rents[entry['account']] = change
+        return rents
 
     # Emits the wallet's movements as plain transfers, one per asset. The gas rides one of them the way a broker's
     # transfer fee does - the outgoing leg where there is one, and otherwise the first leg by asset id, the same
@@ -505,14 +562,15 @@ class SolanaFetcher(ChainFetcher):
     # Applies the spam policy to one token movement and returns the JSF asset id to book it against, or None when the
     # token is quarantined. Nothing is created for a rejected token - no asset, no symbol, no operation - so
     # attacker-chosen names never reach the database.
-    def _token_leg(self, tx: dict, mint: str, amount: Decimal, counterparty: str, timestamp: int):
+    def _token_leg(self, tx: dict, mint: str, amount: Decimal, counterparty: str, timestamp: int,
+                   from_swap: bool = False):
         if not is_solana_address(mint):
             self._skip(self.tr("token with a malformed mint address"), tx.get('signature', ''))
             return None
         symbol, name = self._lists.token_metadata(self.location_id, mint)
         incoming = amount > Decimal('0')
         candidate = TokenCandidate(location_id=self.location_id, address=mint, symbol=symbol, name=name,
-                                   incoming=incoming, amount=abs(amount),
+                                   incoming=incoming, from_swap=from_swap, amount=abs(amount),
                                    known_counterparty=self._is_own_address(counterparty),
                                    value=self._value_of(mint, abs(amount), timestamp))
         if not self._filter.accept(candidate):
