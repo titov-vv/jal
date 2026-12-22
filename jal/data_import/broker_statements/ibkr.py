@@ -137,6 +137,7 @@ class StatementIBKR(StatementXML):
         self.icon_name = "ibkr.png"
         self.filename_filter = self.tr("IBKR flex-query (*.xml)")
         self._unmatched_taxes = []   # (tax, description, log lines) of every withholding tax that found no payment
+        self._stored_copies = {}     # statement payment id -> the same dividend in the database
 
         ibkr_loaders = {
             IBKR_Currency: self.attr_currency,
@@ -994,7 +995,7 @@ class StatementIBKR(StatementXML):
             self._data[JSF.ASSET_PAYMENTS].append(bond_interest)
             cnt += 1
 
-        cnt += self.apply_taxes_withheld(self.aggregate_taxes(taxes))
+        cnt += self.apply_taxes_withheld(self.aggregate_taxes(taxes), taxes)
 
         transfer_base = self._next_id(JSF.TRANSFERS)
         for i, transfer in enumerate(transfers):
@@ -1227,11 +1228,13 @@ class StatementIBKR(StatementXML):
     # A negative amount is tax being taken, a positive one is tax being given back. IBKR doesn't adjust a tax: it
     # gives back the whole tax the payment carries and charges the new one, so a positive record is a check as well.
     # Records that find no payment, or don't fit the one they found, are put to the user (see _place_taxes).
+    # 'reported' are the tax records before aggregation, the stored copies of the dividends are checked against them.
     # Returns the number of records applied; stops the import after all of them if any tax is left without a payment.
-    def apply_taxes_withheld(self, taxes: list) -> int:
+    def apply_taxes_withheld(self, taxes: list, reported: list = None) -> int:
         TaxFullPattern = r"^(?P<description>.*) - (?P<country>\w\w) TAX$"
 
         self._unmatched_taxes = []
+        self._stored_copies = self._find_stored_copies()
         corrections = {}    # payment id -> (payment, its tax records)
         unplaced = []       # (tax, payments considered, reason) of the records without a payment
         for tax in taxes:
@@ -1250,8 +1253,63 @@ class StatementIBKR(StatementXML):
                 unplaced += [(x, [dividend], reason) for x in records]
         self._place_taxes(unplaced, corrections)
         count = sum(self._apply_taxes_to_payment(dividend, records) for dividend, records in corrections.values())
+        self._check_stored_copies(taxes if reported is None else reported, corrections)
         self._refuse_unmatched_taxes()
         return count
+
+    # Dividends of the statement that are in the database already: {statement payment id: stored payment}
+    def _find_stored_copies(self) -> dict:
+        copies = {}
+        for payment in self._data[JSF.ASSET_PAYMENTS]:
+            if payment['type'] not in (JSF.PAYMENT_DIVIDEND, JSF.PAYMENT_STOCK_DIVIDEND):
+                continue
+            for payment_type, stored in self._typed_db_dividends(payment):
+                if (stored.oid() not in [x.oid() for x in copies.values()] and payment_type == payment['type']
+                        and stored.timestamp() == payment['timestamp'] and stored.amount() == payment['amount']
+                        and (stored.note() or '') == payment['description']
+                        and (stored.number() or '') in ('', payment.get('number') or '')):
+                    copies[payment['id']] = stored
+                    break
+        return copies
+
+    # A dividend imported again must be stored with the tax the statement ends with, or with the tax of an earlier
+    # report day, which is then updated. Any other stored tax is refused. A dividend without tax records isn't checked.
+    def _check_stored_copies(self, reported: list, corrections: dict) -> None:
+        refused = [x[0] for x in self._unmatched_taxes]
+        for payment in self._data[JSF.ASSET_PAYMENTS]:
+            stored = self._stored_copies.get(payment['id'])
+            if stored is None:
+                continue
+            records = [x for x in reported if self._is_tax_of(x, payment)]
+            placed = corrections.get(payment['id'], (payment, []))[1]
+            new_tax = payment.get('tax', Decimal('0')) if records or placed else stored.tax()
+            if any(x in refused for x in records):
+                continue   # the tax itself is refused already
+            if stored.tax() != new_tax:
+                if stored.tax() not in self._daily_taxes(records):
+                    self._unmatched_tax((placed or records)[-1], [payment, self._stored_values(stored)],
+                                        self.tr("the stored payment has another tax than the statement gives"))
+                    continue
+                logging.info(self.tr("Tax adjustment for dividend: ") +
+                             f"{remove_exponent(stored.tax())} -> {remove_exponent(new_tax)}"
+                             f" ({ts2dt(payment['timestamp'])} {payment['description']})")
+            payment['tax'] = new_tax
+            self.set_mapped_id(JSF.ASSET_PAYMENTS, payment['id'], stored.oid())
+
+    # True if the tax record names the given payment: by the actionID, or by the day if one of them has no actionID
+    def _is_tax_of(self, tax, payment) -> bool:
+        if (tax['account'], tax['symbol'], self._in_lieu(tax)) != \
+                (payment['account'], payment['symbol'], self._in_lieu(payment)):
+            return False
+        if tax.get('action_id') and payment.get('number'):
+            return tax['action_id'] == payment['number']
+        return ts2d(tax['timestamp']) == ts2d(payment['timestamp'])
+
+    # The tax a payment carried at the end of each report day of its tax records
+    @staticmethod
+    def _daily_taxes(records: list) -> list:
+        return [-sum(x['amount'] for x in records if x['reported'] <= day)
+                for day in {day_end(x['reported']) for x in records}]
 
     # The tax the records of a payment start from and end with: (start, end, '', None), or (start, None, reason,
     # the record) if they don't fit the payment. Records are read by report date with give-backs first. The tax they
@@ -1436,17 +1494,19 @@ class StatementIBKR(StatementXML):
 
     # The same dividends in the shape a statement record has.
     def _stored_dividends(self, tax) -> list:
+        copies = [x.oid() for x in self._stored_copies.values()]   # the statement has these itself
         return [{
             "id": self.statement_payment_id(payment.oid()),
             "type": payment_type,   # the table the tax is written back to
             "account": tax['account'],
             "symbol": tax['symbol'],
-            "timestamp": payment.timestamp(),
-            "number": payment.number(),
-            "amount": payment.amount(),
-            "tax": payment.tax(),
-            "description": payment.note()
-        } for payment_type, payment in self._typed_db_dividends(tax)]
+            **self._stored_values(payment)
+        } for payment_type, payment in self._typed_db_dividends(tax) if payment.oid() not in copies]
+
+    @staticmethod
+    def _stored_values(payment) -> dict:
+        return {"timestamp": payment.timestamp(), "number": payment.number(), "amount": payment.amount(),
+                "tax": payment.tax(), "description": payment.note()}
 
     # Logs a tax that found no payment, with the reason and the payments considered, and keeps it for the refusal
     def _unmatched_tax(self, tax, candidates: list, reason: str) -> None:

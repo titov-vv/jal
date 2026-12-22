@@ -908,6 +908,74 @@ def test_ibkr_a_payment_stored_without_an_action_id_is_not_imported_twice(tmp_pa
     assert len(AssetPayment.get_list(imported.id())) == 1
 
 
+# Loads and imports the given statement file, returns the payments of the test account
+def _import_dividends(statement_file) -> list:
+    statement = StatementIBKR()
+    statement.load(str(statement_file))
+    statement.match_db_ids()
+    statement.import_into_db()
+    account = [x for x in JalAccount.get_all_accounts() if x.number() == 'U7654321F'][0]
+    return AssetPayment.get_list(account.id())
+
+
+# The year-1 statement that also has the correction of year 2: the tax of 5 is given back and 0.25 is charged
+def _year1_with_correction(tmp_path, data_path):
+    records = [x for x in open(data_path + 'ibkr_dividends_year2.xml', encoding='utf-8') if '<CashTransaction ' in x]
+    text = open(data_path + 'ibkr_dividends_year1.xml', encoding='utf-8').read()
+    path = tmp_path / 'year1_corrected.xml'
+    path.write_text(text.replace('</CashTransactions>', ''.join(records) + '</CashTransactions>'), encoding='utf-8')
+    return path
+
+
+# A dividend that is stored with its tax and actionID is recognised when its statement is imported again
+@pytest.mark.parametrize("stored_number", ['136178726', ''])
+def test_ibkr_dividend_with_tax_imported_twice_is_stored_once(tmp_path, project_root, data_path, prepare_db_taxes,
+                                                              monkeypatch, stored_number):
+    monkeypatch.setattr(QMessageBox, 'warning', lambda *args, **kwargs: QMessageBox.Yes)
+    _import_dividends(data_path + 'ibkr_dividends_year1.xml')
+    JalDB._exec("UPDATE asset_payments SET number=:number", [(":number", stored_number)], commit=True)
+    payments = _import_dividends(data_path + 'ibkr_dividends_year1.xml')
+    assert [(x.amount(), x.tax(), x.number()) for x in payments] == [(Decimal('50'), Decimal('5'), '136178726')]
+
+
+# A statement with a dividend and a later correction of its tax updates the dividend stored before the correction
+def test_ibkr_dividend_imported_again_with_its_correction_is_updated(tmp_path, project_root, data_path,
+                                                                     prepare_db_taxes, monkeypatch):
+    monkeypatch.setattr(QMessageBox, 'warning', lambda *args, **kwargs: QMessageBox.Yes)
+    _import_dividends(data_path + 'ibkr_dividends_year1.xml')
+    for _ in range(2):   # the second time the tax is corrected already
+        payments = _import_dividends(_year1_with_correction(tmp_path, data_path))
+        assert [(x.amount(), x.tax()) for x in payments] == [(Decimal('50'), Decimal('0.25'))]
+
+
+# A stored tax that the statement never had stops the import with a dump, and the stored tax is kept
+@pytest.mark.parametrize("stored_tax", ['0', '0.25', '7'])
+def test_ibkr_dividend_stored_with_another_tax_halts_the_import(tmp_path, project_root, data_path, prepare_db_taxes,
+                                                                monkeypatch, stored_tax):
+    monkeypatch.setattr(QMessageBox, 'warning', lambda *args, **kwargs: QMessageBox.Yes)
+    _import_dividends(data_path + 'ibkr_dividends_year1.xml')
+    JalDB._exec("UPDATE asset_payments SET tax=:tax", [(":tax", stored_tax)], commit=True)
+    with pytest.raises(Statement_ImportError, match='action 136178726'):
+        _import_dividends(data_path + 'ibkr_dividends_year1.xml')
+    dumps = list(tmp_path.glob('statement_error_log_*.txt'))
+    assert len(dumps) == 1
+    text = dumps[0].read_text(encoding='utf-8')
+    assert 'the stored payment has another tax than the statement gives' in text
+    assert 'amount 50 tax 5 action' in text and f'amount 50 tax {stored_tax} action' in text
+    assert JalDB._read("SELECT tax FROM asset_payments") == stored_tax
+
+
+# A dividend without tax records says nothing about its tax, the stored one stays
+def test_ibkr_dividend_imported_again_without_tax_records_keeps_its_tax(tmp_path, project_root, data_path,
+                                                                        prepare_db_taxes, monkeypatch):
+    monkeypatch.setattr(QMessageBox, 'warning', lambda *args, **kwargs: QMessageBox.Yes)
+    _import_dividends(data_path + 'ibkr_dividends_year1.xml')
+    lines = [x for x in open(data_path + 'ibkr_dividends_year1.xml', encoding='utf-8') if 'Withholding Tax' not in x]
+    (tmp_path / 'no_tax.xml').write_text(''.join(lines), encoding='utf-8')
+    payments = _import_dividends(tmp_path / 'no_tax.xml')
+    assert [(x.amount(), x.tax()) for x in payments] == [(Decimal('50'), Decimal('5'))]
+
+
 # IBKR gives a dividend and the payment in lieu of it one actionID; each tax and give-back belongs to its own kind
 def _import_in_lieu_year(data_path, year):
     statement = StatementIBKR()
