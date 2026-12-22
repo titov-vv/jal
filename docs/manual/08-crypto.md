@@ -425,6 +425,18 @@ The claimed stLINK in the wallet is a [wrapped position](#wrapped-positions) lik
 staking coin. A deposit that returns more stLINK than it took LINK, or a claim that disagrees with the
 pool's own record of it, stops the fetch.
 
+#### Lido withdrawals (Ethereum)
+
+Unstaking stETH at [Lido](https://stake.lido.fi/) takes two transactions, days apart:
+
+* The **withdrawal request** is a transfer of the stETH into a position of its own, named after the
+  wallet with *: Lido withdrawals* added. When it takes out more stETH than the books hold, the yield
+  accrued by then is recorded as a **Staking reward**.
+* The **claim** brings the stETH back from that position and wraps it into the ETH paid out.
+
+Fetch the request before the claim: a claim whose request JAL never saw stops the fetch, and so does
+one that disagrees with Lido's own record of it.
+
 ### Wrapped positions
 
 A receipt token held in the wallet itself — an aToken, a vault share, a liquid-staking coin — is a

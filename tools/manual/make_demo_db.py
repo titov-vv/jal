@@ -164,6 +164,7 @@ def create_assets() -> dict:
     # A stablecoin names the currency it is pegged to, which makes a swap into it a sale
     JalDB._exec("INSERT INTO asset_data(asset_id, datatype, value) VALUES(:a, :t, :usd)",
                 [(":a", assets['usdc']), (":t", AssetData.PeggedTo), (":usd", USD)], commit=True)
+    JalDB.invalidate_cache()   # the attributes above were written past the asset cache
     return assets
 
 

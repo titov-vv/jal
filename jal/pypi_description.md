@@ -18,8 +18,8 @@ It was designed to keep records of personal incomes/spendings and investments wi
     7. Wrapping: crypto lending deposits/withdrawals and liquid staking, with the protocol named
     8. Swaps, cross-chain bridge transfers and on-chain actions (approvals, failed transactions); gas is a fee of
        the operation it paid for
-- crypto wallets on Ethereum, Arbitrum, Avalanche, Bitcoin, Solana, Tron and Hyperliquid: operations are fetched from
-the chain, staked positions are tracked separately and rewards that are earned but not paid out yet are reported
+- crypto wallets on Ethereum, Arbitrum, Avalanche, Bitcoin, Solana, Tron, Hyperliquid, NEAR, Cardano and Polkadot:
+operations are fetched from the chain, staked positions are tracked separately and rewards that are earned but not paid out yet are reported
 - reports:
     1. Daily history of account balance.
     2. Portfolio asset allocation for a given date.
@@ -27,7 +27,7 @@ the chain, staked positions are tracked separately and rewards that are earned b
     4. Investment profit/loss and history of payments for an asset.
     5. Closed deals summary.
     6. Term deposits and staked positions.
-- quotes updates: stocks and ETFs from Yahoo (US, LSE, Frankfurt, Warsaw, Helsinki), Euronext, TMX TSX and MOEX;
+- quotes updates: stocks and ETFs from Yahoo (US, LSE, Frankfurt, XETRA, Warsaw, Helsinki), Euronext, TMX TSX and MOEX;
 crypto from DeFiLlama; currency rates from the European and the Russian central banks
 - Broker, bank and crypto exchange statement import:
     1. International: Interactive Brokers Flex statement (xml), Freedom Finance (xml), Just2Trade (xlsx), Trading 212 (csv), Revolut (csv).
@@ -38,6 +38,8 @@ crypto from DeFiLlama; currency rates from the European and the Russian central 
 Russian tax estimation for open positions.
 - *experimental* Download russian electronic slips from russian tax authority (FNS). This function requires authorization.  
 You may authorize via SMS, FNS personal account or ESIA/Gosuslugi.
+
+Requires Python 3.10 or newer (and PySide6 6.7 or newer, installed by pip).
 
 [**User manual**](https://titov-vv.github.io/jal/manual/) - the whole program explained from the first start onwards.
 
