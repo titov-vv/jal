@@ -9,7 +9,9 @@ from jal.constants import PredefinedAccountType, AssetLocation, AccountData, Pre
 from jal.data_import.statement import JSF
 from jal.db.account import JalAccountCreator, JalAccount
 from jal.db.asset import JalAsset, JalAssetCreator
+from jal.db.db import JalDB
 from jal.db.ledger import Ledger
+from jal.db.staking import JalStakingBox
 from jal.db.symbol import JalSymbol
 from jal.db.settings import JalSettings
 from jal.db.token_blacklist import is_solana_address
@@ -657,6 +659,99 @@ def test_a_swap_program_moving_more_than_two_assets_halts(fetcher, sol_wallet, m
 
     assert data.get(JSF.SWAPS, []) == []
     assert any("unrecognized program" in reason for reason in fetcher.skipped())
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# A jup.ag limit order: placing it moves the token to the wallet's own vault, a plain address, and pays the rent of two
+# accounts of the vault; cancelling moves it back and returns one of them. Real shapes, addresses replaced.
+VAULT, ORDER_ACCOUNT, VAULT_ATA = MAKER, MAKER_JUP, MAKER_WSOL
+ORDER_RENT = 1488440
+
+
+def _order_tx(recorded, cancel=False, extra=0):
+    sign, fee = (1, 15148) if cancel else (-1, 28392)
+    ata = 0 if cancel else ORDER_RENT
+    sender, receiver = (VAULT, WALLET) if cancel else (WALLET, VAULT)
+    instructions = [{'programId': TOKEN_PROGRAM, 'data': 'A', 'accounts': [ORDER_ACCOUNT, WALLET, VAULT],
+                     'innerInstructions': []}] if cancel else \
+        [{'programId': ATA_PROGRAM, 'data': '2', 'accounts': [WALLET, VAULT_ATA, VAULT, OTHER], 'innerInstructions': []}]
+    return dict(recorded, signature='CancelSignature' if cancel else 'OrderSignature', type='TRANSFER', feePayer=WALLET,
+                fee=fee, instructions=instructions,
+                accountData=[{'account': WALLET, 'nativeBalanceChange': sign * ORDER_RENT - ata - extra - fee,
+                              'tokenBalanceChanges': []},
+                             {'account': ORDER_ACCOUNT, 'nativeBalanceChange': -sign * ORDER_RENT, 'tokenBalanceChanges': [
+                                 {'userAccount': VAULT, 'mint': JUP_MINT,
+                                  'rawTokenAmount': {'tokenAmount': str(-sign * 529821989), 'decimals': 6}}]},
+                             {'account': WALLET_JUP, 'nativeBalanceChange': 0, 'tokenBalanceChanges': [
+                                 {'userAccount': WALLET, 'mint': JUP_MINT,
+                                  'rawTokenAmount': {'tokenAmount': str(sign * 529821989), 'decimals': 6}}]},
+                             {'account': VAULT_ATA, 'nativeBalanceChange': ata, 'tokenBalanceChanges': []}],
+                nativeTransfers=[{'fromUserAccount': ORDER_ACCOUNT, 'toUserAccount': WALLET, 'amount': ORDER_RENT}] if cancel
+                else [{'fromUserAccount': WALLET, 'toUserAccount': VAULT_ATA, 'amount': ORDER_RENT},
+                      {'fromUserAccount': WALLET, 'toUserAccount': ORDER_ACCOUNT, 'amount': ORDER_RENT}],
+                tokenTransfers=[{'fromUserAccount': sender, 'toUserAccount': receiver, 'mint': JUP_MINT,
+                                 'tokenAmount': 529.821989}])
+
+
+def _vault_box(sol_wallet):
+    return JalStakingBox.create(sol_wallet, "Jupiter orders", protocol="Jupiter orders",
+                                chain=AssetLocation.SOL_BLOCKCHAIN, address=VAULT)
+
+
+def test_placing_a_limit_order_is_a_transfer_and_rent(fetcher, sol_wallet, monkeypatch):
+    tx = _order_tx(_recorded(fetcher)[0])
+    monkeypatch.setattr(SolanaFetcher, "_get_transactions", lambda self, until: [tx])
+    data = fetcher.fetch(sol_wallet)
+
+    assert len(_transfers(data)) == 1       # the order may be placed before its box exists
+    leg = _transfers(data)[0]
+    assert leg['account'][:2] == [1, 0] and leg['withdrawal'] == Decimal('529.821989')
+    assert leg['counterparty_address'] == VAULT and leg['fee'] == Decimal('0.000028392')
+    rent = _payments(data, JSF.PAYMENT_TOKEN_RENT)
+    assert [x['amount'] for x in rent] == [Decimal('0.00148844')] * 2
+    assert VAULT_ATA in rent[0]['description'] and ORDER_ACCOUNT in rent[1]['description']
+
+
+def test_sol_the_opened_accounts_do_not_explain_stays_a_transfer(fetcher, sol_wallet, monkeypatch):
+    tx = _order_tx(_recorded(fetcher)[0], extra=1000000)
+    monkeypatch.setattr(SolanaFetcher, "_get_transactions", lambda self, until: [tx])
+    data = fetcher.fetch(sol_wallet)
+
+    assert _payments(data, JSF.PAYMENT_TOKEN_RENT) == []
+    sol = _symbols_of(data, 'SOL')[0]
+    assert [t['withdrawal'] for t in _transfers(data) if t['symbol'][0] == sol] == [Decimal('0.00397688')]
+
+
+def test_a_cancelled_limit_order_empties_its_box(fetcher, sol_wallet, monkeypatch):
+    recorded = _recorded(fetcher)[0]
+    box = _vault_box(sol_wallet)
+    sol_wallet.set_data(AccountData.Precision, 9)
+    order, cancel = _order_tx(recorded), _order_tx(recorded, cancel=True)
+    cancel['timestamp'] = order['timestamp'] + 1000
+    monkeypatch.setattr(SolanaFetcher, "_get_transactions", lambda self, until: [order, cancel])
+    data = fetcher.fetch(sol_wallet)
+
+    assert not fetcher.skipped() and len(_transfers(data)) == 2
+    returned = _payments(data, JSF.PAYMENT_TOKEN_RENT_RETURN)
+    assert [x['amount'] for x in returned] == [Decimal('0.00148844')]
+    assert _transfers(data)[1]['fee'] == Decimal('0.000015148')
+    fetcher.import_fetched()
+    legs = JalAccount(1).dump_transfers()
+    assert len(legs) == 2
+    ends = JalDB._read("SELECT COUNT(*) FROM transfers WHERE withdrawal_account IS NULL OR deposit_account IS NULL")
+    assert ends == 0        # both settled into the box by its address
+    moved = JalDB._read("SELECT COUNT(DISTINCT withdrawal) FROM transfers WHERE :box IN (withdrawal_account, deposit_account)",
+                        [(":box", box.id())])
+    assert moved == 1       # the same amount went in and came out
+
+
+def test_a_cancelled_order_without_a_box_halts_and_names_the_vault(fetcher, sol_wallet, monkeypatch):
+    tx = _order_tx(_recorded(fetcher)[0], cancel=True)
+    monkeypatch.setattr(SolanaFetcher, "_get_transactions", lambda self, until: [tx])
+    data = fetcher.fetch(sol_wallet)
+
+    assert _transfers(data) == [] and _payments(data, JSF.PAYMENT_TOKEN_RENT_RETURN) == []
+    assert any("no counterpart" in reason and VAULT in reason for reason in fetcher.skipped())
 
 
 # ----------------------------------------------------------------------------------------------------------------------

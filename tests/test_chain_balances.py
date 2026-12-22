@@ -5,9 +5,9 @@ import pytest
 
 from tests.fixtures import project_root, data_path, prepare_db
 from tests.helpers import d2t, create_assets, create_trades, symbol_id_for
-from jal.constants import PredefinedAsset, PredefinedAccountType, AssetLocation
+from jal.constants import PredefinedAsset, PredefinedAccountType, AssetLocation, SymbolId
 from jal.db.account import JalAccount, JalAccountCreator
-from jal.db.asset import JalAsset
+from jal.db.asset import JalAsset, JalAssetCreator
 from jal.db.chain_balance import JalChainBalance
 from jal.db.ledger import Ledger
 from jal.db.operations import LedgerTransaction
@@ -229,6 +229,7 @@ def test_amounts_keep_every_decimal(hl_wallet):
 # stake account, with no transaction and no event), read a completely different way because a stake account IS an
 # address on the chain.
 STAKE_A = 'StakeAcct1111111111111111111111111111111111'
+VAULT_MINT = 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN'
 STAKE_B = 'StakeAcct2222222222222222222222222222222222'
 SOL_ADDRESS = 'SoLWaLLet2222222222222222222222222222222222'
 STAKE_PROGRAM = 'Stake11111111111111111111111111111111111111'
@@ -368,6 +369,54 @@ def test_a_failed_stake_account_call_stores_nothing(sol_wallet, monkeypatch, ans
 
     assert ChainBalanceReader().read_staking_boxes(NOW) == 0
     assert JalChainBalance().latest(box.id(), SOL, NOW) is None
+
+
+# The vault of jup.ag limit orders is a plain address: it needn't exist as an account, and the token accounts it owns are
+# what the box holds.
+@pytest.mark.parametrize("account", [None, {'lamports': 890880, 'owner': '11111111111111111111111111111111'}])
+@pytest.mark.parametrize("tokens, expected", [(['529.821989'], '529.821989'), (['500', '29.5'], '529.5'), ([], '0')])
+def test_a_box_at_a_plain_address_holds_its_tokens(sol_wallet, monkeypatch, account, tokens, expected):
+    box, token = _token_box()
+    _fake_vault(monkeypatch, account, {'result': {'value': [
+        {'account': {'data': {'parsed': {'info': {'tokenAmount': {'uiAmountString': x}}}}}} for x in tokens]}})
+
+    assert ChainBalanceReader().read_staking_boxes(NOW) == 1
+    assert JalChainBalance().latest(box.id(), token, NOW)['amount'] == Decimal(expected)
+
+
+def test_an_unreadable_token_balance_stores_nothing(sol_wallet, monkeypatch):
+    box, token = _token_box()
+    _fake_vault(monkeypatch, None, {'error': {'code': -32603, 'message': 'Internal error'}})
+
+    assert ChainBalanceReader().read_staking_boxes(NOW) == 0
+    assert JalChainBalance().latest(box.id(), token, NOW) is None
+
+
+def _token_box() -> tuple:
+    creator = JalAssetCreator(PredefinedAsset.Crypto, 'Vault token')
+    symbol_id = creator.add_symbol('VTKN', USD, location_id=AssetLocation.SOL_BLOCKCHAIN)
+    creator.add_identifier(symbol_id, SymbolId.SOL_ADDRESS, VAULT_MINT)
+    creator.commit()
+    symbol = JalSymbol.find_by_identifier(SymbolId.SOL_ADDRESS, VAULT_MINT)
+    token = symbol.asset().id()
+    create_trades(SOL_WALLET, [(d2t(260101), d2t(260101), token, Decimal('600'), Decimal('1'), Decimal('0'))])
+    box = _sol_box("Jupiter orders", STAKE_A)
+    LedgerTransaction.create_new(LedgerTransaction.Transfer, {
+        'withdrawal_timestamp': d2t(260201), 'withdrawal_account': SOL_WALLET, 'withdrawal': '529.821989',
+        'deposit_timestamp': d2t(260201), 'deposit_account': box.id(), 'deposit': '529.821989',
+        'number': '', 'note': '', 'symbol_id': symbol.id()})
+    Ledger().rebuild(from_timestamp=0)
+    return box, token
+
+
+def _fake_vault(monkeypatch, account, tokens):
+    def fake_post(self, url, request):
+        if request['method'] == 'getAccountInfo':
+            return {'jsonrpc': '2.0', 'id': 1, 'result': {'value': account}}
+        assert request['method'] == 'getTokenAccountsByOwner'
+        assert request['params'][:2] == [STAKE_A, {'mint': VAULT_MINT}]
+        return dict(tokens, jsonrpc='2.0', id=1)
+    monkeypatch.setattr(ChainBalanceReader, "_post", fake_post)
 
 
 # Without a key nothing can be asked, and that is a configuration problem to be reported rather than a balance of

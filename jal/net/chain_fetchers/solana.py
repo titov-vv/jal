@@ -210,8 +210,12 @@ class SolanaFetcher(ChainFetcher):
         # learns the shape.
         if own and outs and ins:
             raise _HaltImport(self.tr("asset exchange through an unrecognized program"))
+        # The exception is an asset coming back from a box or wallet of the user's, e.g. a cancelled jup.ag order
         if own and ins and not outs:
-            raise _HaltImport(self.tr("incoming asset with no counterpart in a transaction the wallet paid for"))
+            senders = sorted({data['counterparty'] or '' for data in ins.values()})
+            if any(self._own_wallet(sender) is None for sender in senders):
+                raise _HaltImport(self.tr("incoming asset with no counterpart in a transaction the wallet paid for")
+                                  + f": {', '.join(filter(None, senders)) or '?'}")
 
         # What is left is a plain transfer: assets sent out, or received from the outside world. An arriving asset is
         # deliberately imported as an ordinary incoming transfer even when it is the far leg of a cross-chain move
@@ -490,6 +494,10 @@ class SolanaFetcher(ChainFetcher):
                 entry['amount'] -= paid
                 entry['note'] = self._counterparty_note(owner, incoming)
                 self._merge_counterparty(entry, owner)
+            elif not incoming and self._rent_locked_by(tx, -native):
+                for address, amount in self._rent_locked_by(tx, -native).items():
+                    self._add_payment(JSF.PAYMENT_TOKEN_RENT, timestamp, self._native_asset_id(), amount,
+                                      tx.get('signature', ''), note=self._rent_note(tx, address, incoming))
             elif self._is_token_account(tx, counterparty):
                 # The rent of a token account, going in or coming back - see _is_token_account(). It is real SOL
                 # that changed the wallet's balance, so it is imported, but it is nobody's transfer: the account it
@@ -676,6 +684,17 @@ class SolanaFetcher(ChainFetcher):
                 if amount > Decimal('0'):
                     return amount, owner
         return Decimal('0'), ''
+
+    # Token accounts the wallet's whole outgoing 'spent' went to as rent, as {account: SOL}; empty when they don't add
+    # up to it. An account that only got its rent shows no token balance change, so created ones are looked at too.
+    def _rent_locked_by(self, tx: dict, spent: Decimal) -> dict:
+        locked = {address: amount for address, amount in self._token_account_rents(tx).items() if amount > Decimal('0')}
+        for entry in tx.get('accountData', []):
+            amount = self._lamports(entry.get('nativeBalanceChange', 0))
+            mints = {x.get('mint', '') for x in entry.get('tokenBalanceChanges', [])}
+            if amount > Decimal('0') and mints and _WRAPPED_SOL not in mints:
+                locked[entry.get('account', '')] = amount
+        return locked if sum(locked.values()) == spent else {}
 
     # Token accounts whose lamports a CloseAccount or WithdrawExcessLamports paid to the wallet, when together they make
     # up the wallet's whole incoming 'native'; empty otherwise. Neither instruction shows up in 'nativeTransfers', and

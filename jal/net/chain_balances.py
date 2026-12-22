@@ -55,6 +55,7 @@ _LAMPORTS = Decimal('10') ** 9      # 1 SOL = 10^9 lamports, the unit a stake ac
 # balance sitting there would be read as this position's staked amount. The stake program is the one thing that
 # proves the address really is a stake account, and it costs nothing to ask for.
 _SOL_STAKE_PROGRAM = 'Stake11111111111111111111111111111111111111'
+_SOL_SYSTEM_PROGRAM = '11111111111111111111111111111111'     # owner of an ordinary address
 
 # Koios, keyless, the API CardanoFetcher reads the history from; 'account_info' reports the reward account
 _KOIOS_ACCOUNT_INFO = "https://api.koios.rest/api/v1/account_info"
@@ -259,6 +260,9 @@ class ChainBalanceReader(JalDB):
             logging.warning(self.tr("Unexpected answer from Helius for stake account ") + address)
             return None
         account = answer['result'].get('value') if isinstance(answer['result'], dict) else None
+        mint = self._contract_of(asset.id(), AssetLocation.SOL_BLOCKCHAIN)
+        if mint and (account is None or account.get('owner') == _SOL_SYSTEM_PROGRAM):
+            return self._solana_tokens_of(address, mint, asset, key)
         if account is None:
             # JSON-RPC says a null value for an existing call means the account is genuinely NOT on the chain - a
             # stake account is closed once it is emptied, so this is the ordinary end of a position's life rather
@@ -276,6 +280,19 @@ class ChainBalanceReader(JalDB):
             return asset.id(), Decimal(str(account['lamports'])) / _LAMPORTS
         except (DecimalException, ValueError, KeyError, TypeError):
             logging.warning(self.tr("Unreadable balance of stake account ") + address)
+            return None
+
+    # A box whose address is a plain one holding tokens, as the vault of jup.ag limit orders is. Such an address needn't
+    # exist as an account itself, so the box holds what its token accounts of that mint do.
+    def _solana_tokens_of(self, address: str, mint: str, asset: JalAsset, key: str):
+        answer = self._post(f"{_SOL_RPC_URL}?api-key={key}",
+                            {"jsonrpc": "2.0", "id": 1, "method": "getTokenAccountsByOwner",
+                             "params": [address, {"mint": mint}, {"encoding": "jsonParsed"}]})
+        try:
+            return asset.id(), sum((Decimal(x['account']['data']['parsed']['info']['tokenAmount']['uiAmountString'])
+                                    for x in answer['result']['value']), Decimal('0'))
+        except (DecimalException, KeyError, TypeError):
+            logging.warning(self.tr("Unreadable token balance of ") + address)
             return None
 
     # Jupiter DAO staking: the JUP in the escrow's token account, partial unstakes not yet withdrawn included. The
