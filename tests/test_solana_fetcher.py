@@ -15,6 +15,7 @@ from jal.db.staking import JalStakingBox
 from jal.db.symbol import JalSymbol
 from jal.db.settings import JalSettings
 from jal.db.token_blacklist import is_solana_address
+from jal.net import jupiter
 from jal.net.chain_fetchers.fetcher import TransferMark
 from jal.net.chain_fetchers.solana import SolanaFetcher, _STAKE_PROGRAM
 from jal.net.token_lists import TokenListProvider
@@ -766,8 +767,10 @@ def test_placing_a_limit_order_is_a_transfer_and_rent(fetcher, sol_wallet, monke
     assert leg['account'][:2] == [1, 0] and leg['withdrawal'] == Decimal('529.821989')
     assert leg['counterparty_address'] == VAULT and leg['fee'] == Decimal('0.000028392')
     rent = _payments(data, JSF.PAYMENT_TOKEN_RENT)
-    assert [x['amount'] for x in rent] == [Decimal('0.00148844')] * 2
-    assert VAULT_ATA in rent[0]['description'] and ORDER_ACCOUNT in rent[1]['description']
+    assert [x['amount'] for x in rent] == [Decimal('0.00297688')]      # one record, equal ones look like duplicates
+    assert VAULT_ATA in rent[0]['description'] and ORDER_ACCOUNT in rent[0]['description']
+    fetcher.import_fetched()
+    assert Decimal(JalDB._read("SELECT amount FROM fees WHERE kind=2", check_unique=True)) == Decimal('0.00297688')
 
 
 def test_sol_the_opened_accounts_do_not_explain_stays_a_transfer(fetcher, sol_wallet, monkeypatch):
@@ -787,6 +790,7 @@ def test_a_cancelled_limit_order_empties_its_box(fetcher, sol_wallet, monkeypatc
     order, cancel = _order_tx(recorded), _order_tx(recorded, cancel=True)
     cancel['timestamp'] = order['timestamp'] + 1000
     monkeypatch.setattr(SolanaFetcher, "_get_transactions", lambda self, until: [order, cancel])
+    monkeypatch.setattr(SolanaFetcher, "_history_of", lambda self, address, until: [order, cancel])   # of the vault
     data = fetcher.fetch(sol_wallet)
 
     assert not fetcher.skipped() and len(_transfers(data)) == 2
@@ -803,6 +807,23 @@ def test_a_cancelled_limit_order_empties_its_box(fetcher, sol_wallet, monkeypatc
     assert moved == 1       # the same amount went in and came out
 
 
+# The wallet had closed its account of the token, so the cancel opens a new one and pays its rent
+def test_a_cancel_into_a_new_token_account_books_both_rents(fetcher, sol_wallet, monkeypatch):
+    _vault_box(sol_wallet)
+    cancel = _order_tx(_recorded(fetcher)[0], cancel=True)
+    cancel['instructions'].append({'programId': ATA_PROGRAM, 'data': '2', 'accounts': [WALLET, WALLET_JUP, WALLET, JUP_MINT],
+                                   'innerInstructions': []})
+    cancel['accountData'][0]['nativeBalanceChange'] -= 790525
+    cancel['accountData'][2]['nativeBalanceChange'] = 790525
+    monkeypatch.setattr(SolanaFetcher, "_get_transactions", lambda self, until: [cancel])
+    monkeypatch.setattr(SolanaFetcher, "_history_of", lambda self, address, until: [cancel])
+    data = fetcher.fetch(sol_wallet)
+
+    assert not fetcher.skipped() and len(_transfers(data)) == 1
+    assert [x['amount'] for x in _payments(data, JSF.PAYMENT_TOKEN_RENT)] == [Decimal('0.000790525')]
+    assert [x['amount'] for x in _payments(data, JSF.PAYMENT_TOKEN_RENT_RETURN)] == [Decimal('0.00148844')]
+
+
 def test_a_cancelled_order_without_a_box_halts_and_names_the_vault(fetcher, sol_wallet, monkeypatch):
     tx = _order_tx(_recorded(fetcher)[0], cancel=True)
     monkeypatch.setattr(SolanaFetcher, "_get_transactions", lambda self, until: [tx])
@@ -810,6 +831,180 @@ def test_a_cancelled_order_without_a_box_halts_and_names_the_vault(fetcher, sol_
 
     assert _transfers(data) == [] and _payments(data, JSF.PAYMENT_TOKEN_RENT_RETURN) == []
     assert any("no counterpart" in reason and VAULT in reason for reason in fetcher.skipped())
+
+
+# A filled order: the keeper pays the fee, the vault gives the sold token and the bought one goes to 'receiver' in the same
+# transaction. Shapes of real fills, addresses replaced. Amounts are {(owner, mint): raw amount}, SOL is paid natively.
+KEEPER, KEEPER_FEE = OTHER, 16782
+USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+HOP_MINT = "So11111111111111111111111111111111111111112"
+
+
+def _fill_tx(recorded, amounts, sol=0, program=JUP_SWAP, listed=True, signature='FillSignature', sent=(), after=1000):
+    accounts = [{'account': f"account{i}", 'nativeBalanceChange': 0, 'tokenBalanceChanges': [
+                    {'userAccount': owner, 'mint': mint, 'rawTokenAmount': {'tokenAmount': str(amount),
+                                                                            'decimals': 9 if mint == HOP_MINT else 6}}]}
+                for i, ((owner, mint), amount) in enumerate(amounts.items())]
+    if listed:
+        accounts.append({'account': WALLET, 'nativeBalanceChange': sol, 'tokenBalanceChanges': []})
+    return dict(recorded, signature=signature, type='UNKNOWN', feePayer=KEEPER, fee=KEEPER_FEE, nativeTransfers=[],
+                timestamp=recorded['timestamp'] + after, accountData=accounts,
+                instructions=[{'programId': program, 'data': '37MZM8vwf4KF', 'accounts': [], 'innerInstructions': []}],
+                tokenTransfers=[{'fromUserAccount': VAULT, 'toUserAccount': OTHER, 'mint': mint, 'tokenAmount': 1}
+                                for mint in sent])
+
+
+# Fetches the placed order followed by 'txs'; only those that list the wallet are in the wallet's own history
+def _fetch_orders(fetcher, monkeypatch, wallet, txs, order=True):
+    TokenListProvider()._store(TokenList.JUPITER_VERIFIED, TokenListKind.Allow, AssetLocation.SOL_BLOCKCHAIN,
+                               [{'address': JUP_MINT, 'symbol': 'JUP', 'name': 'Jupiter'},
+                                {'address': USDC_MINT, 'symbol': 'USDC', 'name': 'USD Coin'}])
+    wallet.set_data(AccountData.Precision, 9)
+    history = ([_order_tx(_recorded(fetcher)[0])] if order else []) + txs
+
+    def read(self, address, until):
+        found = [x for x in history if any(y['account'] == address for y in x['accountData'])] if address == WALLET \
+            else history
+        signatures = [x['signature'] for x in found]
+        return found[signatures.index(until) + 1:] if until in signatures else found
+    monkeypatch.setattr(SolanaFetcher, "_get_transactions", lambda self, until: read(self, WALLET, until))
+    monkeypatch.setattr(SolanaFetcher, "_history_of", read)
+    return fetcher.fetch(wallet)
+
+
+SOLD = {(VAULT, JUP_MINT): -529821989}
+
+
+@pytest.mark.parametrize("program", [JUP_SWAP, "61DFfeTKM7trxYcPQCM78bJ794ddZprZpAwAnLiwTpYH"])
+@pytest.mark.parametrize("bought, sol, ticker, qty", [({(WALLET, USDC_MINT): 212000000}, 0, 'USDC', '212'),
+                                                      ({}, 2500000000, 'SOL', '2.5')])
+def test_a_filled_order_is_a_swap_from_its_box_to_the_wallet(fetcher, sol_wallet, monkeypatch, program, bought, sol,
+                                                             ticker, qty):
+    box = _vault_box(sol_wallet)
+    data = _fetch_orders(fetcher, monkeypatch, sol_wallet,
+                         [_fill_tx(_recorded(fetcher)[0], SOLD | bought, sol=sol, program=program)])
+
+    assert not fetcher.skipped() and len(_transfers(data)) == 1 and len(data[JSF.SWAPS]) == 1
+    swap = data[JSF.SWAPS][0]
+    assert (swap['out_symbol'], swap['out_qty']) == (_symbols_of(data, 'JUP')[0], Decimal('529.821989'))
+    assert (swap['in_symbol'], swap['in_qty']) == (_symbols_of(data, ticker)[0], Decimal(qty))
+    assert 'fee_qty' not in swap      # the keeper paid it
+    fetcher.import_fetched()
+    stored = JalDB._read("SELECT account_id, in_account_id, tx_hash, in_tx_hash, timestamp=in_timestamp AS same FROM swaps",
+                         named=True)
+    assert stored == {'account_id': box.id(), 'in_account_id': 1, 'tx_hash': 'FillSignature',
+                      'in_tx_hash': 'FillSignature', 'same': 1}
+
+
+def test_partial_fills_and_the_cancelled_rest_empty_the_box(fetcher, sol_wallet, monkeypatch):
+    box = _vault_box(sol_wallet)
+    recorded = _recorded(fetcher)[0]
+    fills = [_fill_tx(recorded, {(VAULT, JUP_MINT): -sold, (WALLET, USDC_MINT): bought}, signature=f"Fill{i}", after=i)
+             for i, (sold, bought) in enumerate([(200000000, 80000000), (300000000, 126000000)], start=1)]
+    rest = _fill_tx(recorded, {(VAULT, JUP_MINT): -29821989, (WALLET, JUP_MINT): 29821989}, program=TOKEN_PROGRAM,
+                    signature='Rest', after=10)
+    rest['tokenTransfers'] = [{'fromUserAccount': VAULT, 'toUserAccount': WALLET, 'mint': JUP_MINT, 'tokenAmount': 29.8}]
+    data = _fetch_orders(fetcher, monkeypatch, sol_wallet, fills + [rest])
+
+    assert [x['out_qty'] for x in data[JSF.SWAPS]] == [Decimal('200'), Decimal('300')]
+    fetcher.import_fetched()
+    assert _box_quantities(box) == {'JUP': Decimal('0')}
+
+
+# Balance of the box as its stored operations make it
+def _box_quantities(box) -> dict:
+    balance = {}
+    for sql in ("SELECT symbol_id, withdrawal, deposit_account=:box, 1 FROM transfers "
+                "WHERE :box IN (withdrawal_account, deposit_account)",
+                "SELECT out_symbol_id, out_qty, 0, 1 FROM swaps WHERE account_id=:box",
+                "SELECT in_symbol_id, in_qty, 1, 1 FROM swaps WHERE COALESCE(in_account_id, account_id)=:box"):
+        query = JalDB._exec(sql, [(":box", box.id())])
+        while query.next():
+            symbol, qty, incoming, _ = JalDB._read_record(query, cast=[int, Decimal, int, int])
+            name = JalSymbol(symbol).symbol()
+            balance[name] = balance.get(name, Decimal('0')) + (qty if incoming else -qty)
+    return balance
+
+
+# With a take-profit or stop-loss attached the bought token waits in the vault until that order sells it
+def test_a_fill_kept_for_an_attached_order_is_a_swap_inside_the_box(fetcher, sol_wallet, monkeypatch):
+    box = _vault_box(sol_wallet)
+    recorded = _recorded(fetcher)[0]
+    entry = _fill_tx(recorded, SOLD | {(VAULT, USDC_MINT): 212000000, (VAULT, HOP_MINT): 37}, signature='Entry', after=1,
+                     sent=(JUP_MINT, HOP_MINT))
+    data = _fetch_orders(fetcher, monkeypatch, sol_wallet, [entry])
+    assert len(data[JSF.SWAPS]) == 1 and 'in_account' not in data[JSF.SWAPS][0]
+    assert any("intermediate token" in x for x in fetcher.skipped())
+    fetcher.import_fetched()
+    assert _box_quantities(box) == {'JUP': Decimal('0'), 'USDC': Decimal('212')}
+
+    take_profit = _fill_tx(recorded, {(VAULT, USDC_MINT): -212000000}, sol=2500000000, signature='Exit', after=2)
+    data = _fetch_orders(fetcher, monkeypatch, sol_wallet, [entry, take_profit])
+    assert len(data[JSF.SWAPS]) == 1 and data[JSF.SWAPS][0]['in_account'] == 1
+    fetcher.import_fetched()
+    assert _box_quantities(box) == {'JUP': Decimal('0'), 'USDC': Decimal('0')}
+
+
+# The refund of an expired order may leave the wallet out, then only the history of the vault has it - and it is read once
+def test_a_refund_missing_from_the_wallet_history_is_read_from_the_vault(fetcher, sol_wallet, monkeypatch):
+    box = _vault_box(sol_wallet)
+    refund = _fill_tx(_recorded(fetcher)[0], SOLD | {(WALLET, JUP_MINT): 529821989}, program=TOKEN_PROGRAM, listed=False,
+                      signature='Refund')
+    refund['tokenTransfers'] = [{'fromUserAccount': VAULT, 'toUserAccount': WALLET, 'mint': JUP_MINT, 'tokenAmount': 529.8}]
+    data = _fetch_orders(fetcher, monkeypatch, sol_wallet, [refund])
+    assert len(_transfers(data)) == 2
+    fetcher.import_fetched()
+    assert _box_quantities(box) == {'JUP': Decimal('0')}
+    assert sol_wallet.get_data(AccountData.SyncCursor) == 'OrderSignature'
+    assert JalAccount(box.id()).get_data(AccountData.SyncCursor) == 'Refund'
+
+    assert _transfers(_fetch_orders(fetcher, monkeypatch, sol_wallet, [refund])) == []
+
+
+def test_an_unlisted_transaction_after_a_halt_is_left_for_the_next_fetch(fetcher, sol_wallet, monkeypatch):
+    box = _vault_box(sol_wallet)
+    recorded = _recorded(fetcher)[0]
+    unknown = _fill_tx(recorded, SOLD, signature='Unknown', after=1)
+    refund = _fill_tx(recorded, SOLD | {(WALLET, JUP_MINT): 529821989}, program=TOKEN_PROGRAM, listed=False,
+                      signature='Refund', after=2)
+    data = _fetch_orders(fetcher, monkeypatch, sol_wallet, [unknown, refund])
+
+    assert len(_transfers(data)) == 1 and any("order vault" in x and VAULT in x for x in fetcher.skipped())
+    fetcher.import_fetched()
+    assert not JalAccount(box.id()).get_data(AccountData.SyncCursor)
+
+
+def test_a_fill_halts_until_the_vault_has_a_box(fetcher, sol_wallet, monkeypatch):
+    order = _order_tx(_recorded(fetcher)[0])
+    order['accountData'].append({'account': jupiter.ORDER_AUTHORITY, 'nativeBalanceChange': 0, 'tokenBalanceChanges': []})
+    fill = _fill_tx(_recorded(fetcher)[0], SOLD | {(WALLET, USDC_MINT): 212000000})
+    for history in ([order, fill], [fill]):      # the order in the same fetch, then one stored before
+        data = _fetch_orders(fetcher, monkeypatch, sol_wallet, history, order=False)
+        assert data.get(JSF.SWAPS, []) == [] and any(VAULT in x for x in fetcher.skipped())
+        if order in history:
+            assert jupiter.ORDERS_PROTOCOL in _transfers(data)[0]['description']
+            fetcher.import_fetched()
+
+
+def test_sol_of_a_cancelled_order_is_told_from_the_rent(fetcher, sol_wallet, monkeypatch):
+    _vault_box(sol_wallet)
+    cancel = dict(_fill_tx(_recorded(fetcher)[0], {(VAULT, HOP_MINT): -56250000000}, sol=56250738005), feePayer=WALLET, fee=16470)
+    data = _fetch_orders(fetcher, monkeypatch, sol_wallet, [cancel], order=False)
+
+    assert [(x['withdrawal'], x['fee']) for x in _transfers(data)] == [(Decimal('56.25'), Decimal('0.00001647'))]
+    assert _transfers(data)[0]['account'][1] == 1 and _transfers(data)[0]['account'][0] > 1
+    assert [x['amount'] for x in _payments(data, JSF.PAYMENT_TOKEN_RENT_RETURN)] == [Decimal('0.000754475')]
+
+
+def test_sol_sent_to_the_vault_by_others_does_not_come_from_the_box(fetcher, sol_wallet, monkeypatch):
+    _vault_box(sol_wallet)
+    tx = _fill_tx(_recorded(fetcher)[0], {}, sol=24790497, program="11111111111111111111111111111111")
+    tx['accountData'].append({'account': VAULT, 'nativeBalanceChange': -24790497, 'tokenBalanceChanges': []})
+    tx['nativeTransfers'] = [{'fromUserAccount': VAULT, 'toUserAccount': WALLET, 'amount': 24790497}]
+    data = _fetch_orders(fetcher, monkeypatch, sol_wallet, [tx], order=False)
+
+    assert _transfers(data)[0]['account'][:2] == [0, 1] and 'counterparty_address' not in _transfers(data)[0]
+    assert VAULT in _transfers(data)[0]['description']
 
 
 # ----------------------------------------------------------------------------------------------------------------------

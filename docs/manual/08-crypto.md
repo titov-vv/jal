@@ -401,6 +401,23 @@ waiting to be claimed (see below), from *Jupiter Active Staking Rewards*, while 
 open for claims. A Jupiter staking transaction moving anything else, or JUP into another escrow, stops
 the fetch.
 
+#### Jupiter limit orders (Solana)
+
+A limit order placed on [jup.ag](https://jup.ag/) moves the token you sell into a **vault**, an address
+that Jupiter keeps for your wallet alone; all your orders share it. What the fetch records:
+
+* **Placing an order** is a transfer from the wallet to the vault, plus a *Token account rent*. Settle the
+  first one as described above, on **Solana**; the position takes the vault's address. Leave its protocol
+  as *Jupiter orders*: that is what makes the fetch read the vault's own history as well.
+* **A fill**, whole or partial, is one **Swap**: the sold token leaves the position and the bought one
+  arrives in the wallet. When a take-profit or stop-loss is attached, the bought token stays in the
+  position until that order sells it.
+* **A cancelled or expired order** is a transfer back to the wallet.
+
+A fill that is met before the vault has a position stops the fetch and names the address. Some tokens
+charge a fee of their own on every transfer; that fee is not recorded, only reported in the log, so
+the position keeps a remainder that has to be corrected by hand.
+
 #### stake.link LINK staking (Ethereum)
 
 Staking LINK on [stake.link](https://stake.link/) puts it in a **queue**, the *PriorityPool*, until

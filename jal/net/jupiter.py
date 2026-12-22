@@ -10,6 +10,11 @@ LOCKER = 'CVMdMd79no569tjc5Sq7kzz8isbfCcFyBS5TLGsrZ5dN'          # the JUP DAO l
 DISTRIBUTOR = 'DiS3nNjFVMieMgmiQFm6wgJL7nevk4NrhXKLbtEH1Z2R'     # merkle distributor paying Active Staking Rewards
 PROTOCOL = 'Jupiter staking'
 
+# Limit orders of jup.ag (Trigger v2): the assets wait in a per-wallet vault, a plain address with no program of its own.
+# This account is listed in every transaction that places or cancels an order.
+ORDER_AUTHORITY = 'trfb53BmkHNeoqaa3REgqnrbwUZqAFYdjTkivkJ6aWg'
+ORDERS_PROTOCOL = 'Jupiter orders'
+
 # Escrow account layout: 8-byte discriminator, locker, owner, bump, token account, then the locked amount
 ESCROW_OWNER = slice(40, 72)
 ESCROW_TOKENS = slice(73, 105)

@@ -8,8 +8,10 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP
 from jal.constants import AssetLocation, AccountData
 from jal.data_import.statement import Statement_ImportError, JSF
 from jal.data_import.token_filter import TokenCandidate
+from jal.db.db import JalDB
 from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingsRegistry, SettingDescriptor
+from jal.db.staking import JalStakingBox
 from jal.db.symbol import JalSymbol
 from jal.db.token_blacklist import is_solana_address
 from jal.net import jupiter
@@ -87,6 +89,8 @@ class SolanaFetcher(ChainFetcher):
         self.name = self.tr("&Solana")
         self._lists = TokenListProvider()
         self._new_cursor = ''
+        self._boxes = {}         # {address: JalStakingBox} of this chain, loaded by _fetch
+        self._vaults = {}        # {address: cursor} of the order vaults whose own history was read by this fetch
         self._stakes = None      # {stake account address: amount staked}, loaded by _fetch - see _process_stake
 
     # ------------------------------------------------------------------------------------------------------------------
@@ -102,7 +106,9 @@ class SolanaFetcher(ChainFetcher):
     # new is downloaded. Solana has no block-number cursor to compare against - a signature is the only position the
     # API accepts - which is why the cursor is a signature.
     def _get_transactions(self, until: str) -> list:
-        address = self._account.address()
+        return self._history_of(self._account.address(), until)
+
+    def _history_of(self, address: str, until: str) -> list:
         records = []
         before = ''
         for _ in range(_MAX_PAGES):
@@ -140,7 +146,17 @@ class SolanaFetcher(ChainFetcher):
             raise Statement_ImportError(self.tr("Not a valid Solana address: ") + address)
         cursor = self._cursor()
         self._stakes = self._load_stakes()
+        self._boxes = {x.address(): x for x in JalStakingBox.all_boxes() if x.chain() == self.location_id and x.address()}
         transactions = self._get_transactions(cursor)
+        self._vaults = {}
+        origin = {}     # {signature: vault address} of the transactions that only the vault's history has
+        for vault in self._order_vaults(transactions):
+            self._vaults[vault] = self._boxes[vault].account().get_data(AccountData.SyncCursor) or ''
+            unlisted = [tx for tx in self._history_of(vault, self._vaults[vault]) if not self._lists_wallet(tx)]
+            origin.update({tx.get('signature', ''): vault for tx in unlisted})
+            transactions = transactions + unlisted
+        if origin:
+            transactions.sort(key=lambda tx: (tx.get('timestamp', 0), tx.get('slot', 0)))
 
         # Transactions are imported in the order they were confirmed. When the classifier meets a shape it can't
         # support it raises _HaltImport: that transaction is rolled back, the import stops there keeping every
@@ -159,8 +175,23 @@ class SolanaFetcher(ChainFetcher):
                 self._skip(self.tr("import stopped at an unsupported transaction (") + halt.reason
                            + self.tr("); it will be retried next time"), tx.get('signature', ''))
                 return last_safe
-            last_safe = tx.get('signature', '') or last_safe
+            signature = tx.get('signature', '')
+            if signature in origin:
+                self._vaults[origin[signature]] = signature
+            else:
+                last_safe = signature or last_safe
         return last_safe
+
+    # The wallet's jup.ag order vaults to read the history of: a refund of an expired order may leave the wallet out of
+    # the transaction, so its own history misses it. A box of another protocol is never read, it may be a shared contract.
+    def _order_vaults(self, transactions: list) -> list:
+        touched = {entry.get('userAccount', '') for tx in transactions for account in tx.get('accountData', [])
+                   for entry in account.get('tokenBalanceChanges', [])}
+        return [address for address, box in self._boxes.items() if box.protocol() == jupiter.ORDERS_PROTOCOL
+                and (address in touched or self._account.id() in [x.id() for x in box.source_accounts()])]
+
+    def _lists_wallet(self, tx: dict) -> bool:
+        return any(x.get('account', '') == self._account.address() for x in tx.get('accountData', []))
 
     # Snapshot of how many operations (and assets) each JSF section holds, used to roll a partial transaction back
     def _checkpoint(self) -> dict:
@@ -185,6 +216,8 @@ class SolanaFetcher(ChainFetcher):
         if self._calls(tx, jupiter.LOCKED_VOTER) or self._calls(tx, jupiter.DISTRIBUTOR):
             return self._process_jupiter_staking(tx, timestamp, signature, gas)
 
+        if self._process_order(tx, timestamp, signature, gas):
+            return
         if self._process_swap(tx, timestamp, signature, gas, own):
             return
         deltas, returned = self._wallet_deltas(tx)
@@ -225,7 +258,130 @@ class SolanaFetcher(ChainFetcher):
         # receipt, so the user pairs it with its sending half in the matcher instead.
         if returned:   # the gas rides a transfer leg
             self._add_rent_return(timestamp, signature, returned, Decimal('0'))
+        if own:
+            self._mark_order(tx, deltas)
         self._emit_transfers(timestamp, deltas, signature, gas, own)
+
+    # Books what a jup.ag order did with the assets of its vault. A fill is one transaction that takes the sold asset from
+    # the vault and pays the bought one to the wallet - or leaves it in the vault, when another order is attached to sell
+    # it. Returns False, with nothing booked, for any other transaction; returned tokens are left to the plain transfers.
+    def _process_order(self, tx: dict, timestamp: int, signature: str, gas: Decimal) -> bool:
+        vault, moved = '', {}
+        for owner in self._token_senders(tx):
+            if owner in self._boxes and owner != jupiter.escrow_of(self._account.address()):
+                vault, moved = owner, self._token_totals(tx, owner)
+            elif self._is_unboxed_vault(owner) and self._is_exchange(tx):
+                raise _HaltImport(self.tr("filled order of a vault that has no account, assign one to the transfer to ")
+                                  + owner)
+        if not vault:
+            return self._process_forwarded_sol(tx, timestamp, signature, gas)
+        sold = [mint for mint, amount in moved.items() if amount < Decimal('0')]
+        if len(sold) != 1:
+            raise _HaltImport(self.tr("several assets left the order vault ") + vault)
+        sold, qty = sold[0], -moved[sold[0]]
+        received = {mint: x for mint, x in self._token_totals(tx, self._account.address()).items() if x > Decimal('0')}
+        if sold in received:
+            if received[sold] != qty:
+                logging.warning(self.tr("A token charged a fee for its return from the order vault, the fee isn't recorded: ")
+                                + signature)
+            return False
+        native = self._native_delta(tx)
+        if sold == _WRAPPED_SOL and native >= qty and not received:
+            self._return_order_sol(tx, timestamp, signature, gas, vault, qty, native - qty)
+            return True
+        if native > Decimal('0'):
+            received[''] = native     # no mint = the native coin
+        kept = {mint: x for mint, x in moved.items() if x > Decimal('0')}
+        # What a route left of a token it only passed through, too little to swap further
+        leftovers = [mint for mint in kept if (received or len(kept) > 1) and self._sent_by(tx, vault, mint)]
+        for mint in leftovers:
+            self._skip(self.tr("remainder of an intermediate token of the route, left in the order vault"), signature)
+            del kept[mint]
+        bought = received | kept
+        if len(bought) != 1 or not self._is_exchange(tx):
+            raise _HaltImport(self.tr("unrecognized movement of assets from the order vault ") + vault)
+        mint, amount = next(iter(bought.items()))
+        out_asset = self._order_asset(tx, sold, -qty, timestamp)
+        in_asset = self._order_asset(tx, mint, amount, timestamp)
+        if out_asset is None or in_asset is None:
+            raise _HaltImport(self.tr("swap of a quarantined token"))
+        box = self._statement_account(self._boxes[vault].account())
+        self._add_swap(timestamp, out_asset, qty, in_asset, amount, signature, note=jupiter.ORDERS_PROTOCOL, fee=gas,
+                       fee_asset_id=self._native_asset_id() if gas > Decimal('0') else None,
+                       account=box, in_account=1 if received else box)
+        return True
+
+    # SOL that others sent to an order vault is passed on to the wallet. The box never held it, so its sender is left unknown
+    def _process_forwarded_sol(self, tx: dict, timestamp: int, signature: str, gas: Decimal) -> bool:
+        amount = self._native_delta(tx)
+        vault = self._native_counterparty(tx, True)
+        paid = any(x.get('account', '') == vault and self._lamports(x.get('nativeBalanceChange', 0)) == -amount
+                   for x in tx.get('accountData', []))
+        if amount <= Decimal('0') or vault not in self._boxes or not paid \
+                or self._boxes[vault].protocol() != jupiter.ORDERS_PROTOCOL \
+                or self._token_totals(tx, self._account.address()):
+            return False
+        self._add_transfer(timestamp, self._native_asset_id(), amount, True, signature,
+                           note=self.tr("SOL that others sent to the order vault ") + vault, fee=gas,
+                           fee_asset_id=self._native_asset_id() if gas > Decimal('0') else None)
+        return True
+
+    # SOL of a cancelled or expired order comes back unwrapped, in one sum with the rent of the accounts that held it
+    def _return_order_sol(self, tx: dict, timestamp: int, signature: str, gas: Decimal, vault: str, qty: Decimal,
+                          rent: Decimal) -> None:
+        if rent > Decimal('0'):
+            holder = next((x.get('account', '') for x in tx.get('accountData', [])
+                           if any(y.get('userAccount', '') == vault for y in x.get('tokenBalanceChanges', []))), '')
+            self._add_rent_return(timestamp, signature, {'amount': rent, 'note': self._rent_note(tx, holder, True)},
+                                  Decimal('0'))
+        self._add_transfer(timestamp, self._native_asset_id(), qty, True, signature,
+                           note=self._counterparty_note(vault, True), fee=gas,
+                           fee_asset_id=self._native_asset_id() if gas > Decimal('0') else None, counterparty=vault)
+
+    # Asset of one leg of a filled order; wrapped SOL is the native coin to the user
+    def _order_asset(self, tx: dict, mint: str, amount: Decimal, timestamp: int):
+        if mint in ('', _WRAPPED_SOL):
+            return self._native_asset_id()
+        return self._token_leg(tx, mint, amount, '', timestamp, from_swap=True)
+
+    # Owners whose token balance decreased, apart from the wallet itself
+    def _token_senders(self, tx: dict) -> list:
+        owners = {x.get('userAccount', '') for entry in tx.get('accountData', []) for x in entry.get('tokenBalanceChanges', [])
+                  if str(x.get('rawTokenAmount', {}).get('tokenAmount', '')).startswith('-')}
+        return sorted(owners - {'', self._account.address()})
+
+    # True if the wallet placed an order into this address, but no account was assigned to that transfer yet
+    def _is_unboxed_vault(self, address: str) -> bool:
+        if any(x.get('counterparty_address', '') == address and jupiter.ORDERS_PROTOCOL in x.get('description', '')
+               for x in self._data[JSF.TRANSFERS]):
+            return True
+        return bool(JalDB._read("SELECT COUNT(*) FROM transfers WHERE withdrawal_account=:account AND deposit_account IS NULL "
+                               "AND counterparty_address=:address AND note LIKE :protocol",
+                               [(":account", self._account.id()), (":address", address),
+                                (":protocol", f"%{jupiter.ORDERS_PROTOCOL}%")]))
+
+    # True if the transaction goes through a registered swap program, whoever paid for it
+    def _is_exchange(self, tx: dict) -> bool:
+        return any(protocol_category(self.location_id, x.get('programId', '')) == ProtocolCategory.SWAP
+                   for x in tx.get('instructions', []))
+
+    @staticmethod
+    def _sent_by(tx: dict, address: str, mint: str) -> bool:
+        return any(x.get('fromUserAccount', '') == address and x.get('mint', '') == mint
+                   for x in tx.get('tokenTransfers', []))
+
+    # Names the protocol in a leg that places an order, for the account to be made from it, unless that account exists
+    def _mark_order(self, tx: dict, deltas: dict) -> None:
+        if not any(x.get('account', '') == jupiter.ORDER_AUTHORITY for x in tx.get('accountData', [])):
+            return
+        for mint, amount in self._token_totals(tx, self._account.address()).items():
+            vault = self._token_counterparty(tx, mint, False)
+            if amount < Decimal('0') and vault and self._token_totals(tx, vault).get(mint, Decimal('0')) != -amount:
+                logging.warning(self.tr("A token charged a fee for its transfer to the order vault, the fee isn't recorded: ")
+                                + tx.get('signature', ''))
+        for data in deltas.values():
+            if data['amount'] < Decimal('0') and self._own_wallet(data['counterparty'] or '') is None:
+                data['note'] = self._joined_note(self._custody_mark(jupiter.ORDERS_PROTOCOL), data['note'])
 
     # Books a swap the wallet made through a registered program, when exactly one asset left the wallet and one came in.
     # Returns False, with nothing booked, for any other transaction.
@@ -251,10 +407,7 @@ class SolanaFetcher(ChainFetcher):
                   else self._native_asset_id() for mint in outs + ins}
         if None in assets.values():
             raise _HaltImport(self.tr("swap of a quarantined token"))
-        for address, amount in rents.items():
-            self._add_payment(JSF.PAYMENT_TOKEN_RENT if amount > Decimal('0') else JSF.PAYMENT_TOKEN_RENT_RETURN,
-                              timestamp, self._native_asset_id(), abs(amount), signature,
-                              note=self._rent_note(tx, address, amount < Decimal('0')))
+        self._add_rents(tx, timestamp, signature, rents)
         self._add_swap(timestamp, assets[outs[0]], -moved[outs[0]], assets[ins[0]], moved[ins[0]], signature,
                        note=venue, fee=gas, fee_asset_id=self._native_asset_id() if gas > Decimal('0') else None)
         return True
@@ -295,6 +448,15 @@ class SolanaFetcher(ChainFetcher):
             if entry.get('account', '') in candidates and change != Decimal('0') and not wrapped:
                 rents[entry['account']] = change
         return rents
+
+    # Books rents given as {account: SOL}, locked (positive) or returned (negative). Those of one direction make one
+    # record: two equal ones of the same transaction would be taken for a duplicate.
+    def _add_rents(self, tx: dict, timestamp: int, signature: str, rents: dict) -> None:
+        for returned, kind in ((False, JSF.PAYMENT_TOKEN_RENT), (True, JSF.PAYMENT_TOKEN_RENT_RETURN)):
+            moved = {address: abs(amount) for address, amount in rents.items() if (amount < Decimal('0')) == returned}
+            if moved:
+                self._add_payment(kind, timestamp, self._native_asset_id(), sum(moved.values()), signature,
+                                  note='; '.join(self._rent_note(tx, address, returned) for address in moved))
 
     # Emits the wallet's movements as plain transfers, one per asset. The gas rides one of them the way a broker's
     # transfer fee does - the outgoing leg where there is one, and otherwise the first leg by asset id, the same
@@ -476,6 +638,9 @@ class SolanaFetcher(ChainFetcher):
             return                    # writing here would erase a state that is still perfectly valid
         self._account.set_data(AccountData.StakeAccounts,
                                json.dumps({address: str(amount) for address, amount in self._stakes.items()}))
+        for vault, cursor in self._vaults.items():
+            if cursor:
+                self._boxes[vault].account().set_data(AccountData.SyncCursor, cursor)
 
     # ------------------------------------------------------------------------------------------------------------------
     # The wallet's net movement per asset in this transaction: incoming positive, outgoing negative. Gas is NOT part
@@ -490,7 +655,10 @@ class SolanaFetcher(ChainFetcher):
             incoming = native > Decimal('0')
             counterparty = self._native_counterparty(tx, incoming)
             released = self._rent_released_by(tx, native) if incoming else []
-            if released:
+            rents = self._token_account_rents(tx)
+            if sum(rents.values()) == -native and min(rents.values()) < Decimal('0') < max(rents.values()):
+                self._add_rents(tx, timestamp, tx.get('signature', ''), rents)     # one account closed, another opened
+            elif released:
                 returned = {'amount': native,
                             'note': '; '.join(self._rent_note(tx, address, True) for address in released)}
             # Address-poisoning dust: a lamport or two sent from an address that imitates one the wallet really uses,
@@ -514,9 +682,7 @@ class SolanaFetcher(ChainFetcher):
                 entry['note'] = self._counterparty_note(owner, incoming)
                 self._merge_counterparty(entry, owner)
             elif not incoming and self._rent_locked_by(tx, -native):
-                for address, amount in self._rent_locked_by(tx, -native).items():
-                    self._add_payment(JSF.PAYMENT_TOKEN_RENT, timestamp, self._native_asset_id(), amount,
-                                      tx.get('signature', ''), note=self._rent_note(tx, address, incoming))
+                self._add_rents(tx, timestamp, tx.get('signature', ''), self._rent_locked_by(tx, -native))
             elif self._is_token_account(tx, counterparty):
                 # The rent of a token account, going in or coming back - see _is_token_account(). It is real SOL
                 # that changed the wallet's balance, so it is imported, but it is nobody's transfer: the account it

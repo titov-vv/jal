@@ -1281,6 +1281,14 @@ class Statement(QObject):   # derived from QObject to have proper string transla
             operation['account_id'] = self.mapped_id(JSF.ACCOUNTS, operation.pop('account'))
             if not operation['account_id']:
                 raise Statement_ImportError(self.tr("Unmatched account for swap: ") + f"{swap}")
+            if operation.get('in_account') is not None:     # the asset arrives on another account, in the same transaction
+                operation['in_account_id'] = self.mapped_id(JSF.ACCOUNTS, operation.pop('in_account'))
+                if not operation['in_account_id']:
+                    raise Statement_ImportError(self.tr("Unmatched account for swap: ") + f"{swap}")
+                operation['in_timestamp'] = operation['timestamp']
+                operation['in_tx_hash'] = operation.get('tx_hash', '')
+            else:
+                operation.pop('in_account', None)
             operation['out_symbol_id'] = self.mapped_id(JSF.SYMBOLS, operation.pop('out_symbol'))
             operation['in_symbol_id'] = self.mapped_id(JSF.SYMBOLS, operation.pop('in_symbol'))
             if not operation['out_symbol_id'] or not operation['in_symbol_id']:
