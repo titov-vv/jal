@@ -61,7 +61,7 @@ class ChainFetcher(Statement):
         self._cancelled = False      # Set by cancel() when the user presses 'Stop' - see _wait_for()
         self._box_account = 0        # statement account of the wallet's box, see _wallet_box_account()
         self._box_to_create = 0      # the same, when the box doesn't exist yet and import_fetched() creates it
-        self._box_spec = ('', '')    # (name, protocol) of the box to create
+        self._box_spec = ('', '', '')    # (name, protocol, address) of the box to create
 
     # Wallet accounts of this fetcher's chain. The account carries the address to scan and the cursor of the
     # previous fetch, so a fetcher never asks the user where to look.
@@ -275,24 +275,26 @@ class ChainFetcher(Statement):
         return asset_id
 
     # ------------------------------------------------------------------------------------------------------------------
-    # Statement account of the wallet's address-less staking box of 'protocol', or 0 when there is none to use: a
-    # return whose filling JAL never saw, or a box name already taken by another account. Created at the first filling.
-    def _wallet_box_account(self, protocol: str, name: str, filling: bool) -> int:
+    # Statement account of the wallet's staking box of 'protocol', or 0 when there is none to use: a return whose
+    # filling JAL never saw, or a box name already taken by another account. Created at the first filling.
+    # 'address' is given for a box that has one of its own.
+    def _wallet_box_account(self, protocol: str, name: str, filling: bool, address: str = '') -> int:
         if self._box_account:
             return self._box_account
-        box = self._wallet_box(protocol, name)
+        box = self._wallet_box(protocol, name, address)
         if box is not None:
             self._box_account = self._statement_account(box.account())
         elif filling and not any(x.name() == name for x in JalAccount.get_all_accounts(include_hidden=True)):
             self._box_account = self._box_to_create = self._next_id(JSF.ACCOUNTS)
-            self._box_spec = (name, protocol)
+            self._box_spec = (name, protocol, address)
             self._data[JSF.ACCOUNTS].append({"id": self._box_account, "name": name,
                                              "currency": self.currency_id(JalAsset(self._account.currency()).symbol())})
         return self._box_account
 
     # The box this wallet filled before; else an empty one of its name, left by an import that didn't complete
-    def _wallet_box(self, protocol: str, name: str):
-        boxes = [x for x in JalStakingBox.all_boxes() if x.protocol() == protocol]
+    def _wallet_box(self, protocol: str, name: str, address: str = ''):
+        boxes = [x for x in JalStakingBox.all_boxes() if x.protocol() == protocol
+                 and (not address or (x.chain() == self.location_id and x.address() == address))]
         found = [x for x in boxes if self._account.id() in [y.id() for y in x.source_accounts()]]
         if not found:
             found = [x for x in boxes if not x.source_accounts() and x.name() == name]
@@ -302,8 +304,9 @@ class ChainFetcher(Statement):
     def _create_wallet_box(self) -> None:
         if not self._box_to_create:
             return
-        name, protocol = self._box_spec
-        box = JalStakingBox.create(self._account, name, protocol=protocol)
+        name, protocol, address = self._box_spec
+        chain = self.location_id if address else AssetLocation.UNDEFINED
+        box = JalStakingBox.create(self._account, name, protocol=protocol, chain=chain, address=address)
         self.set_mapped_id(JSF.ACCOUNTS, self._box_to_create, box.id())
         self._box_to_create = 0
 

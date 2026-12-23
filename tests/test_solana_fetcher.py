@@ -976,6 +976,7 @@ def test_an_unlisted_transaction_after_a_halt_is_left_for_the_next_fetch(fetcher
 
 
 def test_a_fill_halts_until_the_vault_has_a_box(fetcher, sol_wallet, monkeypatch):
+    JalStakingBox.create(sol_wallet, "Jupiter orders [SOL wallet]")     # the name is taken, so no box is created
     order = _order_tx(_recorded(fetcher)[0])
     order['accountData'].append({'account': jupiter.ORDER_AUTHORITY, 'nativeBalanceChange': 0, 'tokenBalanceChanges': []})
     fill = _fill_tx(_recorded(fetcher)[0], SOLD | {(WALLET, USDC_MINT): 212000000})
@@ -1243,3 +1244,61 @@ def test_an_unreadable_stake_balance_stops_the_fetch(fetcher, sol_wallet, monkey
     tx = _withdrawal_tx(_recorded(fetcher)[0], REWARDS)
     with pytest.raises(Statement_ImportError):
         _fetch_withdrawal(fetcher, monkeypatch, sol_wallet, tx, LEFT, answer=answer)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# The first order placed into a vault creates its box, as the transaction names both the vault and the order service
+def _listing_authority(order) -> dict:
+    order['accountData'].append({'account': jupiter.ORDER_AUTHORITY, 'nativeBalanceChange': 0, 'tokenBalanceChanges': []})
+    return order
+
+
+def _box_names() -> list:
+    return [x.name() for x in JalStakingBox.all_boxes()]
+
+
+def test_the_first_order_creates_the_box_of_its_vault(fetcher, sol_wallet, monkeypatch):
+    JalStakingBox.create(sol_wallet, "Jupiter orders", protocol="Jupiter orders", chain=AssetLocation.SOL_BLOCKCHAIN,
+                         address=OTHER)      # the vault of another wallet
+    order = _listing_authority(_order_tx(_recorded(fetcher)[0]))
+    monkeypatch.setattr(SolanaFetcher, "_get_transactions", lambda self, until: [order])
+    monkeypatch.setattr(SolanaFetcher, "_history_of", lambda self, address, until: [order])   # of the vault
+    data = fetcher.fetch(sol_wallet)
+    assert 'counterparty_address' not in _transfers(data)[0] and TransferMark.CUSTODY not in _transfers(data)[0]['description']
+    assert _box_names() == ["Jupiter orders"]       # nothing is created before the import
+    fetcher.import_fetched()
+    assert _box_names() == ["Jupiter orders", "Jupiter orders [SOL wallet]"]
+    box = JalStakingBox.all_boxes()[-1]
+    assert (box.protocol(), box.chain(), box.address()) == ("Jupiter orders", AssetLocation.SOL_BLOCKCHAIN, VAULT)
+    assert JalDB._read("SELECT deposit_account FROM transfers") == box.id()
+
+    fetcher.fetch(sol_wallet)      # the same order again finds the box
+    fetcher.import_fetched()
+    assert len(_box_names()) == 2 and JalDB._read("SELECT COUNT(*) FROM transfers") == 1
+
+
+@pytest.mark.parametrize("end", ['fill', 'cancel'])
+def test_an_order_placed_and_closed_between_fetches_empties_its_new_box(fetcher, sol_wallet, monkeypatch, end):
+    recorded = _recorded(fetcher)[0]
+    order = _listing_authority(_order_tx(recorded))
+    close = _fill_tx(recorded, SOLD | {(WALLET, USDC_MINT): 212000000}) if end == 'fill' \
+        else dict(_order_tx(recorded, cancel=True), timestamp=recorded['timestamp'] + 1000)
+    data = _fetch_orders(fetcher, monkeypatch, sol_wallet, [order, close], order=False)
+    assert not fetcher.skipped()
+    assert (len(_transfers(data)), len(data.get(JSF.SWAPS, []))) == ((1, 1) if end == 'fill' else (2, 0))
+    fetcher.import_fetched()
+    assert _box_names() == ["Jupiter orders [SOL wallet]"]
+    assert _box_quantities(JalStakingBox.all_boxes()[0])['JUP'] == Decimal('0')
+
+
+def test_a_vault_gets_no_box_when_its_name_is_taken_or_the_asset_was_shared(fetcher, sol_wallet, monkeypatch):
+    order = _listing_authority(_order_tx(_recorded(fetcher)[0]))
+    shared = json.loads(json.dumps(order))
+    shared['accountData'][1]['tokenBalanceChanges'].append(
+        {'userAccount': OTHER, 'mint': JUP_MINT, 'rawTokenAmount': {'tokenAmount': '1000', 'decimals': 6}})
+    for tx in (shared, order):
+        if tx is order:
+            JalStakingBox.create(sol_wallet, "Jupiter orders [SOL wallet]")
+        monkeypatch.setattr(SolanaFetcher, "_get_transactions", lambda self, until, tx=tx: [tx])
+        leg = _transfers(fetcher.fetch(sol_wallet))[0]
+        assert leg['counterparty_address'] == VAULT and leg['description'].startswith(TransferMark.CUSTODY)

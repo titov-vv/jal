@@ -8,7 +8,7 @@ from decimal import Decimal, DecimalException
 from PySide6.QtWidgets import QApplication
 from bip_utils import Base58Encoder, SS58Decoder
 
-from jal.constants import AssetLocation, PredefinedAccountType, PredefinedAsset
+from jal.constants import AccountData, AssetLocation, PredefinedAccountType, PredefinedAsset
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset, JalAssetCreator
 from jal.db.chain_balance import JalChainBalance
@@ -253,6 +253,10 @@ class ChainBalanceReader(JalDB):
         if not key:
             logging.warning(self.tr("On-chain balance not read - the Helius API key isn't set"))
             return None
+        mint = self._contract_of(asset.id(), AssetLocation.SOL_BLOCKCHAIN)
+        stakes = [address] if mint else self._stakes_in_box(box, asset, timestamp)
+        if stakes != [address]:
+            return self._solana_stakes_balance(box, stakes, asset, key)
         answer = self._post(f"{_SOL_RPC_URL}?api-key={key}",
                             {"jsonrpc": "2.0", "id": 1, "method": "getAccountInfo",
                              "params": [address, {"encoding": "base64"}]})
@@ -260,7 +264,6 @@ class ChainBalanceReader(JalDB):
             logging.warning(self.tr("Unexpected answer from Helius for stake account ") + address)
             return None
         account = answer['result'].get('value') if isinstance(answer['result'], dict) else None
-        mint = self._contract_of(asset.id(), AssetLocation.SOL_BLOCKCHAIN)
         if mint and (account is None or account.get('owner') == _SOL_SYSTEM_PROGRAM):
             return self._solana_tokens_of(address, mint, asset, key)
         if account is None:
@@ -280,6 +283,41 @@ class ChainBalanceReader(JalDB):
             return asset.id(), Decimal(str(account['lamports'])) / _LAMPORTS
         except (DecimalException, ValueError, KeyError, TypeError):
             logging.warning(self.tr("Unreadable balance of stake account ") + address)
+            return None
+
+    # Stake accounts a box holds: usually its own address only, but the user may put several stakes of one wallet into one
+    # box. These are known from the staking state of the wallet, and taken only if they add up to what the box holds.
+    # Returns an empty list when the box holds something else than its own stake and they don't.
+    def _stakes_in_box(self, box: JalStakingBox, asset: JalAsset, timestamp: int) -> list:
+        wallet = self._wallet_of_box(box)
+        try:
+            state = json.loads(wallet.get_data(AccountData.StakeAccounts) or '{}') if wallet is not None else {}
+            precision = box.account().precision()      # the ledger rounded every stake to it
+            stakes = {x: round(Decimal(amount), precision) for x, amount in state.items()}
+        except (json.JSONDecodeError, DecimalException, TypeError, AttributeError):
+            stakes = {}
+        held = box.account().get_asset_amount(timestamp, asset.id())
+        if stakes.get(box.address(), held) == held:
+            return [box.address()]
+        others = {x.address() for x in JalStakingBox.all_boxes() if x.id() != box.id() and x.chain() == box.chain()}
+        stakes = {x: amount for x, amount in stakes.items() if x not in others}
+        return list(stakes) if sum(stakes.values()) == held else []
+
+    # Sum of several stake accounts, read in one request
+    def _solana_stakes_balance(self, box: JalStakingBox, stakes: list, asset: JalAsset, key: str):
+        if not stakes:
+            logging.warning(self.tr("On-chain balance not read - the known stakes don't add up to the balance of ") + box.name())
+            return None
+        answer = self._post(f"{_SOL_RPC_URL}?api-key={key}",
+                            {"jsonrpc": "2.0", "id": 1, "method": "getMultipleAccounts",
+                             "params": [stakes, {"encoding": "base64"}]})
+        try:
+            accounts = [x for x in answer['result']['value'] if x is not None]     # an emptied stake account is closed
+            if len(answer['result']['value']) != len(stakes) or any(x['owner'] != _SOL_STAKE_PROGRAM for x in accounts):
+                raise ValueError
+            return asset.id(), sum((Decimal(str(x['lamports'])) for x in accounts), Decimal('0')) / _LAMPORTS
+        except (DecimalException, ValueError, KeyError, TypeError):
+            logging.warning(self.tr("Unreadable balance of the stake accounts of ") + box.name())
             return None
 
     # A box whose address is a plain one holding tokens, as the vault of jup.ag limit orders is. Such an address needn't

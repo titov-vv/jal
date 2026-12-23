@@ -94,6 +94,7 @@ class SolanaFetcher(ChainFetcher):
         self._lists = TokenListProvider()
         self._new_cursor = ''
         self._boxes = {}         # {address: JalStakingBox} of this chain, loaded by _fetch
+        self._new_vault = ''     # address of the order vault whose box is created by this import, see _box_new_vault()
         self._vaults = {}        # {address: cursor} of the order vaults whose own history was read by this fetch
         self._stakes = None      # {stake account address: amount staked}, loaded by _fetch - see _process_stake
 
@@ -207,6 +208,7 @@ class SolanaFetcher(ChainFetcher):
         if not is_solana_address(address):
             raise Statement_ImportError(self.tr("Not a valid Solana address: ") + address)
         cursor = self._cursor()
+        self._new_vault = ''
         self._stakes = self._load_stakes()
         self._boxes = {x.address(): x for x in JalStakingBox.all_boxes() if x.chain() == self.location_id and x.address()}
         transactions = self._get_transactions(cursor)
@@ -317,7 +319,7 @@ class SolanaFetcher(ChainFetcher):
         # The exception is an asset coming back from a box or wallet of the user's, e.g. a cancelled jup.ag order
         if own and ins and not outs:
             senders = sorted({data['counterparty'] or '' for data in ins.values()})
-            if any(self._own_wallet(sender) is None for sender in senders):
+            if any(self._own_wallet(sender) is None and not self._is_order_vault(sender) for sender in senders):
                 raise _HaltImport(self.tr("incoming asset with no counterpart in a transaction the wallet paid for")
                                   + f": {', '.join(filter(None, senders)) or '?'}")
 
@@ -337,7 +339,8 @@ class SolanaFetcher(ChainFetcher):
     def _process_order(self, tx: dict, timestamp: int, signature: str, gas: Decimal) -> bool:
         vault, moved = '', {}
         for owner in self._token_senders(tx):
-            if owner in self._boxes and owner != jupiter.escrow_of(self._account.address()):
+            if self._is_order_vault(owner) or (owner in self._boxes
+                                               and owner != jupiter.escrow_of(self._account.address())):
                 vault, moved = owner, self._token_totals(tx, owner)
             elif self._is_unboxed_vault(owner) and self._is_exchange(tx):
                 raise _HaltImport(self.tr("filled order of a vault that has no account, assign one to the transfer to ")
@@ -375,7 +378,7 @@ class SolanaFetcher(ChainFetcher):
         in_asset = self._order_asset(tx, mint, amount, timestamp)
         if out_asset is None or in_asset is None:
             raise _HaltImport(self.tr("swap of a quarantined token"))
-        box = self._statement_account(self._boxes[vault].account())
+        box = self._counterparty_account(vault) or self._statement_account(self._boxes[vault].account())
         self._add_swap(timestamp, out_asset, qty, in_asset, amount, signature, note=jupiter.ORDERS_PROTOCOL, fee=gas,
                        fee_asset_id=self._native_asset_id() if gas > Decimal('0') else None,
                        account=box, in_account=1 if received else box)
@@ -387,8 +390,7 @@ class SolanaFetcher(ChainFetcher):
         vault = self._native_counterparty(tx, True)
         paid = any(x.get('account', '') == vault and self._lamports(x.get('nativeBalanceChange', 0)) == -amount
                    for x in tx.get('accountData', []))
-        if amount <= Decimal('0') or vault not in self._boxes or not paid \
-                or self._boxes[vault].protocol() != jupiter.ORDERS_PROTOCOL \
+        if amount <= Decimal('0') or not paid or not self._is_order_vault(vault) \
                 or self._token_totals(tx, self._account.address()):
             return False
         self._add_transfer(timestamp, self._native_asset_id(), amount, True, signature,
@@ -440,7 +442,34 @@ class SolanaFetcher(ChainFetcher):
         return any(x.get('fromUserAccount', '') == address and x.get('mint', '') == mint
                    for x in tx.get('tokenTransfers', []))
 
-    # Names the protocol in a leg that places an order, for the account to be made from it, unless that account exists
+    def _is_order_vault(self, address: str) -> bool:
+        if not address:
+            return False
+        return address == self._new_vault \
+            or (address in self._boxes and self._boxes[address].protocol() == jupiter.ORDERS_PROTOCOL)
+
+    # The box of a new order vault exists in the statement only until the import creates it
+    def _counterparty_account(self, address: str) -> int:
+        if address and address == self._new_vault:
+            return self._box_account
+        return super()._counterparty_account(address)
+
+    # Gives the vault an order was placed into a box of its own, if the placed asset went nowhere else. Every wallet has
+    # its own vault. Returns False if there is no box to use, then the user assigns one to the transfer.
+    def _box_new_vault(self, tx: dict, vault: str) -> bool:
+        if self._new_vault or not is_solana_address(vault):
+            return False
+        owners = {x.get('userAccount', '') for entry in tx.get('accountData', []) for x in entry.get('tokenBalanceChanges', [])}
+        receivers = [x for x in owners if x != self._account.address()
+                     and any(amount > Decimal('0') for amount in self._token_totals(tx, x).values())]
+        name = f"{jupiter.ORDERS_PROTOCOL} [{self._account.name()}]"
+        if receivers != [vault] or not self._wallet_box_account(jupiter.ORDERS_PROTOCOL, name, True, address=vault):
+            return False
+        self._new_vault = vault
+        return True
+
+    # Prepares the legs that place an order: a new vault gets its box, and a leg left without one names the protocol for
+    # the account to be made from it
     def _mark_order(self, tx: dict, deltas: dict) -> None:
         if not any(x.get('account', '') == jupiter.ORDER_AUTHORITY for x in tx.get('accountData', [])):
             return
@@ -450,7 +479,9 @@ class SolanaFetcher(ChainFetcher):
                 logging.warning(self.tr("A token charged a fee for its transfer to the order vault, the fee isn't recorded: ")
                                 + tx.get('signature', ''))
         for data in deltas.values():
-            if data['amount'] < Decimal('0') and self._own_wallet(data['counterparty'] or '') is None:
+            vault = data['counterparty'] or ''
+            if data['amount'] < Decimal('0') and self._own_wallet(vault) is None and not self._is_order_vault(vault) \
+                    and not self._box_new_vault(tx, vault):
                 data['note'] = self._joined_note(self._custody_mark(jupiter.ORDERS_PROTOCOL), data['note'])
 
     # Books a swap the wallet made through a registered program, when exactly one asset left the wallet and one came in.

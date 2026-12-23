@@ -5,7 +5,7 @@ import pytest
 
 from tests.fixtures import project_root, data_path, prepare_db
 from tests.helpers import d2t, create_assets, create_trades, symbol_id_for
-from jal.constants import PredefinedAsset, PredefinedAccountType, AssetLocation, SymbolId
+from jal.constants import AccountData, PredefinedAsset, PredefinedAccountType, AssetLocation, SymbolId
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.asset import JalAsset, JalAssetCreator
 from jal.db.chain_balance import JalChainBalance
@@ -1171,3 +1171,50 @@ def test_an_aave_v4_view_that_reverts_stores_nothing(link_wallet, monkeypatch, f
 
     assert ChainBalanceReader().read_staking_boxes(NOW) == 0
     assert JalChainBalance().latest(box.id(), LINK, NOW) is None
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Several stakes of one wallet put into one box by hand: all of them are read, if the known amounts explain the box
+STAKE_C = 'StakeAcct3333333333333333333333333333333333'
+
+
+def _shared_box(monkeypatch, state, accounts):
+    box = _sol_box("Validator", STAKE_A)
+    for amount in ('24.3', '10.8'):
+        _stake_sol(box.id(), Decimal(amount))
+    JalAccount(SOL_WALLET).set_data(AccountData.StakeAccounts, json.dumps(state))
+    asked = []
+
+    def fake_post(self, url, request):
+        asked.append((request['method'], request['params'][0]))
+        if request['method'] == 'getMultipleAccounts':
+            return {'result': {'value': [accounts.get(x) for x in request['params'][0]]}}
+        return {'result': {'value': accounts.get(request['params'][0])}}
+    monkeypatch.setattr(ChainBalanceReader, "_post", fake_post)
+    return box, asked
+
+
+def _stake_value(lamports, owner=STAKE_PROGRAM):
+    return {'lamports': lamports, 'owner': owner, 'data': ['', 'base64']}
+
+
+def test_all_stakes_of_a_shared_box_are_read_together(sol_wallet, monkeypatch):
+    box, asked = _shared_box(monkeypatch, {STAKE_A: '24.30000', STAKE_B: '10.80000', STAKE_C: '18.2'},
+                             {STAKE_A: _stake_value(24416675702), STAKE_B: _stake_value(10827038845), STAKE_C: _stake_value(18233820027)})
+    other = _sol_box("Another validator", STAKE_C)      # has a box of its own, so it isn't a part of the shared one
+    _stake_sol(other.id(), Decimal('10'))
+    JalAccount(SOL_WALLET).set_data(AccountData.StakeAccounts,
+                                    json.dumps({STAKE_A: '24.30000', STAKE_B: '10.80000', STAKE_C: '10'}))
+    assert ChainBalanceReader().read_staking_boxes(NOW) == 2
+    assert asked == [('getMultipleAccounts', [STAKE_A, STAKE_B]), ('getAccountInfo', STAKE_C)]
+    assert JalChainBalance().latest(box.id(), SOL, NOW)['amount'] == Decimal('35.243714547')
+    assert JalChainBalance().accrual(box.id(), SOL, NOW)['delta'] == Decimal('0.143714547')
+
+
+@pytest.mark.parametrize("state, accounts", [
+    ({STAKE_A: '24.3', STAKE_B: '10'}, {}),                                                  # amounts don't add up
+    ({STAKE_A: '24.3', STAKE_B: '10.8'}, {STAKE_A: _stake_value(24416675702), STAKE_B: _stake_value(1, owner='Other')})])
+def test_a_shared_box_is_not_read_in_part(sol_wallet, monkeypatch, state, accounts):
+    box, _ = _shared_box(monkeypatch, state, accounts)
+    assert ChainBalanceReader().read_staking_boxes(NOW) == 0
+    assert JalChainBalance().latest(box.id(), SOL, NOW) is None
