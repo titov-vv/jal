@@ -195,7 +195,8 @@ hovering over it shows the exact number with the asset it is in.
 
 An amount too small to be seen at two decimals is not shown as `0.00` but compactly, the way crypto
 wallets write it: `0.0₂21` is 0.0021, `0.0₃80` is 0.0008 — the small figure counts the zeros that
-follow the decimal point, and two significant digits follow them.
+follow the decimal point, and two significant digits follow them. The quantity columns of the reports do the
+same with a quantity too small for them, so a leftover of a coin never reads as nothing held.
 
 ### The buttons of the editor
 

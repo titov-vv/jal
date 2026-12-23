@@ -32,7 +32,9 @@ Most reports share the same two controls:
 * Shares received as a stock dividend or vesting count at the value you stated for them: under
   *Dividends* and *Income* respectively (see [Asset Income](06-investments.md#asset-income--the-asset-itself)).
 
-Right-click any figure and choose **Show operations** to see the payments behind it.
+Right-click any figure and choose **Show operations** to see the payments behind it: every operation of that
+category and of all categories under it, for the period of the column and in the currency of the report, so
+the total of the list is the figure you clicked.
 
 ## Account balance history
 
@@ -51,7 +53,7 @@ What you own, on a chosen date:
 
 | Column | Meaning |
 |---|---|
-| **Qty** | How many units you hold |
+| **Qty** | How many units you hold; a tiny quantity is written [compactly](04-main-window.md#how-the-amounts-are-shown) |
 | **Since** | When the oldest lot you still hold was bought |
 | **Open** | The average price you paid for what you still hold |
 | **Last** | The most recent price JAL has |
@@ -153,6 +155,8 @@ categories, brought together by their tag, totalled in one currency.
 
 The *by category* one is also what opens when you right-click a figure in the *Income & spending*
 report and choose **Show operations** — that is how you get from a total to the payments that made it.
+Tick **Include subcategories** to list the categories under the chosen one as well; a **Category** column
+then says which is which.
 
 ## The Review menu
 

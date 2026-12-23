@@ -391,7 +391,9 @@ Choose the year, choose where to save the spreadsheet, press **Save Report**.
 
 **Tax → Merge Russian tax files (\*.de5)** joins several `.de5` declaration files into one — for when
 different sources of income were prepared separately and have to be filed together. Add the files
-with **+**, name the output file, press OK. For JAL's own accounts it is simpler to tick them all in one
+with **+**, name the output file, press OK. Foreign income and Russian income sources of all the files are
+kept; a Russian source that is in several files gets the lines and sums of all of them, so don't add files
+that hold the same income twice. Everything else comes from the most complete file. For JAL's own accounts it is simpler to tick them all in one
 report ([Several accounts](#several-accounts)): its file already holds every account's lines.
 
 ## Before you file anything

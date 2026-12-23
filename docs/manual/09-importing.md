@@ -80,6 +80,12 @@ them.
 The dividend that takes a correction gets the new tax, and its **#** field gets the Action ID if it had
 none, so the next correction of the same dividend finds it by itself.
 
+A statement may be imported again: a dividend that is already in JAL is recognized and not added twice.
+If its tax in JAL is neither the one the statement gives nor an earlier one it corrects — changed by
+hand, for example — the import stops with *“the stored payment has another tax than the statement
+gives”* and lists the dividend. Compare it with the statement, correct the **Tax** of the dividend in
+JAL and import again.
+
 ### Trading 212
 
 Two things about this broker are unlike the rest.

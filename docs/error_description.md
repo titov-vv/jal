@@ -43,3 +43,8 @@ Interactive Brokers statement has a withholding of granted stock, but no vesting
 
 7. *Multiple account match for ...*  
 More than one account of the statement matches this account number in the same currency, so JAL can't tell which one a record belongs to. Nothing is imported.
+
+8. *Import cancelled, withholding taxes that match no payment: ...*  
+Interactive Brokers statement has a withholding tax that JAL can't tie to a dividend; each one is listed in the log with the reason and the payments that were considered. Nothing is imported.  
+    - *the stored payment has another tax than the statement gives* - the dividend is in JAL already, but its tax is neither the one of the statement nor an earlier one that the statement corrects. Compare the dividend with the statement, correct its tax in JAL and import the statement again.
+    - any other reason - see [tax corrections](https://titov-vv.github.io/jal/manual/09-importing#interactive-brokers-tax-corrections) in the user manual.
