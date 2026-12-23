@@ -6,7 +6,7 @@ import pytest
 from tests.fixtures import project_root, data_path, prepare_db
 from jal.constants import PredefinedAccountType, AssetLocation, AccountData, PredefinedAsset, SymbolId, \
     TokenList, TokenListKind
-from jal.data_import.statement import JSF
+from jal.data_import.statement import JSF, Statement_ImportError
 from jal.db.account import JalAccountCreator, JalAccount
 from jal.db.asset import JalAsset, JalAssetCreator
 from jal.db.db import JalDB
@@ -58,6 +58,7 @@ def fetcher(sol_wallet, data_path, monkeypatch):
         return records
 
     monkeypatch.setattr(SolanaFetcher, "_get_transactions", fake_transactions)
+    monkeypatch.setattr(SolanaFetcher, "_balances_after", lambda self, signature: {})  # recorded withdrawals leave nothing
     instance = SolanaFetcher()
     instance.calls = calls
     yield instance
@@ -1024,3 +1025,221 @@ def test_a_skipped_transaction_is_described(fetcher, sol_wallet):
         assert record.timestamp == tx['timestamp']
         assert record.details.count(tx['feePayer']) == 1
     assert any(x.details.startswith("FULFILL / MAYAN_SWIFT_BRIDGE, ") for x in records)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Failed transactions: the history of Helius omits them, a node lists them and the parse endpoint has their details
+FAILED_GAS = 44308
+# The real methods, which the 'fetcher' fixture replaces
+_GET_TRANSACTIONS = SolanaFetcher._get_transactions
+_BALANCES_AFTER = SolanaFetcher._balances_after
+
+
+def _failed_tx(recorded, signature='Failed', after=1, payer=WALLET, **changes):
+    return dict(recorded, signature=signature, type='UNKNOWN', feePayer=payer, fee=FAILED_GAS, nativeTransfers=[],
+                tokenTransfers=[], timestamp=recorded['timestamp'] + after, slot=recorded.get('slot', 0) + after,
+                transactionError={'InstructionError': [1, {'Custom': 6001}]}, description='',
+                accountData=[{'account': payer, 'nativeBalanceChange': -FAILED_GAS, 'tokenBalanceChanges': []}],
+                instructions=[]) | changes
+
+
+# Serves 'history' as Helius does and 'failed' as the node and the parse endpoint do. Returns the list of POST bodies.
+def _serve(monkeypatch, history, failed, successful=(), rpc_error=None, parsed=None):
+    monkeypatch.setattr(SolanaFetcher, "_get_transactions", _GET_TRANSACTIONS)
+    posted = []
+    listed = [{'signature': x['signature'], 'err': x['transactionError']} for x in reversed(failed)] \
+        + [{'signature': x, 'err': None} for x in successful]
+
+    def read(self, address, until):
+        signatures = [x['signature'] for x in history]
+        return history[signatures.index(until) + 1:] if until in signatures else list(history)
+
+    def post(self, url, body):
+        posted.append(body)
+        if 'transactions' in body:
+            return [x for x in failed if x['signature'] in body['transactions']] if parsed is None else parsed
+        if rpc_error is not None:
+            return rpc_error
+        options = body['params'][1]
+        signatures = [x['signature'] for x in listed]
+        start = signatures.index(options['before']) + 1 if 'before' in options else 0
+        return {'result': listed[start:start + options['limit']]}
+    monkeypatch.setattr(SolanaFetcher, "_history_of", read)
+    monkeypatch.setattr(SolanaFetcher, "_post", post)
+    return posted
+
+
+def test_a_failed_transaction_costs_its_gas_once(fetcher, sol_wallet, monkeypatch):
+    recorded = _recorded(fetcher)[0]
+    _serve(monkeypatch, [recorded], [_failed_tx(recorded)])
+    expected = len(_transfers(SolanaFetcher().fetch(sol_wallet)))
+    for attempt in range(2):      # nothing succeeded after the failure, so the second fetch reads it again
+        again = SolanaFetcher()
+        data = again.fetch(JalAccount(1))
+        gas = _payments(data, JSF.PAYMENT_GAS_FEE)
+        assert [(x['amount'], x['number'], x['event']) for x in gas] == [(Decimal('0.000044308'), 'Failed', JSF.EVENT_FAILED)]
+        assert len(_transfers(data)) == (0 if attempt else expected) and not data.get(JSF.SWAPS)
+        again.import_fetched()
+        assert JalAccount(1).get_data(AccountData.SyncCursor) == recorded['signature']
+        assert JalDB._read("SELECT COUNT(*) FROM chain_actions WHERE number='Failed'") == 1
+        assert JalDB._read("SELECT f.amount FROM fees f JOIN chain_actions c ON c.oid=f.operation_id "
+                           "WHERE c.number='Failed'") == '0.000044308'
+
+
+def test_a_failure_is_booked_between_the_transactions_around_it(fetcher, sol_wallet, monkeypatch):
+    first = _recorded(fetcher)[0]
+    last = dict(first, signature='Last', timestamp=first['timestamp'] + 2, slot=first.get('slot', 0) + 2)
+    _serve(monkeypatch, [first, last], [_failed_tx(first)])
+    instance = SolanaFetcher()
+    instance._account = sol_wallet
+    assert [x['signature'] for x in instance._get_transactions('')] == [first['signature'], 'Failed', 'Last']
+    instance.fetch(sol_wallet)
+    instance.import_fetched()
+    assert sol_wallet.get_data(AccountData.SyncCursor) == 'Last'
+
+
+@pytest.mark.parametrize("program", [_STAKE_PROGRAM, jupiter.LOCKED_VOTER])
+def test_a_failed_staking_call_does_not_halt(fetcher, sol_wallet, monkeypatch, program):
+    call = [{'programId': program, 'data': '', 'accounts': [], 'innerInstructions': []}]
+    _serve(monkeypatch, [], [_failed_tx(_recorded(fetcher)[0], type='STAKE_SOL', instructions=call)])
+    instance = SolanaFetcher()
+    data = instance.fetch(sol_wallet)
+    assert len(_payments(data, JSF.PAYMENT_GAS_FEE)) == 1 and not instance.skipped() and not _transfers(data)
+
+
+def test_a_failure_paid_by_another_address_is_ignored(fetcher, sol_wallet, monkeypatch):
+    _serve(monkeypatch, [], [_failed_tx(_recorded(fetcher)[0], payer=OTHER)])
+    instance = SolanaFetcher()
+    data = instance.fetch(sol_wallet)
+    assert not data[JSF.ASSET_PAYMENTS] and not instance.skipped()
+
+
+def test_failures_are_looked_for_through_all_pages(fetcher, sol_wallet, monkeypatch):
+    recorded = _recorded(fetcher)[0]
+    failed = [_failed_tx(recorded, signature=f"Failed{i}", after=i) for i in range(1, 1102)]
+    posted = _serve(monkeypatch, [], failed, successful=[f"Good{i}" for i in range(950)])
+    assert len(_payments(SolanaFetcher().fetch(sol_wallet), JSF.PAYMENT_GAS_FEE)) == 1101
+    assert [x['params'][1].get('before') for x in posted if 'params' in x] == [None, 'Failed102', 'Good898']
+    assert [len(x['transactions']) for x in posted if 'transactions' in x] == [100] * 11 + [1]
+
+
+def test_nothing_failed_costs_one_request_from_the_cursor(fetcher, sol_wallet, monkeypatch):
+    sol_wallet.set_data(AccountData.SyncCursor, 'Cursor')
+    posted = _serve(monkeypatch, [], [])
+    SolanaFetcher().fetch(sol_wallet)
+    assert len(posted) == 1 and posted[0]['params'][0] == WALLET and posted[0]['params'][1]['until'] == 'Cursor'
+
+
+@pytest.mark.parametrize("answers", [{'rpc_error': {'error': {'message': 'busy'}}}, {'rpc_error': []}, {'parsed': []},
+                                     {'parsed': {'error': 'busy'}}])
+def test_unreadable_failures_stop_the_fetch(fetcher, sol_wallet, monkeypatch, answers):
+    recorded = _recorded(fetcher)[0]
+    _serve(monkeypatch, [recorded], [_failed_tx(recorded)], **answers)
+    with pytest.raises(Statement_ImportError):
+        SolanaFetcher().fetch(sol_wallet)
+    assert not sol_wallet.get_data(AccountData.SyncCursor)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# MEV rewards are claimed from several stake accounts at once while the stakes stay in place; modelled on a real claim
+STAKES = ["9PWJXP1FxHfYMWBaphNjYeXJdKEVgf8eW9vUiV5tQzsz", "7nNx2yBeiLvqzPWbXrcqFe8GpBRh9o1BCUmaq4Rrj7k8",
+          "2bSYn32SzmtywQQYSWbENCFWi7cCZjeTDJHMf8gsStm1"]
+STAKED = ['24.3', '18.2', '10.8']
+LEFT = [24416675702, 18233820027, 10827038845]
+REWARDS = [4388042, 891497, 477529]
+TIP = 1036
+
+
+def _withdrawal_tx(recorded, amounts, tip=TIP, received=None):
+    received = sum(amounts) - tip if received is None else received
+    changes = {WALLET: received - 8000, OTHER: tip} | {x: -y for x, y in zip(STAKES, amounts)}
+    return dict(recorded, signature='Claim', type='WITHDRAW', feePayer=WALLET, fee=8000, tokenTransfers=[],
+                nativeTransfers=[{'fromUserAccount': WALLET, 'toUserAccount': OTHER, 'amount': tip}],
+                accountData=[{'account': x, 'nativeBalanceChange': y, 'tokenBalanceChanges': []}
+                             for x, y in changes.items()],
+                instructions=[{'programId': _STAKE_PROGRAM, 'data': '', 'accounts': [x, WALLET], 'innerInstructions': []}
+                              for x, _ in zip(STAKES, amounts)])
+
+
+# Fetches one withdrawal from stakes of STAKED, 'left' being the lamports each stake account holds after it
+def _fetch_withdrawal(fetcher, monkeypatch, wallet, tx, left, known=True, answer=None):
+    if known:
+        wallet.set_data(AccountData.StakeAccounts, json.dumps(dict(zip(STAKES, STAKED))))
+    balances = {WALLET: 1} | dict(zip(STAKES, left))
+    result = {'result': {'transaction': {'message': {'accountKeys': [{'pubkey': x} for x in balances]}},
+                         'meta': {'postBalances': list(balances.values())}}} if answer is None else answer
+    monkeypatch.setattr(SolanaFetcher, "_get_transactions", lambda self, until: [tx])
+    monkeypatch.setattr(SolanaFetcher, "_balances_after", _BALANCES_AFTER)
+    monkeypatch.setattr(SolanaFetcher, "_post", lambda self, url, body: result)
+    return fetcher.fetch(wallet)
+
+
+def _stored_stakes() -> dict:
+    return json.loads(JalAccount(1).get_data(AccountData.StakeAccounts))
+
+
+def test_rewards_claimed_from_several_stakes_leave_the_stakes_alone(fetcher, sol_wallet, monkeypatch):
+    tx = _withdrawal_tx(_recorded(fetcher)[0], REWARDS)
+    data = _fetch_withdrawal(fetcher, monkeypatch, sol_wallet, tx, LEFT)
+    rewards = _payments(data, JSF.PAYMENT_STAKING_REWARD)
+    assert [x['amount'] for x in rewards] == [Decimal('0.004388042'), Decimal('0.000891497'), Decimal('0.000477529')]
+    assert all(stake in x['description'] for stake, x in zip(STAKES, rewards))
+    assert [x.get('fee') for x in rewards] == [Decimal('0.000009036'), None, None]     # gas and tip
+    assert not _transfers(data) and not fetcher.skipped()
+    assert sum(x['amount'] for x in rewards) - rewards[0]['fee'] == Decimal('0.005748032')    # the wallet's own change
+    fetcher.import_fetched()
+    assert _stored_stakes() == dict(zip(STAKES, STAKED))
+
+
+def test_equal_rewards_of_one_claim_are_all_stored_once(fetcher, sol_wallet, monkeypatch):
+    tx = _withdrawal_tx(_recorded(fetcher)[0], [500000, 500000])
+    for _ in range(2):
+        _fetch_withdrawal(fetcher, monkeypatch, sol_wallet, tx, LEFT)
+        fetcher.import_fetched()
+        assert JalDB._read("SELECT COUNT(*) FROM asset_incomes WHERE number='Claim'") == 2
+
+
+def test_a_reward_claimed_from_one_stake(fetcher, sol_wallet, monkeypatch):
+    tx = _withdrawal_tx(_recorded(fetcher)[0], REWARDS[:1], tip=0)
+    data = _fetch_withdrawal(fetcher, monkeypatch, sol_wallet, tx, LEFT)
+    assert [(x['amount'], x['fee']) for x in _payments(data, JSF.PAYMENT_STAKING_REWARD)] \
+        == [(Decimal('0.004388042'), Decimal('0.000008'))]
+    assert not _transfers(data)
+
+
+@pytest.mark.parametrize("withdrawn, left, principal, reward, stake", [
+    (10000000000, 14416675702, '9.883324298', '0.116675702', '14.416675702'),    # a part of an ended stake
+    (24416675702, 0, '24.3', '0.116675702', None)])                              # all of it
+def test_a_withdrawal_returns_only_what_it_takes_below_the_stake(fetcher, sol_wallet, monkeypatch, withdrawn, left,
+                                                                 principal, reward, stake):
+    tx = _withdrawal_tx(_recorded(fetcher)[0], [withdrawn], tip=0)
+    data = _fetch_withdrawal(fetcher, monkeypatch, sol_wallet, tx, [left])
+    assert [(x['withdrawal'], x['fee']) for x in _transfers(data)] == [(Decimal(principal), Decimal('0.000008'))]
+    rewards = _payments(data, JSF.PAYMENT_STAKING_REWARD)
+    assert [x['amount'] for x in rewards] == [Decimal(reward)] and 'fee' not in rewards[0]
+    fetcher.import_fetched()
+    assert _stored_stakes().get(STAKES[0]) == stake
+
+
+def test_withdrawals_from_unknown_stakes_are_never_income(fetcher, sol_wallet, monkeypatch):
+    tx = _withdrawal_tx(_recorded(fetcher)[0], REWARDS)
+    data = _fetch_withdrawal(fetcher, monkeypatch, sol_wallet, tx, LEFT, known=False)
+    assert [x['withdrawal'] for x in _transfers(data)] == [Decimal('0.004388042'), Decimal('0.000891497'),
+                                                           Decimal('0.000477529')]
+    assert not _payments(data, JSF.PAYMENT_STAKING_REWARD)
+
+
+@pytest.mark.parametrize("shape, reason", [({'tip': 100000}, "sends SOL to another address"),
+                                           ({'received': 5000000}, "no matching stake account")])
+def test_a_claim_with_an_unexplained_amount_halts(fetcher, sol_wallet, monkeypatch, shape, reason):
+    tx = _withdrawal_tx(_recorded(fetcher)[0], REWARDS, **shape)
+    data = _fetch_withdrawal(fetcher, monkeypatch, sol_wallet, tx, LEFT)
+    assert not data[JSF.ASSET_PAYMENTS] and not _transfers(data)
+    assert any(reason in x for x in fetcher.skipped())
+
+
+@pytest.mark.parametrize("answer", [{'error': 'busy'}, {'result': None}, []])
+def test_an_unreadable_stake_balance_stops_the_fetch(fetcher, sol_wallet, monkeypatch, answer):
+    tx = _withdrawal_tx(_recorded(fetcher)[0], REWARDS)
+    with pytest.raises(Statement_ImportError):
+        _fetch_withdrawal(fetcher, monkeypatch, sol_wallet, tx, LEFT, answer=answer)

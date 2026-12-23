@@ -28,6 +28,9 @@ JAL_FETCHER_CLASS = "SolanaFetcher"
 # 1M credits a month, far beyond what a personal wallet needs.
 _API_ROOT = "https://api.helius.xyz/v0/addresses"
 _PAGE_SIZE = 100                   # Maximum 'limit' the API accepts
+_PARSE_URL = "https://api.helius.xyz/v0/transactions"     # the same records by signature, up to _PAGE_SIZE at once
+_RPC_URL = "https://mainnet.helius-rpc.com/"              # plain node methods, under the same key
+_RPC_PAGE_SIZE = 1000              # Maximum 'limit' of getSignaturesForAddress
 _MAX_PAGES = 100                   # Stops a runaway paging loop on an address with a very long history
 _LAMPORTS = Decimal('10') ** 9     # 1 SOL = 10^9 lamports, the unit every native amount is returned in
 
@@ -107,7 +110,65 @@ class SolanaFetcher(ChainFetcher):
     # new is downloaded. Solana has no block-number cursor to compare against - a signature is the only position the
     # API accepts - which is why the cursor is a signature.
     def _get_transactions(self, until: str) -> list:
-        return self._history_of(self._account.address(), until)
+        records = self._history_of(self._account.address(), until)
+        failed = self._failed_transactions(until)
+        if failed:
+            records = sorted(records + failed, key=lambda tx: (tx.get('timestamp', 0), tx.get('slot', 0)))
+        return records
+
+    # Failed transactions the wallet paid for: they burn gas, but the history of Helius omits them. An unreadable answer
+    # stops the fetch, otherwise the cursor would pass them and their gas would be lost silently.
+    def _failed_transactions(self, until: str) -> list:
+        failed = self._failed_signatures(until)
+        records = []
+        for i in range(0, len(failed), _PAGE_SIZE):
+            batch = failed[i:i + _PAGE_SIZE]
+            answer = self._post(_PARSE_URL, {"transactions": batch})
+            if not isinstance(answer, list) or {x.get('signature', '') for x in answer} != set(batch):
+                raise Statement_ImportError(self.tr("Can't read failed transactions from Helius: ") + f"{answer}")
+            records += answer
+        return [x for x in records if x.get('feePayer', '') == self._account.address()]
+
+    def _failed_signatures(self, until: str) -> list:
+        failed = []
+        # 'confirmed': a finalized list may lag behind the history and miss a failure that the cursor then passes
+        options = {"limit": _RPC_PAGE_SIZE, "commitment": "confirmed"}
+        if until:
+            options['until'] = until
+        for _ in range(_MAX_PAGES):
+            answer = self._rpc("getSignaturesForAddress", [self._account.address(), options])
+            page = answer.get('result') if isinstance(answer, dict) else None
+            if not isinstance(page, list):
+                raise Statement_ImportError(self.tr("Can't read failed transactions from Helius: ") + f"{answer}")
+            failed += [x['signature'] for x in page if x.get('err')]
+            if len(page) < _RPC_PAGE_SIZE:
+                break
+            options = options | {'before': page[-1]['signature']}
+        else:
+            logging.warning(self.tr("Too many pages returned by Helius, the history may be incomplete"))
+        return failed
+
+    # SOL balance of every account of the transaction right after it, as {address: amount}
+    def _balances_after(self, signature: str) -> dict:
+        answer = self._rpc("getTransaction", [signature, {"encoding": "jsonParsed", "commitment": "confirmed",
+                                                          "maxSupportedTransactionVersion": 1}])
+        try:
+            keys = [x['pubkey'] for x in answer['result']['transaction']['message']['accountKeys']]
+            return {key: self._lamports(x) for key, x in zip(keys, answer['result']['meta']['postBalances'], strict=True)}
+        except (KeyError, TypeError, ValueError):
+            raise Statement_ImportError(self.tr("Can't read a staking transaction from Helius: ") + f"{answer}")
+
+    def _rpc(self, method: str, params: list):
+        return self._post(_RPC_URL, {"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+
+    # JSON answer of a Helius POST request, None if it is unreadable
+    def _post(self, url: str, body: dict):
+        request = WebRequest(WebRequest.POST_JSON, f"{url}?api-key={self._api_key()}", params=body)
+        self._wait_for(request)
+        try:
+            return json.loads(request.data())
+        except (json.JSONDecodeError, TypeError):
+            return None
 
     def _history_of(self, address: str, until: str) -> list:
         records = []
@@ -180,7 +241,7 @@ class SolanaFetcher(ChainFetcher):
             signature = tx.get('signature', '')
             if signature in origin:
                 self._vaults[origin[signature]] = signature
-            else:
+            elif not tx.get('transactionError'):     # Helius' history has no failed transactions to continue from
                 last_safe = signature or last_safe
         return last_safe
 
@@ -213,6 +274,11 @@ class SolanaFetcher(ChainFetcher):
         own = tx.get('feePayer', '') == self._account.address()
         gas = self._fee_of(tx) if own else Decimal('0')
 
+        if tx.get('transactionError'):     # nothing it called took effect, only the fee was charged
+            if gas > Decimal('0'):
+                self._add_payment(JSF.PAYMENT_GAS_FEE, timestamp, self._native_asset_id(), gas, signature,
+                                  event=JSF.EVENT_FAILED)
+            return
         if self._invokes(tx, _STAKE_PROGRAM):
             return self._process_stake(tx, timestamp, signature, gas)
         if self._calls(tx, jupiter.LOCKED_VOTER) or self._calls(tx, jupiter.DISTRIBUTOR):
@@ -517,22 +583,53 @@ class SolanaFetcher(ChainFetcher):
                                counterparty=stake_account)
             return
         if kind == _STAKE_WITHDRAW and native > Decimal('0'):
-            withdrawn = native
-            stake_account = self._counterpart_account(tx, native)
-            principal, reward = self._split_withdrawal(stake_account, withdrawn, signature, timestamp)
-            self._add_transfer(timestamp, self._native_asset_id(), principal, True, signature,
-                               note=self._joined_note(self._custody_mark(self.tr("Solana staking")),
-                                                      self.tr("Withdrawn from ") + stake_account),
-                               fee=gas, fee_asset_id=self._native_asset_id() if gas > Decimal('0') else None,
-                               counterparty=stake_account)
-            if reward > Decimal('0'):
-                self._add_payment(JSF.PAYMENT_STAKING_REWARD, timestamp, self._native_asset_id(), reward, signature,
-                                  note=self.tr("Staking reward"))
-            return
+            return self._process_stake_withdrawal(tx, timestamp, signature, gas, native)
         raise _HaltImport(self.tr("unrecognized staking shape: ") + (kind or self.tr("unlabelled")))
 
-    # Splits a withdrawal from a container into the principal staked there and the yield above it.
-    def _split_withdrawal(self, container: str, withdrawn: Decimal, signature: str, timestamp: int) -> tuple:
+    # One transaction may withdraw from several stake accounts, e.g. to claim the MEV rewards of all of them
+    def _process_stake_withdrawal(self, tx: dict, timestamp: int, signature: str, gas: Decimal, native: Decimal) -> None:
+        withdrawals, tip = self._stake_withdrawals(tx, native)
+        fee = gas + tip
+        left = self._balances_after(signature) if any(x in self._stakes for x in withdrawals) else {}
+        rewards = []
+        for stake_account, withdrawn in withdrawals.items():
+            remainder = left.get(stake_account, Decimal('0'))
+            principal, reward = self._split_withdrawal(stake_account, withdrawn, signature, timestamp, remainder)
+            if principal > Decimal('0'):
+                self._add_transfer(timestamp, self._native_asset_id(), principal, True, signature,
+                                   note=self._joined_note(self._custody_mark(self.tr("Solana staking")),
+                                                          self.tr("Withdrawn from ") + stake_account),
+                                   fee=fee, fee_asset_id=self._native_asset_id() if fee > Decimal('0') else None,
+                                   counterparty=stake_account)
+                fee = Decimal('0')
+            if reward > Decimal('0'):
+                # The note is a part of the duplicate key: without the address equal rewards would be taken for one
+                named = len(withdrawals) > 1 or remainder > Decimal('0')
+                rewards.append((reward, self.tr("Staking reward from ") + stake_account if named
+                                else self.tr("Staking reward")))
+        for reward, note in rewards:
+            self._add_payment(JSF.PAYMENT_STAKING_REWARD, timestamp, self._native_asset_id(), reward, signature,
+                              note=note, fee=fee, fee_asset_id=self._native_asset_id())
+            fee = Decimal('0')
+
+    # What every stake account paid out, as {address: amount}, and the tip (a Jito one, for example) sent along with it
+    def _stake_withdrawals(self, tx: dict, native: Decimal) -> tuple:
+        called = [x['accounts'][0] for x in tx.get('instructions', [])
+                  if x.get('programId', '') == _STAKE_PROGRAM and x.get('accounts')]
+        changes = {x.get('account', ''): self._lamports(x.get('nativeBalanceChange', 0)) for x in tx.get('accountData', [])
+                   if x.get('account', '') != self._account.address()}
+        withdrawals = {x: -changes[x] for x in called if changes.get(x, Decimal('0')) < Decimal('0')}
+        tip = sum((x for x in changes.values() if x > Decimal('0')), Decimal('0'))
+        if not withdrawals or sum(withdrawals.values()) != native + tip:
+            raise _HaltImport(self.tr("staking transaction with no matching stake account"))
+        if tip > Decimal('0') and not self._is_native_dust(tip):
+            raise _HaltImport(self.tr("staking withdrawal that also sends SOL to another address"))
+        return withdrawals, tip
+
+    # Splits a withdrawal from a container into the principal staked there and the yield above it. Yield goes first:
+    # principal is only what the withdrawal took below the staked amount, given what is 'left' in the container.
+    def _split_withdrawal(self, container: str, withdrawn: Decimal, signature: str, timestamp: int,
+                          left: Decimal = Decimal('0')) -> tuple:
         staked = self._stakes.get(container)
         if staked is None:
             # The deposit happened before JAL started following the wallet, so there is nothing to measure the yield
@@ -541,7 +638,7 @@ class SolanaFetcher(ChainFetcher):
             self._skip(self.tr("stake withdrawal whose deposit predates the sync cursor - yield not separated"),
                        signature, timestamp, container)
             return withdrawn, Decimal('0')
-        principal = min(withdrawn, staked)
+        principal = min(withdrawn, max(staked - left, Decimal('0')))
         if staked > principal:
             self._stakes[container] = staked - principal
         else:
