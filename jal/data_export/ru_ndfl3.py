@@ -372,8 +372,8 @@ class Ru_NDFL3:
         self._tax_form[DOMESTIC_SECTION].append(source)
         return source
 
-    # Merges .de5 files made for different sources of income: foreign income lines of all of them, any other key
-    # from the file that fills it most
+    # Merges .de5 files made for different sources of income: foreign income lines and Russian sources of all of them,
+    # any other key from the file that fills it most
     @staticmethod
     def merge_de5(filenames: list[str]) -> dict:
         files_data = []
@@ -397,10 +397,33 @@ class Ru_NDFL3:
                     if isinstance(value, list):
                         merged[key].extend(deepcopy(value))
                 continue
+            if key == DOMESTIC_SECTION:
+                merged[key] = Ru_NDFL3._merge_domestic([x.get(key) for x in files_data])
+                continue
             merged[key] = deepcopy(max(files_data, key=lambda item: Ru_NDFL3._de5_completeness(item.get(key)) ).get(key))
 
+        if merged.get(DOMESTIC_SECTION):   # the content of a file without Russian sources would hide them
+            content = [x['ContentSet'] for x in files_data if x.get(DOMESTIC_SECTION) and x.get('ContentSet')]
+            merged['ContentSet'] = content[0] if content else DOMESTIC_CONTENT
         Ru_NDFL3._set_quantities(merged)
         return merged
+
+    # Russian sources of all files; a source met in several files gets the lines and the sums of all of them
+    @staticmethod
+    def _merge_domestic(files_sources: list) -> list:
+        merged = {}
+        for source in [x for sources in files_sources if isinstance(sources, list) for x in sources]:
+            key = tuple(source.get(x) or '' for x in ('SourseName', 'INN', 'KPP', 'OKTMO'))
+            if key not in merged:
+                merged[key] = deepcopy(source)
+                continue
+            target = merged[key]
+            for field, value in source.items():
+                if isinstance(value, list):
+                    target[field] = (target.get(field) or []) + deepcopy(value)
+                elif 'Sum' in field and isinstance(value, (int, float)):
+                    target[field] = round((target.get(field) or 0) + value, 2)
+        return list(merged.values())
 
     @staticmethod
     def _de5_completeness(value) -> int:
