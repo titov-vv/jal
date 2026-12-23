@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'receipt_import_dlg.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.12.0
+## Created by: Qt User Interface Compiler version 6.12.1
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -101,6 +101,11 @@ class Ui_ImportShopReceiptDlg(object):
 
         self.InboxFolderLbl = QLabel(self.InboxGroup)
         self.InboxFolderLbl.setObjectName(u"InboxFolderLbl")
+        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        sizePolicy2.setHorizontalStretch(0)
+        sizePolicy2.setVerticalStretch(0)
+        sizePolicy2.setHeightForWidth(self.InboxFolderLbl.sizePolicy().hasHeightForWidth())
+        self.InboxFolderLbl.setSizePolicy(sizePolicy2)
 
         self.gridLayout_3.addWidget(self.InboxFolderLbl, 5, 0, 1, 2)
 
@@ -109,11 +114,11 @@ class Ui_ImportShopReceiptDlg(object):
 
         self.ReceiptGroup = QGroupBox(self.FormPane)
         self.ReceiptGroup.setObjectName(u"ReceiptGroup")
-        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
-        sizePolicy2.setHorizontalStretch(0)
-        sizePolicy2.setVerticalStretch(0)
-        sizePolicy2.setHeightForWidth(self.ReceiptGroup.sizePolicy().hasHeightForWidth())
-        self.ReceiptGroup.setSizePolicy(sizePolicy2)
+        sizePolicy3 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
+        sizePolicy3.setHorizontalStretch(0)
+        sizePolicy3.setVerticalStretch(0)
+        sizePolicy3.setHeightForWidth(self.ReceiptGroup.sizePolicy().hasHeightForWidth())
+        self.ReceiptGroup.setSizePolicy(sizePolicy3)
         self.gridLayout = QGridLayout(self.ReceiptGroup)
         self.gridLayout.setObjectName(u"gridLayout")
         self.SlipDateTime = QDateTimeEdit(self.ReceiptGroup)
@@ -235,11 +240,11 @@ class Ui_ImportShopReceiptDlg(object):
         self.ScanSplitter.addWidget(self.FormPane)
         self.ScanView = ReceiptScanView(self.ScanSplitter)
         self.ScanView.setObjectName(u"ScanView")
-        sizePolicy3 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        sizePolicy3.setHorizontalStretch(1)
-        sizePolicy3.setVerticalStretch(0)
-        sizePolicy3.setHeightForWidth(self.ScanView.sizePolicy().hasHeightForWidth())
-        self.ScanView.setSizePolicy(sizePolicy3)
+        sizePolicy4 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        sizePolicy4.setHorizontalStretch(1)
+        sizePolicy4.setVerticalStretch(0)
+        sizePolicy4.setHeightForWidth(self.ScanView.sizePolicy().hasHeightForWidth())
+        self.ScanView.setSizePolicy(sizePolicy4)
         self.ScanView.setMinimumSize(QSize(250, 0))
         self.ScanSplitter.addWidget(self.ScanView)
 

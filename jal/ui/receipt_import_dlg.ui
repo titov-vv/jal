@@ -142,7 +142,14 @@
            </spacer>
           </item>
           <item row="5" column="0" colspan="2">
-           <widget class="QLabel" name="InboxFolderLbl"/>
+           <widget class="QLabel" name="InboxFolderLbl">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Ignored" vsizetype="Preferred">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+           </widget>
           </item>
          </layout>
         </widget>

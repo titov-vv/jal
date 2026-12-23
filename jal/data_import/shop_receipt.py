@@ -337,6 +337,7 @@ class ImportReceiptDialog(QDialog):
     def refreshInbox(self):
         folder = JalSettings().getStr(RECEIPT_INBOX_SETTING)
         self._inbox = [(x, route(x)) for x in scan_inbox(folder)]
+        self.ui.InboxFolderLbl.setToolTip(folder)    # the label doesn't widen the window, so a long path is cut
         if folder:
             self.ui.InboxFolderLbl.setText(folder)
         else:

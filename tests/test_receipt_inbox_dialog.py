@@ -924,6 +924,16 @@ def test_scan_pane_of_a_window_as_wide_as_the_screen(owner, inbox):
     dialog.close()
 
 
+def test_a_long_inbox_path_does_not_widen_the_window(owner, inbox):
+    width = _dialog(owner).minimumSizeHint().width()
+    folder = inbox / ('x' * 200)
+    folder.mkdir()
+    JalSettings().setValue(RECEIPT_INBOX_SETTING, str(folder))
+    dialog = _dialog(owner)
+    assert dialog.minimumSizeHint().width() == width
+    assert dialog.ui.InboxFolderLbl.toolTip() == str(folder)
+
+
 class _WideScreen:
     def availableGeometry(self):
         return QRect(0, 0, 3000, 1000)
