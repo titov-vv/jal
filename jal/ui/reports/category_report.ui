@@ -20,7 +20,7 @@
       <enum>QFrame::Shape::StyledPanel</enum>
      </property>
      <layout class="QGridLayout" name="gridLayout">
-      <item row="0" column="7">
+      <item row="0" column="8">
        <spacer name="ReportFrameSpacer">
         <property name="orientation">
          <enum>Qt::Orientation::Horizontal</enum>
@@ -35,6 +35,16 @@
       </item>
       <item row="0" column="3">
        <widget class="ReferenceSelectorWidget" name="ReportCategoryEdit"/>
+      </item>
+      <item row="0" column="4">
+       <widget class="QCheckBox" name="SubcategoriesCheck">
+        <property name="toolTip">
+         <string>Also list operations of all categories under the selected one</string>
+        </property>
+        <property name="text">
+         <string>Include subcategories</string>
+        </property>
+       </widget>
       </item>
       <item row="0" column="2">
        <widget class="QLabel" name="ReportCategoryLbl">
@@ -53,7 +63,7 @@
         </property>
        </widget>
       </item>
-      <item row="0" column="5">
+      <item row="0" column="6">
        <widget class="QLabel" name="TotalCurrencyLbl">
         <property name="text">
          <string>C&amp;ommon currency:</string>
@@ -63,7 +73,7 @@
         </property>
        </widget>
       </item>
-      <item row="0" column="6">
+      <item row="0" column="7">
        <widget class="CurrencyComboBox" name="TotalCurrencyCombo"/>
       </item>
       <item row="0" column="1">
@@ -82,7 +92,7 @@
         </property>
        </spacer>
       </item>
-      <item row="0" column="4">
+      <item row="0" column="5">
        <spacer name="currencyGroupSpacer">
         <property name="orientation">
          <enum>Qt::Orientation::Horizontal</enum>
@@ -98,7 +108,7 @@
         </property>
        </spacer>
       </item>
-      <item row="0" column="8">
+      <item row="0" column="9">
        <widget class="QPushButton" name="SaveButton">
         <property name="text">
          <string>Save...</string>
@@ -154,6 +164,7 @@
  <tabstops>
   <tabstop>ReportRange</tabstop>
   <tabstop>ReportCategoryEdit</tabstop>
+  <tabstop>SubcategoriesCheck</tabstop>
   <tabstop>TotalCurrencyCombo</tabstop>
   <tabstop>SaveButton</tabstop>
   <tabstop>ReportTableView</tabstop>

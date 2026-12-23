@@ -21,15 +21,26 @@ JAL_REPORT_CLASS = "CategoryReport"
 class CategoryOperationsModel(ReportOperationsModel):
     def __init__(self, parent_view):
         self._category_id = 0
+        self._subcategories = False
         super().__init__(parent_view, hidden_column=3)
 
     def footerData(self, section: int, role=Qt.DisplayRole):
         if role == Qt.DisplayRole and section == 5:
+            if not self._category_id:
+                return self.tr("Total:")
             return self.tr("Total with category ") + f"'{JalCategory(self._category_id).name()}':"
         return super().footerData(section, role)
 
-    def updateView(self, category_id: int, dates_range: tuple, total_currency_id: int):
+    # The category column tells the rows apart only when subcategories are listed
+    def configureView(self):
+        super().configureView()
+        self._view.setColumnHidden(self._hidden, not self._subcategories)   # restored column layout may differ
+
+    def updateView(self, category_id: int, dates_range: tuple, total_currency_id: int, subcategories: bool = False):
         update = False
+        if self._subcategories != subcategories:
+            self._subcategories = subcategories
+            update = True
         if self._category_id != category_id:
             self._category_id = category_id
             update = True
@@ -37,7 +48,7 @@ class CategoryOperationsModel(ReportOperationsModel):
 
     def prepareData(self):
         self._data = []
-        self._data = Ledger.get_operations_by_category(self._begin, self._end, self._category_id)
+        self._data = Ledger.get_operations_by_category(self._begin, self._end, self._category_id, self._subcategories)
         super().prepareData()
 
 
@@ -69,12 +80,16 @@ class CategoryReportWindow(MdiWidget):
         if settings is not None:
             self.ui.ReportRange.setRange(settings['begin_ts'], settings['end_ts'])
             self.ui.ReportCategoryEdit.selected_id = settings['category_id']
+            self.ui.SubcategoriesCheck.setChecked(settings.get('subcategories', False))
+            if 'currency_id' in settings:
+                self.ui.TotalCurrencyCombo.setIndex(settings['currency_id'])
         self.connect_signals_and_slots()
         self.updateReport()
 
     def connect_signals_and_slots(self):
         self.ui.ReportRange.changed.connect(self.updateReport)
         self.ui.ReportCategoryEdit.changed.connect(self.updateReport)
+        self.ui.SubcategoriesCheck.toggled.connect(self.updateReport)
         self.ui.TotalCurrencyCombo.changed.connect(self.updateReport)
         self._selection_restorer = TableSelectionRestorer(self.ui.ReportTableView)
         self.ui.ReportTableView.selectionModel().selectionChanged.connect(self.onOperationSelect)
@@ -88,7 +103,8 @@ class CategoryReportWindow(MdiWidget):
     def updateReport(self):
         self.ui.ReportTableView.model().updateView(
             category_id=self.ui.ReportCategoryEdit.selected_id, dates_range=self.ui.ReportRange.getRange(),
-            total_currency_id=self.ui.TotalCurrencyCombo.selected_id)
+            total_currency_id=self.ui.TotalCurrencyCombo.selected_id,
+            subcategories=self.ui.SubcategoriesCheck.isChecked())
 
     @Slot()
     def onOperationSelect(self, selected, deselected):

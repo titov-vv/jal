@@ -233,9 +233,14 @@ class Ledger(QObject, JalDB):
         return cls._get_operations_by_filter(condition, parameters)
 
     @classmethod
-    # Return a list of [otype, oid, subtype, timestamp, account_id] of operations that have category_id involved
-    def get_operations_by_category(cls, begin: int, end: int, category_id: int) -> list:
-        condition = "WHERE category_id=:category AND timestamp>=:begin AND timestamp<=:end"
+    # Return a list of [otype, oid, subtype, timestamp, account_id] of operations that have category_id involved,
+    # or any category below it if subcategories is True
+    def get_operations_by_category(cls, begin: int, end: int, category_id: int, subcategories: bool = False) -> list:
+        categories = "=:category"
+        if subcategories:
+            categories = (" IN (WITH RECURSIVE tree(id) AS (SELECT :category UNION "
+                          "SELECT c.id FROM categories c JOIN tree t ON c.pid=t.id) SELECT id FROM tree)")
+        condition = f"WHERE category_id{categories} AND timestamp>=:begin AND timestamp<=:end"
         parameters = [(":begin", begin), (":end", end), (":category", category_id)]
         return cls._get_operations_by_filter(condition, parameters)
 

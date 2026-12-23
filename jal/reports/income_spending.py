@@ -285,10 +285,10 @@ class IncomeSpendingReportModel(QAbstractItemModel):
                 return int(Qt.AlignLeft | Qt.AlignVCenter)
             else:
                 return int(Qt.AlignRight | Qt.AlignVCenter)
-        if role == CATEGORY_ROLE:  # return category id for given index
+        if role == CATEGORY_ROLE:  # return settings of the category report that explains the given cell
             if index.column() != 0:
                 year, period = self._root.column2calendar(index.column())
-                return item.details(year, period)
+                return {**item.details(year, period), 'subcategories': True, 'currency_id': self._currency}
         return None
 
     def configureView(self):

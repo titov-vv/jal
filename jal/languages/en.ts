@@ -2094,7 +2094,12 @@ Do you want to delete the account anyway?</source>
 <context>
     <name>CategoryOperationsModel</name>
     <message>
-        <location filename="../reports/category.py" line="28"/>
+        <location filename="../reports/category.py" line="30"/>
+        <source>Total:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/category.py" line="31"/>
         <source>Total with category </source>
         <translation></translation>
     </message>
@@ -2102,12 +2107,12 @@ Do you want to delete the account anyway?</source>
 <context>
     <name>CategoryReport</name>
     <message>
-        <location filename="../reports/category.py" line="48"/>
+        <location filename="../reports/category.py" line="59"/>
         <source>&amp;Operations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/category.py" line="49"/>
+        <location filename="../reports/category.py" line="60"/>
         <source>by &amp;category</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2121,16 +2126,26 @@ Do you want to delete the account anyway?</source>
     </message>
     <message>
         <location filename="../ui/reports/category_report.ui" line="42"/>
+        <source>Also list operations of all categories under the selected one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/category_report.ui" line="45"/>
+        <source>Include subcategories</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/category_report.ui" line="52"/>
         <source>&amp;Category:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/reports/category_report.ui" line="59"/>
+        <location filename="../ui/reports/category_report.ui" line="69"/>
         <source>C&amp;ommon currency:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/reports/category_report.ui" line="104"/>
+        <location filename="../ui/reports/category_report.ui" line="114"/>
         <source>Save...</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2138,7 +2153,7 @@ Do you want to delete the account anyway?</source>
 <context>
     <name>CategoryReportWindow</name>
     <message>
-        <location filename="../reports/category.py" line="62"/>
+        <location filename="../reports/category.py" line="73"/>
         <source>Operations by category</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5350,112 +5365,112 @@ do you want to save them?</source>
 <context>
     <name>Ledger</name>
     <message>
-        <location filename="../db/ledger.py" line="261"/>
+        <location filename="../db/ledger.py" line="266"/>
         <source>No asset defined for: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="266"/>
+        <location filename="../db/ledger.py" line="271"/>
         <source>No category set for: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="268"/>
+        <location filename="../db/ledger.py" line="273"/>
         <source>No peer set for: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="343"/>
+        <location filename="../db/ledger.py" line="348"/>
         <source>Processing order can&apos;t be built, ledger is left untouched</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="354"/>
+        <location filename="../db/ledger.py" line="359"/>
         <source>Confirmation</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="355"/>
+        <location filename="../db/ledger.py" line="360"/>
         <source> operations require rebuild. Do you want to do it right now?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="385"/>
+        <location filename="../db/ledger.py" line="390"/>
         <source>Interrupted by user</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="430"/>
+        <location filename="../db/ledger.py" line="435"/>
         <source>Exception happened. Ledger was left as it was before the rebuild. Please correct errors listed in log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="433"/>
+        <location filename="../db/ledger.py" line="438"/>
         <source>Exception happened. Ledger is incomplete. Please correct errors listed in log</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="437"/>
+        <location filename="../db/ledger.py" line="442"/>
         <source>Ledger is incomplete, it stopped at </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="440"/>
+        <location filename="../db/ledger.py" line="445"/>
         <source>Ledger is complete. Elapsed time: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="441"/>
+        <location filename="../db/ledger.py" line="446"/>
         <source>, new frontier: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="468"/>
+        <location filename="../db/ledger.py" line="473"/>
         <source>Open lots don&apos;t add up to the position, check the account precision: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="498"/>
+        <location filename="../db/ledger.py" line="503"/>
         <source>Operation doesn&apos;t balance in the ledger: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="500"/>
+        <location filename="../db/ledger.py" line="505"/>
         <source>More operations don&apos;t balance in the ledger: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="543"/>
+        <location filename="../db/ledger.py" line="548"/>
         <source>Details of unbalanced operations are saved in </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="545"/>
+        <location filename="../db/ledger.py" line="550"/>
         <source>Failed to write ledger balance dump into: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="564"/>
+        <location filename="../db/ledger.py" line="569"/>
         <source>Rebase residue could not be checked: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="567"/>
+        <location filename="../db/ledger.py" line="572"/>
         <source>Absorption of rebase residues was interrupted by user</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="574"/>
+        <location filename="../db/ledger.py" line="579"/>
         <source>Too many rebase residues in a row - the ledger was left incomplete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="360"/>
+        <location filename="../db/ledger.py" line="365"/>
         <source>Leger is empty</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="363"/>
+        <location filename="../db/ledger.py" line="368"/>
         <source>Re-building ledger since: </source>
         <translation></translation>
     </message>
