@@ -7,6 +7,7 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP
 from jal.constants import AssetLocation
 from jal.data_import.statement import Statement_ImportError, JSF
 from jal.data_import.token_filter import TokenCandidate
+from jal.db.helpers import remove_exponent
 from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingsRegistry, SettingDescriptor
 from jal.db.symbol import JalSymbol
@@ -157,14 +158,16 @@ class TronFetcher(ChainFetcher):
         address = info.get('address', '')
         tx_hash = record.get('transaction_id', '')
         if not is_tron_address(address):
-            self._skip(self.tr("token with a malformed contract address"), tx_hash)
+            self._skip(self.tr("token with a malformed contract address"), tx_hash,
+                       self._timestamp_of(record), self._token_details(record))
             return
         incoming = record.get('to', '') == self._account.address()
         try:
             decimals = int(info.get('decimals', 0))
             amount = Decimal(record.get('value', '0')) / (Decimal('10') ** decimals)
         except (ValueError, ArithmeticError):
-            self._skip(self.tr("token transfer with an unreadable amount"), tx_hash)
+            self._skip(self.tr("token transfer with an unreadable amount"), tx_hash,
+                       self._timestamp_of(record), self._token_details(record))
             return
         # The spam policy runs before anything is created: a rejected token becomes no asset, no symbol and no
         # operation, so attacker-chosen names never reach the database.
@@ -177,7 +180,8 @@ class TronFetcher(ChainFetcher):
                                    known_counterparty=known_counterparty,
                                    value=self._value_of(address, amount, self._timestamp_of(record)))
         if not self._filter.accept(candidate):
-            self._skip(self.tr("token quarantined as dust/spam"), tx_hash)
+            self._skip(self.tr("token quarantined as dust/spam"), tx_hash, self._timestamp_of(record),
+                       self._token_details(record, amount))
             return
         asset_id = self._token_asset_id(info.get('symbol', ''), info.get('name', ''), address=address)
         # Gas is charged in TRX, never in the token that moved, and only the sender pays it
@@ -212,7 +216,8 @@ class TronFetcher(ChainFetcher):
             return
         if tx_type == 'CancelAllUnfreezeV2Contract':
             raise Statement_ImportError(self.tr("Cancelled unfreezing isn't supported yet: ") + tx_hash)
-        self._skip(self.tr("unsupported transaction type: ") + tx_type, tx_hash)
+        self._skip(self.tr("unsupported transaction type: ") + tx_type, tx_hash,
+                   self._timestamp_of(record), self._contract_details(record))
 
     def _process_native_transfer(self, record: dict, contract: dict, address: str) -> None:
         value = contract.get('parameter', {}).get('value', {})
@@ -220,7 +225,8 @@ class TronFetcher(ChainFetcher):
         try:
             amount = Decimal(str(value.get('amount', 0))) / _SUN
         except ArithmeticError:
-            self._skip(self.tr("native transfer with an unreadable amount"), tx_hash)
+            self._skip(self.tr("native transfer with an unreadable amount"), tx_hash,
+                       self._timestamp_of(record), self._contract_details(record))
             return
         owner = tron_address_from_hex(value.get('owner_address', ''))
         incoming = owner != address
@@ -256,11 +262,13 @@ class TronFetcher(ChainFetcher):
         # reaches this path too, and charging its fee here would invent a cost the wallet never had.
         owner = tron_address_from_hex(contract.get('parameter', {}).get('value', {}).get('owner_address', ''))
         if owner != self._account.address():
-            self._skip(self.tr("contract call paid for by another address"), tx_hash)
+            self._skip(self.tr("contract call paid for by another address"), tx_hash,
+                       self._timestamp_of(record), self._contract_details(record))
             return
         fee = self._take_gas(tx_hash)
         if fee <= Decimal('0'):
-            self._skip(self.tr("contract call with no gas left to charge"), tx_hash)
+            self._skip(self.tr("contract call with no gas left to charge"), tx_hash,
+                       self._timestamp_of(record), self._contract_details(record))
             return
         self._add_payment(JSF.PAYMENT_GAS_FEE, self._timestamp_of(record), self._native_asset_id(), fee,
                           tx_hash, note=self._gas_note(record, contract, data), event=self._gas_event(record, data))
@@ -309,7 +317,8 @@ class TronFetcher(ChainFetcher):
         tx_hash = record.get('txID', '')
         value = contract.get('parameter', {}).get('value', {})
         if tron_address_from_hex(value.get('owner_address', '')) != self._account.address():
-            self._skip(self.tr("staking transaction of another address"), tx_hash)
+            self._skip(self.tr("staking transaction of another address"), tx_hash,
+                       self._timestamp_of(record), self._contract_details(record))
             return
         tx_type = contract.get('type', '')
         if tx_type in _STAKING_COMMANDS or self._failure_of(record):
@@ -324,7 +333,8 @@ class TronFetcher(ChainFetcher):
         except (KeyError, TypeError, ArithmeticError):
             raise Statement_ImportError(self.tr("Unreadable amount of a staking transaction: ") + tx_hash)
         if amount <= Decimal('0'):
-            self._skip(self.tr("staking transaction of zero"), tx_hash)
+            self._skip(self.tr("staking transaction of zero"), tx_hash,
+                       self._timestamp_of(record), self._contract_details(record))
             return
         native = self._native_asset_id()
         box = self._wallet_box_account(_STAKING_PROTOCOL, self._box_name(), filling=filling)
@@ -333,7 +343,8 @@ class TronFetcher(ChainFetcher):
             note = self._joined_note(_STAKING_PROTOCOL, note)
         else:
             note = self._joined_note(self._custody_mark(_STAKING_PROTOCOL), note)
-            self._skip(self.tr("frozen TRX with no box to hold it - assign the leg by hand"), tx_hash)
+            self._skip(self.tr("frozen TRX with no box to hold it - assign the leg by hand"), tx_hash,
+                       self._timestamp_of(record), self._contract_details(record))
         fee = self._take_gas(tx_hash)
         self._add_transfer(self._timestamp_of(record), native, amount, not filling, tx_hash, note=note,
                            fee=fee, fee_asset_id=native if fee > Decimal('0') else None, far_side=box)
@@ -344,7 +355,8 @@ class TronFetcher(ChainFetcher):
         tx_hash = record.get('txID', '')
         fee = self._take_gas(tx_hash)
         if fee <= Decimal('0'):
-            self._skip(self.tr("staking command that moves nothing"), tx_hash)
+            self._skip(self.tr("staking command that moves nothing"), tx_hash,
+                       self._timestamp_of(record), self._contract_details(record))
             return
         failure = self._failure_of(record)
         self._add_payment(JSF.PAYMENT_GAS_FEE, self._timestamp_of(record), self._native_asset_id(), fee, tx_hash,
@@ -374,10 +386,12 @@ class TronFetcher(ChainFetcher):
         try:
             amount = Decimal(str(record.get('withdraw_amount', 0))) / _SUN
         except ArithmeticError:
-            self._skip(self.tr("staking reward with an unreadable amount"), tx_hash)
+            self._skip(self.tr("staking reward with an unreadable amount"), tx_hash,
+                       self._timestamp_of(record), self._contract_details(record))
             return
         if amount <= Decimal('0'):
-            self._skip(self.tr("staking reward claim of zero"), tx_hash)
+            self._skip(self.tr("staking reward claim of zero"), tx_hash,
+                       self._timestamp_of(record), self._contract_details(record))
             return
         self._add_payment(JSF.PAYMENT_STAKING_REWARD, self._timestamp_of(record), self._native_asset_id(), amount,
                           tx_hash, note=self.tr("Staking reward"))
@@ -396,6 +410,19 @@ class TronFetcher(ChainFetcher):
 
     def _timestamp_of(self, record: dict) -> int:
         return int(record.get('block_timestamp', 0)) // 1000   # the API reports milliseconds of the UTC JAL stores
+
+    # What a skipped token record was, for the log: "<amount> <symbol>, <sender> → <receiver>"
+    def _token_details(self, record: dict, amount: Decimal = None) -> str:
+        token = record.get('token_info', {}).get('symbol', '')
+        if amount is not None:
+            token = f"{remove_exponent(amount)} {token}"
+        return f"{token}, {self._counterparty_note(record)}"
+
+    # The same for a native transaction: its type and the address that sent it
+    def _contract_details(self, record: dict) -> str:
+        contract = self._contract_of(record)
+        owner = contract.get('parameter', {}).get('value', {}).get('owner_address', '')
+        return ', '.join(filter(None, [contract.get('type', ''), tron_address_from_hex(owner) if owner else '']))
 
     # Both counterparties are shown, sender first, so the note holds the whole movement regardless of its direction.
     # Left empty by the caller when the other side is a wallet of the user's own - it says nothing the operation

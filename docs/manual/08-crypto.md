@@ -98,6 +98,18 @@ Tokens that were refused are listed in **Data → Token blacklist**, with the ch
 whether JAL blacklisted it by itself. Delete a row there and the next fetch will import that token
 after all.
 
+### Transactions that were not imported
+
+After a fetch JAL may say that some transactions were recognized but not imported, with a count for
+each reason. The log lists them one by one: the time, the blockchain, the wallet, what is known about
+the transaction and its hash, which you can look up in a blockchain explorer. If one reason covers
+many transactions, only the first 50 are listed.
+
+Most of them need nothing from you. *“Transaction that didn't move any of the wallet's assets”*, for
+example, is usually somebody else's transaction that only mentions your address. *“Import stopped at
+an unsupported transaction”* is the one to act on: nothing after that transaction is imported until
+JAL supports it.
+
 ## The four crypto operations
 
 Beside the ordinary Buy/Sell and Transfer, crypto needs four more. For the three that move value,

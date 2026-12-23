@@ -6,7 +6,6 @@ from PySide6.QtCore import QObject, Signal
 from jal.constants import AssetLocation, AccountData, PredefinedAccountType, TransferMark
 from jal.data_import.statement import Statement, JSF, Statement_ImportError
 from jal.data_import.token_filter import TokenFilter
-from jal.db.bridge_matcher import BridgeMatcher
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.settings import JalSettings
@@ -95,6 +94,7 @@ class ChainFetcher(Statement):
             raise Statement_ImportError(self.tr("Wallet account has no address: ") + f"{account.name()}")
         self._account = account
         self._skipped = {}
+        self._skipped_records = []
         self._counterparty_accounts = {}
         self._page_count = 0
         self._box_account = 0
@@ -122,12 +122,6 @@ class ChainFetcher(Statement):
         self.validate_format()
         self.match_db_ids()
         totals = self.import_into_db()
-        # A fetch can produce the sending leg of a cross-chain move; its arrival is fetched from the other chain as an
-        # ordinary incoming transfer, which only the user can recognize as belonging to it (BridgeMatcher). Nothing is
-        # paired automatically, so the count still waiting is surfaced next to the skipped-transaction summary.
-        pending = len(BridgeMatcher()._pending_halves())
-        if pending:
-            self._skipped[self.tr("cross-chain transactions awaiting matching")] = pending
         if self._new_cursor:
             self._store_cursor(self._new_cursor)
         self._commit_state()

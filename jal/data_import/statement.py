@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from decimal import Decimal, localcontext
 from copy import deepcopy
 from collections import defaultdict
+from typing import NamedTuple
 
 from PySide6.QtCore import QObject
 from jal import __version__
@@ -114,6 +115,14 @@ class Statement_ImportError(Exception):
 # Possible statement module capabilities
 class Statement_Capabilities:
     MULTIPLE_LOAD = 1
+
+
+# A record that was recognized but not imported, see Statement._skip()
+class SkippedRecord(NamedTuple):
+    reason: str
+    identifier: str
+    timestamp: int
+    details: str
 
 
 # The questions an import asks the user, answered from preset values; jal.widgets.import_questions asks with dialogs.
@@ -255,6 +264,7 @@ class Statement(QObject):   # derived from QObject to have proper string transla
         self._unknown_venues = set()   # venue names a statement used that aren't in _sources, logged once each
         self._new_names = {}           # statement asset id -> the name it is renamed to on import
         self._skipped = {}           # {reason: count} of records that were recognized but not imported
+        self._skipped_records = []   # SkippedRecord for each of them
         self._section_loaders = {
             JSF.PERIOD: self._check_period,
             JSF.ASSETS: self._import_assets,
@@ -325,12 +335,17 @@ class Statement(QObject):   # derived from QObject to have proper string transla
 
     # Records that something was recognized but produced no operation. Nothing is dropped silently: the counts are
     # reported back to the user, so a record the import could not place is visible instead of just missing.
-    def _skip(self, reason: str, identifier: str = '') -> None:
+    # 'timestamp' is 0 if the time isn't known, 'details' says what is known of the record beyond the reason.
+    def _skip(self, reason: str, identifier: str = '', timestamp: int = 0, details: str = '') -> None:
         self._skipped[reason] = self._skipped.get(reason, 0) + 1
+        self._skipped_records.append(SkippedRecord(reason, identifier, timestamp, details))
         logging.debug(f"Record is not imported ({reason}): {identifier}")
 
     def skipped(self) -> dict:
         return dict(self._skipped)
+
+    def skipped_records(self) -> list:
+        return list(self._skipped_records)
 
     # Drops the one-ended money transfers of the given statement account that are stored already, and returns their
     # statement ids. A stored transfer of the same amount in the same direction on the same day of the user's clock
@@ -1248,7 +1263,7 @@ class Statement(QObject):   # derived from QObject to have proper string transla
         # pending and visible in the worklist of unsettled movements, which is where it can be dealt with - and this
         # record is deliberately left out of the ledger rather than added beside it.
         self._skip(self.tr("transfers that could not be settled with the leg already stored"),
-                   operation.get('number', ''))
+                   operation.get('number', ''), operation.get('timestamp', 0))
         logging.error(self.tr("Transfer was not settled and was not stored, its leg stays pending: ")
                       + f"#{oid} {operation.get('number', '')}")
         return self.REFUSED

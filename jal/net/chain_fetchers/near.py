@@ -127,7 +127,8 @@ class NearFetcher(ChainFetcher):
         listed = [x for x in transactions if self._is_new(x)]
         for transaction in listed:
             if transaction['height'] > final - _REFUND_WAIT:
-                self._skip(self.tr("transaction is too recent, it will be imported next time"), transaction['hash'])
+                self._skip(self.tr("transaction is too recent, it will be imported next time"), transaction['hash'],
+                           transaction['timestamp'], self._parties(transaction))
         for transaction in [x for x in listed if x['height'] <= final - _REFUND_WAIT]:
             stakes = dict(self._stakes)
             try:
@@ -135,7 +136,8 @@ class NearFetcher(ChainFetcher):
             except _HaltImport as halt:
                 self._stakes = stakes
                 self._skip(self.tr("import stopped at an unsupported transaction (") + halt.reason
-                           + self.tr("); it will be retried next time"), transaction['hash'])
+                           + self.tr("); it will be retried next time"), transaction['hash'],
+                           transaction['timestamp'], self._parties(transaction))
                 break
             self._advance(transaction)
         return json.dumps(self._state)
@@ -170,6 +172,13 @@ class NearFetcher(ChainFetcher):
                 record['height'] = min(record['height'], self._height(row))
                 record['timestamp'] = min(record['timestamp'], self._timestamp(row))
         return sorted(grouped.values(), key=lambda x: (x['height'], x['hash']))
+
+    # Who sent the transaction to whom, for the log of what was skipped
+    @staticmethod
+    def _parties(transaction: dict) -> str:
+        row = (transaction['txns'] or transaction['receipts'] or [{}])[0]
+        sender = row.get('signer_account_id') or row.get('predecessor_account_id') or ''
+        return f"{sender} → {row.get('receiver_account_id', '')}" if sender else ''
 
     def _is_new(self, transaction: dict) -> bool:
         if transaction['height'] != self._state['height']:
@@ -278,7 +287,7 @@ class NearFetcher(ChainFetcher):
             # Nothing to measure a yield against: all of it is principal, never income invented out of a deposit
             principal, reward = returned, 0
             self._skip(self.tr("stake withdrawal whose deposit predates the sync cursor - yield not separated"),
-                       transaction['hash'])
+                       transaction['hash'], transaction['timestamp'], self._parties(transaction))
         else:
             principal = min(returned, staked)
             reward = returned - principal
@@ -329,7 +338,7 @@ class NearFetcher(ChainFetcher):
                                                                              x.get('receiver_account_id'))):
             raise _HaltImport(self.tr("a relayed transaction that moved coins"))
         self._skip(self.tr("relayed contract call that moved no NEAR (its gas was paid by the relayer)"),
-                   transaction['hash'])
+                   transaction['hash'], transaction['timestamp'], self._parties(transaction))
 
     # ------------------------------------------------------------------------------------------------------------------
     # Coins sent to the wallet by somebody else's transaction
@@ -342,7 +351,8 @@ class NearFetcher(ChainFetcher):
             raise _HaltImport(self.tr("a contract call to the wallet"))
         amount = self._near(sum(self._deposit(x) for x in arrived))
         if not amount:
-            self._skip(self.tr("transaction that moved nothing of the wallet's"), transaction['hash'])
+            self._skip(self.tr("transaction that moved nothing of the wallet's"), transaction['hash'],
+                       transaction['timestamp'], self._parties(transaction))
             return
         senders = list(dict.fromkeys(x.get('predecessor_account_id', '') for x in arrived))
         counterparty = senders[0] if len(senders) == 1 else ''

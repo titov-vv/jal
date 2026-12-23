@@ -1,13 +1,19 @@
+import logging
+from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
+from PySide6.QtWidgets import QMessageBox
 
 from tests.fixtures import project_root, data_path, prepare_db
-from jal.constants import PredefinedAccountType, AssetLocation, AccountData
+from tests.helpers import d2t, create_assets, symbol_id_for
+from jal.constants import PredefinedAccountType, PredefinedAsset, AssetLocation, AccountData
+from jal.data_import.statement import SkippedRecord, Statement, JSF
 from jal.data_import.token_filter import TokenCandidate
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.net.chain_fetchers.fetcher import ChainFetcher
 from jal.net.chain_fetchers.fetchers import ChainFetchers
+from jal.widgets.helpers import ts2dt
 
 # 'Stop' during a blockchain fetch. A fetch may only be given up on while it is READING the chain - between the two
 # halves of a wallet (import_into_db() and the sync cursor that follows it) an interruption would either lose the
@@ -265,3 +271,49 @@ def test_balance_reader_stops_while_waiting(project_root, monkeypatch):
     with pytest.raises(KeyboardInterrupt):
         chain_balances.ChainBalanceReader(cancelled=lambda: True)._get("https://example.org/", {})
     assert chain_balances.ChainBalanceReader()._get("https://example.org/", {}) is None   # nobody stopped it
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# The window counts the skipped transactions, the log describes each one
+def test_skipped_transactions_are_listed_in_the_log(registry, monkeypatch, caplog):
+    shown = []
+    monkeypatch.setattr(QMessageBox, 'information', lambda self, *args: shown.append(args[2]))
+    records = [('Solana', 'Wallet 2', SkippedRecord('spam', 'hash2', 1771424309, 'free\nmoney ' + 'x' * 1000)),
+               ('Solana', 'Wallet 1', SkippedRecord('spam', 'hash1', 0, ''))]
+    with caplog.at_level(logging.INFO):
+        registry._report_skipped({'spam': 2, 'waiting': 3}, records)
+    [message] = [x for x in caplog.messages if 'not imported' in x]
+    lines = message.split('\n')
+    assert lines[1:3] == ['2 x spam', '    time unknown | Solana | Wallet 1 | hash1']
+    assert lines[3].startswith(f'    {ts2dt(1771424309)} | Solana | Wallet 2 | free money xxx')
+    assert lines[3].endswith('x... | hash2') and len(lines[3]) < 400
+    assert lines[4:] == ['3 x waiting']
+    assert '2 x spam' in shown[0] and 'hash1' not in shown[0] and 'log' in shown[0]
+
+
+def test_a_long_list_of_skipped_transactions_is_cut_in_the_log(registry, monkeypatch, caplog):
+    monkeypatch.setattr(QMessageBox, 'information', lambda self, *args: None)
+    records = [('Solana', 'Wallet', SkippedRecord('spam', f'hash{i}', i + 1, '')) for i in range(60)]
+    with caplog.at_level(logging.INFO):
+        registry._report_skipped({'spam': 60}, records)
+    [message] = [x for x in caplog.messages if 'not imported' in x]
+    assert message.count('| hash') == 50 and message.endswith('... and more: 10')
+
+
+# The sends awaiting their arrival belong to the whole database, so fetching two wallets must not count them twice
+def test_a_pending_bridge_is_counted_once_per_run(registry, wallets, monkeypatch, caplog):
+    create_assets([('ETH', 'Ethereum', '', 2, PredefinedAsset.Crypto, 0)])   # ID = 4
+    statement = Statement()
+    statement.set_mapped_id(JSF.ACCOUNTS, 1, wallets[0].id())
+    statement.set_mapped_id(JSF.SYMBOLS, 100, symbol_id_for(4, 2))
+    statement._import_bridges([{"id": 1, "account": 1, "symbol": 100, "qty": Decimal('2'),
+                                "timestamp": d2t(210103), "tx_hash": "0xsend", "description": ""}])
+    shown = []
+    monkeypatch.setattr(QMessageBox, 'information', lambda self, *args: shown.append(args[2]))
+    with caplog.at_level(logging.INFO):
+        _load(registry)
+    assert len(_FakeFetcher.imported) == 2
+    assert '1 x cross-chain transactions awaiting matching' in shown[0]
+    [message] = [x for x in caplog.messages if 'not imported' in x]
+    line = message.split('\n')[2]
+    assert line.startswith(f"    {ts2dt(d2t(210103))} | ") and line.endswith(" | BTC wallet 1 | sent: 2 ETH | 0xsend")

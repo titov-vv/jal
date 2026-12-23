@@ -172,7 +172,8 @@ class HyperliquidFetcher(ChainFetcher):
                 self._restore(checkpoint)
                 self._staked = staked
                 self._skip(self.tr("import stopped at an unsupported record (") + halt.reason
-                           + self.tr("); it will be retried next time"), record['hash'])
+                           + self.tr("); it will be retried next time"), record['hash'], record['time'] // 1000,
+                           self._record_details(record['data']))
                 return self._make_cursor(last_ms, last_keys)
             if record['time'] != last_ms:
                 last_ms, last_keys = record['time'], set()
@@ -202,6 +203,16 @@ class HyperliquidFetcher(ChainFetcher):
         for section, length in checkpoint.items():
             if section in self._data:
                 del self._data[section][length:]
+
+    # What a skipped fill or ledger record was, for the log
+    @staticmethod
+    def _record_details(data: dict) -> str:
+        if 'coin' in data:
+            return f"{data.get('side', '')} {data.get('sz', '')} {data['coin']} @ {data.get('px', '')}"
+        delta = data.get('delta', data)
+        amount = delta.get('amount', delta.get('usdc', ''))
+        ends = [x for x in (delta.get('user', ''), delta.get('destination', '')) if x]
+        return ', '.join(filter(None, [f"{delta.get('type', '')} {amount} {delta.get('token', 'USDC')}", ' → '.join(ends)]))
 
     def _classify(self, record: dict) -> None:
         timestamp = record['time'] // 1000
@@ -305,7 +316,8 @@ class HyperliquidFetcher(ChainFetcher):
         # to honour a manual blacklist. It is asked before any asset record is created, so a rejected token leaves
         # nothing behind.
         if not self._accept_token(in_token, in_qty, incoming=True, from_swap=True):
-            self._skip(self.tr("fill in a token quarantined as dust/spam"), tx_hash)
+            self._skip(self.tr("fill in a token quarantined as dust/spam"), tx_hash, timestamp,
+                       self._record_details(fill))
             return
         fee_asset_id = self._token_asset(self._token_of(fill.get('feeToken', ''))) if fee > Decimal('0') else None
         note = self.tr("Bought ") if side == 'B' else self.tr("Sold ")
@@ -332,7 +344,8 @@ class HyperliquidFetcher(ChainFetcher):
         if kind == _CLASS_TRANSFER:
             # USDC moved between the spot and the perp balance of the same account. Both are the same JAL account,
             # so nothing left it and there is nothing to book.
-            self._skip(self.tr("transfer between the spot and the perpetuals balance"), tx_hash)
+            self._skip(self.tr("transfer between the spot and the perpetuals balance"), tx_hash, timestamp,
+                       self._record_details(delta))
             return
         raise _HaltImport(self.tr("unsupported ledger record: ") + (kind or self.tr("unnamed")))
 
@@ -344,7 +357,8 @@ class HyperliquidFetcher(ChainFetcher):
         token = self._token_of('USDC')
         # A bridge deposit is USDC, so the amount is its own USD value
         if not self._accept_token(token, amount, incoming=True, from_swap=False, usd_value=amount):
-            self._skip(self.tr("deposit of a token quarantined as dust/spam"), tx_hash)
+            self._skip(self.tr("deposit of a token quarantined as dust/spam"), tx_hash, timestamp,
+                       self._record_details(delta))
             return
         self._add_transfer(timestamp, self._token_asset(token), amount, True, tx_hash,
                            note=self._bridge_arrival_mark(self.tr("Hyperliquid bridge")))
@@ -374,7 +388,8 @@ class HyperliquidFetcher(ChainFetcher):
         if (not source and not destination) or (source == address and destination == address):
             # A move between the account's own order books names no outside address (or names only itself). Nothing
             # left the account, so there is nothing to book - but it is reported rather than dropped quietly.
-            self._skip(self.tr("transfer within the account's own order books"), tx_hash)
+            self._skip(self.tr("transfer within the account's own order books"), tx_hash, timestamp,
+                       self._record_details(delta))
             return
         if destination == address and source != address:
             incoming = True
@@ -394,7 +409,8 @@ class HyperliquidFetcher(ChainFetcher):
         # a listed token worth $0 is still an airdrop (see _accept_token).
         usd_value = self._usd_value(delta)
         if incoming and not self._accept_token(token, amount, incoming=True, from_swap=False, usd_value=usd_value):
-            self._skip(self.tr("incoming token quarantined as dust/spam"), tx_hash)
+            self._skip(self.tr("incoming token quarantined as dust/spam"), tx_hash, timestamp,
+                       self._record_details(delta))
             return
         counterparty = source if incoming else destination
         self._add_transfer(timestamp, self._token_asset(token), amount, incoming, tx_hash,
@@ -460,7 +476,7 @@ class HyperliquidFetcher(ChainFetcher):
         if staked is None:
             principal, reward = amount, Decimal('0')
             self._skip(self.tr("staking withdrawal whose deposit predates the sync cursor - yield not separated"),
-                       tx_hash)
+                       tx_hash, timestamp, self._record_details(delta))
         else:
             principal = min(amount, staked)
             reward = amount - principal

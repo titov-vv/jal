@@ -152,7 +152,8 @@ class CardanoFetcher(ChainFetcher):
                   if not (x['block_height'] == self._state['height'] and x['tx_hash'] in self._state['hashes'])]
         recent = [x for x in listed if x['block_height'] > confirmed]
         for transaction in recent:
-            self._skip(self.tr("transaction is too recent, it will be imported next time"), transaction['tx_hash'])
+            self._skip(self.tr("transaction is too recent, it will be imported next time"), transaction['tx_hash'],
+                       int(transaction.get('block_time') or 0))
         listed = [x for x in listed if x['block_height'] <= confirmed]
         for transactions in self._transaction_details(listed):
             for transaction in transactions:
@@ -160,7 +161,8 @@ class CardanoFetcher(ChainFetcher):
                     self._classify(transaction)
                 except _HaltImport as halt:
                     self._skip(self.tr("import stopped at an unsupported transaction (") + halt.reason
-                               + self.tr("); it will be retried next time"), transaction['tx_hash'])
+                               + self.tr("); it will be retried next time"), transaction['tx_hash'],
+                               int(transaction.get('tx_timestamp') or 0))
                     return json.dumps(self._state)
                 self._advance(transaction)
         return json.dumps(self._state)
@@ -258,7 +260,8 @@ class CardanoFetcher(ChainFetcher):
             note = self._joined_note(_DEPOSIT_PROTOCOL, note)
         else:
             note = self._joined_note(self._custody_mark(_DEPOSIT_PROTOCOL), note)
-            self._skip(self.tr("stake key deposit with no box to hold it - assign the leg by hand"), tx_hash)
+            self._skip(self.tr("stake key deposit with no box to hold it - assign the leg by hand"), tx_hash,
+                       timestamp)
         self._add_transfer(timestamp, self._native_asset_id(), self._ada(abs(deposit)), deposit < 0, tx_hash,
                            note=note, fee=fee, fee_asset_id=self._native_asset_id(), far_side=box)
 
@@ -267,7 +270,7 @@ class CardanoFetcher(ChainFetcher):
 
     def _incoming(self, transaction: dict, received: int, own_outputs: list, timestamp: int, tx_hash: str) -> None:
         if received <= 0:
-            self._skip(self.tr("transaction that moved nothing of the wallet's"), tx_hash)
+            self._skip(self.tr("transaction that moved nothing of the wallet's"), tx_hash, timestamp)
             return
         senders = self._counterparties(transaction.get('inputs') or [])
         counterparty = senders[0] if len(senders) == 1 else ''

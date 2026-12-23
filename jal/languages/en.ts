@@ -1504,27 +1504,27 @@ Do you want to delete the account anyway?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="329"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="330"/>
         <source>coinbase transaction - mined coins are income, not a transfer</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="345"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="346"/>
         <source>transaction that moved nothing of the wallet&apos;s</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="368"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="369"/>
         <source>transaction funded by the wallet and by somebody else at once</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="373"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="374"/>
         <source>Miner fee of a transfer between the wallet&apos;s own addresses</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="403"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="404"/>
         <source>Several addresses: </source>
         <translation></translation>
     </message>
@@ -1958,92 +1958,92 @@ Do you want to delete the account anyway?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="162"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="163"/>
         <source>import stopped at an unsupported transaction (</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="163"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="164"/>
         <source>); it will be retried next time</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="197"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="199"/>
         <source>the wallet&apos;s stake key acted in a transaction it didn&apos;t fund</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="201"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="203"/>
         <source>a donation to the treasury</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="205"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="207"/>
         <source>transaction funded by the wallet and by somebody else at once</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="217"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="219"/>
         <source>Staking rewards withdrawn</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="241"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="243"/>
         <source>a deposit for something other than the wallet&apos;s stake key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="247"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="249"/>
         <source>a stake key deposit that doesn&apos;t match its certificates</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="253"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="255"/>
         <source>Stake key deposit paid</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="255"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="257"/>
         <source>Stake key deposit returned</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="261"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="263"/>
         <source>stake key deposit with no box to hold it - assign the leg by hand</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="266"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="269"/>
         <source>stake key deposit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="270"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="273"/>
         <source>transaction that moved nothing of the wallet&apos;s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="285"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="288"/>
         <source>Fee of a staking or governance certificate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="287"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="290"/>
         <source>Fee of a transfer between the wallet&apos;s own addresses</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="294"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="297"/>
         <source>native tokens are not supported yet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="297"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="300"/>
         <source>a script transaction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="321"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="324"/>
         <source>Several addresses: </source>
         <translation type="unfinished"></translation>
     </message>
@@ -2517,27 +2517,22 @@ Do you want to delete the category anyway?</source>
 <context>
     <name>ChainFetcher</name>
     <message>
-        <location filename="../net/chain_fetchers/fetcher.py" line="93"/>
+        <location filename="../net/chain_fetchers/fetcher.py" line="92"/>
         <source>Account doesn&apos;t belong to this blockchain: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetcher.py" line="95"/>
+        <location filename="../net/chain_fetchers/fetcher.py" line="94"/>
         <source>Wallet account has no address: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetcher.py" line="130"/>
-        <source>cross-chain transactions awaiting matching</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_fetchers/fetcher.py" line="322"/>
+        <location filename="../net/chain_fetchers/fetcher.py" line="316"/>
         <source>held for the wallet - to be merged with its counter-leg or converted</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetcher.py" line="328"/>
+        <location filename="../net/chain_fetchers/fetcher.py" line="322"/>
         <source>arriving leg - to be merged with its pending sending half</source>
         <translation></translation>
     </message>
@@ -2545,134 +2540,159 @@ Do you want to delete the category anyway?</source>
 <context>
     <name>ChainFetchers</name>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="135"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="141"/>
         <source>Chain fetcher module can&apos;t be imported: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="144"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="150"/>
         <source>Chain fetcher class can&apos;t be loaded: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="158"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="164"/>
         <source>No wallets</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="159"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="165"/>
         <source>There is no active wallet account for this blockchain. Create one with its Blockchain and Address attributes filled.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="182"/>
-        <location filename="../net/chain_fetchers/fetchers.py" line="208"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="189"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="216"/>
         <source>Interrupted by user</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="195"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="202"/>
         <source>Blockchain fetch failed: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="205"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="213"/>
         <source>Transactions were fetched from blockchain for account: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="245"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="255"/>
         <source>Pending transfers could not be settled: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="250"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="260"/>
         <source>Settling of transfers was interrupted by user</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="253"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="263"/>
         <source>Transfers settled from the route they were sent by: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="291"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="301"/>
         <source>Cross-chain check of swaps could not be completed: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="296"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="306"/>
         <source>Check of swaps was interrupted by user</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="301"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="311"/>
         <source>Check these swaps</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="302"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="312"/>
         <source>The aggregator that routed these operations describes them differently than they are booked. Each one has to be corrected by hand - what the ledger says about them is wrong:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="309"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="319"/>
         <source>fetching page</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="314"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="324"/>
         <source>checking swaps</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="319"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="329"/>
         <source>settling transfers</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="335"/>
-        <location filename="../net/chain_fetchers/fetchers.py" line="341"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="345"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="351"/>
         <source>Token lists</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="336"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="346"/>
         <source>Token allow/block lists are not loaded yet. They are needed to tell real tokens from unsolicited spam airdrops during import, and will be downloaded now.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="342"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="352"/>
         <source>Token lists could not be loaded (see log for details). Fetching now could hide real tokens as spam, so the import was stopped. Try again later, or load the lists manually from the Import menu.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="377"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="375"/>
+        <source>cross-chain transactions awaiting matching</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/fetchers.py" line="378"/>
+        <source>sent: </source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/fetchers.py" line="395"/>
+        <source>... and more: </source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/fetchers.py" line="399"/>
+        <source>The log describes each transaction.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/fetchers.py" line="405"/>
+        <source>time unknown</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/fetchers.py" line="417"/>
         <source>Tokens were hidden as dust/spam, review them in the token blacklist</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="386"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="426"/>
         <source>Some wallets could not be fetched</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="387"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="427"/>
         <source>Fetching failed for these wallets:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="366"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="396"/>
         <source>Some transactions were not imported:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="367"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="400"/>
         <source>Not everything was imported</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="368"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="397"/>
         <source>These transactions were recognized but not imported:</source>
         <translation></translation>
     </message>
@@ -3545,180 +3565,180 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>EVMFetcher</name>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="211"/>
+        <location filename="../net/chain_fetchers/evm.py" line="213"/>
         <source>Not a valid EVM address: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="239"/>
+        <location filename="../net/chain_fetchers/evm.py" line="241"/>
         <source>import stopped at an unsupported transaction (</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="240"/>
+        <location filename="../net/chain_fetchers/evm.py" line="242"/>
         <source>); it will be retried next time</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="345"/>
+        <location filename="../net/chain_fetchers/evm.py" line="348"/>
         <source>unrecognized reward-claim shape</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="371"/>
+        <location filename="../net/chain_fetchers/evm.py" line="374"/>
         <source>unrecognized swap shape</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="416"/>
+        <location filename="../net/chain_fetchers/evm.py" line="419"/>
         <source>asset exchange through an unregistered contract </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="418"/>
+        <location filename="../net/chain_fetchers/evm.py" line="421"/>
         <source>unrecognized multi-asset transaction</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="420"/>
+        <location filename="../net/chain_fetchers/evm.py" line="423"/>
         <source>incoming asset through an unregistered contract</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="917"/>
+        <location filename="../net/chain_fetchers/evm.py" line="924"/>
         <source>unrecognized cross-chain transaction shape</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="812"/>
+        <location filename="../net/chain_fetchers/evm.py" line="815"/>
         <source>token with a malformed contract address</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="121"/>
+        <location filename="../net/chain_fetchers/evm.py" line="122"/>
         <source>API key isn&apos;t set - fill it in Settings/Preferences/Blockchain: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="145"/>
+        <location filename="../net/chain_fetchers/evm.py" line="146"/>
         <source>Unexpected answer from the blockchain API: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="153"/>
-        <location filename="../net/chain_fetchers/evm.py" line="690"/>
-        <location filename="../net/chain_fetchers/evm.py" line="1057"/>
+        <location filename="../net/chain_fetchers/evm.py" line="154"/>
+        <location filename="../net/chain_fetchers/evm.py" line="693"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1064"/>
         <source>Blockchain API request failed: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="177"/>
+        <location filename="../net/chain_fetchers/evm.py" line="178"/>
         <source>Too many pages returned, the rest is left for the next fetch: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="195"/>
+        <location filename="../net/chain_fetchers/evm.py" line="196"/>
         <source>beyond what one fetch can read - it will be fetched next time</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="320"/>
+        <location filename="../net/chain_fetchers/evm.py" line="323"/>
         <source> reached through an unregistered contract </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="325"/>
+        <location filename="../net/chain_fetchers/evm.py" line="328"/>
         <source>BENQI unstaking is not supported yet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="338"/>
+        <location filename="../net/chain_fetchers/evm.py" line="341"/>
         <source>unrecognized lending/wrap shape</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="359"/>
-        <location filename="../net/chain_fetchers/evm.py" line="466"/>
+        <location filename="../net/chain_fetchers/evm.py" line="362"/>
+        <location filename="../net/chain_fetchers/evm.py" line="469"/>
         <source>unrecognized custody shape</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="474"/>
+        <location filename="../net/chain_fetchers/evm.py" line="477"/>
         <source>withdrawal whose deposit predates the sync cursor - interest not separated</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="507"/>
+        <location filename="../net/chain_fetchers/evm.py" line="510"/>
         <source>Unreadable staking state of account </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="756"/>
+        <location filename="../net/chain_fetchers/evm.py" line="759"/>
         <source>Address poisoning, imitating </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="841"/>
+        <location filename="../net/chain_fetchers/evm.py" line="846"/>
         <source>token transfer with an unreadable amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="844"/>
+        <location filename="../net/chain_fetchers/evm.py" line="850"/>
         <source>zero-amount token transfer</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="982"/>
+        <location filename="../net/chain_fetchers/evm.py" line="989"/>
         <source>stake.link deposit returned more stLINK than it took LINK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="991"/>
+        <location filename="../net/chain_fetchers/evm.py" line="998"/>
         <source>stake.link claim without a readable ClaimLSDTokens event</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="994"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1001"/>
         <source>stake.link claim that disagrees with its ClaimLSDTokens event</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1013"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1020"/>
         <source>Lido withdrawals</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1017"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1024"/>
         <source>Lido withdrawal request of anything but stETH</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1020"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1027"/>
         <source>no account to hold a Lido withdrawal request: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1025"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1032"/>
         <source>unrecognized Lido withdrawal queue shape</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1029"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1036"/>
         <source>Lido claim that disagrees with its WithdrawalClaimed events</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1033"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1040"/>
         <source>Lido claim whose requests can&apos;t be read</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1036"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1043"/>
         <source>Lido claim whose request JAL never saw</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="829"/>
+        <location filename="../net/chain_fetchers/evm.py" line="833"/>
         <source>token quarantined as dust/spam</source>
         <translation></translation>
     </message>
@@ -4000,205 +4020,205 @@ one for ParentCo and second for Subsidiary</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="224"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="235"/>
         <source>Unexpected spot token list received from Hyperliquid</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="235"/>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="240"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="246"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="251"/>
         <source>unknown token: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="241"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="252"/>
         <source>ambiguous token ticker: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="282"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="293"/>
         <source>fill on a market that is not a spot pair: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="284"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="295"/>
         <source>fill price</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="285"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="296"/>
         <source>fill size</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="293"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="304"/>
         <source>fill with an unrecognized side: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="295"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="306"/>
         <source>fill fee</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="296"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="307"/>
         <source>builder fee</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="299"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="310"/>
         <source>fill with a builder fee</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="303"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="314"/>
         <source>fill with a maker rebate (negative fee)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="308"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="319"/>
         <source>fill in a token quarantined as dust/spam</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="311"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="323"/>
         <source>Bought </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="311"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="323"/>
         <source>Sold </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="335"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="347"/>
         <source>transfer between the spot and the perpetuals balance</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="337"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="350"/>
         <source>unsupported ledger record: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="337"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="350"/>
         <source>unnamed</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="343"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="356"/>
         <source>deposit amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="347"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="360"/>
         <source>deposit of a token quarantined as dust/spam</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="350"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="364"/>
         <source>Hyperliquid bridge</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="360"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="374"/>
         <source>withdrawal amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="361"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="375"/>
         <source>withdrawal fee</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="364"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="378"/>
         <source>Withdrawal over the Hyperliquid bridge</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="377"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="391"/>
         <source>transfer within the account&apos;s own order books</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="385"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="400"/>
         <source>transfer whose direction can&apos;t be established</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="388"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="403"/>
         <source>transfer amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="397"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="412"/>
         <source>incoming token quarantined as dust/spam</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="409"/>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="410"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="425"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="426"/>
         <source>transfer fee</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="412"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="428"/>
         <source>transfer charged a fee in two different tokens</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="450"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="466"/>
         <source>staking amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="456"/>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="473"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="472"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="489"/>
         <source>Hyperliquid staking</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="457"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="473"/>
         <source>Staked </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="462"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="478"/>
         <source>staking withdrawal whose deposit predates the sync cursor - yield not separated</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="474"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="490"/>
         <source>Unstaked </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="477"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="493"/>
         <source>Staking reward</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="482"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="498"/>
         <source>reward amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="484"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="500"/>
         <source>Reward</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="495"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="511"/>
         <source>Unreadable staking state of account </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="512"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="528"/>
         <source>record with no </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/hyperliquid.py" line="516"/>
+        <location filename="../net/chain_fetchers/hyperliquid.py" line="532"/>
         <source>record with an unreadable </source>
         <translation></translation>
     </message>
@@ -6554,162 +6574,162 @@ This looks like the quantity a rebasing position gained without reporting it, wh
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="137"/>
+        <location filename="../net/chain_fetchers/near.py" line="138"/>
         <source>import stopped at an unsupported transaction (</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="138"/>
+        <location filename="../net/chain_fetchers/near.py" line="139"/>
         <source>); it will be retried next time</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="165"/>
+        <location filename="../net/chain_fetchers/near.py" line="167"/>
         <source>NearBlocks row without a transaction hash: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="195"/>
+        <location filename="../net/chain_fetchers/near.py" line="204"/>
         <source>the wallet acted in a transaction it didn&apos;t sign</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="199"/>
+        <location filename="../net/chain_fetchers/near.py" line="208"/>
         <source>several transactions under one hash</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="204"/>
+        <location filename="../net/chain_fetchers/near.py" line="213"/>
         <source>a failed transaction with staking events</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="209"/>
+        <location filename="../net/chain_fetchers/near.py" line="218"/>
         <source>a failed transaction that kept part of its deposit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="210"/>
+        <location filename="../net/chain_fetchers/near.py" line="219"/>
         <source>Fee of a failed transaction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="214"/>
+        <location filename="../net/chain_fetchers/near.py" line="223"/>
         <source>a transaction of several actions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="217"/>
+        <location filename="../net/chain_fetchers/near.py" line="226"/>
         <source>a receipt of the transaction failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="220"/>
+        <location filename="../net/chain_fetchers/near.py" line="229"/>
         <source>the deposits of the transaction don&apos;t add up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="227"/>
+        <location filename="../net/chain_fetchers/near.py" line="236"/>
         <source>staking events outside a call to a staking pool</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="229"/>
+        <location filename="../net/chain_fetchers/near.py" line="238"/>
         <source>coins came back to the wallet in its own transaction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="235"/>
+        <location filename="../net/chain_fetchers/near.py" line="244"/>
         <source>Fee of a transfer to the wallet itself</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="237"/>
+        <location filename="../net/chain_fetchers/near.py" line="246"/>
         <source>Fee of an access key change</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="239"/>
+        <location filename="../net/chain_fetchers/near.py" line="248"/>
         <source>unsupported action </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="249"/>
+        <location filename="../net/chain_fetchers/near.py" line="258"/>
         <source>a staking event of another pool</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="256"/>
+        <location filename="../net/chain_fetchers/near.py" line="265"/>
         <source>a pool deposit that doesn&apos;t match its staking event</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="260"/>
+        <location filename="../net/chain_fetchers/near.py" line="269"/>
         <source>Staked to </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="264"/>
+        <location filename="../net/chain_fetchers/near.py" line="273"/>
         <source>a pool command that moved coins</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="271"/>
+        <location filename="../net/chain_fetchers/near.py" line="280"/>
         <source>a pool withdrawal that doesn&apos;t match its staking event</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="280"/>
+        <location filename="../net/chain_fetchers/near.py" line="289"/>
         <source>stake withdrawal whose deposit predates the sync cursor - yield not separated</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="291"/>
+        <location filename="../net/chain_fetchers/near.py" line="300"/>
         <source>Withdrawn from </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="295"/>
+        <location filename="../net/chain_fetchers/near.py" line="304"/>
         <source>Staking reward</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="305"/>
+        <location filename="../net/chain_fetchers/near.py" line="314"/>
         <source>Unreadable staking state of account </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="327"/>
+        <location filename="../net/chain_fetchers/near.py" line="336"/>
         <source>a relayed transaction with staking events</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="330"/>
+        <location filename="../net/chain_fetchers/near.py" line="339"/>
         <source>a relayed transaction that moved coins</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="331"/>
+        <location filename="../net/chain_fetchers/near.py" line="340"/>
         <source>relayed contract call that moved no NEAR (its gas was paid by the relayer)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="340"/>
+        <location filename="../net/chain_fetchers/near.py" line="349"/>
         <source>a refund or a failed receipt in a transaction the wallet didn&apos;t sign</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="342"/>
+        <location filename="../net/chain_fetchers/near.py" line="351"/>
         <source>a contract call to the wallet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="345"/>
+        <location filename="../net/chain_fetchers/near.py" line="354"/>
         <source>transaction that moved nothing of the wallet&apos;s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="349"/>
+        <location filename="../net/chain_fetchers/near.py" line="359"/>
         <source>Several senders: </source>
         <translation type="unfinished"></translation>
     </message>
@@ -8464,13 +8484,13 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <location filename="../db/settings_registry.py" line="167"/>
         <location filename="../db/settings_registry.py" line="175"/>
         <location filename="../net/chain_fetchers/avalanche.py" line="48"/>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="432"/>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="439"/>
-        <location filename="../net/chain_fetchers/cardano.py" line="348"/>
-        <location filename="../net/chain_fetchers/evm.py" line="1245"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="433"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="440"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="351"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1266"/>
         <location filename="../net/chain_fetchers/polkadot.py" line="502"/>
-        <location filename="../net/chain_fetchers/solana.py" line="934"/>
-        <location filename="../net/chain_fetchers/tron.py" line="416"/>
+        <location filename="../net/chain_fetchers/solana.py" line="952"/>
+        <location filename="../net/chain_fetchers/tron.py" line="443"/>
         <source>Blockchain</source>
         <translation></translation>
     </message>
@@ -8535,52 +8555,52 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="433"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="434"/>
         <source>BTC dust threshold</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="434"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="435"/>
         <source>An incoming BTC transfer below this amount, from an address you never dealt with, is recorded as a dust attack instead of an ordinary transfer.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="440"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="441"/>
         <source>BTC address gap limit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/bitcoin.py" line="441"/>
+        <location filename="../net/chain_fetchers/bitcoin.py" line="442"/>
         <source>How many unused receive addresses in a row end the scan of a Bitcoin wallet. 20 is the standard; a smaller value makes every fetch faster, but a payment to an address beyond it stays unseen until the addresses before it are used.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1246"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1267"/>
         <source>ETH dust threshold</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/evm.py" line="1247"/>
+        <location filename="../net/chain_fetchers/evm.py" line="1268"/>
         <source>An incoming ETH transfer below this amount, from an address you never dealt with, is recorded as a dust attack instead of an ordinary transfer. Applies to every EVM chain whose native coin is ETH (Ethereum, Arbitrum, ...); a chain with a coin of its own has a threshold of its own.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="935"/>
+        <location filename="../net/chain_fetchers/solana.py" line="953"/>
         <source>SOL dust threshold</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="936"/>
+        <location filename="../net/chain_fetchers/solana.py" line="954"/>
         <source>An incoming SOL transfer below this amount, from an address you never dealt with, is recorded as a dust attack instead of an ordinary transfer.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="417"/>
+        <location filename="../net/chain_fetchers/tron.py" line="444"/>
         <source>TRX dust threshold</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="418"/>
+        <location filename="../net/chain_fetchers/tron.py" line="445"/>
         <source>An incoming TRX transfer below this amount, from an address you never dealt with, is recorded as a dust attack instead of an ordinary transfer.</source>
         <translation></translation>
     </message>
@@ -8600,12 +8620,12 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="349"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="352"/>
         <source>ADA dust threshold</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="350"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="353"/>
         <source>An incoming ADA transfer below this amount, from an address you never dealt with, is recorded as a dust attack instead of an ordinary transfer.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9742,212 +9762,227 @@ Choose another asset, create a new one or discard the token.</source>
 <context>
     <name>SolanaFetcher</name>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="89"/>
+        <location filename="../net/chain_fetchers/solana.py" line="90"/>
         <source>&amp;Solana</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="101"/>
+        <location filename="../net/chain_fetchers/solana.py" line="102"/>
         <source>Helius API key isn&apos;t set - fill it in Settings/Preferences/Blockchain</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="125"/>
+        <location filename="../net/chain_fetchers/solana.py" line="126"/>
         <source>Unexpected answer from Helius: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="128"/>
+        <location filename="../net/chain_fetchers/solana.py" line="129"/>
         <source>Helius request failed: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="138"/>
+        <location filename="../net/chain_fetchers/solana.py" line="139"/>
         <source>Too many pages returned by Helius, the history may be incomplete</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="146"/>
+        <location filename="../net/chain_fetchers/solana.py" line="147"/>
         <source>Not a valid Solana address: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="175"/>
+        <location filename="../net/chain_fetchers/solana.py" line="176"/>
         <source>import stopped at an unsupported transaction (</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="176"/>
+        <location filename="../net/chain_fetchers/solana.py" line="177"/>
         <source>); it will be retried next time</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="239"/>
+        <location filename="../net/chain_fetchers/solana.py" line="241"/>
         <source>transaction that didn&apos;t move any of the wallet&apos;s assets</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="247"/>
+        <location filename="../net/chain_fetchers/solana.py" line="250"/>
         <source>asset exchange through an unrecognized program</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="252"/>
+        <location filename="../net/chain_fetchers/solana.py" line="255"/>
         <source>incoming asset with no counterpart in a transaction the wallet paid for</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="510"/>
-        <location filename="../net/chain_fetchers/solana.py" line="520"/>
+        <location filename="../net/chain_fetchers/solana.py" line="514"/>
+        <location filename="../net/chain_fetchers/solana.py" line="524"/>
         <source>Solana staking</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="511"/>
-        <location filename="../net/chain_fetchers/solana.py" line="597"/>
+        <location filename="../net/chain_fetchers/solana.py" line="515"/>
+        <location filename="../net/chain_fetchers/solana.py" line="601"/>
         <source>Staked to </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="537"/>
+        <location filename="../net/chain_fetchers/solana.py" line="541"/>
         <source>stake withdrawal whose deposit predates the sync cursor - yield not separated</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="521"/>
-        <location filename="../net/chain_fetchers/solana.py" line="586"/>
+        <location filename="../net/chain_fetchers/solana.py" line="525"/>
+        <location filename="../net/chain_fetchers/solana.py" line="590"/>
         <source>Withdrawn from </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="274"/>
+        <location filename="../net/chain_fetchers/solana.py" line="277"/>
         <source>filled order of a vault that has no account, assign one to the transfer to </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="280"/>
+        <location filename="../net/chain_fetchers/solana.py" line="283"/>
         <source>several assets left the order vault </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="285"/>
+        <location filename="../net/chain_fetchers/solana.py" line="288"/>
         <source>A token charged a fee for its return from the order vault, the fee isn&apos;t recorded: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="298"/>
+        <location filename="../net/chain_fetchers/solana.py" line="301"/>
         <source>remainder of an intermediate token of the route, left in the order vault</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="302"/>
+        <location filename="../net/chain_fetchers/solana.py" line="306"/>
         <source>unrecognized movement of assets from the order vault </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="307"/>
-        <location filename="../net/chain_fetchers/solana.py" line="409"/>
+        <location filename="../net/chain_fetchers/solana.py" line="311"/>
+        <location filename="../net/chain_fetchers/solana.py" line="413"/>
         <source>swap of a quarantined token</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="325"/>
+        <location filename="../net/chain_fetchers/solana.py" line="329"/>
         <source>SOL that others sent to the order vault </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="380"/>
+        <location filename="../net/chain_fetchers/solana.py" line="384"/>
         <source>A token charged a fee for its transfer to the order vault, the fee isn&apos;t recorded: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="526"/>
-        <location filename="../net/chain_fetchers/solana.py" line="590"/>
+        <location filename="../net/chain_fetchers/solana.py" line="530"/>
+        <location filename="../net/chain_fetchers/solana.py" line="594"/>
         <source>Staking reward</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="528"/>
+        <location filename="../net/chain_fetchers/solana.py" line="532"/>
         <source>unrecognized staking shape: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="528"/>
+        <location filename="../net/chain_fetchers/solana.py" line="532"/>
         <source>unlabelled</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="556"/>
+        <location filename="../net/chain_fetchers/solana.py" line="560"/>
         <source>Jupiter staking transaction moving several tokens</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="561"/>
+        <location filename="../net/chain_fetchers/solana.py" line="565"/>
         <source>Jupiter staking transaction moving tokens past the wallet&apos;s escrow</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="567"/>
+        <location filename="../net/chain_fetchers/solana.py" line="571"/>
         <source>Rent returned by Jupiter staking accounts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="575"/>
+        <location filename="../net/chain_fetchers/solana.py" line="579"/>
         <source>Rent of Jupiter staking accounts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="580"/>
+        <location filename="../net/chain_fetchers/solana.py" line="584"/>
         <source>Jupiter staking of a quarantined token</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="582"/>
+        <location filename="../net/chain_fetchers/solana.py" line="586"/>
         <source>Jupiter staking</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="594"/>
+        <location filename="../net/chain_fetchers/solana.py" line="598"/>
         <source>Jupiter Active Staking Rewards</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="620"/>
+        <location filename="../net/chain_fetchers/solana.py" line="624"/>
         <source>staking transaction with no matching stake account</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="631"/>
+        <location filename="../net/chain_fetchers/solana.py" line="635"/>
         <source>Unreadable staking state of account </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="750"/>
+        <location filename="../net/chain_fetchers/solana.py" line="754"/>
         <source>token transfer with an unreadable amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="761"/>
+        <location filename="../net/chain_fetchers/solana.py" line="766"/>
         <source>token with a malformed mint address</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="770"/>
+        <location filename="../net/chain_fetchers/solana.py" line="775"/>
         <source>token quarantined as dust/spam</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="909"/>
+        <location filename="../net/chain_fetchers/solana.py" line="815"/>
+        <source>no description available</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/solana.py" line="818"/>
+        <source>paid by this wallet</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/solana.py" line="821"/>
+        <source>initiated by another address: </source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/solana.py" line="927"/>
         <source>Token account rent returned by </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="909"/>
+        <location filename="../net/chain_fetchers/solana.py" line="927"/>
         <source>Token account rent locked in </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="910"/>
+        <location filename="../net/chain_fetchers/solana.py" line="928"/>
         <source>, holding </source>
         <translation></translation>
     </message>
@@ -10160,444 +10195,444 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>Statement</name>
     <message>
-        <location filename="../data_import/statement.py" line="442"/>
+        <location filename="../data_import/statement.py" line="457"/>
         <source>Failed to read JSON from file: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="444"/>
+        <location filename="../data_import/statement.py" line="459"/>
         <source>Failed to read file: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="449"/>
+        <location filename="../data_import/statement.py" line="464"/>
         <source>Unsupported db_ids domain: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="840"/>
+        <location filename="../data_import/statement.py" line="855"/>
         <source>Statement is not a valid JSF document</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="847"/>
+        <location filename="../data_import/statement.py" line="862"/>
         <source>Invalid statement section: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="850"/>
+        <location filename="../data_import/statement.py" line="865"/>
         <source>Invalid asset record: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="924"/>
+        <location filename="../data_import/statement.py" line="939"/>
         <source>Statement period starts before last recorded operation for the account </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="925"/>
+        <location filename="../data_import/statement.py" line="940"/>
         <source>Continue import?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="946"/>
+        <location filename="../data_import/statement.py" line="961"/>
         <source>Can&apos;t create asset: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="959"/>
+        <location filename="../data_import/statement.py" line="974"/>
         <source>Unmatched currency for symbol: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1091"/>
+        <location filename="../data_import/statement.py" line="1106"/>
         <source>Invalid category for income/spending: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1118"/>
+        <location filename="../data_import/statement.py" line="1133"/>
         <source>Unmatched symbol for transfer: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1138"/>
+        <location filename="../data_import/statement.py" line="1153"/>
         <source>Both ends of a transfer are unknown: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1267"/>
+        <location filename="../data_import/statement.py" line="1282"/>
         <source>Unmatched symbol for trade: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1364"/>
+        <location filename="../data_import/statement.py" line="1379"/>
         <source>Unmatched symbol for payment: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1453"/>
-        <location filename="../data_import/statement.py" line="1459"/>
+        <location filename="../data_import/statement.py" line="1468"/>
+        <location filename="../data_import/statement.py" line="1474"/>
         <source>Unmatched symbol for corporate action: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1676"/>
+        <location filename="../data_import/statement.py" line="1691"/>
         <source>Can&apos;t resolve an exact symbol for: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1056"/>
+        <location filename="../data_import/statement.py" line="1071"/>
         <source>Unmatched currency for account: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="484"/>
+        <location filename="../data_import/statement.py" line="499"/>
         <source>Kept as two assets, as their FIGIs differ: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="506"/>
+        <location filename="../data_import/statement.py" line="521"/>
         <source>Symbol change</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="507"/>
+        <location filename="../data_import/statement.py" line="522"/>
         <source>Is this the same security under a new name? &apos;No&apos; keeps two assets.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="511"/>
+        <location filename="../data_import/statement.py" line="526"/>
         <source>Asset name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="512"/>
+        <location filename="../data_import/statement.py" line="527"/>
         <source>Rename the asset?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="901"/>
+        <location filename="../data_import/statement.py" line="916"/>
         <source>incomes/spendings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="901"/>
+        <location filename="../data_import/statement.py" line="916"/>
         <source>transfers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="902"/>
+        <location filename="../data_import/statement.py" line="917"/>
         <source>trades</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="902"/>
+        <location filename="../data_import/statement.py" line="917"/>
         <source>swaps</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="902"/>
+        <location filename="../data_import/statement.py" line="917"/>
         <source>bridges</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="903"/>
+        <location filename="../data_import/statement.py" line="918"/>
         <source>conversions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="903"/>
+        <location filename="../data_import/statement.py" line="918"/>
         <source>asset payments</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="904"/>
+        <location filename="../data_import/statement.py" line="919"/>
         <source>asset incomes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="904"/>
+        <location filename="../data_import/statement.py" line="919"/>
         <source>corporate actions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="905"/>
+        <location filename="../data_import/statement.py" line="920"/>
         <source>chain actions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="908"/>
+        <location filename="../data_import/statement.py" line="923"/>
         <source>Operations imported (new / already present): </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="880"/>
+        <location filename="../data_import/statement.py" line="895"/>
         <source>Operation times corrected from the statement: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="646"/>
+        <location filename="../data_import/statement.py" line="661"/>
         <source>Token can&apos;t be merged into an asset that lists the same ticker on this chain under another contract: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="814"/>
+        <location filename="../data_import/statement.py" line="829"/>
         <source>Several accounts are marked with the same import ID: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="820"/>
+        <location filename="../data_import/statement.py" line="835"/>
         <source>No account is chosen for the import: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="823"/>
+        <location filename="../data_import/statement.py" line="838"/>
         <source>The account chosen for the import is in another currency: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="827"/>
+        <location filename="../data_import/statement.py" line="842"/>
         <source>The account chosen for the import is marked for another one: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="834"/>
+        <location filename="../data_import/statement.py" line="849"/>
         <source>No account is marked to receive these statement rows yet: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="835"/>
+        <location filename="../data_import/statement.py" line="850"/>
         <source>Choose it - it will be marked with this import ID for the next imports.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="910"/>
+        <location filename="../data_import/statement.py" line="925"/>
         <source>Statement brought no operations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="967"/>
+        <location filename="../data_import/statement.py" line="982"/>
         <source>Trading venue isn&apos;t known to JAL, its listings are kept without one: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="972"/>
+        <location filename="../data_import/statement.py" line="987"/>
         <source>The ledger has no currency this venue is quoted in: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1040"/>
+        <location filename="../data_import/statement.py" line="1055"/>
         <source>New listing, venue unknown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1041"/>
-        <location filename="../data_import/statement.py" line="1047"/>
+        <location filename="../data_import/statement.py" line="1056"/>
+        <location filename="../data_import/statement.py" line="1062"/>
         <source>Trading venue</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1042"/>
+        <location filename="../data_import/statement.py" line="1057"/>
         <source>The statement doesn&apos;t say where this was traded: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1047"/>
+        <location filename="../data_import/statement.py" line="1062"/>
         <source>Is this listing traded on </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1075"/>
+        <location filename="../data_import/statement.py" line="1090"/>
         <source>Can&apos;t create account: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1082"/>
+        <location filename="../data_import/statement.py" line="1097"/>
         <source>Unmatched account for income/spending: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1112"/>
+        <location filename="../data_import/statement.py" line="1127"/>
         <source>Unmatched account for transfer: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1123"/>
+        <location filename="../data_import/statement.py" line="1138"/>
         <source>Impossible to convert asset type in transfer: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1157"/>
+        <location filename="../data_import/statement.py" line="1172"/>
         <source>Unmatched fee symbol for transfer: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1184"/>
+        <location filename="../data_import/statement.py" line="1199"/>
         <source>Transfer crosses currencies and is stored at zero cost basis, state it in the transfer: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1250"/>
+        <location filename="../data_import/statement.py" line="1265"/>
         <source>transfers that could not be settled with the leg already stored</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1252"/>
+        <location filename="../data_import/statement.py" line="1267"/>
         <source>Transfer was not settled and was not stored, its leg stays pending: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1264"/>
+        <location filename="../data_import/statement.py" line="1279"/>
         <source>Unmatched account for trade: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1283"/>
-        <location filename="../data_import/statement.py" line="1287"/>
+        <location filename="../data_import/statement.py" line="1298"/>
+        <location filename="../data_import/statement.py" line="1302"/>
         <source>Unmatched account for swap: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1295"/>
+        <location filename="../data_import/statement.py" line="1310"/>
         <source>Unmatched symbol for swap: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1313"/>
+        <location filename="../data_import/statement.py" line="1328"/>
         <source>Unmatched account for bridge: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1316"/>
+        <location filename="../data_import/statement.py" line="1331"/>
         <source>Unmatched symbol for bridge: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1339"/>
+        <location filename="../data_import/statement.py" line="1354"/>
         <source>Unmatched account for conversion: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1343"/>
+        <location filename="../data_import/statement.py" line="1358"/>
         <source>Unmatched symbol for conversion: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1360"/>
+        <location filename="../data_import/statement.py" line="1375"/>
         <source>Unmatched account for payment: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1371"/>
+        <location filename="../data_import/statement.py" line="1386"/>
         <source>Unmatched fee symbol for payment: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1376"/>
+        <location filename="../data_import/statement.py" line="1391"/>
         <source>Unmatched fee account for payment: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1419"/>
+        <location filename="../data_import/statement.py" line="1434"/>
         <source>Unsupported payment type: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1450"/>
+        <location filename="../data_import/statement.py" line="1465"/>
         <source>Unmatched account for corporate action: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1465"/>
+        <location filename="../data_import/statement.py" line="1480"/>
         <source>Unsupported corporate action: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1479"/>
+        <location filename="../data_import/statement.py" line="1494"/>
         <source>Multiple accounts found: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1502"/>
+        <location filename="../data_import/statement.py" line="1517"/>
         <source>Asset id not found</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1511"/>
-        <location filename="../data_import/statement.py" line="1519"/>
+        <location filename="../data_import/statement.py" line="1526"/>
+        <location filename="../data_import/statement.py" line="1534"/>
         <source>Symbol id not found: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1528"/>
-        <location filename="../data_import/statement.py" line="1545"/>
-        <location filename="../data_import/statement.py" line="1597"/>
+        <location filename="../data_import/statement.py" line="1543"/>
+        <location filename="../data_import/statement.py" line="1560"/>
+        <location filename="../data_import/statement.py" line="1612"/>
         <source>Multiple match for </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1557"/>
+        <location filename="../data_import/statement.py" line="1572"/>
         <source>Multiple currency match for </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1570"/>
+        <location filename="../data_import/statement.py" line="1585"/>
         <source>Can&apos;t find exact symbol for asset: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1609"/>
+        <location filename="../data_import/statement.py" line="1624"/>
         <source>Asset found in the database is listed under several tickers, it can&apos;t be matched by one: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1635"/>
+        <location filename="../data_import/statement.py" line="1650"/>
         <source>Can&apos;t find asset on moex.com: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1639"/>
+        <location filename="../data_import/statement.py" line="1654"/>
         <source>Unsupported asset type from moex.com: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1644"/>
+        <location filename="../data_import/statement.py" line="1659"/>
         <source>Unknown online search source: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1647"/>
+        <location filename="../data_import/statement.py" line="1662"/>
         <source>Can&apos;t locate asset in statement data: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="926"/>
+        <location filename="../data_import/statement.py" line="941"/>
         <source>Statement import was cancelled</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="844"/>
-        <location filename="../data_import/statement.py" line="914"/>
+        <location filename="../data_import/statement.py" line="859"/>
+        <location filename="../data_import/statement.py" line="929"/>
         <source>Statement period is invalid</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="457"/>
+        <location filename="../data_import/statement.py" line="472"/>
         <source>Some sections are not supported: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="310"/>
+        <location filename="../data_import/statement.py" line="320"/>
         <source>Debug information is saved in </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="313"/>
+        <location filename="../data_import/statement.py" line="323"/>
         <source>Failed to write statement dump into: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="923"/>
+        <location filename="../data_import/statement.py" line="938"/>
         <source>Confirmation</source>
         <translation></translation>
     </message>
@@ -14330,128 +14365,128 @@ Match them anyway and stamp both ends with </source>
 <context>
     <name>TronFetcher</name>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="54"/>
+        <location filename="../net/chain_fetchers/tron.py" line="55"/>
         <source>&amp;Tron</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="63"/>
+        <location filename="../net/chain_fetchers/tron.py" line="64"/>
         <source>TronGrid API key isn&apos;t set - fill it in Settings/Preferences/Blockchain</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="81"/>
-        <location filename="../net/chain_fetchers/tron.py" line="367"/>
+        <location filename="../net/chain_fetchers/tron.py" line="82"/>
+        <location filename="../net/chain_fetchers/tron.py" line="379"/>
         <source>Unexpected answer from TronGrid: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="83"/>
+        <location filename="../net/chain_fetchers/tron.py" line="84"/>
         <source>TronGrid request failed: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="90"/>
+        <location filename="../net/chain_fetchers/tron.py" line="91"/>
         <source>Too many pages returned by TronGrid, the history may be incomplete</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="107"/>
+        <location filename="../net/chain_fetchers/tron.py" line="108"/>
         <source>Not a valid Tron address: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="160"/>
+        <location filename="../net/chain_fetchers/tron.py" line="161"/>
         <source>token with a malformed contract address</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="167"/>
+        <location filename="../net/chain_fetchers/tron.py" line="169"/>
         <source>token transfer with an unreadable amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="180"/>
+        <location filename="../net/chain_fetchers/tron.py" line="183"/>
         <source>token quarantined as dust/spam</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="214"/>
+        <location filename="../net/chain_fetchers/tron.py" line="218"/>
         <source>Cancelled unfreezing isn&apos;t supported yet: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="215"/>
+        <location filename="../net/chain_fetchers/tron.py" line="219"/>
         <source>unsupported transaction type: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="223"/>
+        <location filename="../net/chain_fetchers/tron.py" line="228"/>
         <source>native transfer with an unreadable amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="259"/>
+        <location filename="../net/chain_fetchers/tron.py" line="265"/>
         <source>contract call paid for by another address</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="263"/>
+        <location filename="../net/chain_fetchers/tron.py" line="270"/>
         <source>contract call with no gas left to charge</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="312"/>
+        <location filename="../net/chain_fetchers/tron.py" line="320"/>
         <source>staking transaction of another address</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="325"/>
+        <location filename="../net/chain_fetchers/tron.py" line="334"/>
         <source>Unreadable amount of a staking transaction: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="327"/>
+        <location filename="../net/chain_fetchers/tron.py" line="336"/>
         <source>staking transaction of zero</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="331"/>
+        <location filename="../net/chain_fetchers/tron.py" line="341"/>
         <source>TRX frozen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="331"/>
+        <location filename="../net/chain_fetchers/tron.py" line="341"/>
         <source>Unfrozen TRX withdrawn</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="336"/>
+        <location filename="../net/chain_fetchers/tron.py" line="346"/>
         <source>frozen TRX with no box to hold it - assign the leg by hand</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="347"/>
+        <location filename="../net/chain_fetchers/tron.py" line="358"/>
         <source>staking command that moves nothing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="355"/>
+        <location filename="../net/chain_fetchers/tron.py" line="367"/>
         <source>frozen TRX</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="377"/>
+        <location filename="../net/chain_fetchers/tron.py" line="389"/>
         <source>staking reward with an unreadable amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="380"/>
+        <location filename="../net/chain_fetchers/tron.py" line="393"/>
         <source>staking reward claim of zero</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/tron.py" line="383"/>
+        <location filename="../net/chain_fetchers/tron.py" line="397"/>
         <source>Staking reward</source>
         <translation></translation>
     </message>
@@ -14813,17 +14848,17 @@ The asset stays in the account it arrived on, at a cost basis of zero, and the l
 <context>
     <name>WalletSelectDialog</name>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="32"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="38"/>
         <source>Fetch blockchain transactions</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="36"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="42"/>
         <source>Select wallets to fetch:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="37"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="43"/>
         <source>All wallets</source>
         <translation></translation>
     </message>

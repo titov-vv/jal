@@ -1011,3 +1011,16 @@ def test_sol_sent_to_the_vault_by_others_does_not_come_from_the_box(fetcher, sol
 # The recorded fixture, read through the fetcher's own (monkeypatched) accessor so a test never re-opens the file
 def _recorded(fetcher) -> list:
     return fetcher._get_transactions('')
+
+
+# What the log says about a skipped transaction: when it happened, what Helius calls it and who started it
+def test_a_skipped_transaction_is_described(fetcher, sol_wallet):
+    fetcher.fetch(sol_wallet)
+    records = [x for x in fetcher.skipped_records() if "didn't move any" in x.reason]
+    assert len(records) == fetcher.skipped()["transaction that didn't move any of the wallet's assets"]
+    recorded = {tx['signature']: tx for tx in _recorded(fetcher)}
+    for record in records:
+        tx = recorded[record.identifier]
+        assert record.timestamp == tx['timestamp']
+        assert record.details.count(tx['feePayer']) == 1
+    assert any(x.details.startswith("FULFILL / MAYAN_SWIFT_BRIDGE, ") for x in records)

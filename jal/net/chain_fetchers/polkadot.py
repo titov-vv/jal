@@ -211,7 +211,7 @@ class PolkadotFetcher(ChainFetcher):
                 self._classify(extrinsic)
             except _HaltImport as halt:
                 self._skip(self.tr("import stopped at an unsupported transaction (") + halt.reason
-                           + self.tr("); it will be retried next time"), extrinsic['hash'])
+                           + self.tr("); it will be retried next time"), extrinsic['hash'], extrinsic['timestamp'])
                 break
             self._advance(extrinsic)
         return json.dumps(self._state)

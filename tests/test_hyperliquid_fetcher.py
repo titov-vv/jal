@@ -263,3 +263,12 @@ def test_maker_rebate_is_not_guessed_at(fetcher, hl_account):
     with pytest.raises(_HaltImport):
         fetcher._process_fill({"coin": "@142", "px": "60000", "sz": "0.01", "side": "B",
                                "fee": "-0.1", "feeToken": "USDC"}, 0, '0x00')
+
+
+def test_skipped_records_are_described(fetcher, hl_account):
+    fetcher.fetch(hl_account)
+    records = fetcher.skipped_records()
+    assert records and len(records) == sum(fetcher.skipped().values())
+    assert all(x.timestamp and x.details for x in records)
+    assert any('PURR' in x.details for x in records if 'dust/spam' in x.reason)
+    assert any(x.details.startswith('vaultDeposit') for x in records if 'import stopped' in x.reason)

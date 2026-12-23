@@ -8,6 +8,7 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP
 from jal.constants import AssetLocation, AccountData
 from jal.data_import.statement import Statement_ImportError, JSF
 from jal.data_import.token_filter import TokenCandidate
+from jal.db.helpers import remove_exponent
 from jal.db.db import JalDB
 from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingsRegistry, SettingDescriptor
@@ -173,7 +174,8 @@ class SolanaFetcher(ChainFetcher):
                 self._restore(checkpoint)
                 self._stakes = stakes
                 self._skip(self.tr("import stopped at an unsupported transaction (") + halt.reason
-                           + self.tr("); it will be retried next time"), tx.get('signature', ''))
+                           + self.tr("); it will be retried next time"), tx.get('signature', ''),
+                           self._timestamp_of(tx), self._transaction_details(tx))
                 return last_safe
             signature = tx.get('signature', '')
             if signature in origin:
@@ -236,7 +238,8 @@ class SolanaFetcher(ChainFetcher):
                 # already says "a contract call, nothing finer known" - see EVMFetcher._call_note for what a note is
                 self._add_payment(JSF.PAYMENT_GAS_FEE, timestamp, self._native_asset_id(), gas, signature)
             else:
-                self._skip(self.tr("transaction that didn't move any of the wallet's assets"), signature)
+                self._skip(self.tr("transaction that didn't move any of the wallet's assets"), signature, timestamp,
+                           self._transaction_details(tx))
             return
 
         # A transaction the wallet signed that both spends and receives is a swap, a deposit into a protocol or a
@@ -295,7 +298,8 @@ class SolanaFetcher(ChainFetcher):
         # What a route left of a token it only passed through, too little to swap further
         leftovers = [mint for mint in kept if (received or len(kept) > 1) and self._sent_by(tx, vault, mint)]
         for mint in leftovers:
-            self._skip(self.tr("remainder of an intermediate token of the route, left in the order vault"), signature)
+            self._skip(self.tr("remainder of an intermediate token of the route, left in the order vault"), signature,
+                       timestamp, mint)
             del kept[mint]
         bought = received | kept
         if len(bought) != 1 or not self._is_exchange(tx):
@@ -515,7 +519,7 @@ class SolanaFetcher(ChainFetcher):
         if kind == _STAKE_WITHDRAW and native > Decimal('0'):
             withdrawn = native
             stake_account = self._counterpart_account(tx, native)
-            principal, reward = self._split_withdrawal(stake_account, withdrawn, signature)
+            principal, reward = self._split_withdrawal(stake_account, withdrawn, signature, timestamp)
             self._add_transfer(timestamp, self._native_asset_id(), principal, True, signature,
                                note=self._joined_note(self._custody_mark(self.tr("Solana staking")),
                                                       self.tr("Withdrawn from ") + stake_account),
@@ -528,14 +532,14 @@ class SolanaFetcher(ChainFetcher):
         raise _HaltImport(self.tr("unrecognized staking shape: ") + (kind or self.tr("unlabelled")))
 
     # Splits a withdrawal from a container into the principal staked there and the yield above it.
-    def _split_withdrawal(self, container: str, withdrawn: Decimal, signature: str) -> tuple:
+    def _split_withdrawal(self, container: str, withdrawn: Decimal, signature: str, timestamp: int) -> tuple:
         staked = self._stakes.get(container)
         if staked is None:
             # The deposit happened before JAL started following the wallet, so there is nothing to measure the yield
             # against. The whole amount is booked as a return of principal, never as income: inventing income out of
             # a returned deposit is the one error that must not happen here.
             self._skip(self.tr("stake withdrawal whose deposit predates the sync cursor - yield not separated"),
-                       signature)
+                       signature, timestamp, container)
             return withdrawn, Decimal('0')
         principal = min(withdrawn, staked)
         if staked > principal:
@@ -581,7 +585,7 @@ class SolanaFetcher(ChainFetcher):
         fee = gas + spent
         mark = self._custody_mark(self.tr("Jupiter staking"))
         if sent > Decimal('0'):
-            principal, reward = self._split_withdrawal(escrow, sent, signature)
+            principal, reward = self._split_withdrawal(escrow, sent, signature, timestamp)
             self._add_transfer(timestamp, asset_id, principal, True, signature,
                                note=self._joined_note(mark, self.tr("Withdrawn from ") + escrow),
                                fee=fee, fee_asset_id=native_id if fee > Decimal('0') else None, counterparty=escrow)
@@ -747,7 +751,8 @@ class SolanaFetcher(ChainFetcher):
                 try:
                     amount = Decimal(str(raw.get('tokenAmount', '0'))) / (Decimal('10') ** int(raw.get('decimals', 0)))
                 except (ValueError, ArithmeticError):
-                    self._skip(self.tr("token transfer with an unreadable amount"), tx.get('signature', ''))
+                    self._skip(self.tr("token transfer with an unreadable amount"), tx.get('signature', ''),
+                               self._timestamp_of(tx), change.get('mint', ''))
                     continue
                 totals[change.get('mint', '')] += amount
         return {mint: amount for mint, amount in totals.items() if amount != Decimal('0')}
@@ -758,7 +763,7 @@ class SolanaFetcher(ChainFetcher):
     def _token_leg(self, tx: dict, mint: str, amount: Decimal, counterparty: str, timestamp: int,
                    from_swap: bool = False):
         if not is_solana_address(mint):
-            self._skip(self.tr("token with a malformed mint address"), tx.get('signature', ''))
+            self._skip(self.tr("token with a malformed mint address"), tx.get('signature', ''), timestamp, mint)
             return None
         symbol, name = self._lists.token_metadata(self.location_id, mint)
         incoming = amount > Decimal('0')
@@ -767,7 +772,8 @@ class SolanaFetcher(ChainFetcher):
                                    known_counterparty=self._is_own_address(counterparty),
                                    value=self._value_of(mint, abs(amount), timestamp))
         if not self._filter.accept(candidate):
-            self._skip(self.tr("token quarantined as dust/spam"), tx.get('signature', ''))
+            self._skip(self.tr("token quarantined as dust/spam"), tx.get('signature', ''), timestamp,
+                       f"{remove_exponent(abs(amount))} {symbol or mint}, " + self._transaction_details(tx))
             return None
         # A token that passed the filter without being on any list has no name to go by - it was accepted because the
         # wallet itself was involved. The mint is used as its identity, which is honest and traceable; the user may
@@ -801,6 +807,18 @@ class SolanaFetcher(ChainFetcher):
             return int(tx.get('timestamp', 0))
         except (TypeError, ValueError):
             return 0
+
+    # What a skipped transaction was, for the log: Helius' own sentence about it, or else its labels, and who paid for it.
+    # The labels are only a hint - see the comment on them at the top of this file.
+    def _transaction_details(self, tx: dict) -> str:
+        labels = [x for x in (tx.get('type', ''), tx.get('source', '')) if x and x != 'UNKNOWN']
+        about = tx.get('description', '').rstrip('.') or ' / '.join(labels) or self.tr("no description available")
+        payer = tx.get('feePayer', '')
+        if payer == self._account.address():
+            return about + ", " + self.tr("paid by this wallet")
+        if payer in about:
+            return about
+        return about + ", " + self.tr("initiated by another address: ") + payer
 
     # True if the transaction invoked the given program. Solana lists every instruction with the program that runs
     # it, so this is a fact of the transaction rather than an interpretation of it.

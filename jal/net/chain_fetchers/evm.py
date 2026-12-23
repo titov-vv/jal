@@ -8,6 +8,7 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP
 from jal.constants import AssetLocation, AccountData, PredefinedAccountType
 from jal.data_import.statement import Statement_ImportError, JSF
 from jal.data_import.token_filter import TokenCandidate
+from jal.db.helpers import remove_exponent
 from jal.db.account import JalAccount
 from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingsRegistry, SettingDescriptor
@@ -192,7 +193,8 @@ class EVMFetcher(ChainFetcher):
             if tx['block'] < self._window_limit:
                 kept.append(tx)
             else:
-                self._skip(self.tr("beyond what one fetch can read - it will be fetched next time"), tx['hash'])
+                self._skip(self.tr("beyond what one fetch can read - it will be fetched next time"), tx['hash'],
+                           tx['timestamp'], self._transaction_details(tx))
         return kept
 
     # The cursor is the block number of the last imported transaction; the next fetch starts at the following block.
@@ -237,7 +239,8 @@ class EVMFetcher(ChainFetcher):
                 self._restore(checkpoint)   # drop this block's partial operations - it is retried next fetch
                 self._supplied = supplied
                 self._skip(self.tr("import stopped at an unsupported transaction (") + halt.reason
-                           + self.tr("); it will be retried next time"), tx['hash'])
+                           + self.tr("); it will be retried next time"), tx['hash'], tx['timestamp'],
+                           self._transaction_details(tx))
                 return str(last_safe_block) if last_safe_block >= start_block else ''
         latest = current_block if current_block is not None else start_block - 1
         return str(latest) if latest >= start_block else ''
@@ -472,7 +475,7 @@ class EVMFetcher(ChainFetcher):
             if supplied is None:
                 # Never income out of a returned deposit
                 self._skip(self.tr("withdrawal whose deposit predates the sync cursor - interest not separated"),
-                           tx_hash)
+                           tx_hash, timestamp, protocol)
                 continue
             principal = min(data['amount'], supplied)
             # An exhausted principal is kept as zero: what comes back after it is interest, not an unknown deposit
@@ -809,7 +812,8 @@ class EVMFetcher(ChainFetcher):
         address = self._norm(record.get('contractAddress', ''))
         tx_hash = record.get('hash', '')
         if not is_evm_address(address):
-            self._skip(self.tr("token with a malformed contract address"), tx_hash)
+            self._skip(self.tr("token with a malformed contract address"), tx_hash,
+                       self._timestamp_of(record), self._token_details(record))
             return None
         symbol, name = record.get('tokenSymbol', ''), record.get('tokenName', '')
         incoming = self._norm(record.get('to', '')) == self._address()
@@ -826,7 +830,8 @@ class EVMFetcher(ChainFetcher):
                                    known_counterparty=self._is_own_address(counterparty),
                                    value=self._value_of(address, amount, self._timestamp_of(record)))
         if not self._filter.accept(candidate):
-            self._skip(self.tr("token quarantined as dust/spam"), tx_hash)
+            self._skip(self.tr("token quarantined as dust/spam"), tx_hash, self._timestamp_of(record),
+                       self._token_details(record, amount))
             return None
         asset_id = self._token_asset_id(symbol, name, address=address)
         return asset_id, (amount if incoming else -amount), self._counterparty_note(record), counterparty
@@ -838,10 +843,12 @@ class EVMFetcher(ChainFetcher):
             decimals = int(record.get('tokenDecimal', '0'))
             amount = Decimal(record.get('value', '0')) / (Decimal('10') ** decimals)
         except (ValueError, ArithmeticError):
-            self._skip(self.tr("token transfer with an unreadable amount"), tx_hash)
+            self._skip(self.tr("token transfer with an unreadable amount"), tx_hash,
+                       self._timestamp_of(record), self._token_details(record))
             return None
         if amount <= Decimal('0'):
-            self._skip(self.tr("zero-amount token transfer"), tx_hash)
+            self._skip(self.tr("zero-amount token transfer"), tx_hash, self._timestamp_of(record),
+                       self._token_details(record))
             return None
         return amount
 
@@ -1210,6 +1217,20 @@ class EVMFetcher(ChainFetcher):
             return int(record.get('timeStamp', 0))    # Etherscan reports the seconds of true UTC that JAL stores
         except (TypeError, ValueError):
             return 0
+
+    # What a skipped token record was, for the log: "<amount> <symbol>, <sender> → <receiver>"
+    @staticmethod
+    def _token_details(record: dict, amount: Decimal = None) -> str:
+        token = record.get('tokenSymbol', '')
+        if amount is not None:
+            token = f"{remove_exponent(amount)} {token}"
+        return f"{token}, {record.get('from', '')} → {record.get('to', '')}"
+
+    # The same for a whole transaction: the called function, if any, and the addresses of its first record
+    def _transaction_details(self, tx: dict) -> str:
+        record = self._own_record(tx) or (tx['native'] + tx['tokens'] + tx['internal'])[0]
+        called = (record.get('functionName') or '').split('(')[0]
+        return ', '.join(filter(None, [called, f"{record.get('from', '')} → {record.get('to', '')}"]))
 
     # The counterparty addresses are put in the note only when the other side is NOT an account JAL already knows:
     # a transfer between two of the user's own wallets needs no address note, while an outside address is worth

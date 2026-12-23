@@ -286,7 +286,8 @@ class BitcoinFetcher(ChainFetcher):
                 self._classify(transaction, own)
             except _HaltImport as halt:
                 self._skip(self.tr("import stopped at an unsupported transaction (") + halt.reason
-                           + self.tr("); it will be retried next time"), tx_hash)
+                           + self.tr("); it will be retried next time"), tx_hash,
+                           int(transaction.get('status', {}).get('block_time', 0)))
                 return
             self._advance_cursors(transaction, own)
 
@@ -342,7 +343,7 @@ class BitcoinFetcher(ChainFetcher):
     # sender's business.
     def _incoming(self, transaction: dict, own: set, amount: Decimal, timestamp: int, tx_hash: str) -> None:
         if amount <= Decimal('0'):
-            self._skip(self.tr("transaction that moved nothing of the wallet's"), tx_hash)
+            self._skip(self.tr("transaction that moved nothing of the wallet's"), tx_hash, timestamp)
             return
         senders = self._external_addresses(transaction.get('vin', []), own, inputs=True)
         counterparty = senders[0] if len(senders) == 1 else ''

@@ -740,3 +740,10 @@ def test_failed_freeze_books_only_its_gas(tron_wallet, monkeypatch):
     [gas] = data[JSF.ASSET_PAYMENTS]
     assert gas['amount'] == Decimal('0.1') and gas['event'] == JSF.EVENT_FAILED
     assert not data[JSF.TRANSFERS]
+
+
+def test_skipped_transactions_are_described(fetcher):
+    fetcher.fetch(JalAccount(1))
+    records = fetcher.skipped_records()
+    assert records and len(records) == sum(fetcher.skipped().values())
+    assert all(x.timestamp and x.identifier and x.details for x in records)

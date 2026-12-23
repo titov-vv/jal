@@ -2543,3 +2543,12 @@ def test_an_approval_for_a_fluid_vault_names_it(fluid_factory, eth_wallet, monke
     fetcher, data = _drive(eth_wallet, monkeypatch, {"txlist": [approve], "tokentx": [], "txlistinternal": []})
     payments = data[JSF.ASSET_PAYMENTS]
     assert len(payments) == 1 and 'approve(Fluid fUSDC@ETH)' in payments[0]['description']
+
+
+# What the log says about skipped token transfers: the time, the token and both addresses
+def test_skipped_token_transfers_are_described(fetcher, eth_wallet):
+    fetcher.fetch(eth_wallet)
+    records = fetcher.skipped_records()
+    assert len(records) == sum(fetcher.skipped().values())
+    assert all(x.timestamp and x.identifier and '→' in x.details for x in records)
+    assert any('USDC' in x.details for x in records if 'dust/spam' in x.reason)

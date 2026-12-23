@@ -7,17 +7,23 @@ from PySide6.QtCore import QObject, Signal, Slot, Qt
 from PySide6.QtWidgets import QMessageBox, QDialog, QVBoxLayout, QLabel, QListWidget, QListWidgetItem, \
     QCheckBox, QDialogButtonBox
 
-from jal.constants import Setup
+from jal.constants import Setup, AssetLocation
 from jal.net.token_lists import TokenListProvider
+from jal.db.helpers import remove_exponent
 from jal.db.ledger import Ledger
+from jal.db.operations import Bridge
 from jal.db.settings import JalSettings
-from jal.widgets.helpers import sort_menu_items
-from jal.data_import.statement import Statement_ImportError, ImportQuestions
+from jal.widgets.helpers import sort_menu_items, ts2dt
+from jal.data_import.statement import Statement_ImportError, ImportQuestions, SkippedRecord
 from jal.net.arrival_reconciler import ArrivalReconciler, log_findings
 
 # Highest swap oid that was already checked against the route it came from - see ChainFetchers._audit_swaps(). It is
 # a position, not a result, so it is kept in the settings the way a fetcher's sync cursor is kept on its account.
 _AUDITED_SWAP_SETTING = "LiFiAuditedSwap"
+
+# How many transactions skipped for one reason are listed in the log, and how long the description of each may be
+_MAX_SKIPPED_LISTED = 50
+_MAX_SKIPPED_DETAILS = 250
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -170,6 +176,7 @@ class ChainFetchers(QObject):
         # window is per-account and per-instant). One wallet failing must not abandon the others, so failures are
         # collected and reported together at the end instead of aborting the whole run.
         skipped = {}
+        records = []     # (chain name, wallet name, SkippedRecord)
         failed = []
         quarantined = []
         imported_any = False
@@ -202,6 +209,7 @@ class ChainFetchers(QObject):
                 imported_any = True
                 for reason, count in fetcher.skipped().items():
                     skipped[reason] = skipped.get(reason, 0) + count
+                records += [(descriptor['name'], account.name(), record) for record in fetcher.skipped_records()]
                 logging.info(self.tr("Transactions were fetched from blockchain for account: ") + account.name())
                 self.load_completed.emit(fetcher.period()[1], totals)
         except KeyboardInterrupt:   # the wallet being read was abandoned - see ChainFetcher._wait_for()
@@ -211,7 +219,9 @@ class ChainFetchers(QObject):
             raise
         # Still running: a report's dialog spins the event loop, where the main window would offer a ledger repair
         try:
-            self._report_skipped(skipped)
+            if imported_any:
+                self._add_pending_bridges(skipped, records)
+            self._report_skipped(skipped, records)
             self._report_quarantined(descriptor['name'], quarantined)
             self._report_failures(failed)
             # The three checks below refine what was just imported and each of them costs network requests of its
@@ -356,17 +366,47 @@ class ChainFetchers(QObject):
         chosen = set(dialog.selected_ids())
         return [x for x in wallets if x.id() in chosen]
 
+    # Adds the cross-chain sends still waiting for their arrival to the summary of skipped transactions: only the user
+    # can pair them. They are read once per run, as they are all that the database holds and not one wallet's.
+    def _add_pending_bridges(self, skipped: dict, records: list) -> None:
+        halves = Bridge.pending_halves()
+        if not halves:
+            return
+        reason = self.tr("cross-chain transactions awaiting matching")
+        skipped[reason] = len(halves)
+        for half in halves:
+            details = self.tr("sent: ") + f"{remove_exponent(half['qty'])} {half['symbol'].symbol()}"
+            records.append((AssetLocation().get_name(half['account'].chain()), half['account'].name(),
+                            SkippedRecord(reason, half['number'], half['timestamp'], details)))
+
     # Transactions that were recognized but produced no operation are shown rather than dropped quietly - otherwise
     # an unsupported kind of transaction is indistinguishable from an empty history. Counts are summed across all the
-    # wallets fetched in one run and shown once.
-    def _report_skipped(self, skipped: dict) -> None:
+    # wallets fetched in one run and shown once; the log also lists the transactions themselves.
+    def _report_skipped(self, skipped: dict, records: list) -> None:
         if not skipped:
             return
         details = "\n".join(f"{count} x {reason}" for reason, count in sorted(skipped.items()))
-        logging.info(self.tr("Some transactions were not imported:") + "\n" + details)
-        QMessageBox().information(None, self.tr("Not everything was imported"),
-                                  self.tr("These transactions were recognized but not imported:") + "\n\n" + details,
-                                  QMessageBox.Ok)
+        lines = []
+        for reason, count in sorted(skipped.items()):
+            lines.append(f"{count} x {reason}")
+            listed = sorted([x for x in records if x[2].reason == reason], key=lambda x: x[2].timestamp)
+            lines += [self._skipped_line(*x) for x in listed[:_MAX_SKIPPED_LISTED]]
+            if len(listed) > _MAX_SKIPPED_LISTED:
+                lines.append("    " + self.tr("... and more: ") + f"{len(listed) - _MAX_SKIPPED_LISTED}")
+        logging.info(self.tr("Some transactions were not imported:") + "\n" + "\n".join(lines))
+        text = self.tr("These transactions were recognized but not imported:") + "\n\n" + details
+        if records:
+            text += "\n\n" + self.tr("The log describes each transaction.")
+        QMessageBox().information(None, self.tr("Not everything was imported"), text, QMessageBox.Ok)
+
+    # One skipped transaction as a line of the log. A chain lets anybody choose a token's name, so line breaks are
+    # removed from the description and its length is limited.
+    def _skipped_line(self, chain: str, wallet: str, record: SkippedRecord) -> str:
+        time = ts2dt(record.timestamp) if record.timestamp else self.tr("time unknown")
+        details = ' '.join(record.details.split())
+        if len(details) > _MAX_SKIPPED_DETAILS:
+            details = details[:_MAX_SKIPPED_DETAILS] + "..."
+        return "    " + " | ".join(filter(None, [time, chain, wallet, details, record.identifier]))
 
     # Names the tokens the run has blacklisted by itself, so that a real token hidden by mistake doesn't look like
     # missing data. The names come from the chain and are not trusted - the address is what identifies a token.
