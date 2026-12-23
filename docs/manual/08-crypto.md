@@ -466,6 +466,19 @@ Unstaking stETH at [Lido](https://stake.lido.fi/) takes two transactions, days a
 Fetch the request before the claim: a claim whose request JAL never saw stops the fetch, and so does
 one that disagrees with Lido's own record of it.
 
+#### BENQI unstaking (Avalanche)
+
+Unstaking sAVAX at [BENQI](https://staking.benqi.fi/) works the same way. BENQI fixes the amount of AVAX
+when you ask for it and pays it once the waiting period is over:
+
+* The **unlock request** is a transfer of the sAVAX into a position of its own, named after the wallet
+  with *: BENQI unlocks* added.
+* The **redeem** brings the sAVAX back from that position and wraps it into the AVAX paid out. Several
+  requests can be redeemed at once.
+
+Keep some AVAX in the wallet: both transactions need it for gas. A redeem whose request JAL never saw, or
+one that disagrees with BENQI's own record of it, stops the fetch.
+
 ### Wrapped positions
 
 A receipt token held in the wallet itself — an aToken, a vault share, a liquid-staking coin — is a
@@ -476,7 +489,7 @@ that is already in its *Value*. These positions **stay in the Asset Portfolio** 
 where their cost and unrealised profit are shown.
 
 Staking AVAX with **BENQI** on Avalanche is fetched as a wrapping of AVAX into **sAVAX**, a share
-token. Unstaking from BENQI is not read yet: such a transaction stops the fetch.
+token. [Unstaking](#benqi-unstaking-avalanche) is read too.
 
 A position is named when it is created, from whatever the import recognised, and that guess is
 usually worth correcting: right-click the row and choose **Rename position…** to give it a name of

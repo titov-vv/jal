@@ -325,7 +325,7 @@ class EVMFetcher(ChainFetcher):
 
         if category == ProtocolCategory.LENDING:
             if contract == benqi.SAVAX.get(self.location_id) and not self._is_benqi_stake(outs, ins):
-                raise _HaltImport(self.tr("BENQI unstaking is not supported yet"))
+                return self._emit_benqi_unstake(timestamp, outs, ins, tx['hash'], gas, contract)
             # One asset in, one out - supplying to (or withdrawing from) a lending protocol, wrapping a coin, or
             # staking it: the position is kept, only its shape changes, so it is a basis-preserving Conversion.
             if len(outs) == 1 and len(ins) == 1:
@@ -1046,6 +1046,38 @@ class EVMFetcher(ChainFetcher):
         # One second earlier: the conversion takes this stETH
         self._add_transfer(timestamp - 1, steth_id, principal, True, tx_hash, note=protocol, far_side=box)
         self._add_conversion(timestamp, steth_id, principal, native, received, tx_hash, note=protocol,
+                             fee=gas, fee_asset_id=fee_asset_id)
+
+    # BENQI unstake queue, the shape of the Lido one: a request parks the sAVAX (burnt on chain) in the wallet's box,
+    # a redeem returns the sAVAX of the redeemed requests from the box and converts it into the AVAX paid.
+    def _emit_benqi_unstake(self, timestamp: int, outs: dict, ins: dict, tx_hash: str, gas: Decimal,
+                            contract: str) -> None:
+        protocol = protocol_name(self.location_id, contract)
+        native = self._native_asset_id()
+        fee_asset_id = native if gas > Decimal('0') else None
+        box_name = self._account.name() + ": " + self.tr("BENQI unlocks")
+        if len(outs) == 1 and not ins and self._asset_address(next(iter(outs))) == contract:
+            savax, sent = next(iter(outs.items()))
+            box = self._wallet_box_account(protocol, box_name, filling=True)
+            if not box:
+                raise _HaltImport(self.tr("no account to hold a BENQI unlock request: ") + box_name)
+            self._add_transfer(timestamp, savax, abs(sent['amount']), False, tx_hash, note=protocol,
+                               fee=gas, fee_asset_id=fee_asset_id, far_side=box)
+            return
+        if outs or list(ins) != [native]:
+            raise _HaltImport(self.tr("unrecognized BENQI unstaking shape"))
+        received = ins[native]['amount']
+        redeemed = benqi.redeemed(self._receipt_logs(tx_hash), contract, self._address())
+        if redeemed is None or Decimal(redeemed[1]) / _WEI != received:
+            raise _HaltImport(self.tr("BENQI redeem that disagrees with its Redeem events"))
+        box = self._wallet_box_account(protocol, box_name, filling=False)
+        if not box:
+            raise _HaltImport(self.tr("BENQI redeem whose request JAL never saw"))
+        savax = self._token_asset_id('sAVAX', 'Staked AVAX', address=contract)
+        shares = Decimal(redeemed[0]) / _WEI
+        # One second earlier: the conversion takes this sAVAX
+        self._add_transfer(timestamp - 1, savax, shares, True, tx_hash, note=protocol, far_side=box)
+        self._add_conversion(timestamp, savax, shares, native, received, tx_hash, note=protocol,
                              fee=gas, fee_asset_id=fee_asset_id)
 
     # Logs of a transaction's receipt; an unreadable answer stops the fetch, as a failed 'eth_call' does

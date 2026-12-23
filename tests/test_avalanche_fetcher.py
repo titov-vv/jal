@@ -306,22 +306,140 @@ def test_savax_is_marked_at_first_import(avax_wallet, monkeypatch):
     assert not savax.rebasing() and savax.protocol() == 'BENQI'
 
 
-# The unstake queue lives in the sAVAX contract: neither its request nor its payout may pass as a stake or a reward
-@pytest.mark.parametrize("pages", [
-    {"txlist": [_tx("0xd1", 200, WALLET, SAVAX)],                                        # requestUnlock()
-     "tokentx": [_savax_tx("0xd1", 200, WALLET, SAVAX, 5 * 10 ** 18)]},
-    {"txlist": [_tx("0xd2", 200, WALLET, SAVAX)],                                        # redeem()
-     "txlistinternal": [_internal_tx("0xd2", 200, SAVAX, WALLET, 6 * 10 ** 18)]},
-    {"txlist": [_tx("0xd3", 200, WALLET, SAVAX)],                                        # redeemOverdueShares()
-     "tokentx": [_savax_tx("0xd3", 200, SAVAX, WALLET, 5 * 10 ** 18)]},
-])
-def test_benqi_unstaking_halts(avax_wallet, monkeypatch, pages):
-    stake = _benqi_stake()
-    history = {action: stake.get(action, []) + pages.get(action, []) for action in ("txlist", "tokentx",
-                                                                                     "txlistinternal")}
-    fetcher, data = _drive(avax_wallet, monkeypatch, history)
+# The unstake queue of the same contract: requestUnlock() burns the sAVAX, redeem() pays the AVAX fixed at that request.
+# The records have the shape Routescan gives for real ones, the amounts are shifted.
+_REQUESTS = [(43000000000000000000, 55895158736296384619), (5300000000000000000, 6891391079470299452)]
+_REDEEM_TOPIC = "0xbd5034ffbd47e4e72a94baa2cdb74c6fad73cb3bcdc13036b72ec8306f5a7646"
+_WITHDRAWAL_REDEEMED_TOPIC = "0xa87756a9b057511d3516165478d812410459785111b595d05e38073303cdec14"
+_REQUEST_GAS, _REDEEM_GAS = Decimal('0.0043882'), Decimal('0.00218465')      # 175528 and 87386 at 25 nAVAX
 
-    assert len(data[JSF.CONVERSIONS]) == 1 and data[JSF.TRANSFERS] == []
-    assert _payments(data, JSF.PAYMENT_STAKING_REWARD) == []
-    assert any('BENQI unstaking' in reason for reason in fetcher.skipped())
-    assert fetcher._new_cursor == '100'
+
+def _at(timestamp, record):
+    return dict(record, timeStamp=str(timestamp))
+
+
+def _unlock_request(tx_hash, block, shares, timestamp) -> dict:
+    return {"txlist": [_at(timestamp, dict(_tx(tx_hash, block, WALLET, SAVAX, gas_used='175528'),
+                                           methodId='0xc9d2ff9d'))],
+            "tokentx": [_at(timestamp, _savax_tx(tx_hash, block, WALLET, ZERO, shares))]}
+
+
+# redeem() pays each request by an internal transaction of its own
+def _redeem(tx_hash, block, paid, timestamp) -> dict:
+    return {"txlist": [_at(timestamp, dict(_tx(tx_hash, block, WALLET, SAVAX, gas_used='87386'),
+                                           methodId='0xbe040fb0'))],
+            "txlistinternal": [_at(timestamp, _internal_tx(tx_hash, block, SAVAX, WALLET, x)) for x in paid]}
+
+
+def _merged(*parts) -> dict:
+    return {key: sum((x.get(key, []) for x in parts), []) for key in ("txlist", "tokentx", "txlistinternal")}
+
+
+def _stub_redeem_logs(monkeypatch, requests, user=WALLET):
+    word, user_topic = lambda x: format(x, '064x'), '0x' + user[2:].rjust(64, '0')
+    logs = []
+    for shares, paid in requests:
+        logs += [{'address': SAVAX, 'topics': [_REDEEM_TOPIC, user_topic],
+                  'data': '0x' + word(1780100000) + word(shares) + word(paid)},
+                 {'address': SAVAX, 'topics': [_WITHDRAWAL_REDEEMED_TOPIC, user_topic, '0x' + word(1)],
+                  'data': '0x' + word(paid)}]
+    monkeypatch.setattr(AvalancheFetcher, "_receipt_logs", lambda self, tx_hash: logs)
+
+
+def _unlocks_box(data) -> int:
+    return next(x['id'] for x in data[JSF.ACCOUNTS] if x['name'] == 'AVAX wallet: BENQI unlocks')
+
+
+def test_a_benqi_unlock_request_parks_savax_in_a_box(avax_wallet, monkeypatch):
+    fetcher, data = _drive(avax_wallet, monkeypatch, _unlock_request("0xd1", 200, _REQUESTS[0][0], 1780100000))
+
+    assert fetcher.skipped() == {} and data.get(JSF.CONVERSIONS, []) == []
+    request, = data[JSF.TRANSFERS]
+    assert request['symbol'][0] in _savax_symbol_ids(data) and request['withdrawal'] == Decimal('43')
+    assert request['account'] == [1, _unlocks_box(data), 1] and request['description'] == 'BENQI sAVAX'
+    assert request['fee'] == _REQUEST_GAS
+
+
+# The sAVAX comes back from the box a second before it converts into the AVAX paid, the gas on the conversion;
+# redeem() takes every matured request at once
+@pytest.mark.parametrize("redeemed", [_REQUESTS[:1], _REQUESTS])
+def test_a_benqi_redeem_converts_the_requested_savax_into_avax(avax_wallet, monkeypatch, redeemed):
+    _stub_redeem_logs(monkeypatch, redeemed)
+    requests = [_unlock_request(f"0xd{i}", 200 + i, x[0], 1780100000 + i) for i, x in enumerate(_REQUESTS)]
+    fetcher, data = _drive(avax_wallet, monkeypatch,
+                           _merged(*requests, _redeem("0xe1", 300, [x[1] for x in redeemed], 1780300000)))
+
+    assert fetcher.skipped() == {} and _payments(data, JSF.PAYMENT_STAKING_REWARD) == []
+    shares, paid = _avax(sum(x[0] for x in redeemed)), _avax(sum(x[1] for x in redeemed))
+    assert len(data[JSF.TRANSFERS]) == 3
+    back, = [x for x in data[JSF.TRANSFERS] if x['number'] == "0xe1"]
+    assert back['account'] == [_unlocks_box(data), 1, 1] and back['withdrawal'] == shares
+    assert back['timestamp'] == 1780300000 - 1 and back['fee'] == Decimal('0')
+    conversion, = data[JSF.CONVERSIONS]
+    assert conversion['out_symbol'] in _savax_symbol_ids(data) and conversion['out_qty'] == shares
+    assert conversion['in_symbol'] not in _savax_symbol_ids(data) and conversion['in_qty'] == paid
+    assert conversion['timestamp'] == 1780300000 and conversion['fee_qty'] == _REDEEM_GAS
+
+
+# A redeem is trusted only when the contract's own events name this wallet and the AVAX that arrived
+@pytest.mark.parametrize("logged, user", [([(_REQUESTS[0][0], _REQUESTS[0][1] + 1)], WALLET),
+                                          (_REQUESTS[:1], SENDER), ([], WALLET)])
+def test_a_benqi_redeem_disagreeing_with_its_events_halts(avax_wallet, monkeypatch, logged, user):
+    _stub_redeem_logs(monkeypatch, logged, user=user)
+    fetcher, data = _drive(avax_wallet, monkeypatch,
+                           _merged(_unlock_request("0xd1", 200, _REQUESTS[0][0], 1780100000),
+                                   _redeem("0xe1", 300, [_REQUESTS[0][1]], 1780300000)))
+    assert data.get(JSF.CONVERSIONS, []) == [] and len(data[JSF.TRANSFERS]) == 1
+    assert any('disagrees with its Redeem' in reason for reason in fetcher.skipped())
+    assert fetcher._new_cursor == '200'
+
+
+def test_a_benqi_redeem_whose_request_was_never_seen_halts(avax_wallet, monkeypatch):
+    _stub_redeem_logs(monkeypatch, _REQUESTS[:1])
+    fetcher, data = _drive(avax_wallet, monkeypatch, _redeem("0xe1", 300, [_REQUESTS[0][1]], 1780300000))
+    assert data.get(JSF.CONVERSIONS, []) == [] and data[JSF.TRANSFERS] == []
+    assert any('never saw' in reason for reason in fetcher.skipped())
+
+
+# redeemOverdueShares() returns sAVAX of requests made before the contract's upgrade of Nov 2026 only
+def test_a_benqi_return_of_overdue_shares_halts(avax_wallet, monkeypatch):
+    fetcher, data = _drive(avax_wallet, monkeypatch,
+                           {"txlist": [_tx("0xd3", 200, WALLET, SAVAX)],
+                            "tokentx": [_savax_tx("0xd3", 200, SAVAX, WALLET, 5 * 10 ** 18)]})
+    assert data[JSF.TRANSFERS] == [] and _payments(data, JSF.PAYMENT_STAKING_REWARD) == []
+    assert any('unrecognized BENQI' in reason for reason in fetcher.skipped())
+
+
+# The whole cycle through the ledger, the redeem fetched after the request was already imported: the box is found again,
+# ends up empty, and the AVAX in the wallet is what the chain would show
+def test_a_benqi_cycle_in_the_ledger(avax_wallet, monkeypatch):
+    from jal.constants import AccountData
+    from jal.db.account import JalAccount
+    from jal.db.db import JalDB
+    from jal.db.ledger import Ledger
+    avax_wallet.set_data(AccountData.Precision, 18)
+    shares, paid = 11530225136248037181, 15000000000000000000
+    history = _merged({"txlist": [_at(1779900000, _tx("0xc0", 50, SENDER, WALLET, value=16 * 10 ** 18))]},
+                      {k: [_at(1780000000, x) for x in v] for k, v in _benqi_stake().items()},
+                      _unlock_request("0xd1", 200, shares, 1780100000))
+    fetcher, _ = _drive(avax_wallet, monkeypatch, history)
+    assert fetcher.skipped() == {}
+    fetcher.import_fetched()
+    _stub_redeem_logs(monkeypatch, [(shares, paid)])
+    fetcher, _ = _drive(avax_wallet, monkeypatch, _merged(history, _redeem("0xe1", 300, [paid], 1780300000)))
+    assert fetcher.skipped() == {}
+    fetcher.import_fetched()
+
+    ledger = Ledger()
+    ledger.rebuild(from_timestamp=0)
+    assert ledger.stopped_by is None
+    savax = JalSymbol.find_by_identifier(SymbolId.AVAX_ADDRESS, SAVAX).asset()
+    box, = [x for x in JalAccount.get_all_accounts(include_hidden=True) if x.name() == 'AVAX wallet: BENQI unlocks']
+    assert box.get_asset_amount(1780200000, savax.id()) == _avax(shares)
+    assert box.get_asset_amount(1780400000, savax.id()) == Decimal('0')
+    assert avax_wallet.get_asset_amount(1780400000, savax.id()) == Decimal('0')
+    avax = JalDB()._read("SELECT asset_id FROM asset_symbol WHERE symbol='AVAX' AND location_id=:l",
+                         [(":l", AssetLocation.AVAX_BLOCKCHAIN)])
+    stake_gas = Decimal('83597') * Decimal('7500000157') / Decimal('10') ** 18
+    assert avax_wallet.get_asset_amount(1780400000, avax) == \
+        Decimal('16') - _avax(14994554004078043942) - stake_gas - _REQUEST_GAS + _avax(paid) - _REDEEM_GAS
