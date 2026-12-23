@@ -56,6 +56,12 @@ _LAMPORTS = Decimal('10') ** 9      # 1 SOL = 10^9 lamports, the unit a stake ac
 # proves the address really is a stake account, and it costs nothing to ask for.
 _SOL_STAKE_PROGRAM = 'Stake11111111111111111111111111111111111111'
 _SOL_SYSTEM_PROGRAM = '11111111111111111111111111111111'     # owner of an ordinary address
+# Jito pays its MEV tips into the stake account itself, where they lie idle until withdrawn: https://www.jito.network/harvest
+_SOL_REWARD_SOURCE = "Jito MEV rewards"
+# Layout of a stake account: https://docs.rs/solana-stake-interface - state, meta, then the delegation
+_STAKE_ACCOUNT_SIZE = 200
+_STAKE_STATE, _STAKE_RESERVE, _STAKE_DELEGATED = slice(0, 4), slice(4, 12), slice(156, 164)
+_STAKE_IS_DELEGATED = 2
 
 # Koios, keyless, the API CardanoFetcher reads the history from; 'account_info' reports the reward account
 _KOIOS_ACCOUNT_INFO = "https://api.koios.rest/api/v1/account_info"
@@ -104,6 +110,9 @@ class ChainBalanceReader(JalDB):
         self._cancelled = cancelled
         self._storage = JalChainBalance()
         self._receivables = JalReceivable()
+        # What may be withdrawn from the stakes of each box, {wallet: {box: (asset, amount)}}: collected while boxes are
+        # read, None for a box that wasn't read. It is None itself until the boxes are read.
+        self._idle_rewards = None
 
     def tr(self, text):
         return QApplication.translate("ChainBalanceReader", text)
@@ -249,11 +258,13 @@ class ChainBalanceReader(JalDB):
         asset = self._sole_asset_of(box, timestamp)
         if asset is None:
             return None
+        mint = self._contract_of(asset.id(), AssetLocation.SOL_BLOCKCHAIN)
+        if not mint:
+            self._note_idle_rewards(box, None)
         key = JalSettings().getStr("ApiKey_Helius").strip()
         if not key:
             logging.warning(self.tr("On-chain balance not read - the Helius API key isn't set"))
             return None
-        mint = self._contract_of(asset.id(), AssetLocation.SOL_BLOCKCHAIN)
         stakes = [address] if mint else self._stakes_in_box(box, asset, timestamp)
         if stakes != [address]:
             return self._solana_stakes_balance(box, stakes, asset, key)
@@ -273,6 +284,7 @@ class ChainBalanceReader(JalDB):
             # seen still holding something the chain no longer has, instead of the position quietly freezing at its
             # last reading. (An RPC failure is an 'error' object, handled above, and never reaches here.)
             logging.info(self.tr("Stake account no longer exists on chain: ") + address)
+            self._note_idle_rewards(box, (asset.id(), Decimal('0')))
             return asset.id(), Decimal('0')
         if account.get('owner') == jupiter.LOCKED_VOTER:
             return self._jupiter_escrow_balance(box, account, asset, key)
@@ -280,10 +292,35 @@ class ChainBalanceReader(JalDB):
             logging.warning(self.tr("On-chain balance not read - the address is not a stake account: ") + address)
             return None
         try:
-            return asset.id(), Decimal(str(account['lamports'])) / _LAMPORTS
-        except (DecimalException, ValueError, KeyError, TypeError):
+            return asset.id(), self._stake_without_idle_rewards(box, asset, [account])
+        except (DecimalException, ValueError, KeyError, TypeError, IndexError):
             logging.warning(self.tr("Unreadable balance of stake account ") + address)
             return None
+
+    # Lamports of a stake account that are neither delegated nor its rent reserve
+    @staticmethod
+    def _idle_lamports(account: dict) -> int:
+        data = base64.b64decode(account['data'][0])
+        if len(data) < _STAKE_ACCOUNT_SIZE:
+            raise ValueError
+        state, reserve, delegated = (int.from_bytes(data[x], 'little')
+                                     for x in (_STAKE_STATE, _STAKE_RESERVE, _STAKE_DELEGATED))
+        return max(account['lamports'] - reserve - delegated, 0) if state == _STAKE_IS_DELEGATED else 0
+
+    # Balance of the box's stake accounts without what may be claimed from them, which is noted for _jito_rewards().
+    # Without a wallet to list it for, it stays in the balance of the box.
+    def _stake_without_idle_rewards(self, box: JalStakingBox, asset: JalAsset, accounts: list) -> Decimal:
+        balance = sum((Decimal(str(x['lamports'])) for x in accounts), Decimal('0')) / _LAMPORTS
+        idle = Decimal(sum(self._idle_lamports(x) for x in accounts)) / _LAMPORTS
+        return balance - idle if self._note_idle_rewards(box, (asset.id(), idle)) else balance
+
+    # Returns False if the box has no wallet the rewards could be listed for
+    def _note_idle_rewards(self, box: JalStakingBox, reward) -> bool:
+        wallet = self._wallet_of_box(box)
+        if wallet is None or wallet.account_type() != PredefinedAccountType.Wallet or not wallet.address():
+            return False
+        self._idle_rewards.setdefault(wallet.id(), {})[box.id()] = reward
+        return True
 
     # Stake accounts a box holds: usually its own address only, but the user may put several stakes of one wallet into one
     # box. These are known from the staking state of the wallet, and taken only if they add up to what the box holds.
@@ -315,8 +352,8 @@ class ChainBalanceReader(JalDB):
             accounts = [x for x in answer['result']['value'] if x is not None]     # an emptied stake account is closed
             if len(answer['result']['value']) != len(stakes) or any(x['owner'] != _SOL_STAKE_PROGRAM for x in accounts):
                 raise ValueError
-            return asset.id(), sum((Decimal(str(x['lamports'])) for x in accounts), Decimal('0')) / _LAMPORTS
-        except (DecimalException, ValueError, KeyError, TypeError):
+            return asset.id(), self._stake_without_idle_rewards(box, asset, accounts)
+        except (DecimalException, ValueError, KeyError, TypeError, IndexError):
             logging.warning(self.tr("Unreadable balance of the stake accounts of ") + box.name())
             return None
 
@@ -787,6 +824,7 @@ class ChainBalanceReader(JalDB):
     # so in the log - never guessed at.
     def read_staking_boxes(self, timestamp: int, locations: list = None) -> int:
         readers = self._box_readers()
+        self._idle_rewards = {}
         count = 0
         for box in JalStakingBox.get_boxes(timestamp):
             reader = readers.get(box.chain())
@@ -822,7 +860,8 @@ class ChainBalanceReader(JalDB):
         readers[AssetLocation.ETH_BLOCKCHAIN].update({module: self._aave_claims for module in aave.SAFETY_MODULES})
         readers[AssetLocation.ADA_BLOCKCHAIN] = {_ADA_REWARD_SOURCE: self._cardano_rewards}
         readers[AssetLocation.DOT_BLOCKCHAIN] = {_DOT_REWARD_SOURCE: self._polkadot_pool_rewards}
-        readers[AssetLocation.SOL_BLOCKCHAIN] = {jupiter.REWARD_SOURCE: self._jupiter_rewards}
+        readers[AssetLocation.SOL_BLOCKCHAIN] = {jupiter.REWARD_SOURCE: self._jupiter_rewards,
+                                                  _SOL_REWARD_SOURCE: self._jito_rewards}
         return readers
 
     # Which sources may owe one wallet something, as {contract: (reader, {location: account})}.
@@ -977,6 +1016,24 @@ class ChainBalanceReader(JalDB):
         self._receivables.store(timestamp, account.id(), asset.id(), source, owed)
         self._forget_unreported(timestamp, account, source, {asset.id()})
         return 1
+
+    # Rewards lying idle in the wallet's stake accounts, as read_staking_boxes() has just found them: no request of its own.
+    # If any of the boxes wasn't read, the previous figure stands.
+    def _jito_rewards(self, timestamp: int, source: str, address: str, accounts: dict) -> int:
+        account = accounts[AssetLocation.SOL_BLOCKCHAIN]
+        if self._idle_rewards is None or account.account_type() != PredefinedAccountType.Wallet:
+            return 0
+        rewards = self._idle_rewards.get(account.id(), {}).values()
+        if None in rewards:
+            return 0
+        owed = defaultdict(Decimal)
+        for asset_id, amount in rewards:
+            owed[asset_id] += amount
+        reported = {x for x, amount in owed.items() if amount > Decimal('0')}
+        for asset_id in reported:
+            self._receivables.store(timestamp, account.id(), asset_id, source, owed[asset_id])
+        self._forget_unreported(timestamp, account, source, reported)
+        return len(reported)
 
     # ------------------------------------------------------------------------------------------------------------------
     # JUPITER. Active Staking Rewards are allocated per quarter and wait in a distributor until a claim stakes them

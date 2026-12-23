@@ -1,3 +1,4 @@
+import base64
 import json
 from decimal import Decimal
 
@@ -11,10 +12,12 @@ from jal.db.asset import JalAsset, JalAssetCreator
 from jal.db.chain_balance import JalChainBalance
 from jal.db.ledger import Ledger
 from jal.db.operations import LedgerTransaction
+from jal.db.receivable import JalReceivable
 from jal.db.settings import JalSettings
 from jal.db.db import JalDB
 from jal.db.staking import JalStakingBox
 from jal.db.symbol import JalSymbol
+from jal.net import chain_balances
 from jal.net.chain_balances import ChainBalanceReader
 
 HYPE = 4                       # the asset created by the fixture below
@@ -284,8 +287,20 @@ def _fake_rpc(monkeypatch, by_address):
     return asked
 
 
-def _stake_account(lamports, owner=STAKE_PROGRAM):
-    return {'jsonrpc': '2.0', 'id': 1, 'result': {'value': {'lamports': lamports, 'owner': owner, 'data': ['', 'base64']}}}
+STAKE_RESERVE = 2282880
+
+
+# 'idle' lamports are neither delegated nor the reserve - what Jito paid and nobody has claimed yet
+def _stake_value(lamports, owner=STAKE_PROGRAM, idle=0, state=2):
+    data = bytearray(200)
+    data[0:4] = state.to_bytes(4, 'little')
+    data[4:12] = STAKE_RESERVE.to_bytes(8, 'little')
+    data[156:164] = max(lamports - STAKE_RESERVE - idle, 0).to_bytes(8, 'little')
+    return {'lamports': lamports, 'owner': owner, 'data': [base64.b64encode(data).decode(), 'base64']}
+
+
+def _stake_account(lamports, owner=STAKE_PROGRAM, idle=0, state=2):
+    return {'jsonrpc': '2.0', 'id': 1, 'result': {'value': _stake_value(lamports, owner, idle, state)}}
 
 
 # The lamports of the stake account ARE the position, and the rent-exempt reserve inside them is deliberately NOT
@@ -1194,10 +1209,6 @@ def _shared_box(monkeypatch, state, accounts):
     return box, asked
 
 
-def _stake_value(lamports, owner=STAKE_PROGRAM):
-    return {'lamports': lamports, 'owner': owner, 'data': ['', 'base64']}
-
-
 def test_all_stakes_of_a_shared_box_are_read_together(sol_wallet, monkeypatch):
     box, asked = _shared_box(monkeypatch, {STAKE_A: '24.30000', STAKE_B: '10.80000', STAKE_C: '18.2'},
                              {STAKE_A: _stake_value(24416675702), STAKE_B: _stake_value(10827038845), STAKE_C: _stake_value(18233820027)})
@@ -1218,3 +1229,88 @@ def test_a_shared_box_is_not_read_in_part(sol_wallet, monkeypatch, state, accoun
     box, _ = _shared_box(monkeypatch, state, accounts)
     assert ChainBalanceReader().read_staking_boxes(NOW) == 0
     assert JalChainBalance().latest(box.id(), SOL, NOW) is None
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# MEV rewards of Jito lie idle in the stake account: they are a claim of the wallet and not a part of the position
+JITO = chain_balances._SOL_REWARD_SOURCE
+
+
+def _read_all(timestamp=NOW):
+    reader = ChainBalanceReader()
+    reader.read_staking_boxes(timestamp, locations=[AssetLocation.SOL_BLOCKCHAIN])
+    reader.read_receivables(timestamp, locations=[AssetLocation.SOL_BLOCKCHAIN])
+
+
+@pytest.fixture
+def no_jupiter(monkeypatch):
+    monkeypatch.setattr(ChainBalanceReader, "_jupiter_rewards", lambda *args: 0)
+
+
+def _claim(timestamp=NOW):
+    return JalReceivable().latest(SOL_WALLET, SOL, JITO, timestamp)
+
+
+def test_idle_rewards_are_a_claim_of_the_wallet(sol_wallet, no_jupiter, monkeypatch):
+    first, second = _sol_box("A", STAKE_A), _sol_box("B", STAKE_B)
+    _stake_sol(first.id(), Decimal('24.3'))
+    _stake_sol(second.id(), Decimal('18.2'))
+    asked = _fake_rpc(monkeypatch, {STAKE_A: _stake_account(24421063744, idle=4388042),
+                                    STAKE_B: _stake_account(18234711524, idle=891497)})
+    _read_all()
+    assert _claim()['amount'] == Decimal('0.005279539')
+    assert JalChainBalance().latest(first.id(), SOL, NOW)['amount'] == Decimal('24.416675702')
+    assert JalChainBalance().latest(second.id(), SOL, NOW)['amount'] == Decimal('18.233820027')
+    assert asked == [STAKE_A, STAKE_B]       # nothing was requested for the claim itself
+
+    # The rewards were claimed: the claim is written down as zero and the position stays as it was
+    _fake_rpc(monkeypatch, {STAKE_A: _stake_account(24416675702), STAKE_B: _stake_account(18233820027)})
+    _read_all(NOW + 60)
+    assert _claim(NOW + 60)['amount'] == Decimal('0')
+    assert JalReceivable().claims(SOL_WALLET, NOW + 60) == []
+    assert JalChainBalance().latest(first.id(), SOL, NOW + 60)['amount'] == Decimal('24.416675702')
+
+
+def test_idle_rewards_of_a_shared_box_are_added_up(sol_wallet, no_jupiter, monkeypatch):
+    box, _ = _shared_box(monkeypatch, {STAKE_A: '24.3', STAKE_B: '10.8'},
+                         {STAKE_A: _stake_value(24416675802, idle=100), STAKE_B: _stake_value(10827038865, idle=20)})
+    _read_all()
+    assert _claim()['amount'] == Decimal('0.00000012')
+    assert JalChainBalance().latest(box.id(), SOL, NOW)['amount'] == Decimal('35.243714547')
+
+
+# A box that wasn't read says nothing about its rewards, so the previous figure of the wallet stands
+def test_a_failed_reading_keeps_the_claim(sol_wallet, no_jupiter, monkeypatch):
+    first, second = _sol_box("A", STAKE_A), _sol_box("B", STAKE_B)
+    _stake_sol(first.id(), Decimal('24.3'))
+    _stake_sol(second.id(), Decimal('18.2'))
+    _fake_rpc(monkeypatch, {STAKE_A: _stake_account(24416675702, idle=500), STAKE_B: _stake_account(18233820027, idle=70)})
+    _read_all()
+    unreadable = _stake_account(18233820027)
+    unreadable['result']['value']['data'] = ['', 'base64']
+    _fake_rpc(monkeypatch, {STAKE_A: _stake_account(24416675702), STAKE_B: unreadable})
+    _read_all(NOW + 60)
+    assert _claim(NOW + 60) == _claim()
+    assert _claim()['amount'] == Decimal('0.00000057')
+    assert JalChainBalance().latest(second.id(), SOL, NOW + 60)['timestamp'] == NOW
+
+
+# A closed stake account, or one that isn't delegated, has no idle rewards: all its coins belong to the position
+@pytest.mark.parametrize("answer, balance", [
+    ({'result': {'value': None}}, '0'),
+    (_stake_account(24416675702, idle=500, state=1), '24.416675702')])
+def test_only_a_delegated_stake_has_idle_rewards(sol_wallet, no_jupiter, monkeypatch, answer, balance):
+    box = _sol_box("A", STAKE_A)
+    _stake_sol(box.id(), Decimal('24.3'))
+    JalReceivable().store(NOW - 60, SOL_WALLET, SOL, JITO, Decimal('0.005'))
+    _fake_rpc(monkeypatch, {STAKE_A: answer})
+    _read_all()
+    assert _claim()['amount'] == Decimal('0')
+    assert JalChainBalance().latest(box.id(), SOL, NOW)['amount'] == Decimal(balance)
+
+
+# Claims read on their own know nothing of the stakes and leave the figure alone
+def test_claims_read_without_boxes_keep_the_figure(sol_wallet, no_jupiter):
+    JalReceivable().store(NOW - 60, SOL_WALLET, SOL, JITO, Decimal('0.005'))
+    ChainBalanceReader().read_receivables(NOW, locations=[AssetLocation.SOL_BLOCKCHAIN])
+    assert _claim()['amount'] == Decimal('0.005')

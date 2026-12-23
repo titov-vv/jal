@@ -352,9 +352,13 @@ one. What the fetch records:
   each gives a **Staking reward** of its own, with the stake account in its note. A small tip sent along
   is added to the fee.
 
-Solana adds the rewards to the stake without a transaction, so they show as the position's **accrued**
-amount until they are withdrawn. For a position holding several stakes it is read only while the stakes JAL
-knows add up exactly to what the position holds; otherwise the log says so and no new balance is stored.
+Solana adds the staking rewards to the stake without a transaction, so they show as the position's
+**accrued** amount until they are withdrawn. MEV rewards are paid by Jito into the stake account too, but
+earn nothing there until you claim them, so they are listed apart, as a reward waiting to be claimed (see
+below) from *Jito MEV rewards*. Any other SOL sent to a stake account is counted there as well.
+
+A position holding several stakes is read only while the stakes JAL knows add up exactly to what the
+position holds; otherwise the log says so and no new balance is stored.
 
 ### Polkadot nomination pools
 
@@ -533,9 +537,10 @@ your own and a picture.
 
 Some rewards are not paid into the wallet at all until you claim them — a
 [Merkl](https://merkl.xyz/) campaign, the rewards of Aave's Safety Module, the reward account of a
-Cardano wallet, what a Polkadot nomination pool owes you, or Jupiter's Active Staking Rewards. They are earned money
-that has not arrived, so JAL lists them in the same report, one row per wallet, asset and
-distributor, with the amount in the **Accrued** column and no position behind it.
+Cardano wallet, what a Polkadot nomination pool owes you, Jupiter's Active Staking Rewards, or Jito's
+MEV rewards on staked SOL. They are earned money that has not arrived, so JAL lists them in the same
+report, one row per wallet, asset and distributor, with the amount in the **Accrued** column and no
+position behind it.
 
 A reward is listed and valued in the token you will actually receive. Some Merkl campaigns pay in a
 "(wrapped)" token that turns into an ordinary one when claimed,  JAL shows such a reward as that 
