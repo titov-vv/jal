@@ -238,6 +238,9 @@ Gas that **did** buy something is not an Action: it is the fee of the swap, wrap
 transfer or reward claim it paid for, and appears under it. The note of an imported Action names the
 call it made — `approve(Chainlink CCIP Router)`, `cooldown() @ Aave Safety Module`.
 
+A failed transaction is recorded only if your wallet paid for it and it reached the chain. An attempt that
+failed earlier — in the wallet, or at the service you used — cost nothing and leaves no record.
+
 ## Transfers with one end missing
 
 The same applies to plain transfers: a fetch sees coins leaving your wallet and cannot know where
@@ -282,7 +285,8 @@ as a term deposit box.
 
 You create one by settling the transfer that staked the coins: find that leg in *Unsettled
 transfers*, press **Assign → A staked position…**, and name the position (the validator, the
-protocol, the venue). Unstaking is settled the same way, in the opposite direction.
+protocol, the venue). Unstaking is settled the same way, in the opposite direction. A few positions are
+created by the fetch itself; the sections below say which.
 
 **Reports → Staked positions** then lists what is staked where, what it is worth, and — for the
 venues whose balances JAL can read on chain — how much the position has **accrued** but not yet paid
@@ -302,7 +306,8 @@ coins and they are not listed in *Staked positions*.
 What the fetch does record:
 
 * **Registering the stake key** locks a 2 ADA deposit. It is a transfer into a staked position that JAL
-  creates by itself, named *<wallet>: stake key deposit*; deregistering the key brings it back. A
+  creates by itself, named after the wallet with *: stake key deposit* added; deregistering the key
+  brings it back. A
   delegation made in the same transaction leaves no record of its own; its fee is on that transfer.
 * **Changing the pool** or the vote delegation later is an *Action* of type *Position command*.
 * **Rewards** collect in the wallet's reward account and stay there until withdrawn. Until then they
@@ -329,6 +334,27 @@ they earn until you unstake and withdraw them. What the fetch records:
 Until then, *Staked positions* shows what the pool holds for you, rewards included, as the position's
 **accrued** amount. Liquid staking tokens and other NEAR tokens are not read yet; a transaction with
 them stops the fetch.
+
+### Solana staking
+
+Staking SOL with a validator moves it into a **stake account** of your own, and every new stake gets a new
+one. What the fetch records:
+
+* **Staking** is a transfer from the wallet to the stake account. Settle it in *Unsettled transfers* with
+  **Assign → A staked position…**. You can create a position for each stake, or put several stakes of one
+  wallet into the same position; a position finds later transfers by itself only for the stake account whose
+  address it has, the others are assigned by hand.
+* **Deactivating** a stake moves nothing yet, so it is an *Action* of type *Position command*.
+* **Withdrawing** brings coins back. Whatever is taken while the stake account still holds at least what
+  you staked is a **Staking reward**; only what goes below that comes back as a transfer. If JAL never saw
+  the stake being made, everything is a transfer and nothing is counted as income.
+* **Claiming MEV rewards**, on Jito's site for example, may withdraw from several stake accounts at once:
+  each gives a **Staking reward** of its own, with the stake account in its note. A small tip sent along
+  is added to the fee.
+
+Solana adds the rewards to the stake without a transaction, so they show as the position's **accrued**
+amount until they are withdrawn. For a position holding several stakes it is read only while the stakes JAL
+knows add up exactly to what the position holds; otherwise the log says so and no new balance is stored.
 
 ### Polkadot nomination pools
 
@@ -418,15 +444,23 @@ the fetch.
 A limit order placed on [jup.ag](https://jup.ag/) moves the token you sell into a **vault**, an address
 that Jupiter keeps for your wallet alone; all your orders share it. What the fetch records:
 
-* **Placing an order** is a transfer from the wallet to the vault, plus a *Token account rent*. Settle the
-  first one as described above, on **Solana**; the position takes the vault's address. Leave its protocol
-  as *Jupiter orders*: that is what makes the fetch read the vault's own history as well.
+* **Placing an order** is a transfer from the wallet to the vault, plus a *Token account rent*. The first
+  order creates the position by itself, named *Jupiter orders* with the wallet's name in brackets. You may rename it, but leave its
+  protocol as *Jupiter orders*: that is what makes the fetch read the vault's own history as well.
 * **A fill**, whole or partial, is one **Swap**: the sold token leaves the position and the bought one
   arrives in the wallet. When a take-profit or stop-loss is attached, the bought token stays in the
   position until that order sells it.
 * **A cancelled or expired order** is a transfer back to the wallet.
 
-A fill that is met before the vault has a position stops the fetch and names the address. Some tokens
+Only the movements of coins are on the chain; the state of an order is kept by Jupiter. An order that
+Jupiter shows as failed, with the coins still in the vault, leaves no record of its own, and triggering
+it again moves nothing.
+
+If the position cannot be created — an account of that name already exists, or the coins went to several
+addresses — the transfer waits in *Unsettled transfers*. Settle it as described above, on **Solana**, with
+the vault's address and the protocol *Jupiter orders*. Each wallet has its own vault, so don't assign it to
+the position of another wallet. A fill that is met before the vault has a position stops the fetch and
+names the address. Some tokens
 charge a fee of their own on every transfer; that fee is not recorded, only reported in the log, so
 the position keeps a remainder that has to be corrected by hand.
 
