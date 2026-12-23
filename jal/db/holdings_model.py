@@ -201,7 +201,7 @@ class HoldingsModel(ReportTreeModel):
         self._grid_delegate = GridLinesDelegate(self._view)
         self._header_delegate = TaggedIconDelegate(self._view)
         self._date_delegate = TimestampDelegate(date_only=True, parent=self._view)
-        self._float_delegate = FloatDelegate(0, allow_tail=True, parent=self._view)
+        self._float_delegate = FloatDelegate(0, allow_tail=True, compact=True, parent=self._view)
         self._float2_delegate = FloatDelegate(2, allow_tail=False, parent=self._view)
         self._float4_delegate = FloatDelegate(4, allow_tail=False, parent=self._view)
         self._profit_delegate = FloatDelegate(2, allow_tail=False, colors=True, parent=self._view)

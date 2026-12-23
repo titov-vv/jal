@@ -15,6 +15,7 @@ from jal.constants import Setup, JalGlobals
 from jal.db.db import JalDB, JalDBError
 from jal.db.settings import JalSettings
 from jal.db.asset import JalAsset
+from jal.widgets.delegates import FloatDelegate
 from jal.db.helpers import localize_decimal, localize_amount, localize_compact_amount, round_half_up
 from jal.widgets.helpers import is_english
 from jal.db.backup_restore import JalBackup
@@ -90,6 +91,18 @@ def test_compact_amount_formatting(russian_locale):
     assert localize_compact_amount(Decimal('0')) == '0,00'
     assert localize_compact_amount(Decimal('0.0051')) == '0,01'  # it rounds to a visible amount, so it stays plain
     assert localize_compact_amount(None) == '' and localize_compact_amount(Decimal('NaN')) == Setup.NULL_VALUE
+
+
+# Quantity columns: the fixed-decimals one rounds what it can show, the one with a tail never loses a digit
+def test_compact_quantity_columns(russian_locale):
+    fixed = FloatDelegate(6, allow_tail=False, empty_zero=True, compact=True)
+    tail = FloatDelegate(0, allow_tail=True, compact=True)
+    for value, fixed_text, tail_text in (('1E-18', '0,0₁₇10', '0,0₁₇1'), ('-1.2345E-10', '-0,0₉12', '-0,0₉12345'),
+                                         ('0.00000001', '0,0₇10', '0,00000001'), ('0.0000006', '0,000001', '0,0000006'),
+                                         ('1.5', '1,500000', '1,5'), ('0', '', '0')):
+        assert fixed.displayText(value, None) == fixed_text
+        assert tail.displayText(value, None) == tail_text
+    assert FloatDelegate(2, allow_tail=False).displayText('1E-18', None) == '0,00'   # money columns keep their look
 
 
 def test_round_half_up():

@@ -99,7 +99,7 @@ class PortfolioReviewModel(QAbstractTableModel):
         icon = self._view.style().pixelMetric(QStyle.PixelMetric.PM_SmallIconSize)
         self._view.setColumnWidth(0, self._view.fontMetrics().horizontalAdvance("00/00/0000 00:00:00") * 1.2 + icon)
         self._view.horizontalHeader().setSectionResizeMode(6, QHeaderView.Stretch)
-        self._qty_delegate = FloatDelegate(0, allow_tail=True, parent=self._view)
+        self._qty_delegate = FloatDelegate(0, allow_tail=True, compact=True, parent=self._view)
         self._view.setItemDelegateForColumn(4, self._qty_delegate)
         restore_columns(self._view, Setup.COLUMNS_STATE_PREFIX)
 

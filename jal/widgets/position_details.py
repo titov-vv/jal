@@ -180,7 +180,7 @@ class LotsModel(QAbstractTableModel):
         return None
 
     def configureView(self):
-        self._delegates = [FloatDelegate(0, allow_tail=True, parent=self._view),
+        self._delegates = [FloatDelegate(0, allow_tail=True, compact=True, parent=self._view),
                            FloatDelegate(2, allow_tail=True, parent=self._view),
                            FloatDelegate(2, allow_tail=False, parent=self._view),
                            FloatDelegate(2, allow_tail=False, colors=True, parent=self._view),

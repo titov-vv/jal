@@ -215,7 +215,7 @@ class ClosedTradesModel(ReportTreeModel):
         self._timestamp_delegate = TimestampDelegate(parent=self._view)
         self._view.setItemDelegateForColumn(self.fieldIndex('open_ts'), self._timestamp_delegate)
         self._view.setItemDelegateForColumn(self.fieldIndex('close_ts'), self._timestamp_delegate)
-        self._float_delegate = FloatDelegate(0, allow_tail=True, parent=self._view)
+        self._float_delegate = FloatDelegate(0, allow_tail=True, compact=True, parent=self._view)
         self._view.setItemDelegateForColumn(self.fieldIndex("qty"), self._float_delegate)
         self._float2_delegate = FloatDelegate(2, allow_tail=False, parent=self._view)
         self._view.setItemDelegateForColumn(self.fieldIndex("fee"), self._float2_delegate)

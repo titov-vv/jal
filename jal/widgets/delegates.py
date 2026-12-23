@@ -392,7 +392,8 @@ class TimestampDelegate(GridLinesDelegate):
 class FloatDelegate(GridLinesDelegate):
     DEFAULT_TOLERANCE = 6
 
-    def __init__(self, tolerance=None, allow_tail=True, colors=False, percent=False, empty_zero=False, parent=None):
+    def __init__(self, tolerance=None, allow_tail=True, colors=False, percent=False, empty_zero=False, compact=False,
+                 parent=None):
         self._parent = parent
         super().__init__(parent=parent)
         try:
@@ -404,6 +405,7 @@ class FloatDelegate(GridLinesDelegate):
         self._color = None
         self._percent = percent
         self._empty_zero = empty_zero
+        self._compact = compact   # tiny amounts are shown as '0,0₆21', see localize_compact_amount()
         self._validator = QDoubleValidator()
         self._validator.setLocale(QLocale().system())
 
@@ -424,6 +426,11 @@ class FloatDelegate(GridLinesDelegate):
             self._color = None
             if self._empty_zero:
                 return ''
+        if self._compact and amount:
+            if not self._allow_tail:
+                return localize_compact_amount(amount, precision=self._tolerance)
+            if amount.adjusted() < -Setup.MAX_AMOUNT_PRECISION:   # every digit is kept, as the tail would show it
+                return localize_compact_amount(amount, precision=0, digits=len(amount.normalize().as_tuple().digits))
         decimal_places = -amount.normalize().as_tuple().exponent
         decimal_places = decimal_places if self._allow_tail and (decimal_places > self._tolerance) else self._tolerance
         return localize_decimal(amount, decimal_places)

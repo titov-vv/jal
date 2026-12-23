@@ -293,7 +293,7 @@ class StakingListModel(QAbstractTableModel):
 
     def configureView(self):
         # 'empty_zero' blanks a claim's absent principal and an accrual that isn't measured.
-        self._qty_delegate = FloatDelegate(6, allow_tail=False, empty_zero=True)
+        self._qty_delegate = FloatDelegate(6, allow_tail=False, empty_zero=True, compact=True)
         self._float_delegate = FloatDelegate(2, allow_tail=False)
         self._accrued_value_delegate = FloatDelegate(2, allow_tail=False, empty_zero=True)
         self._timestamp_delegate = TimestampDelegate(date_only=True)
@@ -385,7 +385,7 @@ class StakingDetailsModel(QAbstractTableModel):
             return ''
 
     def configureView(self):
-        self._qty_delegate = FloatDelegate(2, allow_tail=True)
+        self._qty_delegate = FloatDelegate(2, allow_tail=True, compact=True)
         self._timestamp_delegate = TimestampDelegate()
         self._view.setItemDelegateForColumn(0, self._timestamp_delegate)
         self._view.setItemDelegateForColumn(3, self._qty_delegate)

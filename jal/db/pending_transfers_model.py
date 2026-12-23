@@ -273,7 +273,7 @@ class PendingTransfersModel(ReportTreeModel):
                 self._view.header().setSectionResizeMode(self.fieldIndex(field), QHeaderView.ResizeToContents)
         self._grid_delegate = GridLinesDelegate(self._view)
         self._timestamp_delegate = TimestampDelegate(parent=self._view)
-        self._float_delegate = FloatDelegate(0, allow_tail=True, parent=self._view)
+        self._float_delegate = FloatDelegate(0, allow_tail=True, compact=True, parent=self._view)
         # empty_zero: an arriving leg adds nothing to the money in transit, and a 0.00 there would read as "this leg
         # is worthless" rather than "this leg isn't in flight"
         self._float2_delegate = FloatDelegate(2, allow_tail=False, empty_zero=True, parent=self._view)
