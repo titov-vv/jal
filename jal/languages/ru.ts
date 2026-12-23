@@ -2306,228 +2306,238 @@ Do you want to delete the category anyway?</source>
         <translation>Ончейн-баланс не прочитан - не указан ключ API Helius</translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="260"/>
+        <location filename="../net/chain_balances.py" line="264"/>
         <source>Unexpected answer from Helius for stake account </source>
         <translation>Неожиданный ответ от Helius для стейкинг-счёта </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="272"/>
+        <location filename="../net/chain_balances.py" line="275"/>
         <source>Stake account no longer exists on chain: </source>
         <translation>Стейкинг-счёт больше не существует в блокчейне: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="277"/>
+        <location filename="../net/chain_balances.py" line="280"/>
         <source>On-chain balance not read - the address is not a stake account: </source>
         <translation>Ончейн-баланс не прочитан - адрес не является стейкинг-счётом: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="282"/>
+        <location filename="../net/chain_balances.py" line="285"/>
         <source>Unreadable balance of stake account </source>
         <translation>Нечитаемый баланс стейкинг-счёта </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="295"/>
+        <location filename="../net/chain_balances.py" line="309"/>
+        <source>On-chain balance not read - the known stakes don&apos;t add up to the balance of </source>
+        <translation>Ончейн-баланс не прочитан - сумма известных стейков не совпадает с балансом </translation>
+    </message>
+    <message>
+        <location filename="../net/chain_balances.py" line="320"/>
+        <source>Unreadable balance of the stake accounts of </source>
+        <translation>Нечитаемый баланс стейкинг-счетов </translation>
+    </message>
+    <message>
+        <location filename="../net/chain_balances.py" line="333"/>
         <source>Unreadable token balance of </source>
         <translation>Не удалось прочитать баланс токена на адресе </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="307"/>
+        <location filename="../net/chain_balances.py" line="345"/>
         <source>Unreadable Jupiter staking escrow </source>
         <translation>Нечитаемый эскроу стейкинга Jupiter </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="310"/>
+        <location filename="../net/chain_balances.py" line="348"/>
         <source>On-chain balance not read - the escrow is not the wallet&apos;s own: </source>
         <translation>Ончейн-баланс не прочитан - эскроу принадлежит не этому кошельку: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="317"/>
+        <location filename="../net/chain_balances.py" line="355"/>
         <source>Unreadable balance of Jupiter staking escrow </source>
         <translation>Нечитаемый баланс эскроу стейкинга Jupiter </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="326"/>
-        <location filename="../net/chain_balances.py" line="351"/>
+        <location filename="../net/chain_balances.py" line="364"/>
+        <location filename="../net/chain_balances.py" line="389"/>
         <source>On-chain balance not read - the box is not one wallet&apos;s stake in a pool: </source>
         <translation>Ончейн-баланс не прочитан - позиция стейкинга не является стейком одного кошелька в пуле: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="341"/>
-        <location filename="../net/chain_balances.py" line="370"/>
+        <location filename="../net/chain_balances.py" line="379"/>
+        <location filename="../net/chain_balances.py" line="408"/>
         <source>Unreadable staking balance in pool </source>
         <translation>Нечитаемый баланс стейкинга в пуле </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="365"/>
+        <location filename="../net/chain_balances.py" line="403"/>
         <source>On-chain balance not read - the wallet is not a member of the pool: </source>
         <translation>Баланс в блокчейне не прочитан - кошелёк не является участником пула: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="414"/>
+        <location filename="../net/chain_balances.py" line="452"/>
         <source>Blockchain API refused the request: </source>
         <translation>API блокчейна отклонил запрос: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="443"/>
+        <location filename="../net/chain_balances.py" line="481"/>
         <source>Could not read the decimals of token </source>
         <translation>Не удалось прочитать количество знаков после запятой токена </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="448"/>
+        <location filename="../net/chain_balances.py" line="486"/>
         <source>Unreadable decimals of token </source>
         <translation>Нечитаемое количество знаков после запятой токена </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="451"/>
-        <location filename="../net/chain_balances.py" line="1157"/>
+        <location filename="../net/chain_balances.py" line="489"/>
+        <location filename="../net/chain_balances.py" line="1195"/>
         <source>Implausible decimals of token </source>
         <translation>Неправдоподобное количество знаков после запятой токена </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="514"/>
-        <location filename="../net/chain_balances.py" line="605"/>
-        <location filename="../net/chain_balances.py" line="656"/>
+        <location filename="../net/chain_balances.py" line="552"/>
+        <location filename="../net/chain_balances.py" line="643"/>
+        <location filename="../net/chain_balances.py" line="694"/>
         <source>On-chain balance not read - the API key isn&apos;t set: </source>
         <translation>Ончейн-баланс не прочитан - не указан ключ API: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="522"/>
+        <location filename="../net/chain_balances.py" line="560"/>
         <source>On-chain balance not read - the pool does not stake this asset: </source>
         <translation>Ончейн-баланс не прочитан - пул не стейкает этот актив: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="541"/>
+        <location filename="../net/chain_balances.py" line="579"/>
         <source>Could not read the stake.link position of </source>
         <translation>Не удалось прочитать позицию stake.link счёта </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="546"/>
+        <location filename="../net/chain_balances.py" line="584"/>
         <source>Unreadable stake.link position of </source>
         <translation>Нечитаемая позиция stake.link счёта </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="560"/>
+        <location filename="../net/chain_balances.py" line="598"/>
         <source>Could not read the stake.link distribution of </source>
         <translation>Не удалось прочитать распределение stake.link контракта </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="565"/>
-        <location filename="../net/chain_balances.py" line="573"/>
+        <location filename="../net/chain_balances.py" line="603"/>
+        <location filename="../net/chain_balances.py" line="611"/>
         <source>Unreadable stake.link distribution of </source>
         <translation>Нечитаемое распределение stake.link контракта </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="581"/>
+        <location filename="../net/chain_balances.py" line="619"/>
         <source>stake.link distribution didn&apos;t match the published root, or couldn&apos;t be read: </source>
         <translation>Распределение stake.link не совпало с опубликованным корнем или не было прочитано: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="613"/>
+        <location filename="../net/chain_balances.py" line="651"/>
         <source>Could not read the Aave v4 position of </source>
         <translation>Не удалось прочитать позицию Aave v4: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="666"/>
+        <location filename="../net/chain_balances.py" line="704"/>
         <source>Could not read the balance of </source>
         <translation>Не удалось прочитать баланс </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="671"/>
+        <location filename="../net/chain_balances.py" line="709"/>
         <source>Unreadable balance of </source>
         <translation>Нечитаемый баланс </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="853"/>
-        <location filename="../net/chain_balances.py" line="1031"/>
+        <location filename="../net/chain_balances.py" line="891"/>
+        <location filename="../net/chain_balances.py" line="1069"/>
         <source>Claimable rewards not read - the API key isn&apos;t set: </source>
         <translation>API ключ не указан, ожидающие награды не прочитаны: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="859"/>
+        <location filename="../net/chain_balances.py" line="897"/>
         <source>Could not read the reward token of </source>
         <translation>Невозможно прочитать награду из </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="865"/>
-        <location filename="../net/chain_balances.py" line="899"/>
-        <location filename="../net/chain_balances.py" line="930"/>
-        <location filename="../net/chain_balances.py" line="956"/>
-        <location filename="../net/chain_balances.py" line="1010"/>
+        <location filename="../net/chain_balances.py" line="903"/>
+        <location filename="../net/chain_balances.py" line="937"/>
+        <location filename="../net/chain_balances.py" line="968"/>
+        <location filename="../net/chain_balances.py" line="994"/>
+        <location filename="../net/chain_balances.py" line="1048"/>
         <source>Could not read the claimable rewards of </source>
         <translation>Невозможно прочитать накопленную награду из </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="892"/>
+        <location filename="../net/chain_balances.py" line="930"/>
         <source>Claimable rewards not read: </source>
         <translation>Ожидающие награды не прочитаны: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="904"/>
+        <location filename="../net/chain_balances.py" line="942"/>
         <source>Claimable rewards not read - the wallet holds no ADA: </source>
         <translation>Ожидающие награды не прочитаны - в кошельке нет ADA: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="936"/>
+        <location filename="../net/chain_balances.py" line="974"/>
         <source>Claimable rewards not read - the wallet holds no DOT: </source>
         <translation>Доступные к получению награды не прочитаны - в кошельке нет DOT: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="964"/>
+        <location filename="../net/chain_balances.py" line="1002"/>
         <source>Claimable rewards not read - unknown token </source>
         <translation>Ожидающие награды не прочитаны - неизвестный токен </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1018"/>
+        <location filename="../net/chain_balances.py" line="1056"/>
         <source>Unexpected answer from Merkl for account </source>
         <translation>Неожиданный ответ от Merkl для счёта </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1041"/>
+        <location filename="../net/chain_balances.py" line="1079"/>
         <source>Could not read the Merkl distribution root on </source>
         <translation>Невозможно прочитать корневой элемент Merkl в </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1047"/>
+        <location filename="../net/chain_balances.py" line="1085"/>
         <source>Unreadable claimable reward for account </source>
         <translation>Нечитаемая накопленная награда для счёта </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1092"/>
+        <location filename="../net/chain_balances.py" line="1130"/>
         <source>Could not read the token a claimable reward pays out: </source>
         <translation>Невозможно прочитать, каким токеном выплачивается накопленная награда: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1102"/>
+        <location filename="../net/chain_balances.py" line="1140"/>
         <source>Claimable reward didn&apos;t match the published root: </source>
         <translation>Накопленная награда не совпадает с опубликованным корневым элементом: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1108"/>
+        <location filename="../net/chain_balances.py" line="1146"/>
         <source>Could not read what has already been claimed of </source>
         <translation>Невозможно прочитать, что уже было списано с </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1129"/>
+        <location filename="../net/chain_balances.py" line="1167"/>
         <source>A claimable reward pays out a token of other decimals: </source>
         <translation>Накопленная награда выплачивается токеном с другим количеством знаков после запятой: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1176"/>
+        <location filename="../net/chain_balances.py" line="1214"/>
         <source>Couldn&apos;t read the ticker of a claimable reward token: </source>
         <translation>Невозможно прочитать символ списанного токена награды: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1182"/>
+        <location filename="../net/chain_balances.py" line="1220"/>
         <source>New asset created for a claimable reward: </source>
         <translation>Новый актив был создан для списанной награды: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1185"/>
+        <location filename="../net/chain_balances.py" line="1223"/>
         <source>The ledger has no currency this venue is quoted in: </source>
         <translation>В базе нет валюты, в которой котируется эта площадка: </translation>
     </message>
     <message>
-        <location filename="../net/chain_balances.py" line="1189"/>
+        <location filename="../net/chain_balances.py" line="1227"/>
         <source>Couldn&apos;t create an asset for a claimable reward: </source>
         <translation>Невозможно создать актив для списанной награды: </translation>
     </message>
@@ -2545,12 +2555,12 @@ Do you want to delete the category anyway?</source>
         <translation>У счёта-кошелька не указан адрес: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetcher.py" line="316"/>
+        <location filename="../net/chain_fetchers/fetcher.py" line="319"/>
         <source>held for the wallet - to be merged with its counter-leg or converted</source>
         <translation>удерживается для кошелька - будет объединено с парным плечом или преобразовано</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetcher.py" line="322"/>
+        <location filename="../net/chain_fetchers/fetcher.py" line="325"/>
         <source>arriving leg - to be merged with its pending sending half</source>
         <translation>поступающее плечо - будет объединено с ожидающей отправляющей половиной</translation>
     </message>
@@ -8543,7 +8553,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <location filename="../net/chain_fetchers/cardano.py" line="351"/>
         <location filename="../net/chain_fetchers/evm.py" line="1298"/>
         <location filename="../net/chain_fetchers/polkadot.py" line="502"/>
-        <location filename="../net/chain_fetchers/solana.py" line="952"/>
+        <location filename="../net/chain_fetchers/solana.py" line="1080"/>
         <location filename="../net/chain_fetchers/tron.py" line="443"/>
         <source>Blockchain</source>
         <translation>Блокчейн</translation>
@@ -8639,12 +8649,12 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation>Входящий перевод ETH меньше этой суммы, с адреса, с которым ранее не было операций, записывается как пылевая атака, а не как обычный перевод. Применяется ко всем EVM-блокчейнам, чья нативная монета - ETH (Ethereum, Arbitrum, ...); блокчейн с собственной монетой имеет собственный порог.</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="953"/>
+        <location filename="../net/chain_fetchers/solana.py" line="1081"/>
         <source>SOL dust threshold</source>
         <translation>Порог пыли для SOL</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="954"/>
+        <location filename="../net/chain_fetchers/solana.py" line="1082"/>
         <source>An incoming SOL transfer below this amount, from an address you never dealt with, is recorded as a dust attack instead of an ordinary transfer.</source>
         <translation>Входящий перевод SOL меньше этой суммы, с адреса, с которым ранее не было операций, записывается как пылевая атака, а не как обычный перевод.</translation>
     </message>
@@ -9825,227 +9835,250 @@ Choose another asset, create a new one or discard the token.</source>
 <context>
     <name>SolanaFetcher</name>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="90"/>
+        <location filename="../net/chain_fetchers/solana.py" line="93"/>
         <source>&amp;Solana</source>
         <translation>&amp;Solana</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="102"/>
+        <location filename="../net/chain_fetchers/solana.py" line="106"/>
         <source>Helius API key isn&apos;t set - fill it in Settings/Preferences/Blockchain</source>
         <translation>Не указан ключ API Helius - заполните его в Настройки/Параметры/Блокчейн</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="126"/>
+        <location filename="../net/chain_fetchers/solana.py" line="188"/>
         <source>Unexpected answer from Helius: </source>
         <translation>Неожиданный ответ от Helius: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="129"/>
+        <location filename="../net/chain_fetchers/solana.py" line="191"/>
         <source>Helius request failed: </source>
         <translation>Запрос к Helius не удался: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="139"/>
+        <location filename="../net/chain_fetchers/solana.py" line="149"/>
+        <location filename="../net/chain_fetchers/solana.py" line="201"/>
         <source>Too many pages returned by Helius, the history may be incomplete</source>
         <translation>Helius вернул слишком много страниц, история может быть неполной</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="147"/>
+        <location filename="../net/chain_fetchers/solana.py" line="209"/>
         <source>Not a valid Solana address: </source>
         <translation>Недопустимый адрес Solana: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="176"/>
+        <location filename="../net/chain_fetchers/solana.py" line="239"/>
         <source>import stopped at an unsupported transaction (</source>
         <translation>импорт остановлен на неподдерживаемой транзакции (</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="177"/>
+        <location filename="../net/chain_fetchers/solana.py" line="240"/>
         <source>); it will be retried next time</source>
         <translation>); повтор будет выполнен при следующем импорте</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="241"/>
+        <location filename="../net/chain_fetchers/solana.py" line="309"/>
         <source>transaction that didn&apos;t move any of the wallet&apos;s assets</source>
         <translation>транзакция, не затронувшая активы кошелька</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="250"/>
+        <location filename="../net/chain_fetchers/solana.py" line="318"/>
         <source>asset exchange through an unrecognized program</source>
         <translation>обмен активами через нераспознанную программу</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="255"/>
+        <location filename="../net/chain_fetchers/solana.py" line="323"/>
         <source>incoming asset with no counterpart in a transaction the wallet paid for</source>
         <translation>входящий актив без пары в транзакции, за которую заплатил кошелёк</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="514"/>
-        <location filename="../net/chain_fetchers/solana.py" line="524"/>
+        <location filename="../net/chain_fetchers/solana.py" line="611"/>
+        <location filename="../net/chain_fetchers/solana.py" line="631"/>
         <source>Solana staking</source>
         <translation>Стейкинг Solana</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="515"/>
-        <location filename="../net/chain_fetchers/solana.py" line="601"/>
+        <location filename="../net/chain_fetchers/solana.py" line="612"/>
+        <location filename="../net/chain_fetchers/solana.py" line="729"/>
         <source>Staked to </source>
         <translation>Застейкано в </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="541"/>
+        <location filename="../net/chain_fetchers/solana.py" line="669"/>
         <source>stake withdrawal whose deposit predates the sync cursor - yield not separated</source>
         <translation>вывод из стейкинга, чьё пополнение старше курсора синхронизации - доход не выделен отдельно</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="525"/>
-        <location filename="../net/chain_fetchers/solana.py" line="590"/>
+        <location filename="../net/chain_fetchers/solana.py" line="632"/>
+        <location filename="../net/chain_fetchers/solana.py" line="718"/>
         <source>Withdrawn from </source>
         <translation>Выведено из </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="277"/>
+        <location filename="../net/chain_fetchers/solana.py" line="346"/>
         <source>filled order of a vault that has no account, assign one to the transfer to </source>
         <translation>исполнен ордер из хранилища, для которого нет счёта, назначьте счёт переводу на </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="283"/>
+        <location filename="../net/chain_fetchers/solana.py" line="352"/>
         <source>several assets left the order vault </source>
         <translation>несколько активов покинули хранилище ордеров </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="288"/>
+        <location filename="../net/chain_fetchers/solana.py" line="357"/>
         <source>A token charged a fee for its return from the order vault, the fee isn&apos;t recorded: </source>
         <translation>Токен удержал комиссию при возврате из хранилища ордеров, она не записана: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="301"/>
+        <location filename="../net/chain_fetchers/solana.py" line="370"/>
         <source>remainder of an intermediate token of the route, left in the order vault</source>
         <translation>остаток промежуточного токена маршрута в хранилище ордеров</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="306"/>
+        <location filename="../net/chain_fetchers/solana.py" line="375"/>
         <source>unrecognized movement of assets from the order vault </source>
         <translation>нераспознанное движение активов из хранилища ордеров </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="311"/>
-        <location filename="../net/chain_fetchers/solana.py" line="413"/>
+        <location filename="../net/chain_fetchers/solana.py" line="380"/>
+        <location filename="../net/chain_fetchers/solana.py" line="510"/>
         <source>swap of a quarantined token</source>
         <translation>обмен токена, помещённого в карантин</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="329"/>
+        <location filename="../net/chain_fetchers/solana.py" line="397"/>
         <source>SOL that others sent to the order vault </source>
         <translation>SOL, присланные другими в хранилище ордеров </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="384"/>
+        <location filename="../net/chain_fetchers/solana.py" line="479"/>
         <source>A token charged a fee for its transfer to the order vault, the fee isn&apos;t recorded: </source>
         <translation>Токен удержал комиссию при переводе в хранилище ордеров, она не записана: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="530"/>
-        <location filename="../net/chain_fetchers/solana.py" line="594"/>
+        <location filename="../net/chain_fetchers/solana.py" line="640"/>
+        <location filename="../net/chain_fetchers/solana.py" line="722"/>
         <source>Staking reward</source>
         <translation>Вознаграждение от стейкинга</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="532"/>
+        <location filename="../net/chain_fetchers/solana.py" line="618"/>
         <source>unrecognized staking shape: </source>
         <translation>нераспознанная форма стейкинга: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="532"/>
+        <location filename="../net/chain_fetchers/solana.py" line="618"/>
         <source>unlabelled</source>
         <translation>без метки</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="560"/>
+        <location filename="../net/chain_fetchers/solana.py" line="688"/>
         <source>Jupiter staking transaction moving several tokens</source>
         <translation>транзакция стейкинга Jupiter перемещает несколько токенов</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="565"/>
+        <location filename="../net/chain_fetchers/solana.py" line="693"/>
         <source>Jupiter staking transaction moving tokens past the wallet&apos;s escrow</source>
         <translation>транзакция стейкинга Jupiter перемещает токены мимо эскроу кошелька</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="571"/>
+        <location filename="../net/chain_fetchers/solana.py" line="699"/>
         <source>Rent returned by Jupiter staking accounts</source>
         <translation>Возврат аренды счетов стейкинга Jupiter</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="579"/>
+        <location filename="../net/chain_fetchers/solana.py" line="707"/>
         <source>Rent of Jupiter staking accounts</source>
         <translation>Аренда счетов стейкинга Jupiter</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="584"/>
+        <location filename="../net/chain_fetchers/solana.py" line="712"/>
         <source>Jupiter staking of a quarantined token</source>
         <translation>стейкинг Jupiter токена, помеченного как спам</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="586"/>
+        <location filename="../net/chain_fetchers/solana.py" line="714"/>
         <source>Jupiter staking</source>
         <translation>Стейкинг Jupiter</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="598"/>
+        <location filename="../net/chain_fetchers/solana.py" line="726"/>
         <source>Jupiter Active Staking Rewards</source>
         <translation>Награды Jupiter за активный стейкинг (ASR)</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="624"/>
+        <location filename="../net/chain_fetchers/solana.py" line="655"/>
+        <location filename="../net/chain_fetchers/solana.py" line="752"/>
         <source>staking transaction with no matching stake account</source>
         <translation>транзакция стейкинга без соответствующего стейкинг-счёта</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="635"/>
+        <location filename="../net/chain_fetchers/solana.py" line="129"/>
+        <location filename="../net/chain_fetchers/solana.py" line="143"/>
+        <source>Can&apos;t read failed transactions from Helius: </source>
+        <translation>Не удалось прочитать неуспешные транзакции из Helius: </translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/solana.py" line="160"/>
+        <source>Can&apos;t read a staking transaction from Helius: </source>
+        <translation>Не удалось прочитать транзакцию стейкинга из Helius: </translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/solana.py" line="639"/>
+        <source>Staking reward from </source>
+        <translation>Вознаграждение от стейкинга из </translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/solana.py" line="657"/>
+        <source>staking withdrawal that also sends SOL to another address</source>
+        <translation>вывод из стейкинга, который также отправляет SOL на другой адрес</translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/solana.py" line="763"/>
         <source>Unreadable staking state of account </source>
         <translation>Нечитаемое состояние стейкинга счёта </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="754"/>
+        <location filename="../net/chain_fetchers/solana.py" line="882"/>
         <source>token transfer with an unreadable amount</source>
         <translation>перевод токена с нечитаемой суммой</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="766"/>
+        <location filename="../net/chain_fetchers/solana.py" line="894"/>
         <source>token with a malformed mint address</source>
         <translation>токен с некорректным mint-адресом</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="775"/>
+        <location filename="../net/chain_fetchers/solana.py" line="903"/>
         <source>token quarantined as dust/spam</source>
         <translation>токен помечен как пыль/спам</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="815"/>
+        <location filename="../net/chain_fetchers/solana.py" line="943"/>
         <source>no description available</source>
         <translation>описание отсутствует</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="818"/>
+        <location filename="../net/chain_fetchers/solana.py" line="946"/>
         <source>paid by this wallet</source>
         <translation>оплачена этим кошельком</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="821"/>
+        <location filename="../net/chain_fetchers/solana.py" line="949"/>
         <source>initiated by another address: </source>
         <translation>инициирована другим адресом: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="927"/>
+        <location filename="../net/chain_fetchers/solana.py" line="1055"/>
         <source>Token account rent returned by </source>
         <translation>Возврат аренды токен-счёта от </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="927"/>
+        <location filename="../net/chain_fetchers/solana.py" line="1055"/>
         <source>Token account rent locked in </source>
         <translation>Аренда токен-счёта заблокирована в </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="928"/>
+        <location filename="../net/chain_fetchers/solana.py" line="1056"/>
         <source>, holding </source>
         <translation>, содержащего </translation>
     </message>
