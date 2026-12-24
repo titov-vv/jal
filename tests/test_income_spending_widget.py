@@ -125,3 +125,24 @@ def test_saved_and_unsaved_lines_are_removed_together(prepare_db_ledger):
     widget.saveChanges()
     assert [Decimal(x) for x in JalDB._read_to_list(
         "SELECT amount FROM action_details WHERE pid=:oid ORDER BY id", [(":oid", oid)])] == [-1, -3, -5]
+
+
+def test_copy_needs_a_selected_line(prepare_db_ledger):
+    oid = LedgerTransaction.create_new(LedgerTransaction.IncomeSpending, {
+        'timestamp': d2t(260814), 'account_id': 1, 'peer_id': 1,
+        'lines': [{'category_id': PredefinedCategory.Fees, 'amount': Decimal(x)} for x in ('-1', '-2')]}).id()
+    widget = _widget()
+    assert not widget.ui.copy_button.isEnabled()
+    widget.set_id(oid)
+    assert not widget.ui.copy_button.isEnabled()
+    widget.copy_child()
+    assert _amounts(widget) == [-1, -2]
+
+    _select_cells(widget.ui.details_table, [(1, 2)])
+    assert widget.ui.copy_button.isEnabled()
+    widget.ui.copy_button.click()
+    assert _amounts(widget) == [-1, -2, -2]
+
+    widget.set_id(oid)   # the lines are read again, and the selection is gone with the old ones
+    assert not widget.ui.details_table.selectionModel().hasSelection()
+    assert not widget.ui.copy_button.isEnabled()

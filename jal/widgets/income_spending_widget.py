@@ -57,6 +57,9 @@ class IncomeSpendingWidget(AbstractOperationDetails):
         self.details_model.setEditStrategy(QSqlTableModel.OnManualSubmit)
         self.ui.details_table.setModel(self.details_model)
         self.details_model.dataChanged.connect(self.onDataChange)
+        self.ui.details_table.selectionModel().selectionChanged.connect(self._update_copy_button)
+        self.details_model.modelReset.connect(self._update_copy_button)   # a reset clears the selection without a signal
+        self._update_copy_button()
 
         self.ui.account_widget.changed.connect(self.mapper.submit)
         self.ui.peer_widget.changed.connect(self.mapper.submit)
@@ -95,8 +98,14 @@ class IncomeSpendingWidget(AbstractOperationDetails):
             return
 
     @Slot()
+    def _update_copy_button(self):
+        self.ui.copy_button.setEnabled(self.ui.details_table.selectionModel().hasSelection())
+
+    @Slot()
     def copy_child(self):
         idx = self.ui.details_table.selectionModel().selection().indexes()
+        if not idx:
+            return
         src_record = self.details_model.record(idx[0].row())
         new_record = self.details_model.record()
         new_record.setValue("category_id", src_record.value("category_id"))
