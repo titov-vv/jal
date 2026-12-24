@@ -109,9 +109,10 @@ class AccountListModel(AbstractReferenceListModel):
         return account_row_icon(JalAccount(self.getId(index)))
 
     def removeElement(self, index) -> bool:
-        reply = QMessageBox().warning(None, self.tr("Warning"), self.tr("All transactions related with this account will be deleted.\n"
-                                                                        "Do you want to delete the account anyway?"),
-                                      QMessageBox.Yes, QMessageBox.No)
+        account = JalAccount(self.getId(index))
+        question = self.tr("Account '{}' will be deleted together with all its operations (total: {}).\n"
+                           "Do you want to delete the account anyway?").format(account.name(), account.operations_count())
+        reply = QMessageBox().warning(None, self.tr("Warning"), question, QMessageBox.Yes, QMessageBox.No)
         if reply != QMessageBox.Yes:
             return False
         return super().removeElement(index)

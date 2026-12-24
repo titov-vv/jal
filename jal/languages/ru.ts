@@ -473,9 +473,9 @@
     </message>
     <message>
         <location filename="../db/common_models.py" line="112"/>
-        <source>All transactions related with this account will be deleted.
+        <source>Account &apos;{}&apos; will be deleted together with all its operations (total: {}).
 Do you want to delete the account anyway?</source>
-        <translation>Все транзакции связанные с этим счётом будут удалены.
+        <translation>Счёт &apos;{}&apos; будет удалён вместе со всеми его операциями (всего: {}).
 Вы хотите продолжить удаление счёта?</translation>
     </message>
 </context>

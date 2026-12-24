@@ -2,12 +2,13 @@ from PySide6.QtCore import QModelIndex
 from PySide6.QtWidgets import QMessageBox, QWidget
 
 from tests.fixtures import project_root, data_path, prepare_db
-from tests.helpers import create_quotes, d2t
+from tests.helpers import create_actions, create_quotes, d2t
 from jal.constants import PredefinedCategory
 from jal.db.db import JalDB
 from jal.db.settings import JalSettings
 from jal.db.common_models import CategoryTreeModel, TagTreeModel
-from jal.db.account import JalAccountCreator
+from jal.db.account import JalAccount, JalAccountCreator
+from jal.db.operations import LedgerTransaction
 from jal.widgets.reference_dialogs import CategoryListDialog, TagsListDialog
 from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.assets_dialogs import QuotesListDialog
@@ -130,3 +131,70 @@ def test_quotes_search_by_symbol_ignores_case(prepare_db):
     assert dialog.model.lastError().text() == ''
     assert dialog.model.rowCount() == 1
     assert {dialog.model.record(row).value('asset_id') for row in range(dialog.model.rowCount())} == {usd}
+
+
+def _warnings(monkeypatch, answer) -> list:
+    asked = []
+    monkeypatch.setattr(QMessageBox, 'warning', lambda *args, **kwargs: (asked.append(args[3]), answer)[1])
+    return asked
+
+
+def _account_names() -> list:
+    return sorted(x.name() for x in JalAccount.get_all_accounts())
+
+
+# Without a selection there is nothing to delete - it must not fall on the first record of the list
+def test_nothing_is_removed_without_selection(prepare_db, monkeypatch):
+    JalAccountCreator(currency_id=1, number='1', name='First').commit()
+    asked = _warnings(monkeypatch, QMessageBox.Yes)
+    parent = QWidget()
+    accounts = AccountListDialog(parent)
+    categories = CategoryListDialog(parent)
+    tags = TagsListDialog(parent)
+    tags_count = JalDB._read("SELECT COUNT(*) FROM tags")
+    for dialog in (accounts, categories, tags):
+        assert not dialog.ui.RemoveBtn.isEnabled()
+        dialog.OnRemove()
+        assert not dialog.ui.CommitBtn.isEnabled()
+    assert asked == []
+    assert _account_names() == ['First']
+    assert JalDB._read("SELECT COUNT(*) FROM tags") == tags_count
+
+
+def test_remove_button_follows_the_selection(prepare_db):
+    JalAccountCreator(currency_id=1, number='1', name='First').commit()
+    parent = QWidget()
+    accounts = AccountListDialog(parent)
+    accounts.ui.DataView.selectRow(0)
+    assert accounts.ui.RemoveBtn.isEnabled()
+    accounts.ui.SearchString.setText('Fir')     # the list is read again, and the selection is gone with the old one
+    assert not accounts.ui.DataView.selectionModel().hasSelection()
+    assert not accounts.ui.RemoveBtn.isEnabled()
+    tags = TagsListDialog(parent)
+    tags.ui.TreeView.setCurrentIndex(tags.model.locateItem(2))
+    assert tags.ui.RemoveBtn.isEnabled()
+    tags.ui.TreeView.clearSelection()
+    assert not tags.ui.RemoveBtn.isEnabled()
+
+
+# The question names the account and counts what goes with it - a transfer goes with either of its ends
+def test_account_removal_names_the_account(prepare_db, monkeypatch):
+    first = JalAccountCreator(currency_id=1, number='1', name='First').commit().id()
+    second = JalAccountCreator(currency_id=1, number='2', name='Second').commit().id()
+    create_actions([(d2t(260301), first, 1, [(PredefinedCategory.Fees, -1.0)]),
+                    (d2t(260302), second, 1, [(PredefinedCategory.Fees, -2.0)])])
+    LedgerTransaction.create_new(LedgerTransaction.Transfer, {
+        'withdrawal_timestamp': d2t(260303), 'withdrawal_account': first, 'withdrawal': 5.0,
+        'deposit_timestamp': d2t(260303), 'deposit_account': second, 'deposit': 5.0})
+    parent = QWidget()
+    dialog = AccountListDialog(parent)
+    dialog.ui.DataView.setCurrentIndex(dialog.model.locateItem(second))
+    asked = _warnings(monkeypatch, QMessageBox.No)
+    dialog.OnRemove()
+    assert "'Second'" in asked[0] and "(total: 2)" in asked[0]
+    assert _account_names() == ['First', 'Second']
+    before = JalDB._read("SELECT COUNT(*) FROM operations")
+    _warnings(monkeypatch, QMessageBox.Yes)
+    dialog.OnRemove()
+    assert _account_names() == ['First']
+    assert before - JalDB._read("SELECT COUNT(*) FROM operations") == 2

@@ -92,6 +92,8 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
             self._view = self.ui.DataView
             self._view_header = self._view.horizontalHeader()
         self._view.selectionModel().selectionChanged.connect(self.OnRowSelected)
+        self._view.selectionModel().selectionChanged.connect(self._update_remove_button)
+        self.model.modelReset.connect(self._update_remove_button)   # a reset clears the selection without a signal
         self._view.setContextMenuPolicy(Qt.CustomContextMenu)
         self._view.customContextMenuRequested.connect(self.onDataViewContextMenu)
         self._view_header.setContextMenuPolicy(Qt.CustomContextMenu)
@@ -100,6 +102,7 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
         self.configureDelegates()
         self.model.dataChanged.connect(self.OnDataChanged)
         self.setFilter()
+        self._update_remove_button()
         self.setWindowTitle(self.dialog_window_name)
         self.restore_layout()
 
@@ -236,10 +239,15 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
         pass
 
     @Slot()
+    def _update_remove_button(self):
+        self.ui.RemoveBtn.setEnabled(self._view.selectionModel().hasSelection())
+
+    @Slot()
     def OnRemove(self):
         idx = self._view.selectionModel().selection().indexes()
-        current_index = idx[0] if idx else self.model.index(0, 0)
-        if self.model.removeElement(current_index):
+        if not idx:
+            return
+        if self.model.removeElement(idx[0]):
             self.ui.CommitBtn.setEnabled(True)
             self.ui.RevertBtn.setEnabled(True)
 

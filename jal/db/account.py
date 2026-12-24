@@ -462,6 +462,21 @@ class JalAccount(JalDB):
                            [(":id", self._id), (":datatype", datatype), (":value", str(value))])
         self._record = self.db_cache.update_data(self._load_account_data, (self._id,))
 
+    # Number of operations that are deleted together with the account (the ones that cascade from it)
+    def operations_count(self) -> int:
+        return self._read(
+            "SELECT COUNT(*) FROM ("
+            "SELECT oid FROM actions WHERE account_id=:id "
+            "UNION SELECT oid FROM asset_payments WHERE account_id=:id "
+            "UNION SELECT oid FROM asset_incomes WHERE account_id=:id "
+            "UNION SELECT oid FROM asset_actions WHERE account_id=:id "
+            "UNION SELECT oid FROM chain_actions WHERE account_id=:id "
+            "UNION SELECT oid FROM trades WHERE account_id=:id "
+            "UNION SELECT oid FROM conversions WHERE account_id=:id "
+            "UNION SELECT oid FROM swaps WHERE account_id=:id OR in_account_id=:id "
+            "UNION SELECT oid FROM bridges WHERE out_account_id=:id OR in_account_id=:id "
+            "UNION SELECT oid FROM transfers WHERE withdrawal_account=:id OR deposit_account=:id)", [(":id", self._id)])
+
     # Returns timestamp of last operation recorded for the account
     # If future=True then include future operations
     def last_operation_date(self, future=False) -> int:

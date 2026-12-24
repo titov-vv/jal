@@ -371,9 +371,10 @@ class AccountListDialog(ReferenceDataDialog):
     @Slot()
     def OnRemove(self):
         idx = self._view.selectionModel().selection().indexes()
-        current_index = idx[0] if idx else self.model.index(0, 0)
-        if self.model.removeElement(current_index):  # AccountListModel.removeElement asks for confirmation
-            self.model.submitAll()                   # accounts are removed immediately, there is no pending state
+        if not idx:
+            return
+        if self.model.removeElement(idx[0]):  # AccountListModel.removeElement asks for confirmation
+            self.model.submitAll()            # accounts are removed immediately, there is no pending state
             self._reload()
 
     # In management mode a double-click opens the editor; in selection mode it keeps the base 'pick & close' behavior
