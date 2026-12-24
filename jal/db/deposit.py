@@ -96,15 +96,18 @@ class JalDepositBox(JalDB):
         return -interest - taxes
 
     # Everything that happened to the box up to 'timestamp', oldest first, as a list of
-    # {"timestamp", "amount", "balance", "operation"} where 'amount' is signed the way the box sees it.
+    # {"timestamp", "amount", "balance", "otype", "oid", "opart"} where 'amount' is signed the way the box sees it.
+    # 'opart' comes from the sequence: a ledger row doesn't tell the leg of a transfer it was written by.
     def details(self, timestamp: int) -> list:
         records = []
-        query = self._exec("SELECT timestamp, amount, otype, oid FROM ledger "
-                           "WHERE account_id=:id AND book_account=:money AND timestamp<=:timestamp ORDER BY id",
+        query = self._exec("SELECT l.timestamp, l.amount, l.otype, l.oid, "
+                           "COALESCE((SELECT s.opart FROM ledger_sequence s WHERE s.operation_id=l.oid "
+                           "AND s.account_id=l.account_id ORDER BY s.seq_no LIMIT 1), 0) AS opart FROM ledger l "
+                           "WHERE l.account_id=:id AND l.book_account=:money AND l.timestamp<=:timestamp ORDER BY l.id",
                            [(":id", self._id), (":money", BookAccount.Money), (":timestamp", timestamp)])
         balance = Decimal('0')
         while query.next():
-            record = self._read_record(query, named=True, cast=[int, Decimal, int, int])
+            record = self._read_record(query, named=True, cast=[int, Decimal, int, int, int])
             balance += record['amount']
             record['balance'] = balance
             records.append(record)

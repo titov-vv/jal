@@ -93,7 +93,14 @@ def test_deposit_details_model_lists_operations(bank_with_deposit):
     assert model.rowCount() == 2
     assert model.data(model.index(0, 3)) == Decimal('1000')
     assert model.data(model.index(1, 3)) == Decimal('1035')
-    assert model.data(model.index(0, 1)) != ''      # every row names the operation it came from
+    assert [model.data(model.index(row, 1)) for row in range(2)] == ["Incoming transfer", "Income"]
+
+    # Money taken out is named by the other leg
+    move_money(bank_with_deposit.id(), 1, Decimal('200'), d2t(210415))
+    Ledger().rebuild(from_timestamp=0)
+    model.setDeposit(bank_with_deposit, d2t(210501))
+    assert [model.data(model.index(row, 1)) for row in range(3)] == ["Incoming transfer", "Income", "Outgoing transfer"]
+    assert model.data(model.index(2, 3)) == Decimal('835')
 
 
 # The window itself builds, finds its deposit and reacts to a selection (which is what fills the details table)

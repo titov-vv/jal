@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 import pytest
+from PySide6.QtWidgets import QTableView
 
 from tests.fixtures import project_root, data_path, prepare_db
 from tests.helpers import d2t, create_assets, create_trades, symbol_id_for
@@ -13,6 +14,7 @@ from jal.db.ledger import Ledger
 from jal.db.operations import LedgerTransaction, Transfer
 from jal.db.staking import JalStakingBox
 from jal.db.transfer_settlement import TransferSettlement
+from jal.reports.staking import StakingDetailsModel
 
 LINK = 4                       # the asset created by the fixture below
 AUSDT = 5                      # a receipt token, created by the wrapped-position tests themselves
@@ -140,6 +142,10 @@ def test_box_reports_what_it_holds_and_closes_when_empty(wallet):
     _pending_leg(None, WALLET, 60, d2t(210301), HASH_IN, address=POOL)
     TransferSettlement().settle_all()
     Ledger().rebuild(from_timestamp=0)
+    model = StakingDetailsModel(QTableView())
+    model.setBox(box, d2t(210401))
+    assert [(model.data(model.index(row, 1)), model.data(model.index(row, 3))) for row in range(model.rowCount())] == [
+        ("Incoming asset transfer", Decimal('60')), ("Outgoing asset transfer", Decimal('-60'))]
     assert JalStakingBox.get_boxes(d2t(210401)) == []
     box.close()
     assert not JalStakingBox(box.id()).is_active()

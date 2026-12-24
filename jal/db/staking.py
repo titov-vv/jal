@@ -153,16 +153,19 @@ class JalStakingBox(JalDB):
         return value
 
     # Everything that happened to the box up to 'timestamp', oldest first, as a list of
-    # {"timestamp", "asset", "amount", "balance", "operation"} where 'amount' is signed the way the box sees it and
-    # 'balance' is the running quantity of THAT asset (a box holding two assets has two independent balances).
+    # {"timestamp", "asset", "amount", "balance", "otype", "oid", "opart"} where 'amount' is signed the way the box sees
+    # it and 'balance' is the running quantity of THAT asset (a box holding two assets has two independent balances).
+    # 'opart' comes from the sequence: a ledger row doesn't tell the leg of a transfer it was written by.
     def details(self, timestamp: int) -> list:
         records = []
-        query = self._exec("SELECT timestamp, asset_id, amount, otype, oid FROM ledger "
-                           "WHERE account_id=:id AND book_account=:assets AND timestamp<=:timestamp ORDER BY id",
+        query = self._exec("SELECT l.timestamp, l.asset_id, l.amount, l.otype, l.oid, "
+                           "COALESCE((SELECT s.opart FROM ledger_sequence s WHERE s.operation_id=l.oid "
+                           "AND s.account_id=l.account_id ORDER BY s.seq_no LIMIT 1), 0) AS opart FROM ledger l "
+                           "WHERE l.account_id=:id AND l.book_account=:assets AND l.timestamp<=:timestamp ORDER BY l.id",
                            [(":id", self._id), (":assets", BookAccount.Assets), (":timestamp", timestamp)])
         balances = {}
         while query.next():
-            record = self._read_record(query, named=True, cast=[int, int, Decimal, int, int])
+            record = self._read_record(query, named=True, cast=[int, int, Decimal, int, int, int])
             asset_id = record['asset_id']
             balances[asset_id] = balances.get(asset_id, Decimal('0')) + record['amount']
             record['asset'] = JalAsset(asset_id)

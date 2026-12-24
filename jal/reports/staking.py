@@ -370,7 +370,7 @@ class StakingDetailsModel(QAbstractTableModel):
         self._chain = box.chain() if box is not None else None
         if box is not None:
             for record in box.details(timestamp):
-                record['operation'] = self._operation_name(record['otype'], record['oid'])
+                record['operation'] = self._operation_name(record['otype'], record['oid'], record['opart'])
                 self._data.append(record)
         self.endResetModel()
         self.configureView()
@@ -378,9 +378,9 @@ class StakingDetailsModel(QAbstractTableModel):
     # Name of the operation a ledger row came from. An operation that was deleted since the ledger was built has
     # nothing to name it, and a details table must not raise over that.
     @staticmethod
-    def _operation_name(otype: int, oid: int) -> str:
+    def _operation_name(otype: int, oid: int, opart: int) -> str:
         try:
-            return LedgerTransaction().get_operation(otype, oid).name()
+            return LedgerTransaction().get_operation(otype, oid, opart).name()
         except (IndexError, ValueError):
             return ''
 
