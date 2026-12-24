@@ -509,7 +509,9 @@ class OperationsWidget(MdiWidget):
 
     @Slot()
     def reconcile_at_current_operation(self):
-        idx = self.operations_model.index(self.current_index.row(), 0)  # we need only row to address fields by name
+        if not self.current_index.isValid():   # the menu was opened below the last row
+            return
+        idx = self.operations_filtered_model.mapToSource(self.current_index)
         timestamp = self.operations_model.data(idx, Qt.UserRole, field="timestamp")
         account_id = self.operations_model.data(idx, Qt.UserRole, field="account_id")
         JalAccount(account_id).reconcile(timestamp)

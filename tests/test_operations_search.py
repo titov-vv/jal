@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QApplication, QWidget
 from tests.fixtures import project_root, data_path, prepare_db, prepare_db_fifo
 from tests.helpers import d2t, create_assets, create_trades
 from jal.constants import PredefinedAsset, PredefinedCategory
+from jal.db.account import JalAccount
 from jal.db.db import JalDB
 from jal.db.ledger import Ledger
 from jal.db.operations import LedgerTransaction
@@ -110,3 +111,17 @@ def test_currencies_are_not_hidden_names(window):
     names = Ledger.get_search_names(d2t(260201), d2t(260331))
     assert all('usd' not in x.split('\n') for x in names.values())
     assert 'acme' in "\n".join(names.values()).split('\n')
+
+
+# A row of the filtered list isn't the same row of the full one: the spending is above the trade there
+def test_reconcile_acts_on_the_row_shown_by_the_search(window):
+    assert len(_search(window, "rockets")) == 1
+    window.current_index = window.operations_filtered_model.index(0, 0)
+    window.reconcile_at_current_operation()
+    assert JalAccount(1).reconciled_at() == d2t(260302)
+
+
+def test_reconcile_below_the_last_row_does_nothing(window):
+    window.current_index = window.operations_filtered_model.index(-1, 0)
+    window.reconcile_at_current_operation()
+    assert JalAccount(1).reconciled_at() == 0
