@@ -12,6 +12,7 @@ from jal.db.country import JalCountry
 from jal.db.common_models_abstract import AbstractReferenceListModel, AttributeListModel, SqlTreeModel
 from jal.db.peer import JalPeer
 from jal.db.residence import JalResidence
+from jal.db.tag import JalTag
 from jal.db.token_blacklist import JalTokenBlacklist
 from jal.widgets.icons import JalIcon, chain_icon
 
@@ -252,6 +253,19 @@ class TagTreeModel(SqlTreeModel):
         ]
         super().__init__("tags", columns, parent)
         self.set_default_values({"tag": self.tr("New tag")})
+
+    def removeElement(self, index) -> bool:
+        tag = JalTag(self.getId(index))
+        usage = tag.usage()
+        if any(usage):
+            question = self.tr("Tag '{}' or one of its child tags is in use.\n"
+                               "It will be removed from: lines of operations - {}, accounts - {}, "
+                               "portfolio assignments - {}, remembered receipt items - {}.\n"
+                               "Do you want to delete the tag anyway?").format(tag.name(), *usage)
+            reply = QMessageBox().warning(None, self.tr("Warning"), question, QMessageBox.Yes, QMessageBox.No)
+            if reply != QMessageBox.Yes:
+                return False
+        return super().removeElement(index)
 
 
 # ----------------------------------------------------------------------------------------------------------------------

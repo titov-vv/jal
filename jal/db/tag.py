@@ -24,6 +24,16 @@ class JalTag(JalDB):
     def name(self) -> str:
         return self._name
 
+    # Counts what loses its tag if this one is deleted together with its child tags:
+    # (lines of operations, accounts, portfolio assignments, remembered receipt items)
+    def usage(self) -> tuple:
+        tree = "WITH RECURSIVE tree(id) AS (SELECT :id UNION SELECT t.id FROM tags t JOIN tree ON t.pid=tree.id) "
+        return tuple(self._read(tree + f"SELECT COUNT(*) FROM {source} IN (SELECT id FROM tree)", [(":id", self._id)])
+                     for source in ("action_details WHERE tag_id",
+                                    f"account_data WHERE datatype={AccountData.Tag} AND CAST(value AS INTEGER)",
+                                    "operation_portfolios WHERE tag_id",
+                                    "receipt_items WHERE tag_id"))
+
     def replace_with(self, new_id):
         self._exec("UPDATE action_details SET tag_id=:new_id WHERE tag_id=:old_id",
                    [(":new_id", new_id), (":old_id", self._id)])

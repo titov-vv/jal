@@ -12968,6 +12968,20 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
         <source>New tag</source>
         <translation>Новая метка</translation>
     </message>
+    <message>
+        <location filename="../db/common_models.py" line="1"/>
+        <source>Warning</source>
+        <translation>Предупреждение</translation>
+    </message>
+    <message>
+        <location filename="../db/common_models.py" line="1"/>
+        <source>Tag &apos;{}&apos; or one of its child tags is in use.
+It will be removed from: lines of operations - {}, accounts - {}, portfolio assignments - {}, remembered receipt items - {}.
+Do you want to delete the tag anyway?</source>
+        <translation>Метка &apos;{}&apos; или одна из её дочерних меток используется.
+Она будет снята: строки операций - {}, счета - {}, назначения портфелей - {}, запомненные товары из чеков - {}.
+Вы хотите продолжить удаление метки?</translation>
+    </message>
 </context>
 <context>
     <name>TagsListDialog</name>

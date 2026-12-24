@@ -1,15 +1,18 @@
+import pytest
 from PySide6.QtCore import QModelIndex
 from PySide6.QtWidgets import QMessageBox, QWidget
 
 from tests.fixtures import project_root, data_path, prepare_db
 from tests.helpers import create_actions, create_quotes, d2t
-from jal.constants import PredefinedCategory
+from jal.constants import AccountData, PredefinedCategory
 from jal.db.db import JalDB
 from jal.db.settings import JalSettings
-from jal.db.common_models import CategoryTreeModel, TagTreeModel
+from jal.db.common_models import CategoryTreeModel, PeerTreeModel, TagTreeModel
+from jal.db.portfolio import JalPortfolio
+from jal.db.tag import JalTag
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.operations import LedgerTransaction
-from jal.widgets.reference_dialogs import CategoryListDialog, TagsListDialog
+from jal.widgets.reference_dialogs import CategoryListDialog, PeerListDialog, TagsListDialog
 from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.assets_dialogs import QuotesListDialog
 
@@ -198,3 +201,72 @@ def test_account_removal_names_the_account(prepare_db, monkeypatch):
     dialog.OnRemove()
     assert _account_names() == ['First']
     assert before - JalDB._read("SELECT COUNT(*) FROM operations") == 2
+
+
+def _ids(table) -> set:
+    query = JalDB._exec(f"SELECT id FROM {table}")
+    ids = set()
+    while query.next():
+        ids.add(query.value(0))
+    return ids
+
+
+# A search shows a flat list, whose rows aren't the rows of the tree: the first row of the tree is its hidden root,
+# and everything else hangs on that one
+@pytest.mark.parametrize("dialog_class, table, name", [
+    (CategoryListDialog, "categories", "name"), (PeerListDialog, "agents", "name"), (TagsListDialog, "tags", "tag")])
+def test_only_the_found_element_is_removed(prepare_db, dialog_class, table, name):
+    added = JalDB._exec(f"INSERT INTO {table} (pid, {name}) VALUES (1, 'Zebra')", commit=True).lastInsertId()
+    before = _ids(table)
+    parent = QWidget()
+    dialog = dialog_class(parent)
+    dialog.ui.SearchString.setText('Zebra')
+    dialog.ui.TreeView.setCurrentIndex(dialog.model.locateItem(added))
+    dialog.OnRemove()
+    assert before - _ids(table) == {added}
+    dialog.OnRevert()
+
+
+@pytest.mark.parametrize("model_class, table", [
+    (CategoryTreeModel, "categories"), (PeerTreeModel, "agents"), (TagTreeModel, "tags")])
+def test_hidden_root_is_never_removed(prepare_db, model_class, table):
+    before = _ids(table)
+    model = model_class()
+    assert not model.removeRows(0, 1, QModelIndex())
+    assert _ids(table) == before
+
+
+# Everything that carries the tag or a child of it is counted, and the answer decides
+def test_removal_of_a_used_tag_is_asked(prepare_db, monkeypatch):
+    account = JalAccountCreator(currency_id=1, number='1', name='First').commit()
+    parent_tag = JalDB._exec("INSERT INTO tags (pid, tag) VALUES (0, 'Trips')", commit=True).lastInsertId()
+    child_tag = JalDB._exec("INSERT INTO tags (pid, tag) VALUES (:pid, 'Rome')", [(":pid", parent_tag)],
+                            commit=True).lastInsertId()
+    create_actions([(d2t(260301), account.id(), 1, [(PredefinedCategory.Fees, -1.0), (PredefinedCategory.Fees, -2.0)])])
+    JalDB._exec("UPDATE action_details SET tag_id=:tag", [(":tag", child_tag)], commit=True)
+    account.set_data(AccountData.Tag, parent_tag)
+    JalPortfolio.assign(JalDB._read("SELECT oid FROM actions"), child_tag)
+    JalDB._exec("INSERT INTO receipt_items (peer_id, printed, category_id, tag_id) VALUES (1, 'MILK', 5, :tag)",
+                [(":tag", child_tag)], commit=True)
+    assert JalTag(parent_tag).usage() == (2, 1, 1, 1)
+    assert JalTag(child_tag).usage() == (2, 0, 1, 1)
+
+    model = TagTreeModel()
+    asked = _warnings(monkeypatch, QMessageBox.No)
+    assert not model.removeElement(model.locateItem(parent_tag))
+    assert len(asked) == 1 and "'Trips'" in asked[0]
+    assert {parent_tag, child_tag} <= _ids("tags")
+
+    _warnings(monkeypatch, QMessageBox.Yes)
+    assert model.removeElement(model.locateItem(parent_tag))
+    assert not {parent_tag, child_tag} & _ids("tags")
+    model.revertAll()
+
+
+def test_unused_tag_is_removed_without_a_question(prepare_db, monkeypatch):
+    asked = _warnings(monkeypatch, QMessageBox.No)
+    model = TagTreeModel()
+    assert JalTag(2).usage() == (0, 0, 0, 0)
+    assert model.removeElement(model.locateItem(2))
+    assert asked == []
+    model.revertAll()

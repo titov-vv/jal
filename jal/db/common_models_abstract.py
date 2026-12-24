@@ -534,18 +534,14 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
             return True
         if parent is None:
             return False
-        if not parent.isValid():
-            parent_id = self.ROOT_PID
-        else:
-            parent_id = parent.internalId()
-
+        # index() knows which element a row shows, in the tree and in the flat list of a filter alike
+        indexes = [self.index(x, 0, parent) for x in range(row, row + count)]
+        if not all(x.isValid() for x in indexes):   # the hidden root has no index: its removal would take the whole tree
+            return False
         self.beginRemoveRows(parent, row, row + count - 1)
         self._start_editing()
-        order_by = self._order_by()
-        query = self._exec(f"SELECT id FROM {self._table} WHERE pid=:pid {order_by} LIMIT :row_c OFFSET :row_n",
-                           [(":pid", parent_id), (":row_c", count), (":row_n", row)])
-        while query.next():
-            self.delete(query.value(0))
+        for index in indexes:
+            self.delete(index.internalId())
         self.endRemoveRows()
         self.layoutChanged.emit()
         return True
@@ -559,9 +555,7 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
 
     # Returns True if deletion was executed successfully, otherwise - False
     def removeElement(self, index) -> bool:
-        row = index.row()
-        assert self.removeRows(row, 1, index.parent())
-        return True
+        return self.removeRows(index.row(), 1, index.parent())
 
     def submitAll(self):
         if self._editing:
