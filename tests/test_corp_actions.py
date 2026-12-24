@@ -9,6 +9,7 @@ from jal.db.ledger import Ledger, LedgerAmounts
 from jal.db.account import JalAccount
 from jal.db.operations import LedgerTransaction, CorporateAction, LedgerError
 from tests.helpers import d2t, dt2t, create_stocks, create_quotes, create_trades, create_corporate_actions, symbol_id_for
+from PySide6.QtCore import QItemSelectionModel
 from PySide6.QtWidgets import QWidget, QMessageBox
 from jal.db.asset import JalAsset
 from jal.widgets.corporate_action_widget import CorporateActionWidget
@@ -311,6 +312,25 @@ def test_editor_copies_an_action_with_two_results(prepare_db_fifo):
     assert JalDB._read("SELECT count(*) FROM asset_actions") == 2
     assert JalDB._read_to_list("SELECT symbol_id, keep_date FROM asset_action_results ORDER BY id") == \
            [[symbol_id_for(4), 1], [symbol_id_for(5), 0]] * 2
+
+
+# A result is removed once, however many of its cells are selected
+def test_editor_removes_results_by_row(prepare_db_fifo):
+    create_stocks([('A', 'A SHARE')], currency_id=2)  # id = 4
+    parent = QWidget()
+    widget = CorporateActionWidget(parent)
+    widget.createNew(account_id=1)
+    results = widget.results_model
+    qty = results.fieldIndex("qty")
+    for row in range(4):
+        widget.addResult()
+        results.setData(results.index(row, qty), row + 1)
+    selection = widget.ui.results_table.selectionModel()
+    selection.clearSelection()
+    for column in (2, 3, 4):
+        selection.select(results.index(1, column), QItemSelectionModel.Select)
+    widget.delResult()
+    assert [int(results.record(x).value("qty")) for x in range(results.rowCount())] == [1, 3, 4]
 
 
 # The editor accepts a split whose result is another listing of the same asset, and refuses one onto another asset

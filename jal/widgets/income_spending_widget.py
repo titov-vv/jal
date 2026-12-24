@@ -113,10 +113,7 @@ class IncomeSpendingWidget(AbstractOperationDetails):
 
     @Slot()
     def delete_child(self):
-        selection = self.ui.details_table.selectionModel().selection().indexes()
-        for idx in selection:
-            self.details_model.removeRow(idx.row())
-            self.onDataChange(idx, idx, None)
+        self._remove_selected_rows(self.ui.details_table)
 
     def _validated(self):
         fields = db_row2dict(self.model, 0)

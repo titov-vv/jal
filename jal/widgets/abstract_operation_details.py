@@ -188,6 +188,15 @@ class AbstractOperationDetails(QWidget):
         view.setCurrentIndex(model.index(row, model.fieldIndex(field)))
         view.setFocus()
 
+    # Removes every row of the table that has a selected cell, once each. From the bottom up, because an unsaved row
+    # leaves the model at once and moves the rows below it.
+    def _remove_selected_rows(self, view):
+        rows = {x.row() for x in view.selectionModel().selectedIndexes()}
+        for row in sorted(rows, reverse=True):
+            view.model().removeRow(row)
+        if rows:
+            self.onDataChange(None, None, None)
+
     def _clear_marks(self):
         for widget in self._marked:
             mark_invalid(widget, False)

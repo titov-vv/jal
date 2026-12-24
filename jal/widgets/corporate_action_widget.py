@@ -111,10 +111,7 @@ class CorporateActionWidget(AbstractOperationDetails):
 
     @Slot()
     def delResult(self):
-        selection = self.ui.results_table.selectionModel().selection().indexes()
-        for idx in selection:
-            self.results_model.removeRow(idx.row())
-            self.onDataChange(idx, idx, None)
+        self._remove_selected_rows(self.ui.results_table)
 
     def _validated(self):
         constraints = {  # number of mandatory records in results_model for given action type
