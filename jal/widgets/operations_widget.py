@@ -12,7 +12,7 @@ from jal.widgets.selection_dialog import SelectReferenceDialog
 from jal.widgets.reference_dialogs import TagsListDialog
 from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.helpers import (ManipulateDate, DateFormat, TableSelectionRestorer, restore_splitters, save_splitters,
-                                assign_shortcut)
+                                assign_shortcut, ts2dt)
 from jal.widgets.delegates import set_grids_metrics
 from jal.widgets.icons import JalIcon
 from jal.db.settings import JalSettings
@@ -514,7 +514,15 @@ class OperationsWidget(MdiWidget):
         idx = self.operations_filtered_model.mapToSource(self.current_index)
         timestamp = self.operations_model.data(idx, Qt.UserRole, field="timestamp")
         account_id = self.operations_model.data(idx, Qt.UserRole, field="account_id")
-        JalAccount(account_id).reconcile(timestamp)
+        account = JalAccount(account_id)
+        if timestamp < account.reconciled_at():
+            question = self.tr("Account '{}' is already reconciled up to {}.\n"
+                               "Do you want to move this date back to {}?")
+            question = question.format(account.name(), ts2dt(account.reconciled_at()), ts2dt(timestamp))
+            if QMessageBox().warning(self, self.tr("Confirmation"), question, QMessageBox.Yes | QMessageBox.No,
+                                     QMessageBox.No) != QMessageBox.Yes:
+                return
+        account.reconcile(timestamp)
         self.operations_model.refresh()
 
     # Called by the main window after every ledger rebuild; the operations list is read from the rebuilt ledger

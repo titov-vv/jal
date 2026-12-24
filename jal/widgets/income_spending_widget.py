@@ -136,7 +136,7 @@ class IncomeSpendingWidget(AbstractOperationDetails):
             fields = db_row2dict(self.details_model, row)
             if fields['category_id'] is None or fields['category_id'] == 0:
                 self._point_at(self.ui.details_table, row, "category_id")
-                return self._refuse(self.tr("Category isn't set for '{}' (Amount: {})".format(fields['note'], fields['amount'])))
+                return self._refuse(self.tr("Category isn't set for '{}' (Amount: {})").format(fields['note'], fields['amount']))
         return True
 
     def _save(self):

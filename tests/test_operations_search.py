@@ -3,7 +3,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from decimal import Decimal
 
 import pytest
-from PySide6.QtWidgets import QApplication, QWidget
+from PySide6.QtWidgets import QApplication, QMessageBox, QWidget
 
 from tests.fixtures import project_root, data_path, prepare_db, prepare_db_fifo
 from tests.helpers import d2t, create_assets, create_trades
@@ -125,3 +125,23 @@ def test_reconcile_below_the_last_row_does_nothing(window):
     window.current_index = window.operations_filtered_model.index(-1, 0)
     window.reconcile_at_current_operation()
     assert JalAccount(1).reconciled_at() == 0
+
+
+# Moving the date back un-reconciles what was checked before, so it is asked first; forward it just moves
+def test_reconcile_asks_before_moving_the_date_back(window, monkeypatch):
+    asked, answer = [], QMessageBox.No
+    monkeypatch.setattr(QMessageBox, 'warning', lambda *args, **kwargs: (asked.append(args[3]), answer)[1])
+
+    def reconcile(row):
+        window.current_index = window.operations_filtered_model.index(row, 0)
+        window.reconcile_at_current_operation()
+        return JalAccount(1).reconciled_at()
+
+    assert reconcile(0) == d2t(260301)
+    assert reconcile(1) == d2t(260302)
+    assert reconcile(1) == d2t(260302)   # the same operation again
+    assert asked == []
+    assert reconcile(0) == d2t(260302)   # refused
+    assert len(asked) == 1 and JalAccount(1).name() in asked[0] and '02/03/2026' in asked[0] and '01/03/2026' in asked[0]
+    answer = QMessageBox.Yes
+    assert reconcile(0) == d2t(260301)

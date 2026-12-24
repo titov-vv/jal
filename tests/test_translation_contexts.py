@@ -179,3 +179,15 @@ def test_no_translation_is_empty_and_marked_finished(language):
             if not (translation.text or "") and message.findtext("source") not in TRANSLATED_AS_IS:
                 silent.append(f"{context.findtext('name')}: {message.findtext('source')[:60]!r}")
     assert silent == []
+
+
+# A text assembled before tr() sees it is never found among the translations: the values go in after the call,
+# tr("... {}").format(x) or tr("...: ") + x
+def test_no_text_is_assembled_inside_tr():
+    assembled = []
+    for path in _sources():
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"), str(path))):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "tr" \
+                    and node.args and isinstance(node.args[0], (ast.JoinedStr, ast.BinOp, ast.Call)):
+                assembled.append(f"{path.relative_to(JAL_DIR)}:{node.lineno}")
+    assert assembled == []

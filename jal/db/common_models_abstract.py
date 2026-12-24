@@ -186,7 +186,7 @@ class AbstractReferenceListModel(BaseReferenceModelMixin, QSqlRelationalTableMod
                     field_name = self.lastError().databaseText()[len(null_pfx):]
                     header_title = self.tableName() + ":" + self.headerData(self.fieldIndex(field_name))
                     QMessageBox().warning(None, self.tr("Data are incomplete"),
-                                          self.tr("Column has no valid value: " + header_title), QMessageBox.Ok)
+                                          self.tr("Column has no valid value: ") + header_title, QMessageBox.Ok)
             else:
                 error = JalSqlError(self.lastError().databaseText())
                 if error.custom():

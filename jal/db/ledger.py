@@ -362,7 +362,7 @@ class Ledger(QObject, JalDB):
                     JalSettings().setValue('RebuildDB', 1)
                     return
         if operations_count == 0:
-            logging.info(self.tr("Leger is empty"))
+            logging.info(self.tr("Ledger is empty"))
             return
         self.show_progress.emit(True)
         logging.info(self.tr("Re-building ledger since: ") + f"{ts2dt(frontier)}")

@@ -99,10 +99,10 @@ class SymbolListDialog(ReferenceViewMixin, QDialog):
         symbol = self.model.getName(idx)
         if self.model.is_last_symbol(symbol_id):
             asset_name = self.model.getValueDetails(symbol_id)
-            question = self.tr(f"'{symbol}' is the last symbol of asset '{asset_name}'. Removing it will also remove the asset "
-                               "itself together with its full transaction history. Continue?")
+            question = self.tr("'{}' is the last symbol of asset '{}'. Removing it will also remove the asset "
+                               "itself together with its full transaction history. Continue?").format(symbol, asset_name)
         else:
-            question = self.tr(f"Remove symbol '{symbol}'?")
+            question = self.tr("Remove symbol '{}'?").format(symbol)
         if QMessageBox().warning(self, self.tr("Confirmation"), question, QMessageBox.Yes, QMessageBox.No) != QMessageBox.Yes:
             return
         if self.model.remove_symbol(symbol_id):

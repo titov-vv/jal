@@ -5483,7 +5483,7 @@ do you want to save them?</source>
     </message>
     <message>
         <location filename="../db/ledger.py" line="365"/>
-        <source>Leger is empty</source>
+        <source>Ledger is empty</source>
         <translation>Транзакции отсутствуют</translation>
     </message>
     <message>
@@ -7160,6 +7160,13 @@ This looks like the quantity a rebasing position gained without reporting it, wh
         <location filename="../ui/operations_widget.ui" line="449"/>
         <source>Delete operation</source>
         <translation>Удалить операцию</translation>
+    </message>
+    <message>
+        <location filename="../widgets/operations_widget.py" line="1"/>
+        <source>Account &apos;{}&apos; is already reconciled up to {}.
+Do you want to move this date back to {}?</source>
+        <translation>Счёт &apos;{}&apos; уже сверен по {}.
+Перенести эту дату назад, на {}?</translation>
     </message>
 </context>
 <context>
@@ -12824,13 +12831,13 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
     <name>SymbolListDialog</name>
     <message>
         <location filename="../widgets/assets_dialogs.py" line="102"/>
-        <source>&apos;{symbol}&apos; is the last symbol of asset &apos;{asset_name}&apos;. Removing it will also remove the asset itself together with its full transaction history. Continue?</source>
-        <translation>&apos;{symbol}&apos; является последним символом ЦБ &apos;{asset_name}&apos;. Его удаление приведёт к полному удалению всех транзакций, связанных с этой ЦБ. Продолжить?</translation>
+        <source>&apos;{}&apos; is the last symbol of asset &apos;{}&apos;. Removing it will also remove the asset itself together with its full transaction history. Continue?</source>
+        <translation>&apos;{}&apos; является последним символом ЦБ &apos;{}&apos;. Его удаление приведёт к полному удалению всех транзакций, связанных с этой ЦБ. Продолжить?</translation>
     </message>
     <message>
         <location filename="../widgets/assets_dialogs.py" line="105"/>
-        <source>Remove symbol &apos;{symbol}&apos;?</source>
-        <translation>Удалить символ &apos;{symbol}&apos;?</translation>
+        <source>Remove symbol &apos;{}&apos;?</source>
+        <translation>Удалить символ &apos;{}&apos;?</translation>
     </message>
     <message>
         <location filename="../widgets/assets_dialogs.py" line="106"/>

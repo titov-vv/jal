@@ -348,7 +348,7 @@ class QuoteDownloader(QObject):
         currencies = [x for x in JalAsset.get_currencies() if x.location(x.id()) == AssetLocation.BANK_ACCOUNT]
         for base in [x for x in currencies if x.symbol() in data_loaders]:
             base_symbol = base.symbol()
-            logging.info(self.tr("Loading currency rates for " + base_symbol))
+            logging.info(self.tr("Loading currency rates for ") + base_symbol)
             for i, currency in enumerate([x for x in currencies if x.id() != base.id()]):  # base rate is always 1
                 if self._cancelled:
                     raise KeyboardInterrupt
@@ -474,7 +474,7 @@ class QuoteDownloader(QObject):
 
     def PrepareRussianCBReader(self):
         rows = []
-        self._request = WebRequest(WebRequest.GET, "http://www.cbr.ru/scripts/XML_valFull.asp")
+        self._request = WebRequest(WebRequest.GET, "https://www.cbr.ru/scripts/XML_valFull.asp")
         self._wait_for_event()
         try:
             xml_root = xml_tree.fromstring(self._request.data())
@@ -503,7 +503,7 @@ class QuoteDownloader(QObject):
             'date_req2': (datetime.fromtimestamp(end_timestamp, tz=timezone.utc) + timedelta(days=1)).strftime('%d/%m/%Y'), # add 1 day to end_timestamp as CBR sets rate are a day ahead
             'VAL_NM_RQ': code
         }
-        url = "http://www.cbr.ru/scripts/XML_dynamic.asp"
+        url = "https://www.cbr.ru/scripts/XML_dynamic.asp"
         self._request = WebRequest(WebRequest.GET, url, params=params)
         self._wait_for_event()
         xml_root = xml_tree.fromstring(self._request.data())

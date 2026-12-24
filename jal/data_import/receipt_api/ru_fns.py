@@ -34,14 +34,14 @@ class ReceiptRuFNS(ReceiptAPI):
                     self.date_time = datetime_value.toString("yyyyMMddThhmmss")
                     break
             if not self.date_time:
-                raise ValueError(ReceiptAPI.tr("FNS QR available but date/time pattern isn't recognized: " + qr_text))
+                raise ValueError(ReceiptAPI.tr("FNS QR available but date/time pattern isn't recognized: ") + qr_text)
             self.amount = Decimal(params['s'][0])
             self.fn = params['fn'][0]
             self.fd = params['i'][0]
             self.fp = params['fp'][0]
             self.op_type = params['n'][0]
         except Exception:
-            raise ValueError(ReceiptAPI.tr("FNS QR available but pattern isn't recognized: " + qr_text))
+            raise ValueError(ReceiptAPI.tr("FNS QR available but pattern isn't recognized: ") + qr_text)
         self.web_session = requests.Session()
         self.web_session.headers['ClientVersion'] = '2.9.0'
         self.web_session.headers['Device-Id'] = str(uuid.uuid1())
@@ -118,7 +118,7 @@ class ReceiptRuFNS(ReceiptAPI):
             if response.status_code != 200:
                 self.__failed(ReceiptAPI.tr("Get ticket id failed: ") + f"{self.__answer(response)} for {payload}")
                 return
-            logging.info(ReceiptAPI.tr("Receipt found: " + response.text))
+            logging.info(ReceiptAPI.tr("Receipt found: ") + response.text)
             json_content = json.loads(response.text)
             if json_content['status'] == 2:  # Valid slip status is 2, other statuses are not fully clear
                 break
@@ -130,7 +130,7 @@ class ReceiptRuFNS(ReceiptAPI):
             if response.status_code != 200:
                 self.__failed(ReceiptAPI.tr("Receipt load failed: ") + self.__answer(response))
                 return
-            logging.info(ReceiptAPI.tr("Receipt was loaded: " + response.text))
+            logging.info(ReceiptAPI.tr("Receipt was loaded: ") + response.text)
             self.slip_json = self.__slip_data(json.loads(response.text, parse_float=Decimal))
             self.slip_load_ok.emit()
         else:
