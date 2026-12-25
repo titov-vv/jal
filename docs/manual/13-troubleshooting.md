@@ -166,7 +166,7 @@ cash roughly. JAL's reports are as detailed as what you put in.
 ## What others learn about you
 
 JAL goes online only while it does something you started. Like any web site, the service that answers sees your
-**IP address**, the version of JAL and your operating system, and the request itself:
+**IP address**, the version of JAL and the request itself:
 
 | When you | Who is asked | What they get |
 |---|---|---|

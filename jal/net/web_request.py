@@ -1,6 +1,5 @@
 import logging
 import os
-import platform
 import re
 import ssl
 import threading
@@ -221,7 +220,7 @@ class WebRequest(QThread):
             session.cookies.set_policy(DefaultCookiePolicy(allowed_domains=[]))
             for prefix, root_file in EXTRA_ROOTS.items():
                 session.mount(prefix, ExtraRootAdapter(root_file))
-            session.headers['User-Agent'] = f"JAL/{__version__} ({platform.system()} {platform.release()})"
+            session.headers['User-Agent'] = f"JAL/{__version__}"   # no system details, they help to recognize the user
             cls._sessions[source] = session
             cls._source_locks[source] = threading.Lock()
         return cls._sessions[source], cls._source_locks[source]

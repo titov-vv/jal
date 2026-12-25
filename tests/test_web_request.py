@@ -7,6 +7,7 @@ import pytest
 import requests
 
 from tests.fixtures import project_root
+from jal import __version__
 import jal.net.web_request as web_request
 from jal.net.web_request import EXTRA_ROOTS, MIN_REQUEST_GAP, REQUEST_BURST, ExtraRootAdapter, WebRequest
 
@@ -108,6 +109,12 @@ def _get(url, headers=None) -> WebRequest:
     request = WebRequest(WebRequest.GET, url, headers=headers)
     request.wait(WebRequest.FOREVER)
     return request
+
+
+# A service is told the name and the version of the program, and nothing about the computer
+def test_user_agent_has_no_system_details():
+    session, _lock = WebRequest._session_for("https://www.cbr.ru/scripts/XML_daily.asp")
+    assert session.headers['User-Agent'] == f"JAL/{__version__}"
 
 
 # A shared session keeps no cookie a server sets, and a request's own headers stay with that request
