@@ -178,6 +178,29 @@ class JalSymbol(JalDB):
     def identifier(self, id_type: int) -> str:
         return self._data.get('ID', {}).get(id_type, '')
 
+    # Counts what the deletion of the symbol takes with it: (operations deleted, operations that lose a fee or a result)
+    # With with_asset=True its asset goes too, and so do the listings that are priced in that asset
+    def removal_losses(self, with_asset: bool = False) -> tuple:
+        listings = "SELECT id FROM asset_symbol WHERE id=:id"
+        if with_asset:
+            listings += " OR :asset IN (asset_id, currency_id)"
+        cte = (f"WITH listings AS ({listings}), deleted AS ("
+               "SELECT oid FROM trades WHERE symbol_id IN listings "
+               "UNION SELECT oid FROM asset_payments WHERE symbol_id IN listings "
+               "UNION SELECT oid FROM asset_incomes WHERE symbol_id IN listings "
+               "UNION SELECT oid FROM asset_actions WHERE symbol_id IN listings "
+               "UNION SELECT oid FROM chain_actions WHERE symbol_id IN listings "
+               "UNION SELECT oid FROM transfers WHERE symbol_id IN listings "
+               "UNION SELECT oid FROM conversions WHERE out_symbol_id IN listings OR in_symbol_id IN listings "
+               "UNION SELECT oid FROM swaps WHERE out_symbol_id IN listings OR in_symbol_id IN listings "
+               "UNION SELECT oid FROM bridges WHERE out_symbol_id IN listings OR in_symbol_id IN listings) ")
+        params = [(":id", self._id)] + ([(":asset", self._asset_id)] if with_asset else [])
+        deleted = self._read(cte + "SELECT COUNT(*) FROM deleted", params)
+        changed = self._read(cte + "SELECT COUNT(*) FROM (SELECT operation_id AS oid FROM fees WHERE symbol_id IN listings "
+                             "UNION SELECT action_id FROM asset_action_results WHERE symbol_id IN listings) "
+                             "WHERE oid NOT IN deleted", params)
+        return deleted, changed
+
     # Returns the symbol carrying the given identifier: the live one, else the latest. An empty JalSymbol if no listing
     # has it or listings of different assets do.
     # Used to resolve a token by its contract address, which is the only identity of a token that can be trusted.

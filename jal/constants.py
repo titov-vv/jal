@@ -195,7 +195,7 @@ class PredefinedList:
 
 class PredefinedAgents(PredefinedList, QObject):  # These constant is linked with 'agents' table initial value and should be present in DB
     db_update_query = "UPDATE agents SET name=:name WHERE id=:id"
-    Empty = 1            # Protected by trigger 'keep_predefined_agents' that should be aligned with max ID
+    Empty = 1            # Protected by JalPeer and PeerTreeModel
 
     def __init__(self):
         super().__init__()
@@ -205,7 +205,7 @@ class PredefinedAgents(PredefinedList, QObject):  # These constant is linked wit
 
 class PredefinedCategory(PredefinedList, QObject):  # These constants are linked with 'categories' table initial values and should be present in DB
     db_update_query = "UPDATE categories SET name=:name WHERE id=:id"
-    Income = 1             # Protected by trigger 'keep_predefined_categories' that should be aligned with max ID
+    Income = 1             # Protected by JalCategory and CategoryTreeModel
     Spending = 2
     Profits = 3
     StartingBalance = 4

@@ -111,8 +111,14 @@ class AccountListModel(AbstractReferenceListModel):
 
     def removeElement(self, index) -> bool:
         account = JalAccount(self.getId(index))
-        question = self.tr("Account '{}' will be deleted together with all its operations (total: {}).\n"
-                           "Do you want to delete the account anyway?").format(account.name(), account.operations_count())
+        shared, fees = account.shared_operations_count(), account.fees_for_others_count()
+        question = self.tr("Account '{}' will be deleted together with all its operations (total: {}).").format(
+            account.name(), account.operations_count())
+        if shared:
+            question += "\n" + self.tr("Transfers and exchanges that other accounts lose too: {}").format(shared)
+        if fees:
+            question += "\n" + self.tr("Operations of other accounts that lose a fee: {}").format(fees)
+        question += "\n\n" + self.tr("Do you want to delete the account anyway?")
         reply = QMessageBox().warning(None, self.tr("Warning"), question, QMessageBox.Yes, QMessageBox.No)
         if reply != QMessageBox.Yes:
             return False
@@ -211,13 +217,19 @@ class PeerTreeModel(SqlTreeModel):
         if peer.is_predefined():
             QMessageBox().warning(None, self.tr("Warning"), self.tr("You can't delete a predefined peer."), QMessageBox.Ok)
             return False
-        if peer.is_in_use():
-            reply = QMessageBox().warning(None, self.tr("Warning"), self.tr("Peer or one of its child peers are in use.\n"
-                                                                            "All related transactions will be deleted together with the peer.\n"
-                                                                            "Do you want to delete the peer anyway?"),
-                                          QMessageBox.Yes, QMessageBox.No)
-            if reply != QMessageBox.Yes:
-                return False
+        predefined = peer.predefined_inside()
+        if predefined:
+            QMessageBox().warning(None, self.tr("Warning"),
+                                  self.tr("'{}' contains the built-in peer '{}'. Move it out first.").format(peer.name(), predefined),
+                                  QMessageBox.Ok)
+            return False
+        operations, accounts = peer.operations_count(), peer.accounts_count()
+        if operations or accounts:
+            text = self.tr("Peer '{}' can't be deleted: it or its child peers are used (operations: {}, accounts: {}).\n"
+                           "To move them, open the list of peers from the 'Data' menu, right-click the peer and choose "
+                           "'Replace with...'. Child peers are kept.").format(peer.name(), operations, accounts)
+            QMessageBox().warning(None, self.tr("Warning"), text, QMessageBox.Ok)
+            return False
         return super().removeElement(index)
 
 
@@ -235,13 +247,19 @@ class CategoryTreeModel(SqlTreeModel):
         if category.is_predefined():
             QMessageBox().warning(None, self.tr("Warning"), self.tr("You can't delete a predefined category."), QMessageBox.Ok)
             return False
-        if category.is_in_use():
-            reply = QMessageBox().warning(None, self.tr("Warning"), self.tr("Category or one of its subcategories are in use.\n"
-                                                                            "All related transactions will be deleted together with the category.\n"
-                                                                            "Do you want to delete the category anyway?"),
-                                          QMessageBox.Yes, QMessageBox.No)
-            if reply != QMessageBox.Yes:
-                return False
+        predefined = category.predefined_inside()
+        if predefined:
+            QMessageBox().warning(None, self.tr("Warning"),
+                                  self.tr("'{}' contains the built-in category '{}'. Move it out first.").format(category.name(), predefined),
+                                  QMessageBox.Ok)
+            return False
+        operations = category.operations_count()
+        if operations:
+            text = self.tr("Category '{}' can't be deleted: it or its subcategories are used in operations (total: {}).\n"
+                           "To move them, open the list of categories from the 'Data' menu, right-click the category and choose "
+                           "'Replace with...'. Subcategories are kept.").format(category.name(), operations)
+            QMessageBox().warning(None, self.tr("Warning"), text, QMessageBox.Ok)
+            return False
         return super().removeElement(index)
 
 
@@ -261,6 +279,8 @@ class TagTreeModel(SqlTreeModel):
             question = self.tr("Tag '{}' or one of its child tags is in use.\n"
                                "It will be removed from: lines of operations - {}, accounts - {}, "
                                "portfolio assignments - {}, remembered receipt items - {}.\n"
+                               "To set another tag instead, open the list of tags from the 'Data' menu, right-click the tag "
+                               "and choose 'Replace with...'.\n\n"
                                "Do you want to delete the tag anyway?").format(tag.name(), *usage)
             reply = QMessageBox().warning(None, self.tr("Warning"), question, QMessageBox.Yes, QMessageBox.No)
             if reply != QMessageBox.Yes:

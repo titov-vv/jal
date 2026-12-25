@@ -125,6 +125,19 @@ Select the operation, change what is wrong in the editor, press **✓**. To remo
 press **−** (or `Del`) and confirm. There is no undo, so if the operation was hard to reconstruct,
 make a backup first.
 
+Other deletions can take operations with them, and JAL says how many before it does anything:
+
+* **An account** takes all its operations. Transfers disappear from the other account too.
+* **A symbol** of an asset takes the operations recorded with it.
+* **A category or a peer** that is in use can't be deleted. Open **Data → Categories** or
+  **Data → Peers**, right-click it and choose **Replace with…**: its operations move to the one you
+  pick, and it is removed. A peer is also in use if it is the bank or broker of an account.
+* **A tag** is only taken off the operations and accounts that have it. **Replace with…** gives them
+  another tag instead.
+
+**Replace with…** keeps subcategories, child peers and child tags: they move one level up. Built-in
+categories and the peer *None* can be neither deleted nor replaced.
+
 Balances and reports catch up immediately: JAL rebuilds the affected part of its ledger every time
 you save or delete.
 

@@ -130,3 +130,16 @@ def test_report_asks_to_remove_misfits(prepare_db_taxes, monkeypatch):
     texts = _answer(monkeypatch, QMessageBox.Yes)
     widget._remove_misfit_decisions()
     assert texts == []
+
+
+# The number in the question is what the deletion removes, and nothing is asked without a selection
+def test_delete_counts_operations(window, monkeypatch):
+    texts = _answer(monkeypatch, QMessageBox.Yes)
+    window.ui.OperationsTableView.clearSelection()
+    window.delete_operation()
+    assert texts == []
+    count = JalDB._read("SELECT count(*) FROM operations")
+    window.ui.OperationsTableView.selectAll()
+    window.delete_operation()
+    removed = count - JalDB._read("SELECT count(*) FROM operations")
+    assert removed > 1 and f"(total: {removed})" in texts[0]

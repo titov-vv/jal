@@ -103,6 +103,9 @@ class SymbolListDialog(ReferenceViewMixin, QDialog):
                                "itself together with its full transaction history. Continue?").format(symbol, asset_name)
         else:
             question = self.tr("Remove symbol '{}'?").format(symbol)
+        losses = SymbolDialog.removal_losses(symbol_id, self.model.is_last_symbol(symbol_id))
+        if losses:
+            question += "\n\n" + losses
         if QMessageBox().warning(self, self.tr("Confirmation"), question, QMessageBox.Yes, QMessageBox.No) != QMessageBox.Yes:
             return
         if self.model.remove_symbol(symbol_id):

@@ -1,5 +1,5 @@
 import logging
-from PySide6.QtCore import Slot
+from PySide6.QtCore import QCoreApplication, Slot
 from PySide6.QtSql import QSqlRelation
 from PySide6.QtWidgets import QDialog, QDataWidgetMapper, QComboBox, QMessageBox, QHeaderView
 from jal.ui.ui_symbol_edit_dlg import Ui_SymbolDialog
@@ -220,11 +220,29 @@ class SymbolDialog(QDialog):
         self.ui.SymbolsTable.selectRow(new_index.row())
         self._select_symbol(new_symbol_id)
 
+    # Describes the operations that are lost if the symbol is deleted, '' if there are none
+    @staticmethod
+    def removal_losses(symbol_id: int, with_asset: bool = False) -> str:
+        deleted, changed = JalSymbol(symbol_id).removal_losses(with_asset)
+        lines = []
+        if deleted:
+            lines.append(QCoreApplication.translate("SymbolDialog", "Operations that will be deleted too: {}").format(deleted))
+        if changed:
+            lines.append(QCoreApplication.translate("SymbolDialog", "Operations that will lose a fee or a part of their result: {}").format(changed))
+        return "\n".join(lines)
+
     @Slot()
     def onRemoveSymbol(self):
         idx = self.ui.SymbolsTable.selectionModel().selection().indexes()
         if not idx:
             return
+        symbol_id = self._symbols_model.getId(idx[0])
+        losses = self.removal_losses(symbol_id)
+        if losses:
+            question = self.tr("Remove symbol '{}'?").format(JalSymbol(symbol_id).symbol()) + "\n\n" + losses
+            if QMessageBox().warning(self, self.tr("Confirmation"), question,
+                                     QMessageBox.Yes, QMessageBox.No) != QMessageBox.Yes:
+                return
         if self._symbols_model.removeElement(idx[0]):
             self._symbols_model.submitAll()
             self._symbols_model.select()

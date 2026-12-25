@@ -472,11 +472,24 @@
         <translation>Предупреждение</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="112"/>
-        <source>Account &apos;{}&apos; will be deleted together with all its operations (total: {}).
-Do you want to delete the account anyway?</source>
-        <translation>Счёт &apos;{}&apos; будет удалён вместе со всеми его операциями (всего: {}).
-Вы хотите продолжить удаление счёта?</translation>
+        <location filename="../db/common_models.py" line="115"/>
+        <source>Account &apos;{}&apos; will be deleted together with all its operations (total: {}).</source>
+        <translation>Счёт &apos;{}&apos; будет удалён вместе со всеми его операциями (всего: {}).</translation>
+    </message>
+    <message>
+        <location filename="../db/common_models.py" line="118"/>
+        <source>Transfers and exchanges that other accounts lose too: {}</source>
+        <translation>Переводы и обмены, которые исчезнут и с других счетов: {}</translation>
+    </message>
+    <message>
+        <location filename="../db/common_models.py" line="120"/>
+        <source>Operations of other accounts that lose a fee: {}</source>
+        <translation>Операции других счетов, которые потеряют комиссию: {}</translation>
+    </message>
+    <message>
+        <location filename="../db/common_models.py" line="121"/>
+        <source>Do you want to delete the account anyway?</source>
+        <translation>Всё равно удалить счёт?</translation>
     </message>
 </context>
 <context>
@@ -2183,13 +2196,16 @@ Do you want to delete the account anyway?</source>
         <translation>Вы не можете удалить предопределённую категорию</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="237"/>
-        <source>Category or one of its subcategories are in use.
-All related transactions will be deleted together with the category.
-Do you want to delete the category anyway?</source>
-        <translation>Категория или одна из её подкатегорий используется.
-Все связанные транзакции будут удалены вместе с удалением категории.
-Вы хотите продолжить удаление категории?</translation>
+        <location filename="../db/common_models.py" line="253"/>
+        <source>&apos;{}&apos; contains the built-in category &apos;{}&apos;. Move it out first.</source>
+        <translation>&apos;{}&apos; содержит встроенную категорию &apos;{}&apos;. Сначала переместите её.</translation>
+    </message>
+    <message>
+        <location filename="../db/common_models.py" line="258"/>
+        <source>Category &apos;{}&apos; can&apos;t be deleted: it or its subcategories are used in operations (total: {}).
+To move them, open the list of categories from the &apos;Data&apos; menu, right-click the category and choose &apos;Replace with...&apos;. Subcategories are kept.</source>
+        <translation>Категорию &apos;{}&apos; нельзя удалить: она или её подкатегории используются в операциях (всего: {}).
+Чтобы перенести их, откройте список категорий из меню &apos;Данные&apos;, щёлкните по категории правой кнопкой и выберите &apos;Заменить на...&apos;. Подкатегории сохранятся.</translation>
     </message>
 </context>
 <context>
@@ -7076,11 +7092,6 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
         <translation>Показать позиции</translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="269"/>
-        <source>Are you sure to delete selected transaction(s)?</source>
-        <translation>Вы уверены что хотите удалить выбранную транзакцию(-ии),</translation>
-    </message>
-    <message>
         <location filename="../widgets/operations_widget.py" line="272"/>
         <source>These tax decisions will be deleted with them:</source>
         <translation>Вместе с ними будут удалены эти налоговые решения:</translation>
@@ -7238,6 +7249,11 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
 Do you want to move this date back to {}?</source>
         <translation>Счёт &apos;{}&apos; уже сверен по {}.
 Перенести эту дату назад, на {}?</translation>
+    </message>
+    <message>
+        <location filename="../widgets/operations_widget.py" line="272"/>
+        <source>Delete the selected operations (total: {})?</source>
+        <translation>Удалить выбранные операции (всего: {})?</translation>
     </message>
 </context>
 <context>
@@ -7435,13 +7451,16 @@ Do you want to move this date back to {}?</source>
         <translation>Вы не можете удалить предопределённого контрагента.</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="213"/>
-        <source>Peer or one of its child peers are in use.
-All related transactions will be deleted together with the peer.
-Do you want to delete the peer anyway?</source>
-        <translation>Контрагент или один из его дочерних элементов используется.
-Все связанные транзакции будут удалены вместе с контрагентом.
-Вы хотите продолжить удаление?</translation>
+        <location filename="../db/common_models.py" line="223"/>
+        <source>&apos;{}&apos; contains the built-in peer &apos;{}&apos;. Move it out first.</source>
+        <translation>&apos;{}&apos; содержит встроенного контрагента &apos;{}&apos;. Сначала переместите его.</translation>
+    </message>
+    <message>
+        <location filename="../db/common_models.py" line="228"/>
+        <source>Peer &apos;{}&apos; can&apos;t be deleted: it or its child peers are used (operations: {}, accounts: {}).
+To move them, open the list of peers from the &apos;Data&apos; menu, right-click the peer and choose &apos;Replace with...&apos;. Child peers are kept.</source>
+        <translation>Контрагента &apos;{}&apos; нельзя удалить: он или его дочерние контрагенты используются (операции: {}, счета: {}).
+Чтобы перенести их, откройте список контрагентов из меню &apos;Данные&apos;, щёлкните по контрагенту правой кнопкой и выберите &apos;Заменить на...&apos;. Дочерние контрагенты сохранятся.</translation>
     </message>
 </context>
 <context>
@@ -12821,6 +12840,26 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
         <source>Lending interest</source>
         <translation>Проценты по лендингу</translation>
     </message>
+    <message>
+        <location filename="../widgets/symbol_dialog.py" line="229"/>
+        <source>Operations that will be deleted too: {}</source>
+        <translation>Операции, которые тоже будут удалены: {}</translation>
+    </message>
+    <message>
+        <location filename="../widgets/symbol_dialog.py" line="231"/>
+        <source>Operations that will lose a fee or a part of their result: {}</source>
+        <translation>Операции, которые потеряют комиссию или часть результата: {}</translation>
+    </message>
+    <message>
+        <location filename="../widgets/symbol_dialog.py" line="242"/>
+        <source>Remove symbol &apos;{}&apos;?</source>
+        <translation>Удалить символ &apos;{}&apos;?</translation>
+    </message>
+    <message>
+        <location filename="../widgets/symbol_dialog.py" line="243"/>
+        <source>Confirmation</source>
+        <translation>Подтверждение</translation>
+    </message>
 </context>
 <context>
     <name>SymbolId</name>
@@ -13067,12 +13106,16 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
         <translation>Предупреждение</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="1"/>
+        <location filename="../db/common_models.py" line="279"/>
         <source>Tag &apos;{}&apos; or one of its child tags is in use.
 It will be removed from: lines of operations - {}, accounts - {}, portfolio assignments - {}, remembered receipt items - {}.
+To set another tag instead, open the list of tags from the &apos;Data&apos; menu, right-click the tag and choose &apos;Replace with...&apos;.
+
 Do you want to delete the tag anyway?</source>
         <translation>Метка &apos;{}&apos; или одна из её дочерних меток используется.
 Она будет снята: строки операций - {}, счета - {}, назначения портфелей - {}, запомненные товары из чеков - {}.
+Чтобы назначить вместо неё другую метку, откройте список меток из меню &apos;Данные&apos;, щёлкните по метке правой кнопкой и выберите &apos;Заменить на...&apos;.
+
 Вы хотите продолжить удаление метки?</translation>
     </message>
 </context>

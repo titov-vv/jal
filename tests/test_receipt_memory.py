@@ -48,12 +48,13 @@ def test_item_stored_again_replaces_what_was_remembered(prepare_db):
 
 def test_memory_follows_a_replaced_peer_category_and_tag(prepare_db):
     other = JalPeer(data={'name': "Other shop", 'parent': 0}, create=True).id()
+    food = JalDB._exec("INSERT INTO categories (pid, name) VALUES (2, 'Food')", commit=True).lastInsertId()
     JalReceiptMemory(1).remember("LEITE", "milk", FEES, 1)
-    JalReceiptMemory(other).remember("LEITE", "leite", TAXES, None)
-    JalReceiptMemory(other).remember("PAO", "bread", TAXES, 1)
+    JalReceiptMemory(other).remember("LEITE", "leite", food, None)
+    JalReceiptMemory(other).remember("PAO", "bread", food, 1)
     JalPeer(other).replace_with(1)
-    assert [x[:4] for x in _rows()] == [[1, "LEITE", "milk", FEES], [1, "PAO", "bread", TAXES]]
-    JalCategory(TAXES).replace_with(FEES)
+    assert [x[:4] for x in _rows()] == [[1, "LEITE", "milk", FEES], [1, "PAO", "bread", food]]
+    JalCategory(food).replace_with(FEES)
     new_tag = JalDB._exec("INSERT INTO tags (pid, tag) VALUES (0, 'New tag')", commit=True).lastInsertId()
     JalTag(1).replace_with(new_tag)
     assert [x[3:] for x in _rows()] == [[FEES, new_tag], [FEES, new_tag]]

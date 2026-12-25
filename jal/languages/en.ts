@@ -472,10 +472,24 @@
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="112"/>
-        <source>Account &apos;{}&apos; will be deleted together with all its operations (total: {}).
-Do you want to delete the account anyway?</source>
-        <translation></translation>
+        <location filename="../db/common_models.py" line="115"/>
+        <source>Account &apos;{}&apos; will be deleted together with all its operations (total: {}).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/common_models.py" line="118"/>
+        <source>Transfers and exchanges that other accounts lose too: {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/common_models.py" line="120"/>
+        <source>Operations of other accounts that lose a fee: {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/common_models.py" line="121"/>
+        <source>Do you want to delete the account anyway?</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -2182,11 +2196,15 @@ Do you want to delete the account anyway?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="237"/>
-        <source>Category or one of its subcategories are in use.
-All related transactions will be deleted together with the category.
-Do you want to delete the category anyway?</source>
-        <translation></translation>
+        <location filename="../db/common_models.py" line="253"/>
+        <source>&apos;{}&apos; contains the built-in category &apos;{}&apos;. Move it out first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/common_models.py" line="258"/>
+        <source>Category &apos;{}&apos; can&apos;t be deleted: it or its subcategories are used in operations (total: {}).
+To move them, open the list of categories from the &apos;Data&apos; menu, right-click the category and choose &apos;Replace with...&apos;. Subcategories are kept.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -7060,11 +7078,6 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="269"/>
-        <source>Are you sure to delete selected transaction(s)?</source>
-        <translation></translation>
-    </message>
-    <message>
         <location filename="../widgets/operations_widget.py" line="272"/>
         <source>These tax decisions will be deleted with them:</source>
         <translation type="unfinished"></translation>
@@ -7221,6 +7234,11 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
         <source>Account &apos;{}&apos; is already reconciled up to {}.
 Do you want to move this date back to {}?</source>
         <translation></translation>
+    </message>
+    <message>
+        <location filename="../widgets/operations_widget.py" line="272"/>
+        <source>Delete the selected operations (total: {})?</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -7418,11 +7436,15 @@ Do you want to move this date back to {}?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="213"/>
-        <source>Peer or one of its child peers are in use.
-All related transactions will be deleted together with the peer.
-Do you want to delete the peer anyway?</source>
-        <translation></translation>
+        <location filename="../db/common_models.py" line="223"/>
+        <source>&apos;{}&apos; contains the built-in peer &apos;{}&apos;. Move it out first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/common_models.py" line="228"/>
+        <source>Peer &apos;{}&apos; can&apos;t be deleted: it or its child peers are used (operations: {}, accounts: {}).
+To move them, open the list of peers from the &apos;Data&apos; menu, right-click the peer and choose &apos;Replace with...&apos;. Child peers are kept.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -12788,6 +12810,26 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
         <source>Lending interest</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../widgets/symbol_dialog.py" line="229"/>
+        <source>Operations that will be deleted too: {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/symbol_dialog.py" line="231"/>
+        <source>Operations that will lose a fee or a part of their result: {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/symbol_dialog.py" line="242"/>
+        <source>Remove symbol &apos;{}&apos;?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/symbol_dialog.py" line="243"/>
+        <source>Confirmation</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SymbolId</name>
@@ -13034,11 +13076,13 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="1"/>
+        <location filename="../db/common_models.py" line="279"/>
         <source>Tag &apos;{}&apos; or one of its child tags is in use.
 It will be removed from: lines of operations - {}, accounts - {}, portfolio assignments - {}, remembered receipt items - {}.
+To set another tag instead, open the list of tags from the &apos;Data&apos; menu, right-click the tag and choose &apos;Replace with...&apos;.
+
 Do you want to delete the tag anyway?</source>
-        <translation></translation>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

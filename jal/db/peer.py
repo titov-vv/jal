@@ -30,15 +30,26 @@ class JalPeer(JalDB):
     def is_predefined(self) -> bool:
         return self._id in PredefinedAgents()
 
-    # Returns True if peer or its children are used in any transactions
-    def is_in_use(self) -> bool:
-        use_count = int(self._read("SELECT COUNT(oid) FROM actions WHERE peer_id=:peer_id", [(":peer_id", self._id)]))
-        if use_count:
-            return True
-        for child_peer in self.get_child_peers():
-            if child_peer.is_in_use():
-                return True
-        return False
+    # Names the first predefined element found below this one, '' if there is none
+    def predefined_inside(self) -> str:
+        query = self._exec("WITH RECURSIVE tree(id) AS (SELECT id FROM agents WHERE pid=:id "
+                           "UNION SELECT x.id FROM agents x JOIN tree ON x.pid=tree.id) SELECT id FROM tree",
+                           [(":id", self._id)])
+        while query.next():
+            child = JalPeer(self._read_record(query, cast=[int]))
+            if child.is_predefined():
+                return child.name()
+        return ''
+
+    # Number of operations with the peer or any of its child peers
+    def operations_count(self) -> int:
+        return self._read("WITH RECURSIVE tree(id) AS (SELECT :id UNION SELECT a.id FROM agents a JOIN tree ON a.pid=tree.id) "
+                          "SELECT COUNT(*) FROM actions WHERE peer_id IN (SELECT id FROM tree)", [(":id", self._id)])
+
+    # Number of accounts that are held by the peer or any of its child peers
+    def accounts_count(self) -> int:
+        return self._read("WITH RECURSIVE tree(id) AS (SELECT :id UNION SELECT a.id FROM agents a JOIN tree ON a.pid=tree.id) "
+                          "SELECT COUNT(*) FROM accounts WHERE organization_id IN (SELECT id FROM tree)", [(":id", self._id)])
 
     # Returns a list of JalPeers objects that represent child peers of the current peer
     def get_child_peers(self) -> list:
@@ -89,6 +100,8 @@ class JalPeer(JalDB):
 
     # if old_name isn't empty then it is put in non-empty notes of action
     def replace_with(self, new_id, old_name=''):
+        if new_id == self._id or self.is_predefined():   # the replaced one is deleted
+            return
         self._exec("UPDATE accounts SET organization_id=:new_id WHERE organization_id=:old_id",
                    [(":new_id", new_id), (":old_id", self._id)])
         if old_name:
@@ -102,5 +115,9 @@ class JalPeer(JalDB):
         self._exec("UPDATE OR IGNORE receipt_items SET peer_id=:new_id WHERE peer_id=:old_id",
                    [(":new_id", new_id), (":old_id", self._id)])
         self._exec("DELETE FROM receipt_items WHERE peer_id=:old_id", [(":old_id", self._id)])
+        # Children move one level up, or they would be deleted together with their parent
+        self._exec("UPDATE agents SET pid=(SELECT pid FROM agents WHERE id=:old_id) WHERE pid=:old_id",
+                   [(":old_id", self._id)])
         self._exec("DELETE FROM agents WHERE id=:old_id", [(":old_id", self._id)], commit=True)
+        self.invalidate_cache()   # JalAccount keeps its organization there
         self._id = 0

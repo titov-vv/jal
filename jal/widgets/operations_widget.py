@@ -266,7 +266,10 @@ class OperationsWidget(MdiWidget):
         rows = []
         for index in self.ui.OperationsTableView.selectionModel().selectedRows():
             rows.append(self.operations_filtered_model.mapToSource(index).row())
-        text = self.tr("Are you sure to delete selected transaction(s)?")
+        if not rows:
+            return
+        count = len({self.operations_model.get_operation(row)[1] for row in rows})   # a fee row is of the same operation
+        text = self.tr("Delete the selected operations (total: {})?").format(count)
         decisions = self._tax_decisions(rows)
         if decisions:
             text += "\n\n" + self.tr("These tax decisions will be deleted with them:") + "\n" + decisions

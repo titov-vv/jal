@@ -35,6 +35,8 @@ class JalTag(JalDB):
                                     "receipt_items WHERE tag_id"))
 
     def replace_with(self, new_id):
+        if new_id == self._id:
+            return
         self._exec("UPDATE action_details SET tag_id=:new_id WHERE tag_id=:old_id",
                    [(":new_id", new_id), (":old_id", self._id)])
         self._exec("UPDATE account_data SET value=:new_id WHERE datatype=:tag AND value=:old_id",
@@ -43,6 +45,9 @@ class JalTag(JalDB):
                    [(":new_id", new_id), (":old_id", self._id)])
         self._exec("UPDATE operation_portfolios SET tag_id=:new_id WHERE tag_id=:old_id",
                    [(":new_id", new_id), (":old_id", self._id)])
+        # Children move one level up, or they would be deleted together with their parent
+        self._exec("UPDATE tags SET pid=(SELECT pid FROM tags WHERE id=:old_id) WHERE pid=:old_id",
+                   [(":old_id", self._id)])
         self._exec("DELETE FROM tags WHERE id=:old_id", [(":old_id", self._id)], commit=True)
         JalDB().invalidate_cache()  # Full DB as it impacts JalAccount cache also
         self._id = 0

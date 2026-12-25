@@ -352,6 +352,7 @@ class PeerListDialog(ReferenceDataDialog):
     def customizeContextMenu(self, menu: QMenu, index):
         self._menu_peer_id = self.model.getId(index)
         self._menu_peer_name = self.model.getName(index)
+        self.actionReplace.setEnabled(not JalPeer(self._menu_peer_id).is_predefined())   # it deletes the replaced one
         menu.addAction(self.actionShowUsage)
         menu.addAction(self.actionReplace)
 
@@ -404,6 +405,7 @@ class CategoryListDialog(ReferenceDataDialog):
     def customizeContextMenu(self, menu: QMenu, index):
         self._menu_category_id = self.model.getId(index)
         self._menu_category_name = self.model.getName(index)
+        self.actionReplace.setEnabled(not JalCategory(self._menu_category_id).is_predefined())   # it deletes the replaced one
         menu.addAction(self.actionShowUsage)
         menu.addAction(self.actionReplace)
 

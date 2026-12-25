@@ -462,20 +462,34 @@ class JalAccount(JalDB):
                            [(":id", self._id), (":datatype", datatype), (":value", str(value))])
         self._record = self.db_cache.update_data(self._load_account_data, (self._id,))
 
-    # Number of operations that are deleted together with the account (the ones that cascade from it)
+    # Operations that are deleted together with the account (the ones that cascade from it)
+    _OWN_OPERATIONS = ("SELECT oid FROM actions WHERE account_id=:id "
+                       "UNION SELECT oid FROM asset_payments WHERE account_id=:id "
+                       "UNION SELECT oid FROM asset_incomes WHERE account_id=:id "
+                       "UNION SELECT oid FROM asset_actions WHERE account_id=:id "
+                       "UNION SELECT oid FROM chain_actions WHERE account_id=:id "
+                       "UNION SELECT oid FROM trades WHERE account_id=:id "
+                       "UNION SELECT oid FROM conversions WHERE account_id=:id "
+                       "UNION SELECT oid FROM swaps WHERE account_id=:id OR in_account_id=:id "
+                       "UNION SELECT oid FROM bridges WHERE out_account_id=:id OR in_account_id=:id "
+                       "UNION SELECT oid FROM transfers WHERE withdrawal_account=:id OR deposit_account=:id")
+
     def operations_count(self) -> int:
+        return self._read(f"SELECT COUNT(*) FROM ({self._OWN_OPERATIONS})", [(":id", self._id)])
+
+    # Number of operations_count() operations that have another account on their other side
+    def shared_operations_count(self) -> int:
         return self._read(
             "SELECT COUNT(*) FROM ("
-            "SELECT oid FROM actions WHERE account_id=:id "
-            "UNION SELECT oid FROM asset_payments WHERE account_id=:id "
-            "UNION SELECT oid FROM asset_incomes WHERE account_id=:id "
-            "UNION SELECT oid FROM asset_actions WHERE account_id=:id "
-            "UNION SELECT oid FROM chain_actions WHERE account_id=:id "
-            "UNION SELECT oid FROM trades WHERE account_id=:id "
-            "UNION SELECT oid FROM conversions WHERE account_id=:id "
-            "UNION SELECT oid FROM swaps WHERE account_id=:id OR in_account_id=:id "
-            "UNION SELECT oid FROM bridges WHERE out_account_id=:id OR in_account_id=:id "
-            "UNION SELECT oid FROM transfers WHERE withdrawal_account=:id OR deposit_account=:id)", [(":id", self._id)])
+            "SELECT oid FROM swaps WHERE :id IN (account_id, in_account_id) AND account_id!=in_account_id "
+            "UNION SELECT oid FROM bridges WHERE :id IN (out_account_id, in_account_id) AND out_account_id!=in_account_id "
+            "UNION SELECT oid FROM transfers WHERE :id IN (withdrawal_account, deposit_account) "
+            "AND withdrawal_account!=deposit_account)", [(":id", self._id)])
+
+    # Number of operations of other accounts that have a fee paid by this one
+    def fees_for_others_count(self) -> int:
+        return self._read("SELECT COUNT(DISTINCT operation_id) FROM fees WHERE account_id=:id "
+                          f"AND operation_id NOT IN ({self._OWN_OPERATIONS})", [(":id", self._id)])
 
     # Returns timestamp of last operation recorded for the account
     # If future=True then include future operations

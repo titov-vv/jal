@@ -27,16 +27,22 @@ class JalCategory(JalDB):
     def is_predefined(self) -> bool:
         return self._id in PredefinedCategory()
 
-    # Returns True if category or its sub-categories are used in any transactions
-    def is_in_use(self) -> bool:
-        use_count = int(self._read("SELECT COUNT(id) FROM action_details WHERE category_id=:category_id",
-                                   [(":category_id", self._id)]))
-        if use_count:
-            return True
-        for subcategory in self.get_child_categories():
-            if subcategory.is_in_use():
-                return True
-        return False
+    # Names the first predefined element found below this one, '' if there is none
+    def predefined_inside(self) -> str:
+        query = self._exec("WITH RECURSIVE tree(id) AS (SELECT id FROM categories WHERE pid=:id "
+                           "UNION SELECT x.id FROM categories x JOIN tree ON x.pid=tree.id) SELECT id FROM tree",
+                           [(":id", self._id)])
+        while query.next():
+            child = JalCategory(self._read_record(query, cast=[int]))
+            if child.is_predefined():
+                return child.name()
+        return ''
+
+    # Number of operations that have lines with the category or any of its sub-categories
+    def operations_count(self) -> int:
+        return self._read("WITH RECURSIVE tree(id) AS (SELECT :id UNION SELECT c.id FROM categories c JOIN tree ON c.pid=tree.id) "
+                          "SELECT COUNT(DISTINCT pid) FROM action_details WHERE category_id IN (SELECT id FROM tree)",
+                          [(":id", self._id)])
 
     # Returns a list of JalCategory objects that represent child categories of the current category
     def get_child_categories(self) -> list:
@@ -76,9 +82,14 @@ class JalCategory(JalDB):
         return operations
 
     def replace_with(self, new_id):
+        if new_id == self._id or self.is_predefined():   # the replaced one is deleted
+            return
         self._exec("UPDATE action_details SET category_id=:new_id WHERE category_id=:old_id",
                    [(":new_id", new_id), (":old_id", self._id)])
         self._exec("UPDATE receipt_items SET category_id=:new_id WHERE category_id=:old_id",
                    [(":new_id", new_id), (":old_id", self._id)])
+        # Children move one level up, or they would be deleted together with their parent
+        self._exec("UPDATE categories SET pid=(SELECT pid FROM categories WHERE id=:old_id) WHERE pid=:old_id",
+                   [(":old_id", self._id)])
         self._exec("DELETE FROM categories WHERE id=:old_id", [(":old_id", self._id)], commit=True)
         self._id = 0
