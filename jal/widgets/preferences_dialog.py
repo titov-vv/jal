@@ -1,10 +1,56 @@
-from PySide6.QtWidgets import (QDialog, QWidget, QFormLayout, QLineEdit, QSpinBox, QCheckBox, QComboBox,
-                               QListWidgetItem, QStyle)
+import os
+from PySide6.QtWidgets import (QDialog, QWidget, QFormLayout, QHBoxLayout, QLineEdit, QSpinBox, QCheckBox, QComboBox,
+                               QFileDialog, QListWidgetItem, QStyle, QToolButton)
 from jal.ui.ui_preferences_dlg import Ui_PreferencesDlg
 from jal.db.common_models import AccountListModel
+from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingsRegistry, SettingType
 from jal.widgets.account_dialog import AccountListDialog
+from jal.widgets.helpers import layout_step
+from jal.widgets.icons import JalIcon
 from jal.widgets.reference_selector import ReferenceSelectorWidget
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# A path of a folder with a button that opens the system dialog to pick it.
+# With near_database=True a picked folder that is on the disk of the database is written relative to the database
+class FolderSelectorWidget(QWidget):
+    def __init__(self, parent=None, near_database=False):
+        super().__init__(parent)
+        self._near_database = near_database
+        self._db_folder = os.path.dirname(os.path.abspath(JalSettings.path(JalSettings.PATH_DB_FILE)))
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(max(1, layout_step(self) // 2))
+        self.name = QLineEdit(self)
+        layout.addWidget(self.name)
+        self.button = QToolButton(self)
+        self.button.setIcon(JalIcon[JalIcon.DETAILS])
+        self.button.setAutoRaise(True)  # flat until hovered
+        self.button.clicked.connect(self.on_button_clicked)
+        layout.addWidget(self.button)
+        self.setFocusProxy(self.name)
+
+    def text(self) -> str:
+        return self.name.text()
+
+    def setText(self, text: str):
+        self.name.setText(text)
+
+    def on_button_clicked(self):
+        current = os.path.normpath(os.path.join(self._db_folder, os.path.expanduser(self.text().strip())))
+        folder = QFileDialog.getExistingDirectory(self, self.tr("Select folder"),
+                                                  current if os.path.isdir(current) else self._db_folder)
+        if folder:
+            self.setText(self._stored_path(folder))
+
+    def _stored_path(self, folder: str) -> str:
+        try:
+            if self._near_database and os.stat(folder).st_dev == os.stat(self._db_folder).st_dev:
+                return os.path.relpath(folder, self._db_folder).replace(os.sep, '/')
+        except (OSError, ValueError):
+            pass    # there is no relative path to it
+        return folder
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -69,6 +115,9 @@ class PreferencesDialog(QDialog):
                 editor.addItem(option_label, userData=option_value)
             # A stored value that is not on the list any more leaves the choice at the first option rather than empty
             editor.setCurrentIndex(max(editor.findData(value), 0))
+        elif setting.type == SettingType.Folder:
+            editor = FolderSelectorWidget(self, near_database=setting.near_database)
+            editor.setText(value)
         else:
             editor = QLineEdit(self)
             editor.setText(value)

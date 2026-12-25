@@ -80,6 +80,7 @@ class MainWindow(QMainWindow):
         self.chain_fetchers = ChainFetchers(self, ImportDialogs())
         self.reports = Reports(self, self.ui.windowArea)
         self.backup = JalBackup(self)
+        self.backup.start_session()
         self.estimator = None
         self.price_chart = None
 
@@ -195,13 +196,42 @@ class MainWindow(QMainWindow):
                     self.CancelButton.clicked.emit()   # The same request the Stop button makes
             event.ignore()
             return
+        backup_needed = self.backup.is_needed()   # asked first: saving the layout below is a change too
         JalSettings().setValue('WindowGeometry', base64.encodebytes(self.saveGeometry().data()).decode('utf-8'))
         JalSettings().setValue('WindowState', base64.encodebytes(self.saveState().data()).decode('utf-8'))
         save_splitters(self, Setup.SPLITTER_STATE_PREFIX)   # ... and save splitter position of every window still open inside it
         save_columns(self, Setup.COLUMNS_STATE_PREFIX)      # ... same for the column widths of every table in them
         WebRequest.wait_for_all()    # Requests their callers gave up on are still running and may not be dropped
+        if backup_needed:
+            self.saveAutomaticBackup()
+        elif not self.backup.restored:
+            self.backup.end_session()
         self.ui.Logs.stopLogging()   # At the end, so that whatever is running still can report
         super().closeEvent(event)
+
+    # A failure is reported but doesn't keep the window open
+    def saveAutomaticBackup(self):
+        owner = self.backup.other_owner()
+        if owner and QMessageBox().question(self, self.tr("Backup folder"),
+                                            self.tr("The folder for automatic backups holds backups of another database:\n") +
+                                            owner + "\n\n" +
+                                            self.tr("Use it for this database? Its backups will replace the other ones.\n"
+                                                    "If you answer 'No', this database will use the 'backup' folder beside it."),
+                                            QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+            self.backup.use_own_folder()
+        self.ui.StatusBar.showMessage(self.tr("Saving a backup..."))
+        self.ui.StatusBar.repaint()
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            error = self.backup.save_automatic()
+        finally:
+            QApplication.restoreOverrideCursor()
+        if error:
+            logging.error(self.tr("Can't save an automatic backup: ") + error)
+            QMessageBox().warning(self, self.tr("No backup"),
+                                  self.tr("Can't save an automatic backup: ") + error, QMessageBox.Ok)
+        else:
+            self.backup.end_session()
 
     def createLanguageMenu(self):
         langDirectory = QDir(JalSettings.path(JalSettings.PATH_LANG))

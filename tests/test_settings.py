@@ -1,15 +1,18 @@
 import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+import types
 from decimal import Decimal
 
 import pytest
 
-from PySide6.QtWidgets import QWidget
+from PySide6.QtWidgets import QFileDialog, QWidget
 
 from tests.fixtures import project_root, data_path, prepare_db
+from jal.db.backup_restore import JalBackup
 from jal.db.ledger import RebuildDialog
 from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingsRegistry, SettingDescriptor, SettingType
+from jal.data_import.shop_receipt import RECEIPT_INBOX_SETTING
 from jal.data_import.token_filter import TokenFilter
 from jal.widgets.preferences_dialog import PreferencesDialog
 
@@ -87,6 +90,41 @@ def test_preferences_dialog_roundtrip(prepare_db):
     cancelled._editors['ApiKey_TronGrid'].setText('DISCARDED')
     cancelled.reject()
     assert JalSettings().getStr('ApiKey_TronGrid') == '1234567890'
+
+
+def test_folder_setting(prepare_db, tmp_path, monkeypatch):
+    dialog = PreferencesDialog()
+    backup, inbox = dialog._editors['AutoBackupFolder'], dialog._editors[RECEIPT_INBOX_SETTING]
+    db_folder = os.path.dirname(os.path.abspath(JalSettings.path(JalSettings.PATH_DB_FILE)))
+    picked = tmp_path.parent / "picked"
+    picked.mkdir()
+    opened_at = []
+
+    def pick(answer):
+        monkeypatch.setattr(QFileDialog, 'getExistingDirectory',
+                            lambda parent, title, start: opened_at.append(start) or answer)
+
+    pick(str(picked))
+    backup.button.click()
+    inbox.button.click()
+    assert backup.text() == "../picked"            # the same disk: relative to the database ...
+    assert inbox.text() == str(picked)             # ... where the setting asks for it
+    backup.button.click()
+    assert opened_at == [db_folder, db_folder, str(picked)]   # opens where the setting points to
+
+    pick("")                                       # cancelled
+    backup.button.click()
+    assert backup.text() == "../picked"
+
+    real_stat = os.stat
+    pick(str(picked))
+    with monkeypatch.context() as patch:           # another disk
+        patch.setattr(os, 'stat', lambda path, *args, **kwargs: types.SimpleNamespace(st_dev=1)
+                      if str(path) == str(picked) else real_stat(path, *args, **kwargs))
+        assert backup._stored_path(str(picked)) == str(picked)
+    dialog.accept()
+    assert JalSettings().getStr('AutoBackupFolder') == "../picked"
+    assert JalBackup(None).auto_folder() == str(picked)
 
 
 def test_dust_threshold_setting_reaches_filter(prepare_db):

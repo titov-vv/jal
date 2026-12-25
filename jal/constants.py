@@ -27,6 +27,9 @@ class Setup:
     DB_PATH = "jal.sqlite"
     BACKUP_FOLDER = "backup"        # beside the database, holds the copies made before an upgrade or a restore
     BACKUP_COPIES = 3               # how many copies of each kind are kept
+    AUTO_BACKUP_DAYS = 7            # automatic backups kept: the last one of each of so many days ...
+    AUTO_BACKUP_MONTHS = 12         # ... months ...
+    AUTO_BACKUP_YEARS = 5           # ... and years that have a backup
     DB_CONNECTION = "JAL.DB"
     DB_REQUIRED_VERSION = 93
     SQLITE_MIN_VERSION = "3.35"

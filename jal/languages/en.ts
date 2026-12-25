@@ -5220,6 +5220,21 @@ Application will be terminated now</source>
         <source>Failed to restore backup file</source>
         <translation></translation>
     </message>
+    <message>
+        <location filename="../db/backup_restore.py" line="168"/>
+        <source>The backup folder belongs to another operating system, the default one is used: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/backup_restore.py" line="232"/>
+        <source>Can&apos;t remove an outdated backup: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/backup_restore.py" line="292"/>
+        <source>Can&apos;t save a backup: </source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>JalDB</name>
@@ -6509,6 +6524,39 @@ This looks like the quantity a rebasing position gained without reporting it, wh
         <location filename="../widgets/main_window.py" line="459"/>
         <source>Statement ending balance doesn&apos;t match: </source>
         <translation></translation>
+    </message>
+    <message>
+        <location filename="../widgets/main_window.py" line="215"/>
+        <source>Backup folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/main_window.py" line="216"/>
+        <source>The folder for automatic backups holds backups of another database:
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/main_window.py" line="218"/>
+        <source>Use it for this database? Its backups will replace the other ones.
+If you answer &apos;No&apos;, this database will use the &apos;backup&apos; folder beside it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/main_window.py" line="222"/>
+        <source>Saving a backup...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/main_window.py" line="230"/>
+        <location filename="../widgets/main_window.py" line="232"/>
+        <source>Can&apos;t save an automatic backup: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/main_window.py" line="231"/>
+        <source>No backup</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -8709,6 +8757,21 @@ Its other record is found by the transaction, but the two accounts are kept in d
     <message>
         <location filename="../net/chain_fetchers/polkadot.py" line="504"/>
         <source>An incoming DOT transfer below this amount, from an address you never dealt with, is recorded as a dust attack instead of an ordinary transfer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/backup_restore.py" line="25"/>
+        <source>Backup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/backup_restore.py" line="26"/>
+        <source>Folder for automatic backups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/backup_restore.py" line="28"/>
+        <source>A backup is saved here when JAL is closed after a change. Leave it empty to use the &apos;backup&apos; folder beside the database; a folder on another disk is safer. A relative path, like ../backups, starts at the folder of the database and suits every system.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -15050,6 +15113,14 @@ The asset stays in the account it arrived on, at a cost basis of zero, and the l
         <location filename="../widgets/deposit_dialogs.py" line="203"/>
         <source>Incomplete data</source>
         <translation></translation>
+    </message>
+</context>
+<context>
+    <name>FolderSelectorWidget</name>
+    <message>
+        <location filename="../widgets/preferences_dialog.py" line="42"/>
+        <source>Select folder</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 </TS>

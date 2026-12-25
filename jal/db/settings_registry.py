@@ -21,6 +21,7 @@ class SettingType:
     Boolean = 3
     Choice = 4     # one of a fixed set of values, listed in the 'options' of the descriptor
     Account = 5    # id of an account, picked through the same selector every operation form uses
+    Folder = 6     # path of a folder, typed or picked in the system dialog
 
 
 # Describes one setting that the user may edit in the preferences dialog. The 'settings' table also holds values
@@ -41,6 +42,7 @@ class SettingDescriptor:
     default: object = ''
     tooltip: str = ''
     options: tuple = ()                  # Choice settings only: the values the user may pick from, as (stored value, untranslated label) pairs
+    near_database: bool = False          # Folder settings only: a picked folder of the same disk is stored relative to the database
 
     def translated_page(self) -> str:
         return QCoreApplication.translate(TR_CONTEXT, self.page)

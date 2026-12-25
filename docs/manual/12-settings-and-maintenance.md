@@ -6,7 +6,7 @@
 
 ![The Settings menu](img/menu_settings.png)
 
-**Settings → Preferences** — a small dialog with three pages:
+**Settings → Preferences** — a small dialog with four pages:
 
 ![Preferences](img/dlg_preferences.png)
 
@@ -32,7 +32,7 @@ row to pick the account. Those imports refuse to run until the account they need
 see [chapter 9](09-importing.md#broker-statements).
 
 *Phone receipt inbox folder* is the folder the phone app's receipt files arrive in; an imported file
-is moved into its `done` subfolder. It is needed only for
+is moved into its `done` subfolder. The button beside the field picks it. It is needed only for
 [shop receipts](09-importing.md#shop-receipts-experimental).
 
 Changes take effect when you press **OK**; **Cancel** discards them.
@@ -45,11 +45,35 @@ JAL asks whether to translate the names of the built-in categories and peers as 
 unless you have renamed them yourself. It then has to restart, and closes itself; start it again to
 see the new language.
 
+### Backup
+
+*Folder for automatic backups* — where JAL saves a backup when you close it, see [Backups](#backups).
+Press the button beside the field to pick it, or type the path. Empty means the `backup` folder beside
+the database. A picked folder on the same disk as the database is written as a relative path. Such a path, like `../backups`, is counted
+from the folder of the database, so it works on Linux, Windows and macOS alike.
+
 ## Backups
 
 ![The Ledger menu](img/menu_ledger.png)
 
 Your entire ledger is one file. Losing it means typing everything again, so keep copies.
+
+**JAL makes a backup by itself** when you close it after a change. This takes about a second. The file
+is `jal_auto_<date>.tgz`, one per day: closing JAL again the same day replaces it. JAL keeps the last
+backup of each of the latest 7 days, 12 months and 5 years, and deletes the other `jal_auto_` files.
+If a backup can't be saved, JAL says why and closes anyway; the next time you close it, it tries again.
+
+The backups go to the `backup` folder beside your database. That doesn't help if the disk fails, so
+choose a folder on another disk in **Settings → Preferences → Backup**. JAL doesn't create that folder:
+if it is missing, for example because the disk isn't connected, you get a message. If you open the same ledger on
+different systems, prefer a relative path: with a Windows path on Linux or macOS, or the other way
+round, JAL uses the `backup` folder beside the database instead. Backups contain your API keys too, so
+think twice before choosing a folder that is shared or synced to a cloud.
+
+Give every database a folder of its own, as the file names are the same. JAL notes in
+`jal_auto_owner.txt` which database a folder belongs to, and asks before it saves another one there,
+for example a copy you made for tests. Answer *Yes* only if you moved your database. Two computers that
+keep separate ledgers in identical folders look the same to JAL: don't let them share a backup folder.
 
 **Ledger → Backup…** asks where to save and writes a compressed `.tgz` archive containing the
 database and a label with the date. It takes a second or two.
@@ -62,14 +86,13 @@ to work with the restored data.
 > `jal_before_restore_<date>_<time>.sqlite` in the `backup` folder beside your database. If you
 > restored the wrong archive, close JAL and put that copy in place of `jal.sqlite`.
 
-The same folder gets a copy before JAL converts the database to a newer format. The last three copies
+The `backup` folder beside the database also gets a copy before JAL converts the database to a newer format. The last three copies
 of each kind are kept. They are on the same disk as the ledger, so they do not replace your own backups.
 
 Copying `jal.sqlite` while JAL is closed is just as good a backup. What matters is that copies exist,
 somewhere other than the computer JAL runs on, and recently.
 
-A reasonable habit: back up after every session in which you entered a lot, and always before an
-upgrade or a big import.
+A reasonable habit: make a backup by hand before an upgrade or a big import.
 
 ## Re-building the ledger
 
@@ -98,7 +121,7 @@ marks the database for deletion and closes; the empty one is created the next ti
 
 There is no undo. Make a backup first, even if you are sure.
 
-The copies in the `backup` folder are not deleted; remove them by hand if you want the data gone.
+The copies in the `backup` folder and the automatic backups are not deleted; remove them by hand if you want the data gone.
 
 ## Where JAL keeps things
 

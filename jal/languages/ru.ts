@@ -5226,6 +5226,21 @@ Application will be terminated now</source>
         <source>Failed to restore backup file</source>
         <translation>Не удалось восстановить резервную копию</translation>
     </message>
+    <message>
+        <location filename="../db/backup_restore.py" line="168"/>
+        <source>The backup folder belongs to another operating system, the default one is used: </source>
+        <translation>Папка для резервных копий задана для другой операционной системы, используется папка по умолчанию: </translation>
+    </message>
+    <message>
+        <location filename="../db/backup_restore.py" line="232"/>
+        <source>Can&apos;t remove an outdated backup: </source>
+        <translation>Не удалось удалить устаревшую резервную копию: </translation>
+    </message>
+    <message>
+        <location filename="../db/backup_restore.py" line="292"/>
+        <source>Can&apos;t save a backup: </source>
+        <translation>Не удалось сохранить резервную копию: </translation>
+    </message>
 </context>
 <context>
     <name>JalDB</name>
@@ -6523,6 +6538,41 @@ This looks like the quantity a rebasing position gained without reporting it, wh
         <location filename="../widgets/main_window.py" line="459"/>
         <source>Statement ending balance doesn&apos;t match: </source>
         <translation>Конечный баланс по отчёту не совпадает: </translation>
+    </message>
+    <message>
+        <location filename="../widgets/main_window.py" line="215"/>
+        <source>Backup folder</source>
+        <translation>Папка для резервных копий</translation>
+    </message>
+    <message>
+        <location filename="../widgets/main_window.py" line="216"/>
+        <source>The folder for automatic backups holds backups of another database:
+</source>
+        <translation>Папка для автоматических резервных копий содержит копии другой базы данных:
+</translation>
+    </message>
+    <message>
+        <location filename="../widgets/main_window.py" line="218"/>
+        <source>Use it for this database? Its backups will replace the other ones.
+If you answer &apos;No&apos;, this database will use the &apos;backup&apos; folder beside it.</source>
+        <translation>Использовать её для этой базы данных? Её копии заменят копии другой базы.
+Если ответить «Нет», эта база данных будет использовать папку &apos;backup&apos; рядом с собой.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/main_window.py" line="222"/>
+        <source>Saving a backup...</source>
+        <translation>Сохранение резервной копии...</translation>
+    </message>
+    <message>
+        <location filename="../widgets/main_window.py" line="230"/>
+        <location filename="../widgets/main_window.py" line="232"/>
+        <source>Can&apos;t save an automatic backup: </source>
+        <translation>Не удалось сохранить автоматическую резервную копию: </translation>
+    </message>
+    <message>
+        <location filename="../widgets/main_window.py" line="231"/>
+        <source>No backup</source>
+        <translation>Нет резервной копии</translation>
     </message>
 </context>
 <context>
@@ -8730,6 +8780,21 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <location filename="../net/chain_fetchers/polkadot.py" line="504"/>
         <source>An incoming DOT transfer below this amount, from an address you never dealt with, is recorded as a dust attack instead of an ordinary transfer.</source>
         <translation>Входящий перевод DOT меньше этой суммы с адреса, с которым вы никогда не работали, записывается как пылевая атака, а не как обычный перевод.</translation>
+    </message>
+    <message>
+        <location filename="../db/backup_restore.py" line="25"/>
+        <source>Backup</source>
+        <translation>Резервное копирование</translation>
+    </message>
+    <message>
+        <location filename="../db/backup_restore.py" line="26"/>
+        <source>Folder for automatic backups</source>
+        <translation>Папка для автоматических резервных копий</translation>
+    </message>
+    <message>
+        <location filename="../db/backup_restore.py" line="28"/>
+        <source>A backup is saved here when JAL is closed after a change. Leave it empty to use the &apos;backup&apos; folder beside the database; a folder on another disk is safer. A relative path, like ../backups, starts at the folder of the database and suits every system.</source>
+        <translation>Сюда сохраняется резервная копия, когда JAL закрывается после изменений. Оставьте поле пустым, чтобы использовать папку &apos;backup&apos; рядом с базой данных; папка на другом диске надёжнее. Относительный путь, например ../backups, отсчитывается от папки базы данных и подходит для любой системы.</translation>
     </message>
 </context>
 <context>
@@ -15087,6 +15152,14 @@ The asset stays in the account it arrived on, at a cost basis of zero, and the l
         <location filename="../widgets/deposit_dialogs.py" line="203"/>
         <source>Incomplete data</source>
         <translation>Неполные данные</translation>
+    </message>
+</context>
+<context>
+    <name>FolderSelectorWidget</name>
+    <message>
+        <location filename="../widgets/preferences_dialog.py" line="42"/>
+        <source>Select folder</source>
+        <translation>Выберите папку</translation>
     </message>
 </context>
 </TS>

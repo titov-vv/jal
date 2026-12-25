@@ -25,7 +25,7 @@ from jal.db.category import JalCategory
 from jal.db.tag import JalTag
 from jal.db.operations import LedgerTransaction, IncomeSpending
 from jal.db.settings import JalSettings
-from jal.db.settings_registry import SettingsRegistry, SettingDescriptor
+from jal.db.settings_registry import SettingsRegistry, SettingDescriptor, SettingType
 from jal.db.common_models import AccountListModel, PeerTreeModel, CategoryTreeModel, TagTreeModel
 from jal.widgets.reference_dialogs import PeerListDialog, CategoryListDialog, TagsListDialog
 from jal.widgets.account_dialog import AccountListDialog
@@ -43,6 +43,7 @@ SettingsRegistry.register(SettingDescriptor(
     key=RECEIPT_INBOX_SETTING,
     page=QT_TRANSLATE_NOOP("Preferences", "Import"),
     label=QT_TRANSLATE_NOOP("Preferences", "Phone receipt inbox folder"),
+    type=SettingType.Folder,
     tooltip=QT_TRANSLATE_NOOP("Preferences",
                               "The folder the phone app's receipt files arrive in. An imported file is moved into "
                               "its 'done' subfolder.")))

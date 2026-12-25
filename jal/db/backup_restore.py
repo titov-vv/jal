@@ -1,15 +1,34 @@
 from jal.constants import Setup
 import sqlite3
 import logging
+import ntpath
 import os
+import posixpath
+import re
+from contextlib import closing
+from pathlib import Path
 from dateutil import tz
-from datetime import datetime
+from datetime import date, datetime
 import shutil
 from tempfile import TemporaryDirectory, mkstemp
 import tarfile
+from PySide6.QtCore import QT_TRANSLATE_NOOP
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 from jal.db.db import JalDB
 from jal.db.settings import JalSettings
+from jal.db.settings_registry import SettingsRegistry, SettingDescriptor, SettingType
+
+AUTO_BACKUP_FOLDER_SETTING = "AutoBackupFolder"
+
+SettingsRegistry.register(SettingDescriptor(
+    key=AUTO_BACKUP_FOLDER_SETTING,
+    page=QT_TRANSLATE_NOOP("Preferences", "Backup"),
+    label=QT_TRANSLATE_NOOP("Preferences", "Folder for automatic backups"),
+    type=SettingType.Folder, near_database=True,
+    tooltip=QT_TRANSLATE_NOOP("Preferences",
+                              "A backup is saved here when JAL is closed after a change. Leave it empty to use the "
+                              "'backup' folder beside the database; a folder on another disk is safer. A relative "
+                              "path, like ../backups, starts at the folder of the database and suits every system.")))
 
 
 # ------------------------------------------------------------------------------
@@ -18,12 +37,18 @@ class JalBackup:
     backup_label = 'JAL SQLITE backup. Created: '
     date_fmt = '%Y/%m/%d %H:%M:%S%z'
     sqlite_header = b'SQLite format 3\x00'
+    saved_mark = 'AutoBackupDone'    # setting: 1 if the previous session left nothing without a backup
+    owner_file = 'jal_auto_owner.txt'   # names the database the automatic backups of the folder belong to
+    auto_name = re.compile(r'jal_auto_(\d{4}-\d{2}-\d{2})\.tgz')
 
     def __init__(self, parent):
         self.parent = parent
         self.file = JalSettings.path(JalSettings.PATH_DB_FILE)
         self.backup_name = None
         self._backup_label_date = ''
+        self._unsaved = False       # a previous session left changes without a backup
+        self._changes_at_start = 0
+        self.restored = False       # the database file was replaced, the session has nothing to save any more
 
     def tr(self, text):
         return QApplication.translate("JalBackup", text)
@@ -72,20 +97,150 @@ class JalBackup:
             return None
         return {x.name: x for x in members}
 
+    # Writes the archive under a temporary name first, so a failure leaves an existing file as it was.
+    # Raises sqlite3.Error or OSError.
     def do_backup(self):
+        incomplete = self.backup_name + '.tmp'
+        try:
+            self._write_archive(incomplete)
+            os.replace(incomplete, self.backup_name)
+        finally:
+            if os.path.exists(incomplete):
+                os.remove(incomplete)
+
+    def _write_archive(self, archive_name):
         with TemporaryDirectory(prefix=self.tmp_prefix) as tmp_path:
             with open(tmp_path + os.sep + 'label', 'w') as label:
                 label.write(f"{self.backup_label}{datetime.now().replace(tzinfo=tz.tzlocal()).strftime(self.date_fmt)}")
             # Copy database file
-            original_db_connection = sqlite3.connect(self.file)
-            backup_db_connection = sqlite3.connect(tmp_path + os.sep + Setup.DB_PATH)
-            original_db_connection.backup(backup_db_connection)
-            original_db_connection.close()
-            backup_db_connection.close()
-            # Pack files
-            with tarfile.open(self.backup_name, "w:gz") as tar:
-                tar.add(tmp_path + os.sep + 'label', arcname='label')
-                tar.add(tmp_path + os.sep + Setup.DB_PATH, arcname=Setup.DB_PATH)
+            source_uri = Path(self.file).absolute().as_uri() + '?mode=rw'   # 'rw' doesn't create a missing file
+            with closing(sqlite3.connect(source_uri, uri=True)) as source, \
+                    closing(sqlite3.connect(tmp_path + os.sep + Setup.DB_PATH)) as copy:
+                source.backup(copy)
+                check = copy.execute("PRAGMA quick_check(1)").fetchone()[0]
+                if check != 'ok':
+                    raise sqlite3.DatabaseError(check)
+            # Pack files, the fastest level: the best one saves 8 % of the size for 10 times the time
+            with open(archive_name, 'wb') as archive:
+                with tarfile.open(fileobj=archive, mode="w:gz", compresslevel=1) as tar:
+                    tar.add(tmp_path + os.sep + 'label', arcname='label')
+                    tar.add(tmp_path + os.sep + Setup.DB_PATH, arcname=Setup.DB_PATH)
+                archive.flush()
+                os.fsync(archive.fileno())
+
+    # Number of rows changed since the database was opened
+    @staticmethod
+    def _changes() -> int:
+        return JalDB._read("SELECT total_changes()")
+
+    # Called once at start. The mark is taken away until the session ends well, so a crash leaves it unset.
+    def start_session(self):
+        self._unsaved = not JalSettings().getBool(self.saved_mark) or self._changes() > 0
+        JalSettings().setValue(self.saved_mark, 0)
+        self._changes_at_start = self._changes()
+
+    # True if there is anything to back up. To be read before the window layout is saved, as that is a change too.
+    def is_needed(self) -> bool:
+        if self.restored or JalSettings().getStr('CleanDB') == 'yes':   # such a backup would delete itself when restored
+            return False
+        return self._unsaved or self._changes() > self._changes_at_start
+
+    # Full path of the folder given in settings, '' if it is an absolute path of another operating system
+    @staticmethod
+    def resolve_folder(folder: str, db_folder: str, windows: bool) -> str:
+        path = ntpath if windows else posixpath
+        windows_absolute = re.match(r'[A-Za-z]:|\\\\', folder) is not None
+        if windows_absolute != windows and (windows_absolute or re.match(r'/(?!/)', folder)):
+            return ''
+        if not windows:
+            folder = folder.replace('\\', '/')   # a relative path may have been typed on Windows
+        return path.normpath(path.join(db_folder, os.path.expanduser(folder)))
+
+    def own_folder(self) -> str:
+        return os.path.join(os.path.dirname(os.path.abspath(self.file)), Setup.BACKUP_FOLDER)
+
+    def auto_folder(self, report=False) -> str:
+        setting = JalSettings().getStr(AUTO_BACKUP_FOLDER_SETTING)
+        if not setting:
+            return self.own_folder()
+        folder = self.resolve_folder(setting, os.path.dirname(os.path.abspath(self.file)), os.name == 'nt')
+        if not folder and report:
+            logging.warning(self.tr("The backup folder belongs to another operating system, the default one is used: ")
+                            + setting)
+        return folder or self.own_folder()
+
+    def use_own_folder(self):
+        JalSettings().setValue(AUTO_BACKUP_FOLDER_SETTING, '')
+
+    # The database as seen from the backup folder: the same on every system that opens the same disk
+    def _owner_id(self, folder: str) -> str:
+        db_file = os.path.realpath(self.file)
+        try:
+            return Path(os.path.relpath(db_file, os.path.realpath(folder))).as_posix()
+        except ValueError:      # another drive on Windows
+            return Path(db_file).as_posix()
+
+    # Returns the database that the folder holds backups of, '' if it is this one or none
+    def other_owner(self) -> str:
+        folder = self.auto_folder()
+        if folder == self.own_folder():
+            return ''
+        try:
+            with open(os.path.join(folder, self.owner_file), encoding='utf-8', errors='replace') as file:
+                owner = file.read().strip()
+        except (FileNotFoundError, NotADirectoryError):
+            return ''
+        except OSError as e:
+            return str(e)       # can't be told, so it isn't taken for our own
+        if not owner or owner == self._owner_id(folder):
+            return ''
+        return os.path.normpath(os.path.join(os.path.realpath(folder), owner))
+
+    # Saves the backup of the day, replacing an earlier one. Returns an error text, empty if all is well.
+    def save_automatic(self) -> str:
+        folder = self.auto_folder(report=True)
+        try:
+            if folder == self.own_folder():
+                os.makedirs(folder, exist_ok=True)   # a missing folder of the user's choice may be an unmounted disk
+            self.backup_name = os.path.join(folder, f"jal_auto_{date.today().isoformat()}.tgz")
+            self.do_backup()
+            with open(os.path.join(folder, self.owner_file), 'w', encoding='utf-8') as file:
+                file.write(self._owner_id(folder) + '\n')
+        except (sqlite3.Error, tarfile.TarError, OSError) as e:
+            return f"{folder}: {e}"
+        logging.info(self.tr("Backup saved in: ") + self.backup_name)
+        self._remove_outdated(folder)
+        return ''
+
+    # Called at the end of a session that has nothing left without a backup
+    def end_session(self):
+        JalSettings().setValue(self.saved_mark, 1)
+
+    def _remove_outdated(self, folder: str):
+        backups = {}
+        try:
+            for name in os.listdir(folder):
+                match = self.auto_name.fullmatch(name)
+                try:
+                    if match:
+                        backups[date.fromisoformat(match.group(1))] = name
+                except ValueError:
+                    pass    # not a date - not our file
+            for day in set(backups) - self.days_to_keep(backups):
+                os.remove(os.path.join(folder, backups[day]))
+        except OSError as e:
+            logging.warning(self.tr("Can't remove an outdated backup: ") + str(e))
+
+    # The last backup of each of the latest days, months and years that have one
+    @staticmethod
+    def days_to_keep(days) -> set:
+        keep = set()
+        for period, count in ((lambda x: x, Setup.AUTO_BACKUP_DAYS),
+                              (lambda x: (x.year, x.month), Setup.AUTO_BACKUP_MONTHS),
+                              (lambda x: x.year, Setup.AUTO_BACKUP_YEARS)):
+            last = {period(x): x for x in sorted(days)}   # a later day replaces an earlier one of its period
+            keep.update(sorted(last.values())[-count:])
+        return keep
 
     def do_restore(self):
         tmp_file = None
@@ -131,7 +286,11 @@ class JalBackup:
         self.get_filename(True)
         if self.backup_name is None:
             return
-        self.do_backup()
+        try:
+            self.do_backup()
+        except (sqlite3.Error, tarfile.TarError, OSError) as e:
+            logging.error(self.tr("Can't save a backup: ") + str(e))
+            return
         logging.info(self.tr("Backup saved in: ") + self.backup_name)
 
     def restore(self):
@@ -148,6 +307,7 @@ class JalBackup:
         if not self.do_restore():
             JalDB.connection().open()   # Original database is intact - continue with it
             return
+        self.restored = True
         logging.info(self.tr("Backup restored from: ") + self.backup_name + self._backup_label_date
                      + self.tr(" into ") + self.file)
 
