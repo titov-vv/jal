@@ -33,6 +33,7 @@ def setup_root_logging():
     root_logger = logging.getLogger()
     log_level = os.environ.get('LOGLEVEL', 'INFO').upper()
     root_logger.setLevel(log_level)
+    logging.getLogger('urllib3').setLevel(logging.INFO)   # its debug lines show addresses with API keys
     qInstallMessageHandler(systemWideQtLogHandler)
 
 def systemWideQtLogHandler(level, context, message):

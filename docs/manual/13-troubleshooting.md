@@ -171,7 +171,8 @@ cash roughly. JAL's reports are as detailed as what you put in.
 
 * what you did and what happened;
 * the version, from *Help → About JAL*;
-* the relevant part of the log (right-click → *Copy*);
+* the relevant part of the log (right-click → *Copy*). JAL hides API keys in it, but read it before you
+  post it: it can show account names, wallet addresses and amounts;
 * for an import problem, the kind of statement and the broker — **without** your personal data in it.
 
 You can also write to [jal@gmx.ru](mailto:jal@gmx.ru) or to the

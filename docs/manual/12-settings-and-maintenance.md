@@ -70,6 +70,10 @@ different systems, prefer a relative path: with a Windows path on Linux or macOS
 round, JAL uses the `backup` folder beside the database instead. Backups contain your API keys too, so
 think twice before choosing a folder that is shared or synced to a cloud.
 
+JAL encrypts neither the database nor the backups: whoever can read the files sees everything in them, as
+with the profile folder of a web browser. If other people can reach your computer or the backup disk, keep
+both on an encrypted disk or in an encrypted folder.
+
 Give every database a folder of its own, as the file names are the same. JAL notes in
 `jal_auto_owner.txt` which database a folder belongs to, and asks before it saves another one there,
 for example a copy you made for tests. Answer *Yes* only if you moved your database. Two computers that

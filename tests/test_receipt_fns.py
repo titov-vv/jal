@@ -1,4 +1,5 @@
 import json
+import logging
 from decimal import Decimal
 
 import pytest
@@ -6,7 +7,7 @@ import pytest
 from tests.fixtures import project_root, data_path, prepare_db
 from tests.helpers import pinned_tz
 from jal.db.settings import JalSettings
-from jal.data_import.receipt_api.ru_fns import ReceiptRuFNS
+from jal.data_import.receipt_api.ru_fns import LoginFNS, ReceiptRuFNS
 
 FNS_URL = "https://irkkt-mobile.nalog.ru:8888/v2/"
 
@@ -84,3 +85,38 @@ def test_refused_fns_request_says_why(fns_receipt):
 def test_inn_padded_with_spaces_is_trimmed(fns_receipt):
     fns_receipt.slip_json = {'userInn': "123  "}     # too short to be looked up, so no request is made
     assert fns_receipt.shop_name() == "123"
+
+
+# The answers to a login and to a refresh hold the keys of the session, which are stored but never logged
+def test_session_keys_are_not_logged(fns_receipt, monkeypatch, caplog):
+    caplog.set_level(logging.DEBUG)
+    keys = {'sessionId': "new-session-key", 'refresh_token': "new-refresh-key"}
+    monkeypatch.setattr(fns_receipt.web_session, 'get', lambda url: _Answer({}, 401))
+    monkeypatch.setattr(fns_receipt.web_session, 'post', lambda url, data=None: _Answer(keys))
+    assert fns_receipt.activate_session()
+
+    class Login:     # what the login methods of the dialog use of it
+        phone_number = "70000000000"
+        web_session = fns_receipt.web_session
+        tr = staticmethod(lambda text: text)
+        accept = staticmethod(lambda: None)
+
+        class ui:
+            class CodeEdit:
+                text = staticmethod(lambda: "1234")
+            InnEdit = PasswordEdit = CodeEdit
+    for login in (lambda: LoginFNS.login_sms(Login), lambda: LoginFNS.login_fns(Login),
+                  lambda: LoginFNS.response_esia(Login, "code", "state")):
+        JalSettings().setValue('RuTaxSessionId', '')
+        login()
+        assert JalSettings().getStr('RuTaxSessionId') == "new-session-key"
+    assert JalSettings().getStr('RuTaxRefreshToken') == "new-refresh-key"
+    assert "FNS session refreshed" in caplog.text and caplog.text.count("login successful") == 3
+    assert "new-session-key" not in caplog.text and "new-refresh-key" not in caplog.text
+
+
+def test_loaded_receipt_is_not_logged(fns_receipt, caplog):
+    caplog.set_level(logging.INFO)
+    assert fns_receipt.activate_session()
+    fns_receipt.query_slip()
+    assert "Receipt was loaded" in caplog.text and "Аванс" not in caplog.text

@@ -6252,12 +6252,6 @@ do you want to save them?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/receipt_api/ru_fns.py" line="285"/>
-        <location filename="../data_import/receipt_api/ru_fns.py" line="304"/>
-        <source>FNS login successful: </source>
-        <translation></translation>
-    </message>
-    <message>
         <location filename="../data_import/receipt_api/ru_fns.py" line="316"/>
         <source>Get ESIA URL failed: </source>
         <translation></translation>
@@ -6268,9 +6262,15 @@ do you want to save them?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/receipt_api/ru_fns.py" line="331"/>
-        <source>ESIA login successful: </source>
-        <translation></translation>
+        <location filename="../data_import/receipt_api/ru_fns.py" line="286"/>
+        <location filename="../data_import/receipt_api/ru_fns.py" line="305"/>
+        <source>FNS login successful</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../data_import/receipt_api/ru_fns.py" line="332"/>
+        <source>ESIA login successful</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -9271,11 +9271,6 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/receipt_api/ru_fns.py" line="133"/>
-        <source>Receipt was loaded: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../data_import/receipt_api/ru_fns.py" line="131"/>
         <source>Receipt load failed: </source>
         <translation type="unfinished"></translation>
@@ -9308,11 +9303,6 @@ Its other record is found by the transaction, but the two accounts are kept in d
     <message>
         <location filename="../data_import/receipt_api/ru_fns.py" line="86"/>
         <source>Refreshing FNS session...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../data_import/receipt_api/ru_fns.py" line="93"/>
-        <source>FNS session refreshed: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9404,6 +9394,16 @@ Its other record is found by the transaction, but the two accounts are kept in d
     <message>
         <location filename="../data_import/receipt_api/offline_receipt.py" line="214"/>
         <source>The receipt is priced net of VAT: the VAT was added to its lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../data_import/receipt_api/ru_fns.py" line="93"/>
+        <source>FNS session refreshed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../data_import/receipt_api/ru_fns.py" line="133"/>
+        <source>Receipt was loaded</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -1,3 +1,4 @@
+import logging
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -46,7 +47,7 @@ class _Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         server = self.server
         headers = {}
-        if self.path == '/limited' and server.refusals > 0:
+        if self.path.startswith('/limited') and server.refusals > 0:
             server.refusals -= 1
             headers = {'Retry-After': server.retry_after} if server.retry_after else {}
             self.send_response(429)
@@ -55,11 +56,13 @@ class _Handler(BaseHTTPRequestHandler):
             self.send_header('Content-Length', '0')
             self.end_headers()
             return
-        if self.path == '/limited':
+        if self.path.startswith('/limited'):
             body = 'served'
         elif self.path == '/cookie':
             headers['Set-Cookie'] = 'visit=1; Path=/'
             body = 'set'
+        elif self.path.startswith('/refused'):    # repeats the address, as some services do
+            body = f'no such key: {self.path}'
         elif self.path == '/echo':
             body = self.headers.get('Cookie', '') + '|' + self.headers.get('X-Test', '')
         elif self.path == '/hang':
@@ -73,7 +76,7 @@ class _Handler(BaseHTTPRequestHandler):
             with server.guard:
                 server.active -= 1
             body = 'slow'
-        self.send_response(200)
+        self.send_response(403 if self.path.startswith('/refused') else 200)
         for name, value in headers.items():
             self.send_header(name, value)
         self.send_header('Content-Length', str(len(body)))
@@ -257,3 +260,45 @@ def test_abandon_ends_gap_wait(project_root, local_server, monkeypatch):
     request.wait(WebRequest.FOREVER)
     assert time.monotonic() - started < 1.0
     assert request.status() == 0 and server.refusals == 1
+
+
+# The log is published with problem reports: no key in it, wherever the request carries it and whatever goes wrong
+@pytest.mark.parametrize("in_url, params, headers", [
+    ('?api-key=S3cret%2Bkey', None, None), ('', {'apikey': 'S3cret+key', 'page': 7}, None),
+    ('?page=7', None, {'TRON-PRO-API-KEY': 'S3cret+key'})])
+def test_log_has_no_keys(project_root, local_server, fast_retries, monkeypatch, caplog, in_url, params, headers):
+    caplog.set_level(logging.DEBUG)
+    logging.getLogger('urllib3').setLevel(logging.INFO)      # as setup_root_logging() does
+    server, base = local_server()
+
+    def ask(url, **kwargs):
+        caplog.clear()
+        request = WebRequest(WebRequest.GET, url + in_url, params=params, headers=headers, **kwargs)
+        request.wait(WebRequest.FOREVER)
+        assert caplog.records and 'S3cret' not in caplog.text and base[:16] in caplog.text
+        return caplog.text
+    ask(base + '/refused')
+    ask(base + '/refused', expected_errors=(403,))
+    if params:
+        assert '***' in ask(base + '/refused') and 'page=7' in caplog.text       # the rest stays readable
+    ask('http://127.0.0.1:1/closed')                         # its error text holds the whole address
+    monkeypatch.setattr(WebRequest, 'READ_TIMEOUT', 0.2)
+    ask(base + '/hang')
+
+    def fail(*args):
+        raise ValueError(f"unexpected {in_url} {params} {headers}")
+    monkeypatch.setattr(WebRequest, '_send', fail)
+    ask(base + '/echo')
+
+
+def test_log_of_a_rate_limit_has_no_keys(project_root, local_server, fast_retries, caplog):
+    caplog.set_level(logging.INFO)
+    server, base = local_server()
+    server.refusals = 1
+    _get(base + '/limited?api-key=S3cret')
+    assert '/limited?api-key=***' in caplog.text and 'S3cret' not in caplog.text
+
+
+def test_only_keys_are_masked():
+    assert WebRequest._secrets_of('https://a.b/c?apikey=&token=0xabc', {'API_KEY': 'k', 'keyword': 'x'}, None) == {'k'}
+    assert WebRequest._secrets_of('https://a.b/c', '["raw"]', {'Accept': 'text/csv'}) == set()

@@ -90,7 +90,7 @@ class ReceiptRuFNS(ReceiptAPI):
         payload = '{' + f'"client_secret":"{client_secret}","refresh_token":"{refresh_token}"' + '}'
         response = self.web_session.post('https://irkkt-mobile.nalog.ru:8888/v2/mobile/users/refresh', data=payload)
         if response.status_code == 200:
-            logging.info(ReceiptAPI.tr("FNS session refreshed: ") + f"{response.text}")
+            logging.info(ReceiptAPI.tr("FNS session refreshed"))   # the answer holds the keys of the session
             json_content = json.loads(response.text)
             self.session_id = json_content['sessionId']
             new_refresh_token = json_content['refresh_token']
@@ -130,7 +130,8 @@ class ReceiptRuFNS(ReceiptAPI):
             if response.status_code != 200:
                 self.__failed(ReceiptAPI.tr("Receipt load failed: ") + self.__answer(response))
                 return
-            logging.info(ReceiptAPI.tr("Receipt was loaded: ") + response.text)
+            logging.info(ReceiptAPI.tr("Receipt was loaded"))
+            logging.debug(response.text)    # may hold contacts of the buyer
             self.slip_json = self.__slip_data(json.loads(response.text, parse_float=Decimal))
             self.slip_load_ok.emit()
         else:
@@ -282,7 +283,7 @@ class LoginFNS(QDialog):
         if response.status_code != 200:
             logging.error(self.tr("FNS login failed: ") + f"{response.status_code}/{response.text}")
             return
-        logging.info(self.tr("FNS login successful: ") + f"{response.text}")
+        logging.info(self.tr("FNS login successful"))
         json_content = json.loads(response.text)
         new_session_id = json_content['sessionId']
         new_refresh_token = json_content['refresh_token']
@@ -301,7 +302,7 @@ class LoginFNS(QDialog):
         if response.status_code != 200:
             logging.error(self.tr("FNS login failed: ") + f"{response.status_code}/{response.text}")
             return
-        logging.info(self.tr("FNS login successful: ") + f"{response.text}")
+        logging.info(self.tr("FNS login successful"))
         json_content = json.loads(response.text)
         new_session_id = json_content['sessionId']
         new_refresh_token = json_content['refresh_token']
@@ -328,7 +329,7 @@ class LoginFNS(QDialog):
         if response.status_code != 200:
             logging.error(self.tr("ESIA login failed: ") + f"{response.status_code}/{response.text}")
             return
-        logging.info(self.tr("ESIA login successful: ") + f"{response.text}")
+        logging.info(self.tr("ESIA login successful"))
         json_content = json.loads(response.text)
         new_session_id = json_content['sessionId']
         new_refresh_token = json_content['refresh_token']

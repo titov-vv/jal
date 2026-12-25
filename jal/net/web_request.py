@@ -1,12 +1,13 @@
 import logging
 import os
 import platform
+import re
 import ssl
 import threading
 import time
 from enum import auto
 from http.cookiejar import DefaultCookiePolicy
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, quote_plus, urlsplit
 import requests
 from requests.adapters import HTTPAdapter
 from requests.exceptions import Timeout, RequestException
@@ -30,6 +31,9 @@ MIN_REQUEST_GAP = {
 REQUEST_BURST = {
     "https://mempool.space": 15
 }
+
+# Names of the parameters and headers that carry a key of the user, which must not get into the log
+SECRET_NAME = re.compile(r'api[-_]?key', re.IGNORECASE)
 
 TOO_MANY_REQUESTS = 429
 # Waits in seconds before each repeat of a request answered 429, used when the answer has no Retry-After header
@@ -109,6 +113,7 @@ class WebRequest(QThread):
         self._headers = headers
         self._binary = binary
         self._expected_errors = expected_errors
+        self._secrets = self._secrets_of(url, params, headers)
         # Translated here because tr() is not safe on the worker thread
         self._texts = {'failed': self.tr("Request failed"), 'timeout': self.tr("Timeout"), 'error': self.tr("Error"),
                        'status': self.tr("Failed"), 'rate': self.tr("Rate limit reached, retrying in")}
@@ -145,7 +150,7 @@ class WebRequest(QThread):
             status, result = self._request(self._operation, self._url, params=self._params, headers=self._headers,
                                            binary=self._binary, expected_errors=self._expected_errors)
         except Exception as e:
-            logging.error(self._texts['failed'] + f", URL {self._url}\n{e}")
+            logging.error(self._masked(self._texts['failed'] + f", URL {self._url}\n{e}"))
             status, result = 0, ''
         self._data = result
         self._status = status
@@ -183,6 +188,22 @@ class WebRequest(QThread):
         if self.isRunning() and WebRequest._sessions.get(self._source) is self._session:
             del WebRequest._sessions[self._source]
             del WebRequest._source_locks[self._source]
+
+    # The keys that the request carries, each as it is and as an address spells it
+    @staticmethod
+    def _secrets_of(url: str, params, headers) -> set:
+        fields = parse_qsl(urlsplit(url).query)
+        for source in (params, headers):
+            if isinstance(source, dict):
+                fields += source.items()
+        keys = {str(value) for name, value in fields if value and SECRET_NAME.search(str(name))}
+        return keys | {quote_plus(x) for x in keys}
+
+    # Hides the keys of the request in a text for the log: users publish it when they report a problem
+    def _masked(self, text: str) -> str:
+        for secret in sorted(self._secrets, key=len, reverse=True):
+            text = text.replace(secret, '***')
+        return text
 
     # The source (scheme + host) 'url' belongs to
     @staticmethod
@@ -252,17 +273,17 @@ class WebRequest(QThread):
                     gap = WebRequest._learned_gaps.get(self._source, FIRST_LEARNED_GAP / 2)
                     WebRequest._learned_gaps[self._source] = min(gap * 2, MAX_LEARNED_GAP)
                     wait = self._rate_limit_wait(response, default_wait)
-                    logging.info(self._texts['rate'] + f" {wait:g} s: {url}")
+                    logging.info(self._masked(self._texts['rate'] + f" {wait:g} s: {url}"))
                     if self._abandoned.wait(wait):
                         break
         except Timeout:
-            logging.error(self._texts['timeout'] + f" URL {url}")
+            logging.error(self._masked(self._texts['timeout'] + f" URL {url}"))
             return 0, ''
         # Every error 'requests' raises by design derives from RequestException - a refused or dropped connection,
         # a TLS failure, too many redirects, a malformed url. They are all "no answer was received", which is what
         # a status of 0 stands for.
         except RequestException as e:
-            logging.error(self._texts['error'] + f", URL {url}\n{e}")
+            logging.error(self._masked(self._texts['error'] + f", URL {url}\n{e}"))
             return 0, ''
         if response.status_code == 200:
             if binary:
@@ -270,8 +291,8 @@ class WebRequest(QThread):
             else:
                 return response.status_code, response.text
         elif response.status_code in expected_errors:
-            logging.debug(f"Expected [{response.status_code}] URL {url}\n{response.text}")
+            logging.debug(self._masked(f"Expected [{response.status_code}] URL {url}\n{response.text}"))
             return response.status_code, ''
         else:
-            logging.error(self._texts['status'] + f" [{response.status_code}] URL {url}\n{response.text}")
+            logging.error(self._masked(self._texts['status'] + f" [{response.status_code}] URL {url}\n{response.text}"))
             return response.status_code, ''
