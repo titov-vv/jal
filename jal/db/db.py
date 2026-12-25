@@ -138,22 +138,63 @@ class JalDB:
     @staticmethod
     def _ini_database_path(ini_file: str) -> str:
         try:
-            config = ConfigParser()
-            config.read(ini_file)
-            return config.get("main", "database_path")
+            return JalDB._read_ini(ini_file).get("main", "database_path")
         except ConfigError as e:
             raise ConfigError(f"{ini_file}: {e.message}") from None
+
+    # JAL writes the file in UTF-8, but one made by hand may have the encoding of the system
+    @staticmethod
+    def _read_ini(ini_file: str) -> ConfigParser:
+        for encoding in ('utf-8-sig', None):
+            config = ConfigParser()
+            try:
+                config.read(ini_file, encoding=encoding)
+                return config
+            except UnicodeDecodeError:
+                pass
+        raise ConfigError("unknown text encoding")
+
+    # Names the database folder in jal.ini, raises OSError or ConfigError
+    @staticmethod
+    def set_ini_database_path(folder: str):
+        ini_file = JalDB.ini_file()
+        config = JalDB._read_ini(ini_file)
+        if not config.has_section("main"):
+            config.add_section("main")
+        config.set("main", "database_path", folder.replace('%', '%%'))   # a single '%' is a reference to another value
+        os.makedirs(os.path.dirname(ini_file), exist_ok=True)
+        with open(ini_file, 'w', encoding='utf-8') as file:
+            config.write(file)
+
+    # Full path of jal.ini, whether it exists or not
+    @staticmethod
+    def ini_file() -> str:
+        return os.path.join(QStandardPaths.writableLocation(QStandardPaths.ConfigLocation), Setup.INI_FILE)
+
+    # The folder of a new ledger, outside the installed package: that one may be read-only or deleted by an upgrade
+    @staticmethod
+    def user_data_folder() -> str:
+        return os.path.join(os.path.normpath(QStandardPaths.writableLocation(QStandardPaths.GenericDataLocation)), "jal")
+
+    @staticmethod
+    def is_source_tree() -> bool:
+        return os.path.isfile(os.path.join(os.path.dirname(os.path.normpath(JalDB.get_app_path())), "setup.py"))
 
     @staticmethod
     def get_db_path() -> str:
         if "pytest" in sys.modules:
             return os.environ['JAL_TEST_PATH'] + os.sep + Setup.DB_PATH  # Use custom path if in test environment
-        config_locations = QStandardPaths.standardLocations(QStandardPaths.ConfigLocation)
-        if config_locations:
-            ini_file = config_locations[0] + os.sep + Setup.INI_FILE
-            if os.path.isfile(ini_file):
-                return JalDB._ini_database_path(ini_file) + os.sep + Setup.DB_PATH
-        return JalDB.get_app_path() + Setup.DB_PATH
+        return JalDB._find_db_path()
+
+    # A ledger that is in the package folder already stays in use, and a source tree keeps its own one there
+    @staticmethod
+    def _find_db_path() -> str:
+        if os.path.isfile(JalDB.ini_file()):
+            return JalDB._ini_database_path(JalDB.ini_file()) + os.sep + Setup.DB_PATH
+        in_package = JalDB.get_app_path() + Setup.DB_PATH
+        if os.path.isfile(in_package) or JalDB.is_source_tree():
+            return in_package
+        return os.path.join(JalDB.user_data_folder(), Setup.DB_PATH)
 
     # -------------------------------------------------------------------------------------------------------------------
     # This function:
@@ -172,6 +213,11 @@ class JalDB:
             db_file = db_file if db_file else self.get_db_path()
         except ConfigError as e:
             return JalDBError(JalDBError.DbInitFailure, details=str(e))
+        if os.path.dirname(db_file) == self.user_data_folder():
+            try:
+                os.makedirs(self.user_data_folder(), mode=0o700, exist_ok=True)
+            except OSError as e:
+                return JalDBError(JalDBError.DbInitFailure, details=str(e))
         db.setDatabaseName(db_file)
         db.setConnectOptions("QSQLITE_ENABLE_REGEXP=1")
         db.open()

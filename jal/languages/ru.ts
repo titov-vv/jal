@@ -15162,4 +15162,52 @@ The asset stays in the account it arrived on, at a cost basis of zero, and the l
         <translation>Выберите папку</translation>
     </message>
 </context>
+<context>
+    <name>LedgerFolder</name>
+    <message>
+        <location filename="../widgets/ledger_folder.py" line="48"/>
+        <source>Select folder for the ledger</source>
+        <translation>Выберите папку для базы данных</translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_folder.py" line="59"/>
+        <source>This folder can&apos;t be used: </source>
+        <translation>Эту папку нельзя использовать: </translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_folder.py" line="68"/>
+        <source>There is a ledger in this folder, it will be opened:</source>
+        <translation>В этой папке уже есть база данных, она будет открыта:</translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_folder.py" line="69"/>
+        <source>A new ledger will be created in this folder:</source>
+        <translation>Новая база данных будет создана в папке:</translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_folder.py" line="70"/>
+        <source>All your data is kept there in one file, jal.sqlite. If you have a ledger already, choose its folder.</source>
+        <translation>Все ваши данные хранятся там в одном файле jal.sqlite. Если у вас уже есть база данных, выберите её папку.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_folder.py" line="73"/>
+        <source>Open</source>
+        <translation>Открыть</translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_folder.py" line="73"/>
+        <source>Create</source>
+        <translation>Создать</translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_folder.py" line="74"/>
+        <source>Another folder...</source>
+        <translation>Другая папка...</translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_folder.py" line="75"/>
+        <source>Exit</source>
+        <translation>Выход</translation>
+    </message>
+</context>
 </TS>

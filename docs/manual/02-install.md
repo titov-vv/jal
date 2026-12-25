@@ -66,7 +66,14 @@ python run.py
 
 ## What happens the first time
 
-JAL creates its database automatically and opens an empty window: no accounts, no operations, and a
+JAL shows the folder where it will keep your ledger:
+
+* **Create** — make a new ledger there.
+* **Another folder...** — choose where to keep it. If you already have a ledger, choose its folder and
+  JAL opens it.
+* **Exit** — close JAL without creating anything.
+
+JAL then opens an empty window: no accounts, no operations, and a
 reporting currency of **RUB**, which is only a placeholder until you say where you live.
 
 ![JAL on the very first start](img/first_run_main_window.png)
@@ -75,7 +82,14 @@ Do not worry about the emptiness — [the next chapter](03-first-steps.md) fills
 
 ## Where your data is kept
 
-Everything is in one file named `jal.sqlite`, which lives next to the program by default.
+Everything is in one file named `jal.sqlite`. You choose its folder at the first start. JAL proposes
+`~/.local/share/jal` on Linux, `AppData\Local\jal` in your user folder on Windows and
+`~/Library/Application Support/jal` on macOS.
+
+If your ledger was created by an earlier version, it stays inside the installed program and JAL goes on
+using it there. That folder may disappear when Python or the environment is replaced, so it's better to
+move the file, see below. When JAL runs from the source code, the ledger is in its `jal` folder.
+
 **To see its exact location, open *Help → About JAL*:**
 
 ![The About window shows where the database file is](img/dlg_about.png)
@@ -85,10 +99,10 @@ computer.
 
 ### Putting the file somewhere else
 
-Keeping the ledger in your own documents folder (or in a folder that a cloud service syncs) is often
-more convenient. To do that, create a small text file called `jal.ini` in your operating system's
-configuration folder — `%APPDATA%` on Windows, `~/.config` on most Linux systems, `~/Library/Preferences`
-on macOS — containing:
+If you choose another folder at the first start, JAL writes it to a small text file, `jal.ini`. To change it
+later, edit that file or create it. It is in your operating system's configuration folder —
+`AppData\Local\jal\JAL` in your user folder on Windows, `~/.config` on most Linux systems,
+`~/Library/Preferences` on macOS — and contains:
 
 ```ini
 [main]
@@ -96,7 +110,8 @@ database_path=/home/anna/Documents/jal
 ```
 
 Use the folder, not the file name: JAL will look for `jal.sqlite` inside it. Move your existing
-`jal.sqlite` there before restarting, or JAL will create a new, empty one.
+`jal.sqlite` there before restarting, or JAL will offer to create a new, empty one. The file applies to
+every JAL you start as the same user.
 
 > **One writer at a time.** Do not let two computers write to the same synced file at once, and let
 > the sync finish before opening JAL on the other machine.
@@ -124,8 +139,8 @@ the copy in place of `jal.sqlite`.
 pip uninstall jal
 ```
 
-This removes the program. Your `jal.sqlite` may survive in the folder it lives in — delete it by hand
-if you really want the data gone, and keep a backup if you might not.
+This removes the program. Your `jal.sqlite` stays in its folder — delete it by hand if you really want
+the data gone. A ledger inside the installed program may be lost with it, so move it or make a backup first.
 
 ---
 

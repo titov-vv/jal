@@ -15123,4 +15123,52 @@ The asset stays in the account it arrived on, at a cost basis of zero, and the l
         <translation type="unfinished"></translation>
     </message>
 </context>
+<context>
+    <name>LedgerFolder</name>
+    <message>
+        <location filename="../widgets/ledger_folder.py" line="48"/>
+        <source>Select folder for the ledger</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_folder.py" line="59"/>
+        <source>This folder can&apos;t be used: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_folder.py" line="68"/>
+        <source>There is a ledger in this folder, it will be opened:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_folder.py" line="69"/>
+        <source>A new ledger will be created in this folder:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_folder.py" line="70"/>
+        <source>All your data is kept there in one file, jal.sqlite. If you have a ledger already, choose its folder.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_folder.py" line="73"/>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_folder.py" line="73"/>
+        <source>Create</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_folder.py" line="74"/>
+        <source>Another folder...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_folder.py" line="75"/>
+        <source>Exit</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
 </TS>
