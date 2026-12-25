@@ -502,7 +502,7 @@ class StakingReportWindow(MdiWidget):
                                  parent=self.ui.ReportTableView)
                 action.triggered.connect(partial(self.showAccrualChart, record['box'].id(), record['asset'].id()))
                 menu.addAction(action)
-            action = QAction(icon=JalIcon[JalIcon.DETAILS], text=self.tr("Rename position..."),
+            action = QAction(icon=JalIcon[JalIcon.EDIT], text=self.tr("Rename position..."),
                              parent=self.ui.ReportTableView)
             action.triggered.connect(partial(self.renamePosition, record['box'].id()))
             menu.addAction(action)

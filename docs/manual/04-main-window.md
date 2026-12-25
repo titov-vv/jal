@@ -160,7 +160,7 @@ Each area has its own buttons on the right, and they move with it.
 |---|---|---|
 | **▲** | positions | Hides the positions, leaving the operations. In the positions-only view it brings the operations back. |
 | **▼** | operations | Hides the operations and the editor, leaving the positions. In the operations-only view it brings the positions back. |
-| **details** | operations | Shows or hides the editor. |
+| **details** (a window with lines of text) | operations | Shows or hides the editor. |
 
 JAL remembers your choices. Drag the bar between two areas to change their sizes: returning from a
 hidden area restores the split you had.

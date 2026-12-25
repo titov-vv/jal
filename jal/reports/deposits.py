@@ -241,7 +241,7 @@ class DepositsReportWindow(MdiWidget):
         self.ui.GetButton.setIcon(JalIcon[JalIcon.DEPOSIT_CLOSE])
         self.ui.InterestButton.setIcon(JalIcon[JalIcon.INTEREST])
         self.ui.CloseButton.setIcon(JalIcon[JalIcon.OK])
-        self.ui.EditButton.setIcon(JalIcon[JalIcon.DETAILS])
+        self.ui.EditButton.setIcon(JalIcon[JalIcon.EDIT])
 
         self.connect_signals_and_slots()
 
@@ -285,7 +285,7 @@ class DepositsReportWindow(MdiWidget):
         if deposit is None:
             return
         menu = QMenu(self.ui.ReportTableView)
-        action = QAction(icon=JalIcon[JalIcon.DETAILS], text=self.tr("Edit deposit..."),
+        action = QAction(icon=JalIcon[JalIcon.EDIT], text=self.tr("Edit deposit..."),
                          parent=self.ui.ReportTableView)
         action.triggered.connect(partial(self.editDeposit, deposit.id()))
         menu.addAction(action)

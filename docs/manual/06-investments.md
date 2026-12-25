@@ -44,7 +44,7 @@ Open **Data → Assets** to see everything JAL knows about:
 Note that currencies are assets too — that is how JAL can treat an exchange rate and a share price
 as the same kind of fact.
 
-Select one and press the **…** button to open it:
+Select one and press the pencil button to open it:
 
 ![Editing an asset](img/dlg_asset_edit.png)
 

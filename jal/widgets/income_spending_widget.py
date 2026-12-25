@@ -41,9 +41,9 @@ class IncomeSpendingWidget(AbstractOperationDetails):
         self.float_delegate = FloatDelegate(2)
 
         self.ui.a_currency.setText(self.tr("Paid in foreign currency:"))
-        self.ui.add_button.setIcon(JalIcon[JalIcon.ADD])
-        self.ui.del_button.setIcon(JalIcon[JalIcon.REMOVE])
-        self.ui.copy_button.setIcon(JalIcon[JalIcon.COPY])
+        self.ui.add_button.setIcon(JalIcon[JalIcon.LINE_ADD])
+        self.ui.del_button.setIcon(JalIcon[JalIcon.LINE_REMOVE])
+        self.ui.copy_button.setIcon(JalIcon[JalIcon.LINE_COPY])
 
         self.ui.add_button.clicked.connect(self.add_child)
         self.ui.copy_button.clicked.connect(self.copy_child)

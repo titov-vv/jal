@@ -29,7 +29,8 @@ Each line of the table has:
 * a **Tag** — optional, see [below](#tags);
 * an **Amount** — **negative for money going out**, positive for money coming in.
 
-The **+**, **copy** and **−** buttons above the table add, duplicate and remove lines; **Total** at
+The three buttons above the table, each with a table row in its picture, add, copy and remove lines;
+the plain **+**, **copy** and **−** at the right do the same to the whole operation. **Total** at
 the bottom is what the operation does to the account.
 
 ### Splitting one payment across categories
@@ -165,7 +166,7 @@ Do not delete a closed account — its history is part of your past. Open **Data
 
 ![The account list](img/dlg_accounts.png)
 
-select the account, press **…** to open it, and set its **Status** to *Closed*. It disappears from the balances panel and from the pickers, while every
+select the account, press the pencil button to open it, and set its **Status** to *Closed*. It disappears from the balances panel and from the pickers, while every
 operation it holds stays in the reports. Tick **Show closed** to see such accounts again here, and use **Show accounts** in the
 [balances right-click menu](04-main-window.md#right-click-on-the-panel) to bring them back into the panel.
 

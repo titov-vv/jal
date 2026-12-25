@@ -45,8 +45,8 @@ class CorporateActionWidget(AbstractOperationDetails):
         self.percent_delegate = FloatDelegate(2, percent=True)
         self.bool_delegate = BoolDelegate(self.ui.results_table)
 
-        self.ui.add_button.setIcon(JalIcon[JalIcon.ADD])
-        self.ui.del_button.setIcon(JalIcon[JalIcon.REMOVE])
+        self.ui.add_button.setIcon(JalIcon[JalIcon.LINE_ADD])
+        self.ui.del_button.setIcon(JalIcon[JalIcon.LINE_REMOVE])
         self.ui.arrow.setText(" 🡆 ")  # it crashes if added via Qt-Designer
 
         self.ui.add_button.clicked.connect(self.addResult)

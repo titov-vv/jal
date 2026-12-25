@@ -59,7 +59,7 @@ class OperationsWidget(MdiWidget):
         self.ui.DeleteOperationBtn.setIcon(JalIcon[JalIcon.REMOVE])
         self.ui.PositionsCollapseBtn.setIcon(self.style().standardIcon(QStyle.SP_ArrowUp))
         self.ui.OperationsCollapseBtn.setIcon(self.style().standardIcon(QStyle.SP_ArrowDown))
-        self.ui.DetailsToggleBtn.setIcon(JalIcon[JalIcon.DETAILS])
+        self.ui.DetailsToggleBtn.setIcon(JalIcon[JalIcon.DETAILS_PANE])
 
         self._panes = JalSettings().getInt("OperationPanes", self.SHOW_BOTH)
         self.ui.DetailsToggleBtn.setChecked(JalSettings().getBool("OperationDetailsVisible", True))

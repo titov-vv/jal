@@ -63,7 +63,7 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
 
         self.ui.AddBtn.setIcon(JalIcon[JalIcon.ADD])
         self.ui.AddChildBtn.setIcon(JalIcon[JalIcon.ADD_CHILD])
-        self.ui.EditBtn.setIcon(JalIcon[JalIcon.DETAILS])
+        self.ui.EditBtn.setIcon(JalIcon[JalIcon.EDIT])
         self.ui.RemoveBtn.setIcon(JalIcon[JalIcon.REMOVE])
         self.ui.CommitBtn.setIcon(JalIcon[JalIcon.OK])
         self.ui.RevertBtn.setIcon(JalIcon[JalIcon.CANCEL])

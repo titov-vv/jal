@@ -40,7 +40,7 @@ class SymbolListDialog(ReferenceViewMixin, QDialog):
         self.restore_layout()
 
         self.ui.AddBtn.setIcon(JalIcon[JalIcon.ADD])
-        self.ui.EditBtn.setIcon(JalIcon[JalIcon.DETAILS])
+        self.ui.EditBtn.setIcon(JalIcon[JalIcon.EDIT])
         self.ui.RemoveBtn.setIcon(JalIcon[JalIcon.REMOVE])
 
         self.ui.AssetTypeCombo.currentIndexChanged.connect(self.subset_changed)

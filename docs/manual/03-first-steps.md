@@ -68,8 +68,9 @@ starting from by recording one operation per account:
    An account at zero isn't listed in Balances yet, so this is the way to it.
 2. Press the **+** button at the right and choose **Income / Spending**.
 3. Set the date to the day you are starting from.
-4. In the table at the bottom press **+** to add a line, set its **Category** to *Starting balance*
-   and its **Amount** to what the account holds (a negative amount for a card you owe money on).
+4. Press the button with **+** under a table row to add a line to the table at the bottom, set its
+   **Category** to *Starting balance* and its **Amount** to what the account holds (a negative amount
+   for a card you owe money on).
 5. Press **✓** to save.
 
 ## Step 3 — Set up your categories

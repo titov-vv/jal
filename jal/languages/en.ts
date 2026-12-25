@@ -3866,6 +3866,16 @@ one for ParentCo and second for Subsidiary</source>
         <source>Rent</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../widgets/fee_widget.py" line="59"/>
+        <source>Add fee</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/fee_widget.py" line="65"/>
+        <source>Remove fee</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>HalfBridgePairing</name>

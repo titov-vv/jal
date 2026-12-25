@@ -3868,6 +3868,16 @@ one for ParentCo and second for Subsidiary</source>
         <source>Rent</source>
         <translation>Аренда</translation>
     </message>
+    <message>
+        <location filename="../widgets/fee_widget.py" line="59"/>
+        <source>Add fee</source>
+        <translation>Добавить комиссию</translation>
+    </message>
+    <message>
+        <location filename="../widgets/fee_widget.py" line="65"/>
+        <source>Remove fee</source>
+        <translation>Удалить комиссию</translation>
+    </message>
 </context>
 <context>
     <name>HalfBridgePairing</name>

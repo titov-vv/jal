@@ -95,12 +95,17 @@ class JalIcon(UserDict):
     DEPOSIT_ACCOUNT = auto()
     DEPOSIT_OPEN = auto()
     DEPOSIT_CLOSE = auto()
-    DETAILS = auto()
+    DETAILS = auto()         # '...', which stands for a choice from a list
+    DETAILS_PANE = auto()
     DIVIDEND = auto()
     DUST = auto()
+    EDIT = auto()
     FEE = auto()
     GAS_FEE = auto()
     INTEREST = auto()
+    LINE_ADD = auto()        # LINE_* act on a line of an operation, ADD, COPY and REMOVE on the whole of it
+    LINE_COPY = auto()
+    LINE_REMOVE = auto()
     LIST = auto()
     MERGER = auto()
     MINUS = auto()
@@ -151,11 +156,16 @@ class JalIcon(UserDict):
         DEPOSIT_OPEN: "deposit_open.ico",
         DEPOSIT_CLOSE: "deposit_close.ico",
         DETAILS: "details.ico",
+        DETAILS_PANE: "details_pane.ico",
         DIVIDEND: "dividend.ico",
         DUST: "dust.ico",
+        EDIT: "edit.ico",
         FEE: "fee.ico",
         GAS_FEE: "gas_fee.ico",
         INTEREST: "interest.ico",
+        LINE_ADD: "line_add.ico",
+        LINE_COPY: "line_copy.ico",
+        LINE_REMOVE: "line_remove.ico",
         LIST: "list.ico",
         MERGER: "merger.ico",
         MINUS: "minus.ico",
@@ -226,6 +236,7 @@ class JalIcon(UserDict):
         BRIDGE_OUT: Meaning.NEGATIVE,
         CANCEL: Meaning.NEGATIVE,
         REMOVE: Meaning.NEGATIVE,
+        LINE_REMOVE: Meaning.NEGATIVE,
         WITH_CREDIT: Meaning.WARNING
     }
 
