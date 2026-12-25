@@ -210,9 +210,7 @@ class JalDB:
         if schema_version < Setup.DB_REQUIRED_VERSION:
             db.close()
             return JalDBError(JalDBError.OutdatedDbSchema)
-        # Switching of synchronous speeds up execution 6-7 times and is safe for application crash.
-        # Database may be corrupted in case of power loss or OS crash.
-        self.set_synchronous(False)
+        self.enable_sync()
         self.enable_fk(True)
         return JalDBError(JalDBError.NoError)
 
@@ -402,12 +400,10 @@ class JalDB:
         DbCache.clear_all()
 
     # ------------------------------------------------------------------------------------------------------------------
-    # Set synchronous mode NORMAL if synchronous == True and OFF it otherwise
-    def set_synchronous(self, synchronous):
-        if synchronous:
-            _ = self._exec("PRAGMA synchronous = NORMAL")
-        else:
-            _ = self._exec("PRAGMA synchronous = OFF")
+    # Every commit waits for the disk, so a power loss can't corrupt the database.
+    # A write outside a transaction is a commit of its own: wrap a loop of writes in start_transaction().
+    def enable_sync(self):
+        _ = self._exec("PRAGMA synchronous = FULL")
 
     # ------------------------------------------------------------------------------------------------------------------
     # Enables DB foreign keys if enable == True and disables it otherwise
@@ -495,7 +491,7 @@ class JalDB:
             if error.code != JalDBError.NoError:
                 db.close()
                 return error
-        self.set_synchronous(False)
+        self.enable_sync()
         self.enable_fk(True)
         return JalDBError(JalDBError.NoError)
 

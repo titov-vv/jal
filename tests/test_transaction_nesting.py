@@ -1,12 +1,18 @@
 import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from decimal import Decimal
+
+import pytest
 from PySide6.QtWidgets import QWidget
 
 from tests.fixtures import project_root, data_path, prepare_db
 from jal.db.db import JalDB
 from jal.db.settings import JalSettings
 from jal.db.account import JalAccount
+from jal.db.asset import JalAsset
+from jal.constants import AssetLocation, TokenListKind
+from jal.net.token_lists import TokenListProvider
 from jal.widgets.account_dialog import AccountDialog
 from jal.widgets.reference_dialogs import TagsListDialog
 
@@ -123,3 +129,30 @@ def test_picker_revert_keeps_the_new_account(prepare_db):
     dialog.accept()
     assert not JalDB.in_transaction()
     assert JalAccount(1).name() == "Brokerage"
+
+
+# 2 is FULL: a commit returns when the data has reached the disk
+def test_commits_are_synced_to_disk(prepare_db):
+    assert JalDB._read("PRAGMA synchronous") == 2
+
+
+# Downloaded rows are stored in one transaction: a failure in the middle leaves none of them, nor an open transaction
+def test_failed_quotes_update_leaves_nothing(prepare_db):
+    before = JalDB._read("SELECT COUNT(*) FROM quotes")
+    with pytest.raises(AttributeError):
+        JalAsset(2).set_quotes([{'timestamp': 1000, 'quote': Decimal('1.5')}, {'timestamp': 2000, 'quote': 'bad'}], 1)
+    assert not JalDB.in_transaction()
+    assert JalDB._read("SELECT COUNT(*) FROM quotes") == before
+    JalAsset(2).set_quotes([{'timestamp': 1000, 'quote': Decimal('1.5')}], 1)
+    assert not JalDB.in_transaction()
+    assert JalDB._read("SELECT COUNT(*) FROM quotes") == before + 1
+
+
+def test_failed_token_list_update_keeps_the_old_list(prepare_db):
+    chain, address = AssetLocation.ETH_BLOCKCHAIN, "0x" + "1" * 40
+    provider = TokenListProvider()
+    assert provider._store(1, TokenListKind.Allow, chain, [{'address': address}]) == 1
+    with pytest.raises(KeyError):
+        provider._store(1, TokenListKind.Allow, chain, [{'address': "0x" + "2" * 40}, {}])
+    assert not JalDB.in_transaction()
+    assert JalDB._read_to_list("SELECT address FROM token_list_cache") == [address]

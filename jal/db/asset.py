@@ -485,14 +485,20 @@ class JalAsset(JalDB):
     def set_quotes(self, quotations: list, currency_id: int) -> None:
         data = [x for x in quotations if x['timestamp'] is not None and x['quote'] is not None]  # Drop Nones
         if data:
-            for quote in quotations:
-                _ = self._exec("INSERT OR REPLACE INTO quotes (asset_id, currency_id, timestamp, quote) "
-                               "VALUES(:asset_id, :currency_id, :timestamp, :quote)",
-                               [(":asset_id", self._id), (":currency_id", currency_id),
-                                (":timestamp", quote['timestamp']), (":quote", format_decimal(quote['quote']))])
+            db = JalDB()
+            db.start_transaction()
+            try:
+                for quote in quotations:
+                    _ = self._exec("INSERT OR REPLACE INTO quotes (asset_id, currency_id, timestamp, quote) "
+                                   "VALUES(:asset_id, :currency_id, :timestamp, :quote)",
+                                   [(":asset_id", self._id), (":currency_id", currency_id),
+                                    (":timestamp", quote['timestamp']), (":quote", format_decimal(quote['quote']))])
+            except Exception:
+                db.rollback_transaction()
+                raise
+            db.commit_transaction()
             begin = min(data, key=lambda x: x['timestamp'])['timestamp']
             end = max(data, key=lambda x: x['timestamp'])['timestamp']
-            self.commit()
             JalAsset._missing_quotes.clear()   # A quote that was reported as missing may be present now
             logging.info(JalDB.tr("Quotations were updated: ") +
                          f"{self.symbol(currency_id)} ({JalAsset(currency_id).symbol()}) {ts2d(begin)} - {ts2d(end)}")
