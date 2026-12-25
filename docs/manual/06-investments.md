@@ -220,7 +220,9 @@ Pick a date range, tick the sources you want, press **OK**. JAL then fetches:
   rather than Frankfurt, for instance;
 * **logos** for the assets, where they are available — purely cosmetic.
 
-Nothing about you is sent: JAL asks public services for public prices.
+Your quantities and amounts are not sent, but the services see which assets you ask about, and your IP
+address. With the on-chain balances ticked they also get the addresses of your wallets: see
+[what others learn about you](13-troubleshooting.md#what-others-learn-about-you).
 
 A monthly download of the whole month is plenty for most people. Prices are stored, so old ones are
 never fetched twice.

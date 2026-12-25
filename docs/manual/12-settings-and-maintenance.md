@@ -26,14 +26,16 @@ API keys for the blockchain explorers, the dust thresholds — explained in
 
 ### Import
 
-Which of your accounts a statement belongs to, for the exports that name no account themselves:
-*Trading 212 account*, *Revolut current account* and *Revolut savings account*. Press **…** beside a
-row to pick the account. Those imports refuse to run until the account they need is set —
-see [chapter 9](09-importing.md#broker-statements).
-
 *Phone receipt inbox folder* is the folder the phone app's receipt files arrive in; an imported file
 is moved into its `done` subfolder. The button beside the field picks it. It is needed only for
 [shop receipts](09-importing.md#shop-receipts-experimental).
+
+### Backup
+
+*Folder for automatic backups* — where JAL saves a backup when you close it, see [Backups](#backups).
+Press the button beside the field to pick it, or type the path. Empty means the `backup` folder beside
+the database. A picked folder on the same disk as the database is written as a relative path. Such a path, like `../backups`, is counted
+from the folder of the database, so it works on Linux, Windows and macOS alike.
 
 Changes take effect when you press **OK**; **Cancel** discards them.
 
@@ -44,13 +46,6 @@ Changes take effect when you press **OK**; **Cancel** discards them.
 JAL asks whether to translate the names of the built-in categories and peers as well — answer *yes*
 unless you have renamed them yourself. It then has to restart, and closes itself; start it again to
 see the new language.
-
-### Backup
-
-*Folder for automatic backups* — where JAL saves a backup when you close it, see [Backups](#backups).
-Press the button beside the field to pick it, or type the path. Empty means the `backup` folder beside
-the database. A picked folder on the same disk as the database is written as a relative path. Such a path, like `../backups`, is counted
-from the folder of the database, so it works on Linux, Windows and macOS alike.
 
 ## Backups
 

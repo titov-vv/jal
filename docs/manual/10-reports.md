@@ -57,7 +57,7 @@ What you own, on a chosen date:
 | **Since** | When the oldest lot you still hold was bought |
 | **Open** | The average price you paid for what you still hold |
 | **Last** | The most recent price JAL has |
-| **Share, %** | The position's weight in the total |
+| **Share, %** | The weight of the row in the group right above it, not in the whole portfolio |
 | **P/L, %** and **P/L** | Unrealised profit — what you would gain if you sold at *Last* |
 | **Paid** | What the position has already paid you: dividends, coupons, rewards |
 | **Value** | Quantity × *Last*, in the account's currency |
@@ -74,6 +74,9 @@ folded group with its own total — open it to see what is inside.
 Right-click a position for its [details](06-investments.md#position-details-lots-chart-and-tax) —
 lots, price chart and tax estimate — or to give the asset a country. The same menu folds the groups: **Expand all**, **Collapse all**, and — when the report is
 grouped by more than one thing — **Expand to level N**, which opens the groups down to that level.
+
+In the picture **Share, %** of ETH is 58.39: it makes 58 % of the *Cold Wallet*, which itself is 8 % of the
+group above it. The shares inside one group add up to 100 %.
 
 > A position with no recent price is valued at the last price JAL has, however old. If a figure looks
 > stale, download quotes ([chapter 9](09-importing.md)).
@@ -101,15 +104,20 @@ What one investment account did, month by month:
 |---|---|
 | **Money** | Cash on the account at the end of the month |
 | **In / Out** | Money you paid in or took out |
-| **Dividends**, **%** | Dividends and interest received |
+| **Dividends**, **%** | Dividends received, and interest received |
 | **Fees**, **Taxes** | What was charged |
 | **Assets** | Value of the holdings at the end of the month |
 | **P&L** | Profit realised by deals closed that month |
 | **Total** | Money + assets — what the account is worth |
-| **Change**, **Change, %** | How the total moved, and how much of that you did not deposit |
+| **Change**, **Change, %** | How *Total* moved since the row above, money you paid in or took out included |
 
-The last two columns are the honest answer to *"is this account making money?"* — money you paid in
-is not growth, and this report separates the two.
+The last two columns are **not** the return of the account: a deposit raises them and a withdrawal lowers
+them. In the picture November 2025 shows a change of 2,889.61, or 51 %, but 2,723.31 of it was paid in. To see
+what the account earned, subtract **In / Out** from **Change**: 166.30 here. Securities moved in from or out to
+another account change *Total* as well, but they aren't in **In / Out**, which counts money only.
+
+The last row compares the end of the whole period with its start. If the account was empty at the start,
+its **Change, %** is 0, as there is nothing to compare with.
 
 ## Assets' payments
 

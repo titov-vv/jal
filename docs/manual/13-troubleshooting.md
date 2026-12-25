@@ -156,12 +156,48 @@ No. JAL is single-user. Two people who want separate books should use two databa
 switch between them with `jal.ini`).
 
 **Does JAL send my data anywhere?**
-No. It contacts price sources and blockchain explorers when you ask it to, and asks them only for
-public information: a ticker's price, an address's transactions. Nothing about you is uploaded.
+Your ledger is never uploaded, and nothing goes to JAL's authors. But whoever answers a download learns
+what was asked — the next section lists it.
 
 **Do I have to enter every coffee?**
 No. Many people record only what matters to them — bank and card operations, investments — and leave
 cash roughly. JAL's reports are as detailed as what you put in.
+
+## What others learn about you
+
+JAL goes online only while it does something you started. Like any web site, the service that answers sees your
+**IP address**, the version of JAL and your operating system, and the request itself:
+
+| When you | Who is asked | What they get |
+|---|---|---|
+| download quotes | the European Central Bank, the Central Bank of Russia, Moscow Exchange, Yahoo Finance, Euronext Milan, TMX, DeFiLlama and others | the currencies or the tickers and token addresses of your assets |
+| fetch a wallet, or read on-chain balances | the explorers and nodes in the table below | **your wallet's address**, and your API key where one is needed |
+| download quotes, token lists or logos | Uniswap, CoinGecko, Jupiter, GitHub, Parqet | which list or logo was asked for |
+| import a broker statement | Moscow Exchange | the ISIN, registration number or name of a security to be identified |
+| load a Russian receipt | the tax service (FNS) | your login there, the data of the receipt's QR code and the tax number of the shop |
+
+| Blockchain | Service that gets your address |
+|---|---|
+| Ethereum, Arbitrum | Etherscan |
+| Avalanche C-chain | Routescan |
+| Solana | Helius |
+| Tron | TronGrid |
+| Bitcoin | mempool.space |
+| Hyperliquid | Hyperliquid |
+| Cardano | Koios |
+| NEAR | NearBlocks, FastNear |
+| Polkadot | the indexer of Nova Wallet, a public Polkadot node |
+
+Beside them Merkl and Jupiter get the address when JAL reads your unclaimed rewards, Unit gets your Hyperliquid
+address, and LI.FI gets the hash of a transaction that may be a cross-chain move.
+
+What is on a blockchain is public anyway, but these services can link your address **to your IP address and,
+through the API key, to your account with them**, and see that several addresses belong to one person. For Bitcoin
+the extended public key of a wallet stays on your computer: JAL works out the addresses itself, and only they are
+sent. If this matters to you, use a VPN, or don't fetch wallets and enter their operations by hand.
+
+Your balances, operations, account names, peers and notes are never sent. The only sum that leaves your computer
+is the total in the QR code of a Russian receipt.
 
 ## Reporting a problem
 

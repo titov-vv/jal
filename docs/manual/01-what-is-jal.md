@@ -20,9 +20,10 @@ From that history it can tell you, for any day you care to name:
 * **It does not connect to your bank.** JAL never asks for your online-banking password and cannot
   log in anywhere on your behalf. You type your everyday spending in yourself, or import a file that
   your bank or broker gives you.
-* **It does not send your data anywhere.** Everything lives in one file on your computer. The only
-  time JAL goes online is when you ask it to download share prices, exchange rates, or the contents
-  of a blockchain wallet — and even then it sends no personal information.
+* **It does not upload your ledger.** Everything lives in one file on your computer, and JAL's authors get
+  nothing from it. JAL goes online only while it does something you started, such as a download or an import, and the
+  service it asks learns what was asked for: for prices, which assets you follow; for a blockchain wallet, **your
+  wallet's address**. See [what others learn about you](13-troubleshooting.md#what-others-learn-about-you).
 * **It is not a budgeting app.** JAL records what happened; it does not set spending limits or nag you.
 
 ## The five ideas you need
