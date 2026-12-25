@@ -67,6 +67,7 @@ def test_new_ledger_in_the_proposed_folder(places, project_root, user, monkeypat
     user.answers = [CREATE]
     assert LedgerFolder.confirm()
     assert user.shown == [str(places / "data" / "jal")] and not os.path.exists(JalDB.ini_file())
+    assert (places / "data" / "jal").is_dir()
     monkeypatch.setattr(JalDB, 'get_app_path', staticmethod(lambda: os.path.join(project_root, "jal") + os.sep))
     assert JalDB().init_db(db_file=os.path.join(JalDB.user_data_folder(), Setup.DB_PATH)).code == JalDBError.NoError
     JalDB.connection().close()

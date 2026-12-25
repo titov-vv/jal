@@ -1,9 +1,22 @@
 import os
 import tempfile
+from contextlib import contextmanager
 from PySide6.QtCore import QLocale, QTranslator
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 from jal.constants import Setup
 from jal.db.db import JalDB, ConfigError
+
+
+# Messages shown before the database is open use the language of the system, as the chosen one is kept in the database
+@contextmanager
+def system_language():
+    translator = QTranslator()
+    if translator.load(f"{JalDB.get_app_path()}{Setup.LANG_PATH}{os.sep}{QLocale().name()[:2]}.qm"):
+        QApplication.installTranslator(translator)
+    try:
+        yield
+    finally:
+        QApplication.removeTranslator(translator)
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -28,13 +41,8 @@ class LedgerFolder:
                 return True
         elif not os.path.isdir(initial):   # it may be an unmounted disk: init_db() fails and reports it
             return True
-        translator = QTranslator()    # the language is a setting of the database, so the one of the system is used here
-        if translator.load(f"{JalDB.get_app_path()}{Setup.LANG_PATH}{os.sep}{QLocale().name()[:2]}.qm"):
-            QApplication.installTranslator(translator)
-        try:
+        with system_language():
             return cls._ask(initial)
-        finally:
-            QApplication.removeTranslator(translator)
 
     @classmethod
     def _ask(cls, initial: str) -> bool:
@@ -48,9 +56,10 @@ class LedgerFolder:
                 picked = QFileDialog.getExistingDirectory(None, LedgerFolder.tr("Select folder for the ledger"), start)
                 folder = os.path.normpath(picked) if picked else folder
                 continue
-            if folder == initial:
-                return True
             try:
+                if folder == initial:
+                    os.makedirs(folder, mode=0o700, exist_ok=True)
+                    return True
                 with tempfile.TemporaryFile(dir=folder):    # jal.ini must not name a folder JAL can't write to
                     pass
                 JalDB.set_ini_database_path(folder)

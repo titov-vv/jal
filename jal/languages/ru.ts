@@ -15210,4 +15210,27 @@ The asset stays in the account it arrived on, at a cost basis of zero, and the l
         <translation>Выход</translation>
     </message>
 </context>
+<context>
+    <name>LedgerLock</name>
+    <message>
+        <location filename="../widgets/ledger_lock.py" line="54"/>
+        <source>This ledger is already open in another JAL window:</source>
+        <translation>Эта база данных уже открыта в другом окне JAL:</translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_lock.py" line="56"/>
+        <source>If there is no such window, end this process or delete the .lock file beside the ledger. Process: </source>
+        <translation>Если такого окна нет, завершите этот процесс или удалите файл .lock рядом с базой данных. Процесс: </translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_lock.py" line="61"/>
+        <source>This ledger is open on another computer, or JAL didn&apos;t close properly there: </source>
+        <translation>Эта база данных открыта на другом компьютере, или JAL там не был закрыт как следует: </translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_lock.py" line="63"/>
+        <source>Changes made on two computers at the same time get lost. Open it anyway?</source>
+        <translation>Изменения, сделанные одновременно на двух компьютерах, теряются. Всё равно открыть?</translation>
+    </message>
+</context>
 </TS>

@@ -141,6 +141,11 @@ then run it. See [chapter 2](02-install.md).
 *Ledger → Delete all data…*, or close JAL and delete `jal.sqlite` yourself (the path is in
 *Help → About JAL*). Back it up first if there is any chance you will want it back.
 
+**JAL says that the ledger is already open, but I see no window**
+A JAL that hangs may still be running: the message gives the number of its process, end it. If there is no
+such process, delete `jal.sqlite.lock` beside your `jal.sqlite`, never `jal.sqlite` itself. After a crash
+JAL normally removes the old lock on its own.
+
 **Can I use JAL on two computers?**
 Yes, if only one of them uses it at a time: put the database in a synced folder
 ([chapter 2](02-install.md#putting-the-file-somewhere-else)), and let the sync finish before opening

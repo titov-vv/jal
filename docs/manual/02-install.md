@@ -116,6 +116,10 @@ every JAL you start as the same user.
 > **One writer at a time.** Do not let two computers write to the same synced file at once, and let
 > the sync finish before opening JAL on the other machine.
 
+While JAL runs, a small file `jal.sqlite.lock` lies beside the ledger, and a second JAL refuses to open the
+same ledger. If the folder is synced, JAL also notices that the ledger is open on another computer and asks
+before it goes on. That works only if the sync has already brought the file, so don't rely on it alone.
+
 ## Upgrading
 
 ```

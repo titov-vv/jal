@@ -213,11 +213,6 @@ class JalDB:
             db_file = db_file if db_file else self.get_db_path()
         except ConfigError as e:
             return JalDBError(JalDBError.DbInitFailure, details=str(e))
-        if os.path.dirname(db_file) == self.user_data_folder():
-            try:
-                os.makedirs(self.user_data_folder(), mode=0o700, exist_ok=True)
-            except OSError as e:
-                return JalDBError(JalDBError.DbInitFailure, details=str(e))
         db.setDatabaseName(db_file)
         db.setConnectOptions("QSQLITE_ENABLE_REGEXP=1")
         db.open()

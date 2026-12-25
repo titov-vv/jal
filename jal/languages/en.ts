@@ -15171,4 +15171,27 @@ The asset stays in the account it arrived on, at a cost basis of zero, and the l
         <translation type="unfinished"></translation>
     </message>
 </context>
+<context>
+    <name>LedgerLock</name>
+    <message>
+        <location filename="../widgets/ledger_lock.py" line="54"/>
+        <source>This ledger is already open in another JAL window:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_lock.py" line="56"/>
+        <source>If there is no such window, end this process or delete the .lock file beside the ledger. Process: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_lock.py" line="61"/>
+        <source>This ledger is open on another computer, or JAL didn&apos;t close properly there: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/ledger_lock.py" line="63"/>
+        <source>Changes made on two computers at the same time get lost. Open it anyway?</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
 </TS>
