@@ -111,6 +111,10 @@ Your data file is not touched by an upgrade. If the new version needs a newer in
 converts your database when it next starts and tells you so. It may then offer to rebuild its
 ledger — say yes.
 
+Before converting, JAL saves a copy of the database in the `backup` folder beside it. The name tells
+the format it has: `jal_v92.sqlite`. To go back, close JAL, install the previous version and put
+the copy in place of `jal.sqlite`.
+
 > **Back up before a big upgrade.** *Ledger → Backup…* takes ten seconds; see
 > [chapter 12](12-settings-and-maintenance.md).
 

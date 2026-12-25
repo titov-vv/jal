@@ -6,9 +6,13 @@ import sys
 import re
 import logging
 import functools
+import glob
+import shutil
+import sqlite3
 import numbers
 import importlib
 import sqlparse
+from contextlib import closing
 from configparser import ConfigParser, Error as ConfigError
 from packaging.version import Version
 from PySide6.QtCore import QStandardPaths
@@ -466,6 +470,40 @@ class JalDB:
         self._exec("DELETE FROM settings WHERE name='RunUpdateScript'", commit=True)
         return JalDBError(JalDBError.NoError)
 
+    # Copies the open database to backup/jal_<kind><suffix>.sqlite beside it and keeps the last copies of that kind.
+    # The copy gets its name only when it is complete. Raises sqlite3.Error or OSError.
+    def _save_copy(self, kind: str, suffix: str) -> str:
+        db_file = os.path.abspath(self.connection().databaseName())
+        folder = os.path.join(os.path.dirname(db_file), Setup.BACKUP_FOLDER)
+        os.makedirs(folder, exist_ok=True)
+        copy = os.path.join(folder, f"jal_{kind}{suffix}.sqlite")
+        incomplete = copy + ".tmp"
+        try:
+            with closing(sqlite3.connect(db_file)) as source, closing(sqlite3.connect(incomplete)) as target:
+                shutil.copymode(db_file, incomplete)
+                source.backup(target)
+            os.replace(incomplete, copy)
+        finally:
+            if os.path.exists(incomplete):
+                os.remove(incomplete)
+        copies = glob.glob(os.path.join(glob.escape(folder), f"jal_{kind}*.sqlite"))
+        for outdated in sorted(copies, key=os.path.getmtime, reverse=True)[Setup.BACKUP_COPIES:]:
+            os.remove(outdated)
+        return copy
+
+    # Saves a copy of the database before it is changed as a whole.
+    # Returns False if there is no copy and the user doesn't want to go on without it.
+    def copy_before_change(self, kind: str, suffix: str) -> bool:
+        try:
+            logging.info(JalDB.tr("A copy of the database was saved: ") + self._save_copy(kind, suffix))
+        except (sqlite3.Error, OSError) as e:
+            logging.error(JalDB.tr("Can't save a copy of the database: ") + str(e))
+            return QMessageBox().warning(None, JalDB.tr("No backup copy"),
+                                         JalDB.tr("Can't save a copy of the database: ") + f"{e}\n" +
+                                         JalDB.tr("Do you want to continue without it?"),
+                                         QMessageBox.Yes, QMessageBox.No) == QMessageBox.Yes
+        return True
+
     # updates current db schema to the latest available with help of scripts in 'updates' folder
     def update_db_schema(self) -> JalDBError:
         if QMessageBox().warning(None, QApplication.translate('DB', "Database format is outdated"),
@@ -478,6 +516,9 @@ class JalDB:
             schema_version = int(version)
         except ValueError:
             return JalDBError(JalDBError.DbInitFailure, details=f"(db schema: {version}")
+        # One copy per version: a repeated attempt can't push out the copy of the version it started from
+        if not self.copy_before_change("v", str(schema_version)):
+            return JalDBError(JalDBError.OutdatedDbSchema)
         for step in range(schema_version, Setup.DB_REQUIRED_VERSION):
             delta_file = self.get_app_path() + Setup.UPDATES_PATH + os.sep + Setup.UPDATE_PREFIX + f"{step + 1}.sql"
             logging.info(f"Applying delta schema {step}->{step + 1} from {delta_file}")

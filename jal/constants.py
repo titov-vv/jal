@@ -25,6 +25,8 @@ class TransferMark:
 class Setup:
     INI_FILE = "jal.ini"
     DB_PATH = "jal.sqlite"
+    BACKUP_FOLDER = "backup"        # beside the database, holds the copies made before an upgrade or a restore
+    BACKUP_COPIES = 3               # how many copies of each kind are kept
     DB_CONNECTION = "JAL.DB"
     DB_REQUIRED_VERSION = 93
     SQLITE_MIN_VERSION = "3.35"

@@ -1,4 +1,5 @@
 import os
+import sqlite3
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import sys
 import types
@@ -9,6 +10,7 @@ from PySide6.QtWidgets import QMessageBox
 
 from tests.fixtures import project_root, data_path, prepare_db
 from jal.constants import Setup
+from jal.db.backup_restore import JalBackup
 from jal.db.db import JalDB, JalDBError
 from jal.db.helpers import format_decimal
 
@@ -207,3 +209,74 @@ def test_failed_companion_stops_the_upgrade(prepare_db, companions, tmp_path, mo
     assert executed == []                                            # the delta after the failed step never ran
     assert JalDB._read("SELECT value FROM settings WHERE name='SchemaVersion'") == str(first)
     assert _declaration() == str(first)                              # ... and the failed step is still pending
+
+
+def _upgrade(tmp_path, monkeypatch, companions, answers=None):
+    first = Setup.DB_REQUIRED_VERSION + 1
+    executed = _fake_deltas([first], tmp_path / Setup.UPDATES_PATH, companions)
+    monkeypatch.setattr(JalDB, 'get_app_path', staticmethod(lambda: str(tmp_path) + os.sep))
+    answers = iter(answers or [QMessageBox.Yes])
+    monkeypatch.setattr(QMessageBox, 'warning', lambda *args, **kwargs: next(answers))
+    monkeypatch.setattr(Setup, 'DB_REQUIRED_VERSION', first)
+    return JalDB().update_db_schema().code, executed
+
+
+def _version_in(file) -> str:
+    db = sqlite3.connect(file)
+    try:
+        assert db.execute("PRAGMA integrity_check").fetchone()[0] == 'ok'
+        return str(db.execute("SELECT value FROM settings WHERE name='SchemaVersion'").fetchone()[0])
+    finally:
+        db.close()
+
+
+# The copy holds the database as it was before the first delta
+def test_upgrade_saves_a_copy_first(prepare_db, companions, tmp_path, monkeypatch):
+    before = Setup.DB_REQUIRED_VERSION
+    assert _upgrade(tmp_path, monkeypatch, companions)[0] == JalDBError.NoError
+    backup = tmp_path / Setup.BACKUP_FOLDER
+    assert os.listdir(backup) == [f"jal_v{before}.sqlite"]
+    assert _version_in(backup / f"jal_v{before}.sqlite") == str(before)
+    assert JalDB._read("SELECT value FROM settings WHERE name='SchemaVersion'") == str(before + 1)
+
+
+# A file in place of the folder makes the copy impossible; the user decides whether to go on
+@pytest.mark.parametrize("answer, code", [(QMessageBox.No, JalDBError.OutdatedDbSchema), (QMessageBox.Yes, JalDBError.NoError)])
+def test_upgrade_without_a_copy_is_asked_about(prepare_db, companions, tmp_path, monkeypatch, answer, code):
+    (tmp_path / Setup.BACKUP_FOLDER).write_text("not a folder")
+    result, executed = _upgrade(tmp_path, monkeypatch, companions, [QMessageBox.Yes, answer])
+    assert result == code
+    assert len(executed) == (1 if answer == QMessageBox.Yes else 0)
+
+
+# Only the last copies are kept, each kind apart, and no other file of the folder is touched
+def test_only_the_last_copies_are_kept(prepare_db, tmp_path):
+    backup = tmp_path / Setup.BACKUP_FOLDER
+    backup.mkdir()
+    (backup / "my_own.sqlite").write_text("x")
+    for i, version in enumerate([9, 10, 11]):
+        (backup / f"jal_v{version}.sqlite").write_text("x")
+        os.utime(backup / f"jal_v{version}.sqlite", (1000 + i, 1000 + i))
+    assert JalDB().copy_before_change("before_restore_", "20261225_120000")
+    assert len(os.listdir(backup)) == 5
+    assert JalDB().copy_before_change("v", "12")
+    assert sorted(os.listdir(backup)) == ["jal_before_restore_20261225_120000.sqlite", "jal_v10.sqlite", "jal_v11.sqlite",
+                                          "jal_v12.sqlite", "my_own.sqlite"]
+    assert JalDB().copy_before_change("v", "12")     # a repeated attempt replaces its own copy only
+    assert len(os.listdir(backup)) == 5
+
+
+def test_restore_saves_the_current_database(prepare_db, project_root, tmp_path, monkeypatch):
+    JalDB._exec("INSERT INTO settings(name, value) VALUES('probe', 'mine')", commit=True)
+    closed = []
+    backup = JalBackup(types.SimpleNamespace(close=lambda: closed.append(True)))
+    archive = os.path.join(project_root, "tests", "test_data", "deals_set.tgz")
+    monkeypatch.setattr(backup, 'get_filename', lambda save: setattr(backup, 'backup_name', archive))
+    monkeypatch.setattr(QMessageBox, 'information', lambda *args, **kwargs: QMessageBox.Ok)
+    backup.restore()
+    assert closed
+    copies = list((tmp_path / Setup.BACKUP_FOLDER).glob("jal_before_restore_*.sqlite"))
+    assert len(copies) == 1
+    db = sqlite3.connect(copies[0])
+    assert db.execute("SELECT value FROM settings WHERE name='probe'").fetchone()[0] == 'mine'
+    db.close()

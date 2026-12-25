@@ -5230,6 +5230,27 @@ Application will be terminated now</source>
 <context>
     <name>JalDB</name>
     <message>
+        <location filename="../db/db.py" line="498"/>
+        <source>A copy of the database was saved: </source>
+        <translation>Сохранена копия базы данных: </translation>
+    </message>
+    <message>
+        <location filename="../db/db.py" line="500"/>
+        <location filename="../db/db.py" line="502"/>
+        <source>Can&apos;t save a copy of the database: </source>
+        <translation>Не удалось сохранить копию базы данных: </translation>
+    </message>
+    <message>
+        <location filename="../db/db.py" line="501"/>
+        <source>No backup copy</source>
+        <translation>Нет резервной копии</translation>
+    </message>
+    <message>
+        <location filename="../db/db.py" line="503"/>
+        <source>Do you want to continue without it?</source>
+        <translation>Продолжить без неё?</translation>
+    </message>
+    <message>
         <location filename="../db/db.py" line="580"/>
         <source>Operation already present in db and was skipped: </source>
         <translation>Операция уже есть в базе данных и была пропущена: </translation>

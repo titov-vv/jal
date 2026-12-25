@@ -58,8 +58,12 @@ database and a label with the date. It takes a second or two.
 the file really is a JAL backup before touching anything, and closes itself afterwards — restart it
 to work with the restored data.
 
-> **Restoring overwrites everything you have now.** Make a backup of the current state first, even
-> if you think you do not need it.
+> **Restoring overwrites everything you have now.** JAL first saves the current state as
+> `jal_before_restore_<date>_<time>.sqlite` in the `backup` folder beside your database. If you
+> restored the wrong archive, close JAL and put that copy in place of `jal.sqlite`.
+
+The same folder gets a copy before JAL converts the database to a newer format. The last three copies
+of each kind are kept. They are on the same disk as the ledger, so they do not replace your own backups.
 
 Copying `jal.sqlite` while JAL is closed is just as good a backup. What matters is that copies exist,
 somewhere other than the computer JAL runs on, and recently.
@@ -93,6 +97,8 @@ is still wrong afterwards, the operations themselves are wrong.
 marks the database for deletion and closes; the empty one is created the next time you start.
 
 There is no undo. Make a backup first, even if you are sure.
+
+The copies in the `backup` folder are not deleted; remove them by hand if you want the data gone.
 
 ## Where JAL keeps things
 

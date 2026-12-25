@@ -142,6 +142,8 @@ class JalBackup:
             logging.error(self.tr("Wrong format of backup file"))
             return
 
+        if not JalDB().copy_before_change("before_restore_", datetime.now().strftime("%Y%m%d_%H%M%S")):
+            return
         JalDB.connection().close()
         if not self.do_restore():
             JalDB.connection().open()   # Original database is intact - continue with it
