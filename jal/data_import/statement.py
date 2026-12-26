@@ -3,7 +3,7 @@ import os
 import re
 import logging
 from datetime import datetime, timezone
-from decimal import Decimal, localcontext
+from decimal import Decimal
 from copy import deepcopy
 from collections import defaultdict
 from typing import NamedTuple
@@ -14,7 +14,7 @@ from jal.constants import Setup, AssetLocation, PredefinedAccountType, Predefine
     TransferMark, AccountData, ImportIdentity
 from jal.db.db import JalDB
 from jal.db.clock import local_time, ZONE_SPAN
-from jal.db.helpers import is_day_marker, remove_exponent, wall_clock_timestamp
+from jal.db.helpers import derived_price, is_day_marker, wall_clock_timestamp
 from jal.db.settings import JalSettings
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.asset import JalAsset, JalAssetCreator
@@ -180,7 +180,6 @@ class Statement(QObject):   # derived from QObject to have proper string transla
     # How far a Russian broker's stated amount may sit from price * quantity before the price is re-derived from
     # the amount - used to distinguish a bond price from a percent of face, i.e. 100.57 against a 1005.70.
     RU_PRICE_TOLERANCE = Decimal('0.0001')
-    PRICE_PRECISION = 28   # SIGNIFICANT digits of a derived price; stored prices are matched as text on re-import
 
     currency_substitutions = {}
     # Operation sections whose records reference symbols, see _operation_symbol_ids()
@@ -421,15 +420,11 @@ class Statement(QObject):   # derived from QObject to have proper string transla
     # The price of a trade that its source reports the total money of. A source states the price it quoted, rounded
     # to its own number of decimals, and that price times the reported quantity doesn't give back the money that
     # actually moved - the quantity is what the amount bought, not the other way round. So the quotient of the two
-    # is the price, and PRICE_PRECISION is the width it is kept at.
-    # A whole number in an XLS statement stays an int (statement_xls.py re-spells only float cells), so both sides
-    # are widened here. A float is rejected rather than widened: Decimal(float) expands the binary double.
+    # is the price, see derived_price().
+    # A whole number in an XLS statement stays an int (statement_xls.py re-spells only float cells).
     @staticmethod
     def _derived_price(amount, quantity) -> Decimal:   # both sides are a Decimal or an int
-        assert not isinstance(amount, float) and not isinstance(quantity, float), "Derived price needs exact operands"
-        with localcontext() as context:
-            context.prec = Statement.PRICE_PRECISION
-            return remove_exponent(abs(Decimal(amount)) / abs(Decimal(quantity)))
+        return derived_price(amount, quantity)
 
     # Finds an account in jal database and returns its id
     def _map_db_account(self, account_id: int) -> int:

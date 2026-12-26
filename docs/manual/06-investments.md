@@ -81,6 +81,8 @@ Press **+ → Buy / Sell**:
 | **Asset** | The listing being traded. Its full name is shown beside the box. |
 | **Qty** | **Positive to buy, negative to sell.** |
 | **Price** | Per unit, in the account's currency. |
+| **Total** | **Qty** multiplied by **Price**, without the fee and without a sign. Type it, and the price is calculated from it — handy when the broker states only the quantity and the amount. |
+| **With fee** | What the account pays for a purchase or receives for a sale; not editable. Compare it with the broker's note. |
 | **Fee** | Commission, in the account's currency. Press **+** to attach one, **−** to remove it. |
 
 JAL takes the money out of the account (or puts it in), moves the quantity, and remembers what each

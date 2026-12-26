@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'trade_operation.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.12.0
+## Created by: Qt User Interface Compiler version 6.12.1
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -176,6 +176,56 @@ class Ui_TradeOperation(object):
 
         self.layout.addLayout(self.priceCurrencyBox, 3, 10, 1, 1)
 
+        self.total_label = QLabel(TradeOperation)
+        self.total_label.setObjectName(u"total_label")
+        self.total_label.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
+
+        self.layout.addWidget(self.total_label, 4, 9, 1, 1)
+
+        self.totalCurrencyBox = QHBoxLayout()
+        self.totalCurrencyBox.setSpacing(3)
+        self.totalCurrencyBox.setObjectName(u"totalCurrencyBox")
+        self.totalCurrencyBox.setContentsMargins(0, 0, 0, 0)
+        self.total_edit = QLineEdit(TradeOperation)
+        self.total_edit.setObjectName(u"total_edit")
+        self.total_edit.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
+
+        self.totalCurrencyBox.addWidget(self.total_edit)
+
+        self.currency_total = AccountCurrencyLabel(TradeOperation)
+        self.currency_total.setObjectName(u"currency_total")
+
+        self.totalCurrencyBox.addWidget(self.currency_total)
+
+
+        self.layout.addLayout(self.totalCurrencyBox, 4, 10, 1, 1)
+
+        self.total_with_fee_label = QLabel(TradeOperation)
+        self.total_with_fee_label.setObjectName(u"total_with_fee_label")
+        self.total_with_fee_label.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
+
+        self.layout.addWidget(self.total_with_fee_label, 5, 9, 1, 1)
+
+        self.totalWithFeeCurrencyBox = QHBoxLayout()
+        self.totalWithFeeCurrencyBox.setSpacing(3)
+        self.totalWithFeeCurrencyBox.setObjectName(u"totalWithFeeCurrencyBox")
+        self.totalWithFeeCurrencyBox.setContentsMargins(0, 0, 0, 0)
+        self.total_with_fee = QLineEdit(TradeOperation)
+        self.total_with_fee.setObjectName(u"total_with_fee")
+        self.total_with_fee.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.total_with_fee.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
+        self.total_with_fee.setReadOnly(True)
+
+        self.totalWithFeeCurrencyBox.addWidget(self.total_with_fee)
+
+        self.currency_total_with_fee = AccountCurrencyLabel(TradeOperation)
+        self.currency_total_with_fee.setObjectName(u"currency_total_with_fee")
+
+        self.totalWithFeeCurrencyBox.addWidget(self.currency_total_with_fee)
+
+
+        self.layout.addLayout(self.totalWithFeeCurrencyBox, 5, 10, 1, 1)
+
         self.qty_edit = QLineEdit(TradeOperation)
         self.qty_edit.setObjectName(u"qty_edit")
         self.qty_edit.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
@@ -185,12 +235,12 @@ class Ui_TradeOperation(object):
         self.note = QLineEdit(TradeOperation)
         self.note.setObjectName(u"note")
 
-        self.layout.addWidget(self.note, 5, 1, 1, 10)
+        self.layout.addWidget(self.note, 5, 1, 1, 7)
 
         self.fee_widget = FeeWidget(TradeOperation)
         self.fee_widget.setObjectName(u"fee_widget")
 
-        self.layout.addWidget(self.fee_widget, 4, 1, 1, 10)
+        self.layout.addWidget(self.fee_widget, 4, 1, 1, 7)
 
         self.number = QLineEdit(TradeOperation)
         self.number.setObjectName(u"number")
@@ -211,6 +261,7 @@ class Ui_TradeOperation(object):
         self.date_label.setBuddy(self.timestamp_editor)
         self.symbol_label.setBuddy(self.symbol_widget)
         self.qty_label.setBuddy(self.qty_edit)
+        self.total_label.setBuddy(self.total_edit)
         self.number_label.setBuddy(self.number)
 #endif // QT_CONFIG(shortcut)
         QWidget.setTabOrder(self.timestamp_editor, self.settlement_editor)
@@ -219,7 +270,8 @@ class Ui_TradeOperation(object):
         QWidget.setTabOrder(self.account_widget, self.symbol_widget)
         QWidget.setTabOrder(self.symbol_widget, self.qty_edit)
         QWidget.setTabOrder(self.qty_edit, self.price_edit)
-        QWidget.setTabOrder(self.price_edit, self.fee_widget)
+        QWidget.setTabOrder(self.price_edit, self.total_edit)
+        QWidget.setTabOrder(self.total_edit, self.fee_widget)
         QWidget.setTabOrder(self.fee_widget, self.note)
         QWidget.setTabOrder(self.note, self.commit_button)
         QWidget.setTabOrder(self.commit_button, self.revert_button)
@@ -254,6 +306,16 @@ class Ui_TradeOperation(object):
         self.symbol_label.setText(QCoreApplication.translate("TradeOperation", u"Ass&et", None))
         self.qty_label.setText(QCoreApplication.translate("TradeOperation", u"&Qty", None))
         self.currency_price.setText(QCoreApplication.translate("TradeOperation", u"CUR", None))
+        self.total_label.setText(QCoreApplication.translate("TradeOperation", u"T&otal", None))
+#if QT_CONFIG(tooltip)
+        self.total_edit.setToolTip(QCoreApplication.translate("TradeOperation", u"Quantity multiplied by price, without the fee. Type it to have the price calculated", None))
+#endif // QT_CONFIG(tooltip)
+        self.currency_total.setText(QCoreApplication.translate("TradeOperation", u"CUR", None))
+        self.total_with_fee_label.setText(QCoreApplication.translate("TradeOperation", u"With fee", None))
+#if QT_CONFIG(tooltip)
+        self.total_with_fee.setToolTip(QCoreApplication.translate("TradeOperation", u"What the account pays for a purchase or receives for a sale", None))
+#endif // QT_CONFIG(tooltip)
+        self.currency_total_with_fee.setText(QCoreApplication.translate("TradeOperation", u"CUR", None))
         self.number_label.setText(QCoreApplication.translate("TradeOperation", u"#", None))
     # retranslateUi
 

@@ -9,6 +9,7 @@ from jal.constants import Setup, JalGlobals
 # Enough significant digits for any amount this application stores: a token with 18 decimals held in a balance of
 # any realistic size stays well inside it. Only used to keep normalize() below from rounding.
 DECIMAL_PRECISION = 60
+PRICE_PRECISION = 28   # SIGNIFICANT digits of a derived price; stored prices are matched as text on re-import
 
 
 # Return "canonical" string for decimal number.
@@ -23,6 +24,15 @@ def format_decimal(d) -> str:
     with localcontext() as context:
         context.prec = DECIMAL_PRECISION
         return str(d.normalize())
+
+
+# The price of a deal that is known by its total: kept wide enough for price * quantity to give that total back.
+# Both operands are a Decimal or an int - a float would bring the digits of its binary form along.
+def derived_price(amount, quantity) -> Decimal:
+    assert not isinstance(amount, float) and not isinstance(quantity, float), "Derived price needs exact operands"
+    with localcontext() as context:
+        context.prec = PRICE_PRECISION
+        return remove_exponent(abs(Decimal(amount)) / abs(Decimal(quantity)))
 
 
 # Rounds a Decimal to 'digits' decimals, a half away from zero (3.285 -> 3.29), as money amounts are rounded

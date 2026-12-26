@@ -8,7 +8,9 @@ from jal.widgets.assets_dialogs import SymbolListDialog
 from jal.db.operations import LedgerTransaction, FeeKind
 from jal.db.common_models import AccountListModel
 from jal.db.asset_models import SymbolsListModel
-from jal.db.helpers import db_row2dict, now_ts
+from jal.db.account import JalAccount
+from jal.db.helpers import db_row2dict, now_ts, delocalize_decimal, derived_price, format_decimal, localize_decimal, \
+    reads_as_decimal
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -27,6 +29,8 @@ class TradeWidget(AbstractOperationDetails):
     def __init__(self, parent=None):
         super().__init__(parent=parent, ui_class=Ui_TradeOperation)
         self.operation_type = LedgerTransaction.Trade
+        self._total_leads = False   # True if the total was typed after the price, so the price follows it
+        self._own_price = '0'       # the price before the total was typed, it returns if the total is taken away
         self.ui.account_widget.setup_selector(AccountListModel, AccountListDialog, self)
         self.ui.symbol_widget.setup_selector(SymbolsListModel, SymbolListDialog, self)
         super()._init_db("trades")
@@ -42,13 +46,115 @@ class TradeWidget(AbstractOperationDetails):
         self.mapper.addMapping(self.ui.settlement_editor, self.model.fieldIndex("settlement"))
         self.mapper.addMapping(self.ui.account_widget, self.model.fieldIndex("account_id"))
         self.mapper.addMapping(self.ui.currency_price, self.model.fieldIndex("account_id"))
+        self.mapper.addMapping(self.ui.currency_total, self.model.fieldIndex("account_id"))
+        self.mapper.addMapping(self.ui.currency_total_with_fee, self.model.fieldIndex("account_id"))
         self.mapper.addMapping(self.ui.symbol_widget, self.model.fieldIndex("symbol_id"))
         self.mapper.addMapping(self.ui.number, self.model.fieldIndex("number"))
         self.mapper.addMapping(self.ui.qty_edit, self.model.fieldIndex("qty"))
         self.mapper.addMapping(self.ui.price_edit, self.model.fieldIndex("price"))
         self.mapper.addMapping(self.ui.note, self.model.fieldIndex("note"))
 
+        self.ui.qty_edit.textEdited.connect(self._qty_edited)
+        self.ui.price_edit.textEdited.connect(self._price_edited)
+        self.ui.total_edit.textEdited.connect(self._total_edited)
+        self.ui.total_edit.editingFinished.connect(self._total_finished)
+        self.fee_widget.changed.connect(self._show_totals)
+        self.model.dataChanged.connect(self._show_totals)
+
         self.model.select()
+
+    # The three fields qty, price and total are linked. The total isn't stored: it is calculated from the other two
+    # until it is typed, and from then on the price is calculated from it. Only typing changes the price.
+    @Slot()
+    def _qty_edited(self):
+        self._calculate_price()
+        self._show_totals()
+
+    @Slot()
+    def _price_edited(self):
+        self._total_leads = False
+        self._show_totals()
+
+    @Slot()
+    def _total_edited(self):
+        if not self._total_leads:
+            self._own_price = self.model.record(0).value("price")
+            self._total_leads = True
+        self.onDataChange(None, None, None)   # a total that waits for its quantity is an unsaved change too
+        self._calculate_price()
+        self._show_totals()
+
+    # An emptied total isn't a zero one: the price from before it is back and gives the total
+    @Slot()
+    def _total_finished(self):
+        if not self.ui.total_edit.text().strip():
+            self._total_leads = False
+        waits = self._total_leads and (not self._number(self.ui.qty_edit) or self._number(self.ui.total_edit) is None)
+        self._show_totals(finished=not waits)
+
+    # The number typed in the field, None if its text isn't one
+    @staticmethod
+    def _number(editor):
+        return delocalize_decimal(editor.text()) if reads_as_decimal(editor.text()) else None
+
+    def _calculate_price(self):
+        if not self._total_leads:
+            return
+        qty, total = self._number(self.ui.qty_edit), self._number(self.ui.total_edit)
+        if total is None or not self.ui.total_edit.text().strip():
+            price = self._own_price
+        elif qty:
+            price = format_decimal(derived_price(total, qty))
+        else:
+            return   # the total waits for its quantity
+        self.model.setData(self.model.index(0, self.model.fieldIndex("price")), price)
+        self.ui.price_edit.setCursorPosition(0)   # a long price is shown from its first digit
+
+    # A total being typed is left as it is until it is 'finished'
+    @Slot()
+    def _show_totals(self, *_args, finished=False):
+        qty, price, fee = self._number(self.ui.qty_edit), self._number(self.ui.price_edit), self.fee_widget.money_total()
+        total = None if qty is None or price is None else price * qty
+        if finished or not self._total_leads:
+            self.ui.total_edit.setText(self._money_text(None if total is None else abs(total)))
+        waits = self._total_leads and (not qty or self._number(self.ui.total_edit) is None)
+        with_fee = None if total is None or fee is None or waits else abs(total) + (fee if qty >= 0 else -fee)
+        self.ui.total_with_fee.setText(self._money_text(with_fee))
+
+    # Rounds an amount as the ledger does, to the precision of the account; shows at least 2 decimals
+    def _money_text(self, amount) -> str:
+        if amount is None:
+            return ''
+        account_id = self.ui.account_widget.selected_id
+        amount = round(amount, JalAccount(account_id).precision() if account_id else 2)
+        return localize_decimal(amount, max(2, -amount.normalize().as_tuple().exponent))
+
+    def _reset_totals(self):
+        self._total_leads = False
+        self._show_totals()
+
+    def set_id(self, oid):
+        super().set_id(oid)
+        self._reset_totals()
+
+    def createNew(self, account_id=0):
+        super().createNew(account_id)
+        self._reset_totals()
+
+    def copyNew(self):
+        super().copyNew()
+        self._reset_totals()
+
+    @Slot()
+    def revertChanges(self):
+        super().revertChanges()
+        self._reset_totals()
+
+    def _save(self):
+        saved = super()._save()
+        if saved:
+            self._total_leads = False
+        return saved
 
     # A trade's fee is borne by the account the trade happens on
     def _fee_payer(self) -> int:
@@ -71,6 +177,8 @@ class TradeWidget(AbstractOperationDetails):
             zero_qty = True
         if zero_qty:
             return self._refuse(self.tr("Trade quantity can't be zero"), self.ui.qty_edit)
+        if self._total_leads and self._number(self.ui.total_edit) is None:
+            return self._refuse(self.tr("The marked field should hold a number"), self.ui.total_edit)
         return True
 
     def prepareNew(self, account_id):

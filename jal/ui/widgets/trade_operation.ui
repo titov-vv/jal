@@ -307,6 +307,107 @@
      </item>
     </layout>
    </item>
+   <item row="4" column="9">
+    <widget class="QLabel" name="total_label">
+     <property name="text">
+      <string>T&amp;otal</string>
+     </property>
+     <property name="alignment">
+      <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+     </property>
+     <property name="buddy">
+      <cstring>total_edit</cstring>
+     </property>
+    </widget>
+   </item>
+   <item row="4" column="10">
+    <layout class="QHBoxLayout" name="totalCurrencyBox">
+     <property name="spacing">
+      <number>3</number>
+     </property>
+     <property name="leftMargin">
+      <number>0</number>
+     </property>
+     <property name="topMargin">
+      <number>0</number>
+     </property>
+     <property name="rightMargin">
+      <number>0</number>
+     </property>
+     <property name="bottomMargin">
+      <number>0</number>
+     </property>
+     <item>
+      <widget class="QLineEdit" name="total_edit">
+       <property name="toolTip">
+        <string>Quantity multiplied by price, without the fee. Type it to have the price calculated</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="AccountCurrencyLabel" name="currency_total">
+       <property name="text">
+        <string>CUR</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item row="5" column="9">
+    <widget class="QLabel" name="total_with_fee_label">
+     <property name="text">
+      <string>With fee</string>
+     </property>
+     <property name="alignment">
+      <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+     </property>
+    </widget>
+   </item>
+   <item row="5" column="10">
+    <layout class="QHBoxLayout" name="totalWithFeeCurrencyBox">
+     <property name="spacing">
+      <number>3</number>
+     </property>
+     <property name="leftMargin">
+      <number>0</number>
+     </property>
+     <property name="topMargin">
+      <number>0</number>
+     </property>
+     <property name="rightMargin">
+      <number>0</number>
+     </property>
+     <property name="bottomMargin">
+      <number>0</number>
+     </property>
+     <item>
+      <widget class="QLineEdit" name="total_with_fee">
+       <property name="focusPolicy">
+        <enum>Qt::FocusPolicy::NoFocus</enum>
+       </property>
+       <property name="toolTip">
+        <string>What the account pays for a purchase or receives for a sale</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+       </property>
+       <property name="readOnly">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="AccountCurrencyLabel" name="currency_total_with_fee">
+       <property name="text">
+        <string>CUR</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
    <item row="2" column="10">
     <widget class="QLineEdit" name="qty_edit">
      <property name="alignment">
@@ -314,10 +415,10 @@
      </property>
     </widget>
    </item>
-   <item row="5" column="1" colspan="10">
+   <item row="5" column="1" colspan="7">
     <widget class="QLineEdit" name="note"/>
    </item>
-   <item row="4" column="1" colspan="10">
+   <item row="4" column="1" colspan="7">
     <widget class="FeeWidget" name="fee_widget"/>
    </item>
    <item row="1" column="10">
@@ -364,6 +465,7 @@
   <tabstop>symbol_widget</tabstop>
   <tabstop>qty_edit</tabstop>
   <tabstop>price_edit</tabstop>
+  <tabstop>total_edit</tabstop>
   <tabstop>fee_widget</tabstop>
   <tabstop>note</tabstop>
   <tabstop>commit_button</tabstop>

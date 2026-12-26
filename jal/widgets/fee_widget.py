@@ -8,7 +8,7 @@ from jal.constants import PredefinedAsset
 from jal.db.account import JalAccount
 from jal.db.asset_models import SymbolsListModel
 from jal.db.common_models import AccountListModel
-from jal.db.helpers import reads_as_decimal
+from jal.db.helpers import delocalize_decimal, reads_as_decimal
 from jal.db.operations import FeeKind
 from jal.db.symbol import JalSymbol
 from jal.db.view_model import JalViewModel
@@ -143,6 +143,16 @@ class FeeWidget(QWidget):
         if self._model is None:
             return []
         return [self._row_data(row) for row in range(self._model.rowCount()) if not self._model.row_is_deleted(row)]
+
+    # Sum of the fees charged in money, with the shown one as it is being typed; None if that text isn't a number
+    def money_total(self):
+        fees = [x for x in self.fees() if not x['symbol_id']]
+        row = self._current_row()
+        if row is None or self._row_data(row)['symbol_id']:
+            return sum([x['amount'] for x in fees], Decimal('0'))
+        if not reads_as_decimal(self.amount.text()):
+            return None
+        return sum([x['amount'] for x in fees[1:]], delocalize_decimal(self.amount.text()))
 
     # Why this fee can't be saved, or '' when it can. The rules are the ones the five editors carried: an attached
     # fee has a non-zero amount, gas is paid in a crypto asset, and a fee is collected from an account with an
