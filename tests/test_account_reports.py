@@ -2,6 +2,7 @@ import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from decimal import Decimal
 
+from PySide6.QtCore import Qt
 from tests.fixtures import project_root, data_path, prepare_db
 from tests.helpers import d2t, create_dividends, create_trades, create_transfers, symbol_id_for
 from tests.test_account_holdings import wallet, WALLET, LINK, USD
@@ -117,3 +118,22 @@ def test_deals_group_a_long_and_a_short_of_the_same_size(wallet):
     assert group['close_price'] == Decimal('13.5')
     assert group['p/l%'] == Decimal('32')
     assert sorted(x.profit(percent=True) for x in model._trades) == [Decimal('20'), Decimal('50')]   # a short's too
+
+
+# The same deals in both reports: 100 LINK are held already, 10 more are bought at 10 and all are sold at 15,
+# with a fee of 3 on each trade
+def test_deals_and_pl_name_the_fees_they_differ_by(wallet):
+    create_trades(WALLET, [(d2t(230102), d2t(230102), LINK, 10.0, 10.0, 3.0),
+                           (d2t(230110), d2t(230110), LINK, -110.0, 15.0, 3.0)])
+    Ledger().rebuild(from_timestamp=0)
+    deals = DealsReportWindow(Reports(None, None)).trades_model
+    deals.updateView(WALLET, (d2t(230101), d2t(230131)), '')
+    pl = ProfitLossReportWindow(Reports(None, None)).pl_model
+    pl.setAccount(WALLET)
+    pl.setDatesRange(d2t(230101), d2t(230131))
+    names = [pl.headerData(i, Qt.Horizontal) for i in range(pl.columnCount())]
+    before = pl.data(pl.index(pl.rowCount() - 1, names.index("P&L before fees")))
+    after = deals._root.details()['p/l']
+    assert deals.headerData(deals.fieldIndex('p/l'), Qt.Horizontal) == "P/L after fees"
+    assert (before, after) == (Decimal('550'), Decimal('544'))
+    assert deals._root.details()['fee'] == before - after

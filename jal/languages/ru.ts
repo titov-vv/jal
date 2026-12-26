@@ -2821,8 +2821,8 @@ To move them, open the list of categories from the &apos;Data&apos; menu, right-
     </message>
     <message>
         <location filename="../db/trades_model.py" line="106"/>
-        <source>P/L</source>
-        <translation>ПиУ</translation>
+        <source>P/L after fees</source>
+        <translation>ПиУ после комиссий</translation>
     </message>
     <message>
         <location filename="../db/trades_model.py" line="107"/>
@@ -8961,13 +8961,13 @@ Its other record is found by the transaction, but the two accounts are kept in d
     </message>
     <message>
         <location filename="../reports/profit_loss.py" line="25"/>
-        <source>P&amp;L</source>
-        <translation>ПиУ</translation>
+        <source>Total</source>
+        <translation>Итого</translation>
     </message>
     <message>
         <location filename="../reports/profit_loss.py" line="25"/>
-        <source>Total</source>
-        <translation>Итого</translation>
+        <source>P&amp;L before fees</source>
+        <translation>ПиУ до комиссий</translation>
     </message>
     <message>
         <location filename="../reports/profit_loss.py" line="26"/>
@@ -9053,7 +9053,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>ProfitLossReport</name>
     <message>
-        <location filename="../reports/profit_loss.py" line="157"/>
+        <location filename="../reports/profit_loss.py" line="158"/>
         <source>P&amp;&amp;L &amp;by account</source>
         <translation>ПиУ по &amp;счёту</translation>
     </message>
@@ -9084,17 +9084,17 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>ProfitLossReportWindow</name>
     <message>
-        <location filename="../reports/profit_loss.py" line="169"/>
+        <location filename="../reports/profit_loss.py" line="170"/>
         <source>Choose an account</source>
         <translation>Выберите счёт</translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="171"/>
+        <location filename="../reports/profit_loss.py" line="172"/>
         <source>P&amp;L by account</source>
         <translation>Пи&amp;У по счёту</translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="190"/>
+        <location filename="../reports/profit_loss.py" line="191"/>
         <source>Currency: </source>
         <translation>Валюта: </translation>
     </message>

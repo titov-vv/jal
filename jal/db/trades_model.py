@@ -103,7 +103,7 @@ class ClosedTradesModel(ReportTreeModel):
             {'name': self.tr("Close Price"), 'field': 'close_price'},
             {'name': self.tr("Qty"), 'field': 'qty'},
             {'name': self.tr("Fee"), 'field': 'fee'},
-            {'name': self.tr("P/L"), 'field': 'p/l'},
+            {'name': self.tr("P/L after fees"), 'field': 'p/l'},
             {'name': self.tr("P/L, %"), 'field': 'p/l%'},
             {'name': self.tr("Note"), 'field': 'note'}
         ]
@@ -204,7 +204,7 @@ class ClosedTradesModel(ReportTreeModel):
             if column == self.fieldIndex('symbol'):
                 self._view.setColumnWidth(column, 300)
             else:
-                self._view.setColumnWidth(column, 100)
+                self._view.setColumnWidth(column, max(100, self._view.header().sectionSizeHint(column)))
         self._view.setColumnHidden(self.fieldIndex('open_date'), True)
         self._view.setColumnHidden(self.fieldIndex('close_date'), True)
         self._view.setColumnWidth(self.fieldIndex('open_ts'), self._view.fontMetrics().horizontalAdvance("00/00/0000 00:00:00") * 1.1)

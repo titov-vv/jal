@@ -88,7 +88,8 @@ Every position you have **closed**, with the profit it produced:
 ![The deals report](img/report_deals.png)
 
 One line per closed deal: when it was opened and closed, at what prices, the quantity, the fees, and
-the profit in money and per cent. A swap booked as a conversion closes nothing here: its result
+the profit in money and per cent. **P/L after fees** already has the deal's fees taken off, those of opening
+and of closing it, and so does **P/L, %**. A swap booked as a conversion closes nothing here: its result
 appears on the deal that finally sells what it bought. **Group by** can group them by asset, by the date they were opened
 or closed, or by combinations of those. The **Total** at the bottom is the realised profit for the
 period — the figure most tax authorities are interested in. The **Portfolio** box shows the deals of one
@@ -107,9 +108,14 @@ What one investment account did, month by month:
 | **Dividends**, **%** | Dividends received, and interest received |
 | **Fees**, **Taxes** | What was charged |
 | **Assets** | Value of the holdings at the end of the month |
-| **P&L** | Profit realised by deals closed that month |
+| **P&L before fees** | Profit realised by deals closed that month; their fees are in **Fees** |
 | **Total** | Money + assets — what the account is worth |
 | **Change**, **Change, %** | How *Total* moved since the row above, money you paid in or took out included |
+
+**P&L before fees** is higher than **P/L after fees** of [Deals by account](#deals-by-account) for the same
+account and period by the fees of the closed deals: 434.50 here and 408.39 there, as those three deals cost 26.11
+in fees. The **Fees** column adds up to more, 50.98: it counts every fee charged in the period, those of
+positions still open too.
 
 The last two columns are **not** the return of the account: a deposit raises them and a withdrawal lowers
 them. In the picture November 2025 shows a change of 2,889.61, or 51 %, but 2,723.31 of it was paid in. To see

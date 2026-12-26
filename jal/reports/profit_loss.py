@@ -22,7 +22,7 @@ class ProfitLossModel(QAbstractTableModel):
     def __init__(self, parent_view):
         super().__init__(parent_view)
         self._columns = [self.tr("Period"), self.tr("Money"), self.tr("In / Out"), self.tr("Dividends"), self.tr("%"),
-                         self.tr("Fees"), self.tr("Taxes"), self.tr("Assets"), self.tr("P&L"), self.tr("Total"),
+                         self.tr("Fees"), self.tr("Taxes"), self.tr("Assets"), self.tr("P&L before fees"), self.tr("Total"),
                          self.tr("Change"), self.tr("Change, %")]
         self.month_name = [
             self.tr('Jan'), self.tr('Feb'), self.tr('Mar'), self.tr('Apr'), self.tr('May'), self.tr('Jun'),
@@ -73,7 +73,7 @@ class ProfitLossModel(QAbstractTableModel):
     # transfers - amount of money that came in(+) and out(-) of the account
     # dividends, interests, fees, taxes - amount of money that changed account value due to such events
     # assets - valuation of assets held by account by prices at the end of the period
-    # p&l - profit and loss of deals closed during the period
+    # p&l - profit and loss of deals closed during the period, before fees
     # total - total amount of money and assets by end of the period
     def data4period(self, begin: int, end: int, account: JalAccount) -> dict:
         assets = account.assets_list(end)
@@ -147,6 +147,7 @@ class ProfitLossModel(QAbstractTableModel):
         self._view.setItemDelegateForColumn(9, self._float_delegate)
         self._view.setItemDelegateForColumn(10, self._color_delegate)
         self._view.setItemDelegateForColumn(11, self._percent_delegate)
+        self._view.setColumnWidth(8, max(100, self._view.horizontalHeader().sectionSizeHint(8)))
         restore_columns(self._view, Setup.COLUMNS_STATE_PREFIX)
 
 
