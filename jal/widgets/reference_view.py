@@ -1,6 +1,7 @@
 import base64
 from PySide6.QtWidgets import QAbstractItemView, QDialog, QDialogButtonBox, QHeaderView
 from jal.constants import CmWidth
+from jal.db.db import JalDB
 from jal.db.settings import JalSettings
 
 
@@ -10,6 +11,8 @@ from jal.db.settings import JalSettings
 # self.ui.DialogButtonBox, self.selection_enabled, self.selected_id and self.p_selected_name, and has setFilter().
 class ReferenceViewMixin:
     tree_view = False
+    data_changed = False   # True if anything was written to the database while the dialog was open
+    _changes_at_open = 0
 
     def restore_layout(self):
         self.restoreGeometry(base64.decodebytes(JalSettings().getStr('DlgGeometry_' + self.windowTitle()).encode('utf-8')))
@@ -76,6 +79,7 @@ class ReferenceViewMixin:
         self.onDialogReject()
 
     def closeEvent(self, event):
+        self.data_changed = JalDB.total_changes() != self._changes_at_open   # before the layout is saved: it is a write too
         self.save_layout()
         event.accept()
 
@@ -89,6 +93,7 @@ class ReferenceViewMixin:
         self.exec(enable_selection=True, selected=selected_id)
 
     def exec(self, enable_selection=False, selected=0):
+        self._changes_at_open = JalDB.total_changes()
         self.selection_enabled = enable_selection
         self._setup_dialog_buttons()
         self.setFilter()             # re-reads the list, which may have changed since the last open

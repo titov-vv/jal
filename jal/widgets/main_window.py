@@ -423,8 +423,10 @@ class MainWindow(QMainWindow):
 
     @Slot()
     def onDataDialog(self, dialog_class):
-        dialog_class().exec()
-        self.ledger.rebuild()
+        dialog = dialog_class()
+        dialog.exec()
+        if dialog.data_changed:
+            self.ledger.rebuild()
 
     # Preferences change application settings only and never any operation, so no ledger rebuild is needed here.
     # The date layout and the row padding are visible everywhere at once, so both are put into use immediately

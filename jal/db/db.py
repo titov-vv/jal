@@ -394,6 +394,11 @@ class JalDB:
         finally:
             query.finish()   # a reused query must not stay an active SELECT
 
+    # Number of rows changed since the database was opened
+    @classmethod
+    def total_changes(cls) -> int:
+        return cls._read("SELECT total_changes()")
+
     # ------------------------------------------------------------------------------------------------------------------
     # Method takes current active record of given query and returns its values as:
     # named = False: a list of field values

@@ -128,22 +128,17 @@ class JalBackup:
                 archive.flush()
                 os.fsync(archive.fileno())
 
-    # Number of rows changed since the database was opened
-    @staticmethod
-    def _changes() -> int:
-        return JalDB._read("SELECT total_changes()")
-
     # Called once at start. The mark is taken away until the session ends well, so a crash leaves it unset.
     def start_session(self):
-        self._unsaved = not JalSettings().getBool(self.saved_mark) or self._changes() > 0
+        self._unsaved = not JalSettings().getBool(self.saved_mark) or JalDB.total_changes() > 0
         JalSettings().setValue(self.saved_mark, 0)
-        self._changes_at_start = self._changes()
+        self._changes_at_start = JalDB.total_changes()
 
     # True if there is anything to back up. To be read before the window layout is saved, as that is a change too.
     def is_needed(self) -> bool:
         if self.restored or JalSettings().getStr('CleanDB') == 'yes':   # such a backup would delete itself when restored
             return False
-        return self._unsaved or self._changes() > self._changes_at_start
+        return self._unsaved or JalDB.total_changes() > self._changes_at_start
 
     # Full path of the folder given in settings, '' if it is an absolute path of another operating system
     @staticmethod
