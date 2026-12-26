@@ -40,6 +40,7 @@ from jal.widgets.tax_override_dialog import TaxOverrideDialog, decision_lines
 class OperationsWidget(MdiWidget):
     dbUpdated = Signal()
     LIVE_SEARCH_ROWS = 2500   # a longer list is searched on Enter only
+    BALANCES_WIDTH = 430      # of the Balances panel until the user moves the splitter
     SHOW_BOTH, SHOW_OPERATIONS, SHOW_POSITIONS = range(3)   # what the positions and operations panes show
 
     def __init__(self, parent=None):
@@ -47,6 +48,7 @@ class OperationsWidget(MdiWidget):
         self.ui = Ui_OperationsWidget()
         self.ui.setupUi(self)
         set_grids_metrics(self)
+        self.ui.BalanceOperationsSplitter.setSizes([self.BALANCES_WIDTH, 2 * self.BALANCES_WIDTH])   # the rest is stretched
         restore_splitters(self, Setup.SPLITTER_STATE_PREFIX)
         self._parent = parent  # Main window
 

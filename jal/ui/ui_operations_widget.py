@@ -94,7 +94,7 @@ class Ui_OperationsWidget(object):
         self.BalanceBox = QGroupBox(self.BalanceOperationsSplitter)
         self.BalanceBox.setObjectName(u"BalanceBox")
         sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
-        sizePolicy2.setHorizontalStretch(1)
+        sizePolicy2.setHorizontalStretch(0)
         sizePolicy2.setVerticalStretch(0)
         sizePolicy2.setHeightForWidth(self.BalanceBox.sizePolicy().hasHeightForWidth())
         self.BalanceBox.setSizePolicy(sizePolicy2)
@@ -244,11 +244,8 @@ class Ui_OperationsWidget(object):
         self.horizontalLayout_4.setObjectName(u"horizontalLayout_4")
         self.OperationsTabs = JalOperationsTabs(self.OperationDetails)
         self.OperationsTabs.setObjectName(u"OperationsTabs")
-        sizePolicy10 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
-        sizePolicy10.setHorizontalStretch(0)
-        sizePolicy10.setVerticalStretch(0)
-        sizePolicy10.setHeightForWidth(self.OperationsTabs.sizePolicy().hasHeightForWidth())
-        self.OperationsTabs.setSizePolicy(sizePolicy10)
+        sizePolicy2.setHeightForWidth(self.OperationsTabs.sizePolicy().hasHeightForWidth())
+        self.OperationsTabs.setSizePolicy(sizePolicy2)
 
         self.horizontalLayout_4.addWidget(self.OperationsTabs)
 

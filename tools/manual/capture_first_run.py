@@ -27,7 +27,6 @@ def main():
     window.show()
     QApplication.processEvents()
     operations = operations_window(window)
-    operations.ui.BalanceOperationsSplitter.setSizes([430, WINDOW_SIZE[0] - 430])
     QApplication.processEvents()
     save(window, "first_run_main_window")
 

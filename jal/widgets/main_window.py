@@ -57,6 +57,7 @@ class MainWindow(QMainWindow):
         self._repairing = False        # A rebase residue is being absorbed - see offerLedgerRepair()
         self.ui = Ui_JAL_MainWindow()
         self.ui.setupUi(self)
+        self.resize(self.size().boundedTo(self.screen().availableSize()))   # the first start on a small screen
         self.restoreGeometry(base64.decodebytes(JalSettings().getStr('WindowGeometry').encode('utf-8')))
         self.restoreState(base64.decodebytes(JalSettings().getStr('WindowState').encode('utf-8')))
         restore_splitters(self, Setup.SPLITTER_STATE_PREFIX)

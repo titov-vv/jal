@@ -27,7 +27,7 @@ class Ui_JAL_MainWindow(object):
     def setupUi(self, JAL_MainWindow):
         if not JAL_MainWindow.objectName():
             JAL_MainWindow.setObjectName(u"JAL_MainWindow")
-        JAL_MainWindow.resize(835, 436)
+        JAL_MainWindow.resize(1440, 860)
         self.actionOperations = QAction(JAL_MainWindow)
         self.actionOperations.setObjectName(u"actionOperations")
         self.actionBackup = QAction(JAL_MainWindow)

@@ -528,7 +528,6 @@ def main():
     QApplication.processEvents()
     operations = operations_window(window)
     operations.ui.OperationsTableView.setColumnWidth(0, 170)
-    operations.ui.BalanceOperationsSplitter.setSizes([430, WINDOW_SIZE[0] - 430])
     operations.ui.OperationsDetailsSplitter.setSizes([440, 260])
     QApplication.processEvents()
 
