@@ -7,7 +7,6 @@ from PySide6.QtWidgets import QMessageBox
 from tests.fixtures import project_root, data_path, prepare_db, prepare_db_ibkr, prepare_db_moex
 from jal.data_import.broker_statements.ibkr import StatementIBKR
 from jal.data_import.broker_statements.tvoy import StatementTvoyBroker
-from jal.data_import.broker_statements.kit import StatementKIT
 from jal.data_import.broker_statements.just2trade import StatementJ2T
 from jal.data_import.broker_statements.vtb import StatementVTB
 from jal.data_import.statement import JSF, Statement, Statement_ImportError
@@ -63,15 +62,6 @@ def test_statement_tvoy(tmp_path, project_root, data_path, prepare_db_moex):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-def test_statement_kit(tmp_path, project_root, data_path, prepare_db_moex):
-    statement, expected_map = load_expected_statement(data_path + 'kit.json')
-    KIT = StatementKIT()
-    KIT.load(data_path + 'kit.xlsx')
-    assert KIT._data == statement
-    assert KIT._id_map == expected_map
-
-
-# ----------------------------------------------------------------------------------------------------------------------
 def test_statement_just2trade(tmp_path, project_root, data_path, prepare_db_moex):
     create_assets([('JNJ', 'JOHNSON & JOHNSON', 'US4781601046', 2, PredefinedAsset.Stock, 0)])   # ID = 9
 
@@ -121,10 +111,11 @@ def _import_statement(statement_class, filename):
 def test_reimport_creates_nothing_xls(tmp_path, project_root, data_path, prepare_db_moex, monkeypatch):
     # Re-importing a period that is already covered is what the test is about, and that asks the user to confirm
     monkeypatch.setattr(QMessageBox, 'warning', lambda *args, **kwargs: QMessageBox.Yes)
-    _import_statement(StatementKIT, data_path + 'kit.xlsx')
+    create_assets([('JNJ', 'JOHNSON & JOHNSON', 'US4781601046', 2, PredefinedAsset.Stock, 0)])
+    _import_statement(StatementJ2T, data_path + 'j2t.xlsx')
     imported = _operation_counts()
     assert imported['fees'] > 0
-    _import_statement(StatementKIT, data_path + 'kit.xlsx')
+    _import_statement(StatementJ2T, data_path + 'j2t.xlsx')
     assert _operation_counts() == imported
 
 

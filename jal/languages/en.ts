@@ -11653,44 +11653,6 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
     </message>
 </context>
 <context>
-    <name>StatementKIT</name>
-    <message>
-        <location filename="../data_import/broker_statements/kit.py" line="29"/>
-        <source>&amp;KIT Finance</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../data_import/broker_statements/kit.py" line="31"/>
-        <source>KIT Finance statement (*.xlsx)</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../data_import/broker_statements/kit.py" line="74"/>
-        <source>Unknown trade type: </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../data_import/broker_statements/kit.py" line="101"/>
-        <source>Trades loaded: </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../data_import/broker_statements/kit.py" line="134"/>
-        <source>Unsuppported cash transaction </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../data_import/broker_statements/kit.py" line="143"/>
-        <source>Cash operations loaded: </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../data_import/broker_statements/kit.py" line="178"/>
-        <source>Dividend taxes are not supported for KIT broker statements yet</source>
-        <translation></translation>
-    </message>
-</context>
-<context>
     <name>StatementKuCoin</name>
     <message>
         <location filename="../data_import/broker_statements/kucoin.py" line="100"/>
@@ -11820,64 +11782,6 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
     <message>
         <location filename="../data_import/broker_statements/kucoin.py" line="491"/>
         <source>Filled orders don&apos;t match the trades recorded in the account history: </source>
-        <translation></translation>
-    </message>
-</context>
-<context>
-    <name>StatementPSB</name>
-    <message>
-        <location filename="../data_import/broker_statements/psb.py" line="35"/>
-        <source>&amp;PSB Broker</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../data_import/broker_statements/psb.py" line="37"/>
-        <source>PSB broker statement (*.xlsx *.xls)</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../data_import/broker_statements/psb.py" line="88"/>
-        <source>Unknown trade type: </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../data_import/broker_statements/psb.py" line="95"/>
-        <source>Unsupported trade with different currencies: </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../data_import/broker_statements/psb.py" line="125"/>
-        <source>Trades loaded: </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../data_import/broker_statements/psb.py" line="156"/>
-        <source>Unknown cash transaction: </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../data_import/broker_statements/psb.py" line="168"/>
-        <source>Unknown cash operation: </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../data_import/broker_statements/psb.py" line="173"/>
-        <source>Cash transactions loaded: </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../data_import/broker_statements/psb.py" line="213"/>
-        <source>Unsupported payment: </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../data_import/broker_statements/psb.py" line="234"/>
-        <source>Bond interests loaded: </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../data_import/broker_statements/psb.py" line="271"/>
-        <source>Dividends loaded: </source>
         <translation></translation>
     </message>
 </context>

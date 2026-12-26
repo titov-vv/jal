@@ -18,8 +18,6 @@ blockchain can hand you the data, JAL will read it.
 | **Interactive Brokers** | a *Flex Query* result, `.xml` |
 | **Freedom Broker** | statement in XML (English), `.xml` |
 | **Just2Trade** | `.xlsx` |
-| **KIT Finance** | `.xlsx` |
-| **PSB Broker** | `.xlsx` or `.xls` |
 | **Revolut** (bank) | account statement, `.csv` |
 | **Trading 212** | *History* export, `.csv` |
 | **Tvoy Broker** | `.zip` |
@@ -27,9 +25,8 @@ blockchain can hand you the data, JAL will read it.
 | **KuCoin** (crypto exchange) | export archive, `.zip` |
 | **Bitget** (crypto exchange) | export archive, `.zip` |
 
-> **KIT Finance, PSB Broker and VTB Investments are stale.** These three importers were written for
-> older statement layouts and are no longer kept up with the brokers' changes. If one of them fails
-> on your statement, open a request for improvement in the
+> **VTB Investments is stale.** This importer was written for an older statement layout and is no longer
+> kept up with the broker's changes. If it fails on your statement, open a request for improvement in the
 > [issue tracker](https://github.com/titov-vv/jal/issues) — an example statement, with your personal
 > data cleaned out of it, will be required.
 

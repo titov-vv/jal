@@ -130,11 +130,11 @@ def test_reports_and_review_menus(prepare_db):
 
 
 # A mnemonic marker must not move an item. '&' sorts ahead of every letter, so ordering the raw labels would drop
-# 'K&uCoin' behind 'VTB Investments' instead of leaving it next to 'KIT Finance'.
+# 'K&uCoin' behind 'VTB Investments' instead of leaving it next to 'Just2Trade'.
 def test_menu_items_sort_by_what_is_displayed(project_root):
-    labels = ["&VTB Investments", "K&uCoin", "&KIT Finance", "&Bitget", "A&valanche", "&arbitrum"]
+    labels = ["&VTB Investments", "K&uCoin", "&Just2Trade", "&Bitget", "A&valanche", "&arbitrum"]
     ordered = [menu_label(x) for x in sort_menu_items(labels, lambda label: label)]
-    assert ordered == ["arbitrum", "Avalanche", "Bitget", "KIT Finance", "KuCoin", "VTB Investments"]
+    assert ordered == ["arbitrum", "Avalanche", "Bitget", "Just2Trade", "KuCoin", "VTB Investments"]
 
 
 # ----------------------------------------------------------------------------------------------------------------------
