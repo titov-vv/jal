@@ -29,7 +29,8 @@ Each line of the table has:
 * a **Tag** — optional, see [below](#tags);
 * an **Amount** — **negative for money going out**, positive for money coming in.
 
-The three buttons above the table, each with a table row in its picture, add, copy and remove lines;
+A new operation starts with one empty line, and choosing the **Peer** takes you straight to its
+**Category**. The three buttons above the table, each with a table row in its picture, add, copy and remove lines;
 the plain **+**, **copy** and **−** at the right do the same to the whole operation. **Total** at
 the bottom is what the operation does to the account.
 

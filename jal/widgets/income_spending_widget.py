@@ -63,6 +63,7 @@ class IncomeSpendingWidget(AbstractOperationDetails):
 
         self.ui.account_widget.changed.connect(self.mapper.submit)
         self.ui.peer_widget.changed.connect(self.mapper.submit)
+        self.ui.peer_widget.changed.connect(self._edit_first_category, Qt.ConnectionType.QueuedConnection)
         self.ui.a_currency.changed.connect(self.mapper.submit)
         self.ui.a_currency.name_updated.connect(self.details_model.set_alternative_currency)
 
@@ -176,6 +177,23 @@ class IncomeSpendingWidget(AbstractOperationDetails):
     def createNew(self, account_id=0):
         super().createNew(account_id)
         self.details_model.setFilter(f"action_details.pid = 0")
+        self.add_child()
+
+    # A peer chosen for a new operation leads to its first line. The connection is queued, as the list of names still
+    # holds the focus when the choice is made.
+    @Slot()
+    def _edit_first_category(self):
+        if not self.ui.peer_widget.selected_id or not self._is_new() or not self.details_model.rowCount():
+            return
+        category = self.details_model.index(0, self.details_model.fieldIndex("category_id"))
+        if not category.data(Qt.EditRole):
+            self.ui.details_table.setFocus()
+            self.ui.details_table.setCurrentIndex(category)
+            self.ui.details_table.edit(category)
+
+    # True if an operation that was never saved is on view
+    def _is_new(self) -> bool:
+        return self.model.rowCount() > 0 and not self.model.data(self.model.index(0, self.model.fieldIndex("oid")))
 
     def prepareNew(self, account_id):
         new_record = super().prepareNew(account_id)

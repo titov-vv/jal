@@ -209,8 +209,7 @@ def test_missing_category_points_at_its_cell(stocks):
     widget = _widget(IncomeSpendingWidget)
     widget.createNew(account_id=ACCOUNT)
     _set(widget, "peer_id", 1)
-    for _ in range(2):
-        widget.add_child()
+    widget.add_child()   # the second line, a new operation has one already
     model = widget.details_model
     model.setData(model.index(0, model.fieldIndex("category_id")), 1)
     widget.saveChanges()
