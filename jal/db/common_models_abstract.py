@@ -3,9 +3,10 @@ from decimal import Decimal, InvalidOperation
 from PySide6.QtCore import Qt, QAbstractItemModel, QModelIndex, QMimeData, QByteArray, QDataStream, QIODevice
 from PySide6.QtSql import QSqlTableModel, QSqlRelationalTableModel
 from PySide6.QtGui import QFont
-from PySide6.QtWidgets import QMessageBox, QCompleter
+from PySide6.QtWidgets import QMessageBox
 from jal.db.db import JalDB, JalSqlError
 from jal.db.icon import JalIcons
+from jal.db.name_completer import NameCompleter
 from jal.db.tag import JalTag
 from jal.widgets.helpers import ts2d
 from jal.constants import Setup, CmColumn, YesNo
@@ -41,9 +42,7 @@ class BaseReferenceModelMixin:
         self._completion_model.setTable(self._table)
         self._completion_model.select()
         # Completer is used in widgets after call to bind_completer()
-        self._completer = QCompleter(self._completion_model)
-        self._completer.setCompletionColumn(self._completion_model.fieldIndex(self._default_name))
-        self._completer.setCaseSensitivity(Qt.CaseInsensitive)
+        self._completer = NameCompleter(self._completion_model, self._completion_model.fieldIndex(self._default_name))
 
     # Returns columns metadata
     def column_meta(self) -> list[CmColumn]:

@@ -1,10 +1,11 @@
 from PySide6.QtCore import Qt, QModelIndex
 from PySide6.QtSql import QSqlQueryModel, QSqlTableModel
-from PySide6.QtWidgets import QCompleter, QMessageBox
+from PySide6.QtWidgets import QMessageBox
 from jal.db.db import JalDB
 from jal.db.common_models_abstract import AbstractReferenceListModel, AttributeListModel
 from jal.db.asset import JalAsset
 from jal.db.icon import JalIcons
+from jal.db.name_completer import NameCompleter
 from jal.db.symbol import JalSymbol
 from jal.constants import CmColumn, CmWidth, AssetData, IconOwner, SymbolId, AssetLocation
 
@@ -40,9 +41,7 @@ class SymbolsListModel(QSqlQueryModel, JalDB):
         self._completion_model.setTable("asset_symbol")
         self._completion_model.select()
         # Completer is used in widgets after call to bind_completer()
-        self._completer = QCompleter(self._completion_model)
-        self._completer.setCompletionColumn(self._completion_model.fieldIndex(self._default_name))
-        self._completer.setCaseSensitivity(Qt.CaseInsensitive)
+        self._completer = NameCompleter(self._completion_model, self._completion_model.fieldIndex(self._default_name))
 
     def column_meta(self) -> list[CmColumn]:
         return self._columns
