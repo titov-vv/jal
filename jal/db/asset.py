@@ -1,5 +1,6 @@
 import logging
 import math
+from bisect import bisect_right
 from decimal import Decimal, InvalidOperation
 from types import SimpleNamespace
 from jal.constants import AssetLocation, AssetData, BookAccount, PredefinedAsset, SymbolId, IconOwner, CorporateActionType
@@ -403,9 +404,10 @@ class JalAsset(JalDB):
     # Return a list of tuples (timestamp:int, quote:Decimal) of all quotes available for asset
     # for time interval begin-end
     # If adjust_splits is True then quotes will be corrected for each split
+    # If fill is True then the days for which the last quote is older than STALE_RATE_LIMIT are filled from another currency
     # Each moment is spelled as quote() spells it - the instant the user's own clock stood at when that price was
     # quoted - so a caller may mix these points with the timestamps of operations, which is what a price chart does.
-    def quotes(self, begin: int, end: int, currency_id: int, adjust_splits=False) -> list:
+    def quotes(self, begin: int, end: int, currency_id: int, adjust_splits=False, fill=False) -> list:
         quotes = []
         splits = self.splits() if adjust_splits else {}
         query = self._exec(
@@ -416,8 +418,9 @@ class JalAsset(JalDB):
         while query.next():
             timestamp, quote = self._read_record(query, cast=[int, Decimal])
             quotes.append((local_moment(timestamp), quote))
-        if not quotes and self._record.type != PredefinedAsset.Money:
-            quotes = self._cross_currency_quotes(begin, end, currency_id)
+        if self._record.type != PredefinedAsset.Money and (fill or not quotes):
+            known = [x[0] for x in [self._stored_quote(begin, currency_id)] + quotes if x is not None] if fill else []
+            quotes = sorted(quotes + self._cross_currency_quotes(begin, end, currency_id, known))
         quotes = [(t_q, q * self.split_factor(t_q, splits)) for t_q, q in quotes]
         return quotes
 
@@ -439,12 +442,13 @@ class JalAsset(JalDB):
     def split_factor(timestamp: int, splits: dict) -> Decimal:
         return math.prod([splits[t_s] for t_s in splits if day_begin(t_s) > timestamp], start=Decimal('1'))
 
-    # The series counterpart of _cross_currency_quote() above.
-    def _cross_currency_quotes(self, begin: int, end: int, currency_id: int) -> list:
+    # The series counterpart of _cross_currency_quote() above. A quote is left out if one of the ordered moments in
+    # 'known' precedes it by STALE_RATE_LIMIT or less.
+    def _cross_currency_quotes(self, begin: int, end: int, currency_id: int, known: list) -> list:
         source_id = self._read("SELECT currency_id FROM quotes WHERE asset_id=:asset_id AND timestamp<=:end "
-                               "ORDER BY timestamp DESC LIMIT 1",
-                               [(":asset_id", self._id), (":end", local_reading(end))])
-        if source_id is None or int(source_id) == currency_id:
+                               "AND currency_id!=:currency_id ORDER BY timestamp DESC LIMIT 1",
+                               [(":asset_id", self._id), (":end", local_reading(end)), (":currency_id", currency_id)])
+        if source_id is None:
             return []
         source = JalAsset(int(source_id))
         quotes = []
@@ -456,6 +460,9 @@ class JalAsset(JalDB):
         while query.next():
             timestamp, quote = self._read_record(query, cast=[int, Decimal])
             timestamp = local_moment(timestamp)
+            i = bisect_right(known, timestamp)
+            if i and timestamp - known[i - 1] <= STALE_RATE_LIMIT:
+                continue
             rate = source.quote(timestamp, currency_id)[1]
             if rate:
                 quotes.append((timestamp, quote * rate))

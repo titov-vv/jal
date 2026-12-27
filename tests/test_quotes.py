@@ -169,6 +169,22 @@ def test_quotes_series_prefers_the_requested_currency(prepare_db):
     assert JalAsset(asset).quotes(0, TS, EUR) == [(EARLIER, Decimal('0.15')), (LATER, Decimal('0.25'))]
 
 
+# What a price chart asks for: where the series of the currency has a hole or ends, the other one goes on
+def test_quotes_series_is_filled_from_another_currency(prepare_db):
+    asset = JalAsset(_create_crypto("Near", "NEAR"))
+    days = lambda *numbers: [TS + x * DAY for x in numbers]
+    create_quotes(asset.id(), EUR, list(zip(days(0, 1, 30), ('1', '1.1', '1.3'))))
+    create_quotes(asset.id(), USD, [(x, '2') for x in days(-5, 1, 8, 9, 31, 37, 38)])
+    create_quotes(USD, EUR, [(x, '0.9') for x in days(-5, 9, 38)])
+    filled = asset.quotes(TS - 10 * DAY, TS + 40 * DAY, EUR, fill=True)
+    assert [(int((t - TS) / DAY), q) for t, q in filled] == \
+           [(x, Decimal(q)) for x, q in [(-5, '1.8'), (0, '1'), (1, '1.1'), (9, '1.8'), (30, '1.3'), (38, '1.8')]]
+    # A period may begin inside a hole, and a quote stored shortly before it still counts
+    assert [q for _, q in asset.quotes(TS + 2 * DAY, TS + 9 * DAY, EUR, fill=True)] == [Decimal('1.8')]
+    assert [q for _, q in asset.quotes(TS + 31 * DAY, TS + 37 * DAY, EUR, fill=True)] == []
+    assert [q for _, q in asset.quotes(TS, TS + 40 * DAY, EUR)] == [Decimal(x) for x in ('1', '1.1', '1.3')]
+
+
 def test_quotes_series_is_cross_converted(prepare_db):
     # A crypto asset quoted in USD only, charted on a EUR account: every point takes the rate of its own moment
     asset = _create_crypto("Tron", "TRX")

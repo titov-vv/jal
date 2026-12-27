@@ -229,7 +229,7 @@ def nice_range(prices) -> list:
 def price_history(asset, currency_id, trades, end_time) -> (list, list):
     start_time = 0 if not trades else min([x['timestamp'] for x in trades]) - 2592000  # Shift back by 30 days
     quotes = [{'timestamp': x[0], 'quote': x[1]}
-              for x in asset.quotes(start_time, end_time, currency_id, adjust_splits=True)]
+              for x in asset.quotes(start_time, end_time, currency_id, adjust_splits=True, fill=True)]
     if not quotes and not trades:
         return quotes, [0, 0, 0, 0]
     min_price = min([x['quote'] for x in quotes] + [x['price'] for x in trades])
