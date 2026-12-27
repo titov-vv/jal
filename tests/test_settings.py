@@ -14,7 +14,7 @@ from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingsRegistry, SettingDescriptor, SettingType
 from jal.data_import.shop_receipt import RECEIPT_INBOX_SETTING
 from jal.data_import.token_filter import TokenFilter
-from jal.widgets.preferences_dialog import PreferencesDialog
+from jal.widgets.preferences_dialog import PreferencesDialog, near_database_path
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -121,7 +121,7 @@ def test_folder_setting(prepare_db, tmp_path, monkeypatch):
     with monkeypatch.context() as patch:           # another disk
         patch.setattr(os, 'stat', lambda path, *args, **kwargs: types.SimpleNamespace(st_dev=1)
                       if str(path) == str(picked) else real_stat(path, *args, **kwargs))
-        assert backup._stored_path(str(picked)) == str(picked)
+        assert near_database_path(str(picked)) == str(picked)
     dialog.accept()
     assert JalSettings().getStr('AutoBackupFolder') == "../picked"
     assert JalBackup(None).auto_folder() == str(picked)

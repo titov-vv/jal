@@ -7,7 +7,7 @@ import types
 from datetime import date, timedelta
 
 import pytest
-from PySide6.QtWidgets import QMessageBox
+from PySide6.QtWidgets import QFileDialog, QMessageBox
 
 from tests.fixtures import project_root, data_path, prepare_db
 from jal.constants import Setup
@@ -27,7 +27,11 @@ def folder(prepare_db, tmp_path):
 @pytest.fixture
 def warnings(monkeypatch):
     shown = []
-    monkeypatch.setattr(QMessageBox, 'warning', lambda *args, **kwargs: shown.append(args[-2]))
+
+    def warning(*args, **kwargs):
+        shown.append(args[3])
+        return QMessageBox.No
+    monkeypatch.setattr(QMessageBox, 'warning', warning)
     return shown
 
 
@@ -106,6 +110,36 @@ def test_failure_is_shown_and_retried(folder, tmp_path, warnings):
     missing.mkdir()
     _session()                                           # no change here, but the failed backup is still due
     assert _backups(missing) == [TODAY] and len(warnings) == 1
+
+
+# The picker is cancelled first, which brings the question back
+def test_another_folder_is_chosen_after_a_failure(folder, tmp_path, monkeypatch):
+    chosen = tmp_path / "chosen"
+    chosen.mkdir()
+    picks, asked = ['', str(chosen)], []
+
+    def warning(*args, **kwargs):
+        asked.append(args[3])
+        return QMessageBox.Yes
+    monkeypatch.setattr(QMessageBox, 'warning', warning)
+    monkeypatch.setattr(QFileDialog, 'getExistingDirectory', lambda *args, **kwargs: picks.pop(0))
+    _session(lambda: (_probe('mine'), JalSettings().setValue(AUTO_BACKUP_FOLDER_SETTING, "missing")))
+    assert len(asked) == 2 and not picks
+    assert "The folder doesn't exist: " + str(tmp_path / "missing") in asked[0] and "Errno" not in asked[0]
+    assert _backups(chosen) == [TODAY] and _probe_in(chosen / TODAY, tmp_path) == 'mine'
+    assert JalSettings().getStr(AUTO_BACKUP_FOLDER_SETTING) == "chosen"     # relative, as it is on the same disk
+    _session(lambda: _probe('next'))
+    assert len(asked) == 2 and _probe_in(chosen / TODAY, tmp_path) == 'next'
+
+
+# The new folder is checked for another owner as well
+def test_chosen_folder_of_another_database_is_left_alone(folder, tmp_path, monkeypatch, questions):
+    shared = _shared_folder(tmp_path, "../other/jal.sqlite\n")
+    monkeypatch.setattr(QMessageBox, 'warning', lambda *args, **kwargs: QMessageBox.Yes)
+    monkeypatch.setattr(QFileDialog, 'getExistingDirectory', lambda *args, **kwargs: str(shared))
+    _session(lambda: JalSettings().setValue(AUTO_BACKUP_FOLDER_SETTING, "missing"))
+    assert len(questions.asked) == 1 and (shared / TODAY).read_text() == "theirs"
+    assert _backups(folder) == [TODAY]
 
 
 @pytest.mark.parametrize("fault, message", [("damaged copy", "malformed|Tree|page"), ("failed write", "disk is full")])

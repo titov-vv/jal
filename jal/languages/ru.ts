@@ -3888,7 +3888,7 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>FolderSelectorWidget</name>
     <message>
-        <location filename="../widgets/preferences_dialog.py" line="42"/>
+        <location filename="../widgets/preferences_dialog.py" line="54"/>
         <source>Select folder</source>
         <translation>Выберите папку</translation>
     </message>
@@ -5184,31 +5184,31 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>JalBackup</name>
     <message>
-        <location filename="../db/backup_restore.py" line="269"/>
+        <location filename="../db/backup_restore.py" line="274"/>
         <source>Save backup to:</source>
         <translation>Сохранить резервную копию в:</translation>
     </message>
     <message>
-        <location filename="../db/backup_restore.py" line="270"/>
-        <location filename="../db/backup_restore.py" line="272"/>
-        <location filename="../db/backup_restore.py" line="276"/>
+        <location filename="../db/backup_restore.py" line="275"/>
+        <location filename="../db/backup_restore.py" line="277"/>
+        <location filename="../db/backup_restore.py" line="281"/>
         <source>Archives (*.tgz)</source>
         <translation>Архивы (*.tgz)</translation>
     </message>
     <message>
-        <location filename="../db/backup_restore.py" line="275"/>
+        <location filename="../db/backup_restore.py" line="280"/>
         <source>Select file with backup</source>
         <translation>Выберите файл с резервной копией</translation>
     </message>
     <message>
-        <location filename="../db/backup_restore.py" line="246"/>
-        <location filename="../db/backup_restore.py" line="296"/>
+        <location filename="../db/backup_restore.py" line="251"/>
+        <location filename="../db/backup_restore.py" line="301"/>
         <source>Wrong format of backup file</source>
         <translation>Неверный формат файла резервной копии</translation>
     </message>
     <message>
         <location filename="../db/backup_restore.py" line="82"/>
-        <location filename="../db/backup_restore.py" line="251"/>
+        <location filename="../db/backup_restore.py" line="256"/>
         <source>Backup doesn&apos;t contain SQLite database</source>
         <translation>Резервная копия не содержит базу данных SQLite</translation>
     </message>
@@ -5218,37 +5218,42 @@ one for ParentCo and second for Subsidiary</source>
         <translation>Не удалось прочитать файл резервной копии: </translation>
     </message>
     <message>
-        <location filename="../db/backup_restore.py" line="306"/>
+        <location filename="../db/backup_restore.py" line="204"/>
+        <source>The folder doesn&apos;t exist: </source>
+        <translation>Папка не существует: </translation>
+    </message>
+    <message>
+        <location filename="../db/backup_restore.py" line="311"/>
         <source>Backup restored from: </source>
         <translation>Резервная копия восстановлена из: </translation>
     </message>
     <message>
-        <location filename="../db/backup_restore.py" line="307"/>
+        <location filename="../db/backup_restore.py" line="312"/>
         <source> into </source>
         <translation> в </translation>
     </message>
     <message>
-        <location filename="../db/backup_restore.py" line="309"/>
+        <location filename="../db/backup_restore.py" line="314"/>
         <source>Data restored</source>
         <translation>Данные восстановлены</translation>
     </message>
     <message>
-        <location filename="../db/backup_restore.py" line="310"/>
+        <location filename="../db/backup_restore.py" line="315"/>
         <source>Database was loaded from the backup.
 </source>
         <translation>Данные были загружены из бэкапа.
 </translation>
     </message>
     <message>
-        <location filename="../db/backup_restore.py" line="311"/>
+        <location filename="../db/backup_restore.py" line="316"/>
         <source>You should restart application to apply changes
 Application will be terminated now</source>
         <translation>Вы должны перезапустить приложение, чтобы применить изменения
 Приложение сейчас завершит свою работу</translation>
     </message>
     <message>
-        <location filename="../db/backup_restore.py" line="206"/>
-        <location filename="../db/backup_restore.py" line="289"/>
+        <location filename="../db/backup_restore.py" line="211"/>
+        <location filename="../db/backup_restore.py" line="294"/>
         <source>Backup saved in: </source>
         <translation>Резервная копия сохранена в: </translation>
     </message>
@@ -5263,7 +5268,7 @@ Application will be terminated now</source>
         <translation>Невозможно проверить дату резервной копии</translation>
     </message>
     <message>
-        <location filename="../db/backup_restore.py" line="262"/>
+        <location filename="../db/backup_restore.py" line="267"/>
         <source>Failed to restore backup file</source>
         <translation>Не удалось восстановить резервную копию</translation>
     </message>
@@ -5273,12 +5278,12 @@ Application will be terminated now</source>
         <translation>Папка для резервных копий задана для другой операционной системы, используется папка по умолчанию: </translation>
     </message>
     <message>
-        <location filename="../db/backup_restore.py" line="227"/>
+        <location filename="../db/backup_restore.py" line="232"/>
         <source>Can&apos;t remove an outdated backup: </source>
         <translation>Не удалось удалить устаревшую резервную копию: </translation>
     </message>
     <message>
-        <location filename="../db/backup_restore.py" line="287"/>
+        <location filename="../db/backup_restore.py" line="292"/>
         <source>Can&apos;t save a backup: </source>
         <translation>Не удалось сохранить резервную копию: </translation>
     </message>
@@ -5383,42 +5388,42 @@ Application will be terminated now</source>
         <translation>Невозможно добавить идентификатор для пустого символа: </translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="686"/>
+        <location filename="../db/account.py" line="682"/>
         <source>The account is closed already</source>
         <translation>Счет уже закрыт</translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="689"/>
+        <location filename="../db/account.py" line="685"/>
         <source>The account has operations at or after the closure date</source>
         <translation>По счету есть операции в дату закрытия или позже</translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="691"/>
+        <location filename="../db/account.py" line="687"/>
         <source>The ledger isn&apos;t up to date, rebuild it first</source>
         <translation>Итоги не актуальны, сначала пересчитайте их</translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="694"/>
+        <location filename="../db/account.py" line="690"/>
         <source>The account has a debt: </source>
         <translation>На счете есть долг: </translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="698"/>
+        <location filename="../db/account.py" line="694"/>
         <source>The account holds money in another currency: </source>
         <translation>На счете есть деньги в другой валюте: </translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="700"/>
+        <location filename="../db/account.py" line="696"/>
         <source>The account has a negative balance: </source>
         <translation>На счете отрицательный остаток: </translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="708"/>
+        <location filename="../db/account.py" line="704"/>
         <source>The account has a short position: </source>
         <translation>На счете есть короткая позиция: </translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="715"/>
+        <location filename="../db/account.py" line="711"/>
         <source>The account is still owed: </source>
         <translation>Счету еще причитается: </translation>
     </message>
@@ -6511,129 +6516,146 @@ do you want to save them?</source>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../widgets/main_window.py" line="260"/>
-        <location filename="../widgets/main_window.py" line="275"/>
+        <location filename="../widgets/main_window.py" line="280"/>
+        <location filename="../widgets/main_window.py" line="295"/>
         <source>Restart required</source>
         <translation>Требуется рестарт</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="261"/>
+        <location filename="../widgets/main_window.py" line="281"/>
         <source>Language was changed to </source>
         <translation>Язык был изменён на </translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="176"/>
+        <location filename="../widgets/main_window.py" line="177"/>
         <source>Info</source>
         <translation>Информация</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="180"/>
+        <location filename="../widgets/main_window.py" line="181"/>
         <source>Confirmation</source>
         <translation>Подтверждение</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="373"/>
+        <location filename="../widgets/main_window.py" line="393"/>
         <source>About</source>
         <translation>О программе</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="71"/>
+        <location filename="../widgets/main_window.py" line="72"/>
         <source>Stop</source>
         <translation>Стоп</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="180"/>
+        <location filename="../widgets/main_window.py" line="181"/>
         <source>Database data may be inconsistent after recent update. Rebuild it now?</source>
         <translation>База данных может содержать неверные итоги после недавнего апдейта. Пересчитать сейчас?</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="192"/>
+        <location filename="../widgets/main_window.py" line="193"/>
         <source>Operation in progress</source>
         <translation>Выполняется операция</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="193"/>
+        <location filename="../widgets/main_window.py" line="194"/>
         <source>An operation is still running.
 Stop it and close the application when it has finished?</source>
         <translation>Операция всё ещё выпоняется.
 Остановить её и закрыть приложение по её завершению?</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="256"/>
+        <location filename="../widgets/main_window.py" line="247"/>
+        <source>Can&apos;t save an automatic backup.</source>
+        <translation>Не удалось сохранить автоматическую резервную копию.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/main_window.py" line="248"/>
+        <source>Choose another folder? It will be used from now on.
+If you answer &apos;No&apos;, JAL closes without a backup and tries again next time.</source>
+        <translation>Выбрать другую папку? Она будет использоваться и дальше.
+Если ответить «Нет», JAL закроется без резервной копии и попробует снова в следующий раз.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/main_window.py" line="251"/>
+        <source>Folder for automatic backups</source>
+        <translation>Папка для автоматических резервных копий</translation>
+    </message>
+    <message>
+        <location filename="../widgets/main_window.py" line="276"/>
         <source>Translation</source>
         <translation>Перевод</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="257"/>
+        <location filename="../widgets/main_window.py" line="277"/>
         <source>Translate predefined names in the database?
 (Default answer is &apos;yes&apos;, if haven&apos;t renamed manually before)</source>
         <translation>Перевести предопределённые названия в базе данных?
 (Ответ по умолчанию &apos;да&apos;, если вы не переименовывали их ранее вручную)</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="263"/>
+        <location filename="../widgets/main_window.py" line="283"/>
         <source>You should restart application to apply changes.
 Application will be terminated now.</source>
         <translation>Нужно перезапустить приложение для применения изменений.
 Сейчас приложение будет закрыто.</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="270"/>
+        <location filename="../widgets/main_window.py" line="290"/>
         <source>Full clean-up</source>
         <translation>Полная очистка</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="271"/>
+        <location filename="../widgets/main_window.py" line="291"/>
         <source>All data will be deleted. The actions can&apos;t be undone.
 Are you sure?</source>
         <translation>Все данные будут удалены без возможности восстановления.
 Вы уверены?</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="276"/>
+        <location filename="../widgets/main_window.py" line="296"/>
         <source>Database will be removed at next JAL start.
 Application will be terminated now.</source>
         <translation>База данных будет очищена при следующем запуске JAL.
 Сейчас приложение будет закрыто.</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="375"/>
+        <location filename="../widgets/main_window.py" line="395"/>
         <source>version</source>
         <translation>версия</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="379"/>
+        <location filename="../widgets/main_window.py" line="399"/>
         <source>github home page</source>
         <translation>домашней странице github</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="378"/>
+        <location filename="../widgets/main_window.py" line="398"/>
         <source>More information, manuals and problem reports are at </source>
         <translation>Дополнительная информация, инструкции, сообщения о проблемах на </translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="380"/>
+        <location filename="../widgets/main_window.py" line="400"/>
         <source>Questions, comments, help or donations:</source>
         <translation>Вопросы, комментарии, помощь или донаты:</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="404"/>
-        <location filename="../widgets/main_window.py" line="408"/>
+        <location filename="../widgets/main_window.py" line="424"/>
+        <location filename="../widgets/main_window.py" line="428"/>
         <source>Token lists</source>
         <translation>Списки токенов</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="405"/>
+        <location filename="../widgets/main_window.py" line="425"/>
         <source>Token lists were updated, entries loaded: </source>
         <translation>Списки токенов обновлены, загружено записей: </translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="409"/>
+        <location filename="../widgets/main_window.py" line="429"/>
         <source>Failed to download token lists, see log for details</source>
         <translation>Не удалось загрузить списки токенов, подробности в журнале</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="456"/>
+        <location filename="../widgets/main_window.py" line="476"/>
         <source>Ledger stopped at {} on account &apos;{}&apos;: {} {} is missing.
 
 This looks like the quantity a rebasing position gained without reporting it, which JAL can book to complete the ledger. Book it and continue?</source>
@@ -6642,47 +6664,46 @@ This looks like the quantity a rebasing position gained without reporting it, wh
 Вероятно это вызвано остатком переоценки, которая не была отражена и которую JAL может учесть самостоятельно. Учесть и продолжить?</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="461"/>
+        <location filename="../widgets/main_window.py" line="481"/>
         <source>Ledger is incomplete</source>
         <translation>Расчёт итогов не завершён</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="492"/>
+        <location filename="../widgets/main_window.py" line="512"/>
         <source>Statement ending balance doesn&apos;t match: </source>
         <translation>Конечный баланс по отчёту не совпадает: </translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="216"/>
+        <location filename="../widgets/main_window.py" line="236"/>
         <source>Backup folder</source>
         <translation>Папка для резервных копий</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="217"/>
+        <location filename="../widgets/main_window.py" line="237"/>
         <source>The folder for automatic backups holds backups of another database:
 </source>
         <translation>Папка для автоматических резервных копий содержит копии другой базы данных:
 </translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="219"/>
+        <location filename="../widgets/main_window.py" line="239"/>
         <source>Use it for this database? Its backups will replace the other ones.
 If you answer &apos;No&apos;, this database will use the &apos;backup&apos; folder beside it.</source>
         <translation>Использовать её для этой базы данных? Её копии заменят копии другой базы.
 Если ответить «Нет», эта база данных будет использовать папку &apos;backup&apos; рядом с собой.</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="223"/>
+        <location filename="../widgets/main_window.py" line="218"/>
         <source>Saving a backup...</source>
         <translation>Сохранение резервной копии...</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="231"/>
-        <location filename="../widgets/main_window.py" line="233"/>
+        <location filename="../widgets/main_window.py" line="228"/>
         <source>Can&apos;t save an automatic backup: </source>
         <translation>Не удалось сохранить автоматическую резервную копию: </translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="232"/>
+        <location filename="../widgets/main_window.py" line="246"/>
         <source>No backup</source>
         <translation>Нет резервной копии</translation>
     </message>

@@ -12,6 +12,18 @@ from jal.widgets.reference_selector import ReferenceSelectorWidget
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# The path to store for a picked folder: relative to the database if they are on the same disk
+def near_database_path(folder: str) -> str:
+    db_folder = os.path.dirname(os.path.abspath(JalSettings.path(JalSettings.PATH_DB_FILE)))
+    try:
+        if os.stat(folder).st_dev == os.stat(db_folder).st_dev:
+            return os.path.relpath(folder, db_folder).replace(os.sep, '/')
+    except (OSError, ValueError):
+        pass    # there is no relative path to it
+    return folder
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 # A path of a folder with a button that opens the system dialog to pick it.
 # With near_database=True a picked folder that is on the disk of the database is written relative to the database
 class FolderSelectorWidget(QWidget):
@@ -42,15 +54,7 @@ class FolderSelectorWidget(QWidget):
         folder = QFileDialog.getExistingDirectory(self, self.tr("Select folder"),
                                                   current if os.path.isdir(current) else self._db_folder)
         if folder:
-            self.setText(self._stored_path(folder))
-
-    def _stored_path(self, folder: str) -> str:
-        try:
-            if self._near_database and os.stat(folder).st_dev == os.stat(self._db_folder).st_dev:
-                return os.path.relpath(folder, self._db_folder).replace(os.sep, '/')
-        except (OSError, ValueError):
-            pass    # there is no relative path to it
-        return folder
+            self.setText(near_database_path(folder) if self._near_database else folder)
 
 
 # ----------------------------------------------------------------------------------------------------------------------

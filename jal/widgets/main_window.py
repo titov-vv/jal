@@ -1,3 +1,4 @@
+import os
 import json
 import base64
 import logging
@@ -7,7 +8,7 @@ from functools import partial
 
 from PySide6.QtCore import Qt, Slot, QDir, QLocale, QMetaObject, QUrl
 from PySide6.QtGui import QActionGroup, QAction, QDesktopServices
-from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox, QProgressBar, QMenu, QPushButton
+from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow, QMessageBox, QProgressBar, QMenu, QPushButton
 
 from jal import __version__
 from jal.ui.ui_main_window import Ui_JAL_MainWindow
@@ -20,7 +21,7 @@ from jal.widgets.icons import JalIcon, AUX_PREFIX, CHAIN_PREFIX
 from jal.widgets.reference_dialogs import TagsListDialog, CategoryListDialog, PeerListDialog, ResidenceDialog, TokenBlacklistDialog
 from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.assets_dialogs import SymbolListDialog, QuotesListDialog
-from jal.widgets.preferences_dialog import PreferencesDialog
+from jal.widgets.preferences_dialog import PreferencesDialog, near_database_path
 from jal.constants import Setup, JalGlobals
 from jal.db.db import JalDB
 from jal.db.backup_restore import JalBackup
@@ -210,8 +211,27 @@ class MainWindow(QMainWindow):
         self.ui.Logs.stopLogging()   # At the end, so that whatever is running still can report
         super().closeEvent(event)
 
-    # A failure is reported but doesn't keep the window open
+    # After a failure the user may choose another folder or close without a backup
     def saveAutomaticBackup(self):
+        while True:
+            self._check_backup_owner()
+            self.ui.StatusBar.showMessage(self.tr("Saving a backup..."))
+            self.ui.StatusBar.repaint()
+            QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            try:
+                error = self.backup.save_automatic()
+            finally:
+                QApplication.restoreOverrideCursor()
+            if not error:
+                self.backup.end_session()
+                return
+            logging.error(self.tr("Can't save an automatic backup: ") + error)
+            folder = self._ask_backup_folder(error)
+            if not folder:
+                return
+            self.backup.use_folder(near_database_path(folder))
+
+    def _check_backup_owner(self):
         owner = self.backup.other_owner()
         if owner and QMessageBox().question(self, self.tr("Backup folder"),
                                             self.tr("The folder for automatic backups holds backups of another database:\n") +
@@ -220,19 +240,19 @@ class MainWindow(QMainWindow):
                                                     "If you answer 'No', this database will use the 'backup' folder beside it."),
                                             QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
             self.backup.use_own_folder()
-        self.ui.StatusBar.showMessage(self.tr("Saving a backup..."))
-        self.ui.StatusBar.repaint()
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        try:
-            error = self.backup.save_automatic()
-        finally:
-            QApplication.restoreOverrideCursor()
-        if error:
-            logging.error(self.tr("Can't save an automatic backup: ") + error)
-            QMessageBox().warning(self, self.tr("No backup"),
-                                  self.tr("Can't save an automatic backup: ") + error, QMessageBox.Ok)
-        else:
-            self.backup.end_session()
+
+    # Returns the folder picked instead of the one that failed, '' to close without a backup
+    def _ask_backup_folder(self, error: str) -> str:
+        while QMessageBox().warning(self, self.tr("No backup"),
+                                    self.tr("Can't save an automatic backup.") + "\n" + error + "\n\n" +
+                                    self.tr("Choose another folder? It will be used from now on.\n"
+                                            "If you answer 'No', JAL closes without a backup and tries again next time."),
+                                    QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes) == QMessageBox.Yes:
+            folder = QFileDialog.getExistingDirectory(self, self.tr("Folder for automatic backups"),
+                                                      os.path.dirname(self.backup.auto_folder()))
+            if folder:
+                return folder
+        return ''
 
     def createLanguageMenu(self):
         langDirectory = QDir(JalSettings.path(JalSettings.PATH_LANG))

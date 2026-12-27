@@ -56,11 +56,12 @@ Your entire ledger is one file. Losing it means typing everything again, so keep
 **JAL makes a backup by itself** when you close it after a change. This takes about a second. The file
 is `jal_auto_<date>.tgz`, one per day: closing JAL again the same day replaces it. JAL keeps the last
 backup of each of the latest 7 days, 12 months and 5 years, and deletes the other `jal_auto_` files.
-If a backup can't be saved, JAL says why and closes anyway; the next time you close it, it tries again.
+If a backup can't be saved, JAL says why and offers to choose another folder, which it then keeps using.
+Answer *No* to close without a backup; the next time you close JAL, it tries again.
 
 The backups go to the `backup` folder beside your database. That doesn't help if the disk fails, so
 choose a folder on another disk in **Settings → Preferences → Backup**. JAL doesn't create that folder:
-if it is missing, for example because the disk isn't connected, you get a message. If you open the same ledger on
+if it is missing, for example because the disk isn't connected, you are asked to choose another one. If you open the same ledger on
 different systems, prefer a relative path: with a Windows path on Linux or macOS, or the other way
 round, JAL uses the `backup` folder beside the database instead. Backups contain your API keys too, so
 think twice before choosing a folder that is shared or synced to a cloud.

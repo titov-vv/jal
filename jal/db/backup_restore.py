@@ -165,7 +165,10 @@ class JalBackup:
         return folder or self.own_folder()
 
     def use_own_folder(self):
-        JalSettings().setValue(AUTO_BACKUP_FOLDER_SETTING, '')
+        self.use_folder('')
+
+    def use_folder(self, folder: str):
+        JalSettings().setValue(AUTO_BACKUP_FOLDER_SETTING, folder)
 
     # The database as seen from the backup folder: the same on every system that opens the same disk
     def _owner_id(self, folder: str) -> str:
@@ -196,7 +199,9 @@ class JalBackup:
         folder = self.auto_folder(report=True)
         try:
             if folder == self.own_folder():
-                os.makedirs(folder, exist_ok=True)   # a missing folder of the user's choice may be an unmounted disk
+                os.makedirs(folder, exist_ok=True)
+            elif not os.path.isdir(folder):          # isn't created: it may be on a disk that is not connected
+                return self.tr("The folder doesn't exist: ") + folder
             self.backup_name = os.path.join(folder, f"jal_auto_{date.today().isoformat()}.tgz")
             self.do_backup()
             with open(os.path.join(folder, self.owner_file), 'w', encoding='utf-8') as file:
