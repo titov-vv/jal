@@ -44,3 +44,43 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Run the tests
         run: python -m pytest tests -m "not live" -o log_cli=false
+
+  # A trial that shows how much fails on the other systems. Its result doesn't count for the whole run
+  trial:
+    name: Trial, ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    env:
+      QT_QPA_PLATFORM: offscreen
+      QTWEBENGINE_DISABLE_SANDBOX: 1
+      PYTHONIOENCODING: utf-8   # the console of Windows can't print Russian test output otherwise
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Keep the line ends of test files on Windows
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install the packages
+        run: python -m pip install -r requirements-dev.txt
+      # In groups of files, so that a crash or a hang ends its own group only
+      - name: Run the tests
+        run: |
+          ls tests/test_*.py | xargs -n 20 | {
+            failed=0
+            while read -r files; do
+              python -m pytest $files -m "not live" -v -o log_cli=false -o faulthandler_timeout=180 \
+                -o faulthandler_exit_on_timeout=true < /dev/null || { echo "GROUP FAILED with exit code $?: $files"; failed=1; }
+            done
+            exit $failed
+          }
