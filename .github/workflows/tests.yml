@@ -1,0 +1,45 @@
+# Runs the test suite on every push, without the tests marked 'live' (they need web services that fail by themselves)
+name: Tests
+
+on:
+  push:
+    branches: [master, next_release]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux, Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.14']   # the oldest and the newest version setup.py promises
+    env:
+      QT_QPA_PLATFORM: offscreen
+      QTWEBENGINE_DISABLE_SANDBOX: 1   # without it the FNS login window crashes the whole test process
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install the system libraries of Qt, its web engine and pyzbar
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libegl1 libgl1 libgbm1 libfontconfig1 libfreetype6 libglib2.0-0t64 libdbus-1-3 libnss3 libnspr4 \
+            libasound2t64 libgssapi-krb5-2 libx11-6 libxcomposite1 libxdamage1 libxext6 libxfixes3 libxrandr2 \
+            libxtst6 libxcb1 libxcb-dri3-0 libxkbcommon0 libxkbfile1 libzbar0
+      - name: Install the packages
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run the tests
+        run: python -m pytest tests -m "not live" -o log_cli=false
