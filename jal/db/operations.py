@@ -913,6 +913,10 @@ class AssetPaymentBase(FeeCarrier, LedgerTransaction):
     def settlement(self) -> int:
         return self._timestamp
 
+    # What the ledger booked for the payment, in the currency of the account
+    def booked_value(self) -> Decimal:
+        return self.amount(currency_id=self._account.currency())
+
     # Returns ex-dividend date if it is present
     def ex_date(self) -> int:
         return self._ex_date
@@ -1201,6 +1205,10 @@ class AssetIncome(AssetPaymentBase):
                                           self._asset.symbol(self._account.currency()), ts2d(self._timestamp)))
             return self._price
         return Decimal('0')   # nothing was paid for it; what it was worth is reported by amount()
+
+    # Coins that came at zero cost are worth nothing here: their whole value is in the profit of the position already
+    def booked_value(self) -> Decimal:
+        return super().booked_value() if self._subtype in self.IncomeCategory else Decimal('0')
 
     # Returns the quantity received, or what it was worth when a currency is asked for
     def amount(self, currency_id: int = 0) -> Decimal:

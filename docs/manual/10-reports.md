@@ -59,7 +59,7 @@ What you own, on a chosen date:
 | **Last** | The most recent price JAL has |
 | **Share, %** | The weight of the row in the group right above it, not in the whole portfolio |
 | **P/L, %** and **P/L** | Unrealised profit — what you would gain if you sold at *Last* |
-| **Paid** | What the position has already paid you: dividends, coupons, rewards |
+| **Paid** | What the position has already paid you: dividends and coupons, and shares received as a stock dividend or by vesting at the value they were booked at. Coins received at no cost, like staking rewards, are not here: they are part of **P/L** |
 | **Value** | Quantity × *Last*, in the account's currency |
 | **Value, …** | The same, converted into the common currency |
 

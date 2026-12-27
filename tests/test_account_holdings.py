@@ -9,7 +9,7 @@ from PySide6.QtGui import QStandardItemModel
 from PySide6.QtWidgets import QHeaderView, QTreeView, QWidget
 
 from tests.fixtures import project_root, data_path, prepare_db
-from tests.helpers import d2t, create_actions, create_assets, create_quotes, create_trades, symbol_id_for
+from tests.helpers import d2t, create_actions, create_assets, create_dividends, create_quotes, create_stock_dividends, create_trades, symbol_id_for
 from jal.constants import PredefinedAsset, PredefinedAccountType, AccountStatus, AccountData, AssetData, AssetLocation, Setup
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.asset import JalAsset
@@ -17,7 +17,7 @@ from jal.db.chain_balance import JalChainBalance
 from jal.db.db import JalDB
 from jal.db.holdings_model import HoldingsModel, AccountHoldingsModel
 from jal.db.ledger import Ledger
-from jal.db.operations import LedgerTransaction
+from jal.db.operations import LedgerTransaction, AssetIncome
 from jal.db.receivable import JalReceivable
 from jal.db.settings import JalSettings
 from jal.db.staking import JalStakingBox
@@ -77,6 +77,22 @@ def _portfolio(grouping='') -> HoldingsModel:
     model = HoldingsModel(QTreeView())
     model.updateView(currency_id=EUR, date=DATE, grouping=grouping, min_status=AccountStatus.Active)
     return model
+
+
+# 100 LINK were bought for 1,000. They bring 7 dollars, 2 LINK booked at 11 and 5 LINK at no cost, whose value is in the
+# profit alone. So the two columns add up to what the position has brought: 107 LINK at 11 and 7 dollars less 1,000.
+def test_paid_and_profit_dont_count_a_reward_twice(wallet):
+    create_dividends([(d2t(210210), WALLET, LINK, Decimal('7'), Decimal('0'), 'cash')])
+    LedgerTransaction.create_new(LedgerTransaction.AssetIncome, {
+        'timestamp': d2t(210211), 'type': AssetIncome.StakingReward, 'account_id': WALLET,
+        'symbol_id': symbol_id_for(LINK), 'amount': '5', 'note': ''})
+    create_stock_dividends([(AssetIncome.StockDividend, d2t(210212), WALLET, LINK, Decimal('2'), USD, Decimal('11'),
+                             Decimal('0'), 'shares')])
+    Ledger().rebuild(from_timestamp=0)
+    row = [x.details() for x in _children(_portfolio()._root) if x.details()['asset_id'] == LINK][0]
+    assert row['paid'] == Decimal('29')
+    assert row['p/l'] == Decimal('155')
+    assert row['paid'] + row['p/l'] == 107 * Decimal('11') + 7 - 1000
 
 
 def _children(item) -> list:
