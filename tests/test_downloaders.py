@@ -4,7 +4,7 @@ import pytest
 from decimal import Decimal
 from pandas._testing import assert_frame_equal
 
-from tests.fixtures import project_root, data_path, prepare_db, prepare_db_moex, prepare_db_fifo
+from tests.fixtures import project_root, data_path, prepare_db, prepare_db_moex, prepare_db_fifo, moex_recorded
 from tests.helpers import d2t, d2dt, dt2dt, create_stocks, create_assets, create_quotes, create_trades, symbol_id_for
 from jal.db.db import JalDB
 from jal.db.asset import JalAsset, JalAssetCreator
@@ -20,33 +20,12 @@ from jal.net.web_request import WebRequest
 from jal.data_import.receipt_api.ru_fns import ReceiptRuFNS
 
 
+@pytest.mark.live
 def test_INN_resolution():
     fns_api = ReceiptRuFNS(qr_text='t=20230101T0000&fn=0&fd=0&fp=0&i=0&n=0&s=0')
     fns_api.slip_json['userInn'] = '7707083893'
     name = fns_api.shop_name()
     assert name == 'ПАО СБЕРБАНК'
-
-# Serves MOEX answers recorded on 2026-09-26, keyed by url + sorted query, so lookups don't flap with live MOEX data
-@pytest.fixture
-def moex_recorded(data_path, monkeypatch):
-    with open(data_path + "moex.json", 'r', encoding='utf-8') as f:
-        answers = json.load(f)
-
-    class RecordedRequest:
-        GET = 1
-        wait_for = staticmethod(WebRequest.wait_for)   # the real wait, over this stand-in
-
-        def __init__(self, _operation, url, params=None):
-            query = '&'.join(f"{k}={v}" for k, v in sorted(params.items())) if params else ''
-            self._data = json.dumps(answers[url + ('?' + query if query else '')])
-
-        def wait(self, _deadline=None):
-            return True
-
-        def data(self):
-            return self._data
-
-    monkeypatch.setattr(jal.net.moex, "WebRequest", RecordedRequest)
 
 def test_MOEX_lookup(moex_recorded):
     assert MOEX().find_asset(reg_number='') == ''
@@ -114,6 +93,7 @@ def test_MOEX_details(moex_recorded):
                                                               'principal': 1.0,
                                                               'type': PredefinedAsset.Commodity}
 
+@pytest.mark.live
 def test_CBR_downloader(prepare_db):
     create_stocks([('TRY', '')], currency_id=1)   # id = 4
 
@@ -131,6 +111,7 @@ def test_CBR_downloader(prepare_db):
     rates_downloaded = downloader.CBR_DataReader(JalAsset(4), 1618272000, 1618358400)
     assert_frame_equal(rates_try, rates_downloaded)
 
+@pytest.mark.live
 def test_ECB_downloader(prepare_db):
     rates_usd = pd.DataFrame({'Close': [Decimal('0.8406186954'), Decimal('0.8358408559')],
                               'Date': [d2dt(210413), d2dt(210414)]})
@@ -165,6 +146,7 @@ def test_rates_are_downloaded_against_every_base_with_a_source(prepare_db, monke
     assert JalAsset(usd).quotes(d2t(210413), d2t(210413), rub) == [(d2t(210413), Decimal('1.5'))]
     assert JalAsset(usd).quotes(d2t(210413), d2t(210413), eur) == [(d2t(210413), Decimal('1.5'))]
 
+@pytest.mark.live
 def test_MOEX_downloader(prepare_db_moex):
     create_assets([('ЗПИФ ПНК', 'ЗПИФ ПНК Рентал', 'RU000A1013V9', 1, PredefinedAsset.ETF, 0),         # ID 9
                    ('TEST', 'TEST', '', 1, PredefinedAsset.Stock, 0),                                  # ID 10
@@ -235,6 +217,7 @@ def test_MOEX_downloader(prepare_db_moex):
     assert_frame_equal(metal_quotes, quotes_downloaded)
 
 
+@pytest.mark.live
 def test_MOEX_downloader_USD(prepare_db_moex):
     create_assets([('ГазКЗ-30Д', 'Газпром капитал ООО ЗО30-1-Д', 'RU000A105SG2', 2, PredefinedAsset.Bond, 0)])  # ID = 9
 
@@ -248,6 +231,7 @@ def test_MOEX_downloader_USD(prepare_db_moex):
 # NYSE, LSE, Frankfurt, XETRA, Helsinki and Warsaw all go through the same Yahoo_Downloader-family code path
 # (YahooLSE_Downloader, YahooFRA_Downloader, YahooXETRA_Downloader, YahooHEL_Downloader and YahooWSE_Downloader are
 # thin suffix-adding wrappers around Yahoo_Downloader itself) - only the ticker, currency and the downloader method used differ.
+@pytest.mark.live
 @pytest.mark.parametrize("ticker, currency_id, downloader_name, expected_closes, expected_dates", [
     ('AAPL', 2, 'Yahoo_Downloader',
      [Decimal('134.43'), Decimal('132.03')], [dt2dt(2104131330), dt2dt(2104141330)]),
@@ -271,6 +255,7 @@ def test_Yahoo_family_downloaders(prepare_db, ticker, currency_id, downloader_na
                                                               d2t(210413), d2t(210415))
     assert_frame_equal(quotes, quotes_downloaded)
 
+@pytest.mark.live
 def test_EuronextMilan_DataReader(prepare_db):
     create_assets([('MINT', 'Pimco Us Dollar Short Maturity Ucits Etf', 'IE00B67B7N93', 3, PredefinedAsset.ETF, 0)])   # ID = 4
     quotes = pd.DataFrame({'Close': [Decimal('95.20'), Decimal('95.02'), Decimal('94.80')],
@@ -282,6 +267,7 @@ def test_EuronextMilan_DataReader(prepare_db):
     assert_frame_equal(quotes, quotes_downloaded)
 
 
+@pytest.mark.live
 def test_TMX_downloader(prepare_db):
     create_stocks([('RY', '')], currency_id=3)   # id = 4
     quotes = pd.DataFrame({'Close': [Decimal('117.18'), Decimal('117.34'), Decimal('118.02')],
@@ -470,6 +456,7 @@ def test_llama_chart_parsing_details():
 # A deployment of a token on a second chain is a coin of its own to the source, and is downloaded as such. This is
 # the Arbitrum vault share whose price parted ways with the Ethereum one - each has to be asked about by its own
 # address, which is what keeps the two from being priced by whichever of them the downloader reaches first.
+@pytest.mark.live
 def test_llama_downloader_of_a_second_chain_deployment(prepare_db):
     _, symbol_id = create_crypto('Fluid Gho Token', 'fGHO', 2, AssetLocation.ARB_BLOCKCHAIN,
                                  '0x037dff1c12805707d7c29f163e0f09fc9102657a', SymbolId.ARB_ADDRESS)

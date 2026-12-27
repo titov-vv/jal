@@ -1,3 +1,4 @@
+import json
 import pytest
 import os
 from shutil import copyfile
@@ -14,6 +15,8 @@ from jal.db.settings import JalSettings
 from jal.db.token_blacklist import JalTokenBlacklist
 from jal.db.residence import JalResidence
 from jal.widgets.helpers import DateFormat, forget_columns
+import jal.net.moex
+from jal.net.web_request import WebRequest
 from tests.helpers import d2t, dt2t, create_assets, create_actions, create_dividends
 
 
@@ -30,6 +33,30 @@ def project_root() -> str:
 @pytest.fixture
 def data_path(project_root) -> str:
     yield project_root + os.sep + "tests" + os.sep + "test_data" + os.sep
+
+
+# Serves recorded MOEX answers, keyed by url + sorted query, so lookups need no network and don't flap with live data.
+# A request that isn't recorded in moex.json fails with KeyError.
+@pytest.fixture
+def moex_recorded(data_path, monkeypatch):
+    with open(data_path + "moex.json", 'r', encoding='utf-8') as f:
+        answers = json.load(f)
+
+    class RecordedRequest:
+        GET = 1
+        wait_for = staticmethod(WebRequest.wait_for)   # the real wait, over this stand-in
+
+        def __init__(self, _operation, url, params=None):
+            query = '&'.join(f"{k}={v}" for k, v in sorted(params.items())) if params else ''
+            self._data = json.dumps(answers[url + ('?' + query if query else '')])
+
+        def wait(self, _deadline=None):
+            return True
+
+        def data(self):
+            return self._data
+
+    monkeypatch.setattr(jal.net.moex, "WebRequest", RecordedRequest)
 
 
 @pytest.fixture

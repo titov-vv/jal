@@ -126,9 +126,11 @@ def test_deals_and_pl_name_the_fees_they_differ_by(wallet):
     create_trades(WALLET, [(d2t(230102), d2t(230102), LINK, 10.0, 10.0, 3.0),
                            (d2t(230110), d2t(230110), LINK, -110.0, 15.0, 3.0)])
     Ledger().rebuild(from_timestamp=0)
-    deals = DealsReportWindow(Reports(None, None)).trades_model
+    deals_window = DealsReportWindow(Reports(None, None))   # a window nobody holds is deleted together with its model
+    deals = deals_window.trades_model
     deals.updateView(WALLET, (d2t(230101), d2t(230131)), '')
-    pl = ProfitLossReportWindow(Reports(None, None)).pl_model
+    pl_window = ProfitLossReportWindow(Reports(None, None))
+    pl = pl_window.pl_model
     pl.setAccount(WALLET)
     pl.setDatesRange(d2t(230101), d2t(230131))
     names = [pl.headerData(i, Qt.Horizontal) for i in range(pl.columnCount())]

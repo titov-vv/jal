@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from PySide6.QtWidgets import QMessageBox
 
-from tests.fixtures import project_root, data_path, prepare_db, prepare_db_ibkr, prepare_db_moex
+from tests.fixtures import project_root, data_path, prepare_db, prepare_db_ibkr, prepare_db_moex, moex_recorded
 from jal.data_import.broker_statements.ibkr import StatementIBKR
 from jal.data_import.broker_statements.tvoy import StatementTvoyBroker
 from jal.data_import.broker_statements.just2trade import StatementJ2T
@@ -53,7 +53,7 @@ def test_statement_ibkr_cash_flows(tmp_path, project_root, data_path, prepare_db
 # ----------------------------------------------------------------------------------------------------------------------
 # This test normally generates warning message:
 # WARNING  root:tvoy.py:280 Asset transfer was skipped as it will be loaded from the destination account report: Перевод ЦБ с субсчета 12345 на субсчет 54321. Код клиента 01495.
-def test_statement_tvoy(tmp_path, project_root, data_path, prepare_db_moex):
+def test_statement_tvoy(tmp_path, project_root, data_path, prepare_db_moex, moex_recorded):
     statement, expected_map = load_expected_statement(data_path + 'tvoy.json')
     Tvoy = StatementTvoyBroker()
     Tvoy.load(data_path + 'tvoy.zip')
@@ -62,7 +62,7 @@ def test_statement_tvoy(tmp_path, project_root, data_path, prepare_db_moex):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-def test_statement_just2trade(tmp_path, project_root, data_path, prepare_db_moex):
+def test_statement_just2trade(tmp_path, project_root, data_path, prepare_db_moex, moex_recorded):
     create_assets([('JNJ', 'JOHNSON & JOHNSON', 'US4781601046', 2, PredefinedAsset.Stock, 0)])   # ID = 9
 
     statement, expected_map = load_expected_statement(data_path + 'j2t.json')
@@ -108,7 +108,7 @@ def _import_statement(statement_class, filename):
     statement.import_into_db()
 
 
-def test_reimport_creates_nothing_xls(tmp_path, project_root, data_path, prepare_db_moex, monkeypatch):
+def test_reimport_creates_nothing_xls(tmp_path, project_root, data_path, prepare_db_moex, moex_recorded, monkeypatch):
     # Re-importing a period that is already covered is what the test is about, and that asks the user to confirm
     monkeypatch.setattr(QMessageBox, 'warning', lambda *args, **kwargs: QMessageBox.Yes)
     create_assets([('JNJ', 'JOHNSON & JOHNSON', 'US4781601046', 2, PredefinedAsset.Stock, 0)])

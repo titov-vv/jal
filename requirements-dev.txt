@@ -1,3 +1,6 @@
 # What is needed to work on jal, on top of what is needed to run it.
 -r requirements.txt
 pytest
+# Optional packages of jal that its tests use (pyzbar also needs the zbar system library)
+pypdf
+pyzbar
