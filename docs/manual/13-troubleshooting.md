@@ -18,7 +18,8 @@ kept in [Description of error messages](../error_description.md).
 
 ### “There are no quote/rate for ACME (EUR) 12/05/2026”
 
-JAL needed a price, or an exchange rate, for that asset on that day and has none. Whatever depended
+JAL needed a price, or an exchange rate, for that asset on that day and has none. When it was needed on
+several days, the message gives the first and the last of them. Whatever depended
 on it is shown as zero or valued at an older price.
 
 **Fix:** *Import → Download quotes…* for a period covering that date. If the asset is one JAL cannot

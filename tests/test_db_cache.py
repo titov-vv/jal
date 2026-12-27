@@ -32,11 +32,11 @@ def test_registry_holds_caches_not_objects(prepare_db_taxes):
 def test_invalidation_reaches_registered_functions(prepare_db):
     DateFormat.current()
     RowPadding.factor()
-    JalAsset._missing_quotes.add('a miss')
+    JalAsset._missing_quotes._logged[('ACME', 'EUR')] = (0, 0)
     assert DateFormat._current is not None and RowPadding._current is not None
     JalDB.invalidate_cache()
     assert DateFormat._current is None and RowPadding._current is None
-    assert not JalAsset._missing_quotes
+    assert not JalAsset._missing_quotes._logged
 
 
 # A plain UniversalCache belongs to its owner and stays out of the registry

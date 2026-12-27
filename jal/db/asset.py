@@ -3,6 +3,7 @@ import math
 from bisect import bisect_right
 from decimal import Decimal, InvalidOperation
 from types import SimpleNamespace
+from PySide6.QtCore import Qt, QObject, Signal, Slot
 from jal.constants import AssetLocation, AssetData, BookAccount, PredefinedAsset, SymbolId, IconOwner, CorporateActionType
 from jal.db.db import JalDB
 from jal.db.clock import local_moment, local_reading
@@ -26,12 +27,47 @@ def db_timestamp2int(timestamp_string: str) -> int:
     return timestamp
 
 
+# ----------------------------------------------------------------------------------------------------------------------
+# Collects the quotes that were asked for in vain and logs one line for every asset and currency, with the first and
+# the last day, when the control returns to the event loop
+class MissingQuotes(QObject):
+    _found = Signal()
+
+    def __init__(self):
+        super().__init__()
+        self._logged = {}    # {(asset, currency): (first day, last day)}
+        self._waiting = {}   # the same for those not logged yet
+        self._found.connect(self._log, Qt.ConnectionType.QueuedConnection)
+
+    def add(self, name: str, currency: str, timestamp: int) -> None:
+        pair, day = (name, currency), day_begin(timestamp)
+        begin, end = self._logged.get(pair, (day + 1, day))
+        if begin <= day <= end:
+            return
+        if not self._waiting:
+            self._found.emit()
+        begin, end = self._waiting.get(pair, (day, day))
+        self._waiting[pair] = (min(begin, day), max(end, day))
+
+    # To be called when a quote reported as missing may be present now: only then a repeat of the message is news
+    def clear(self) -> None:
+        self._logged.clear()
+
+    @Slot()
+    def _log(self) -> None:
+        for pair, (begin, end) in sorted(self._waiting.items()):
+            logged = self._logged.get(pair, (begin, end))
+            begin, end = min(begin, logged[0]), max(end, logged[1])
+            self._logged[pair] = (begin, end)
+            period = ts2d(begin) if begin == end else f"{ts2d(begin)} - {ts2d(end)}"
+            logging.warning(JalDB.tr("There are no quote/rate for ") + f"{pair[0]} ({pair[1]}) {period}")
+        self._waiting.clear()
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 class JalAsset(JalDB):
     db_cache = DbCache()
-    # Quotes already reported as missing, as the texts that were logged - see _report_missing_quote().
-    # Emptied whenever quotes are stored, as that is the only thing that may turn a missing quote into a present one
-    # and thus the only moment when a repeat of the message could carry new information.
-    _missing_quotes = set()
+    _missing_quotes = MissingQuotes()
 
     def __init__(self, asset_id: int = 0) -> None:
         super().__init__()
@@ -395,11 +431,7 @@ class JalAsset(JalDB):
     # currency-scoped name of the asset that is missing its quotes is empty exactly when it is needed most.
     def _report_missing_quote(self, timestamp: int, currency_id: int) -> None:
         name = self.symbol(currency_id) or self.symbol() or self._record.name or f"id={self._id}"
-        reported = f"{name} ({JalAsset(currency_id).symbol()}) {ts2d(timestamp)}"
-        if reported in self._missing_quotes:
-            return
-        self._missing_quotes.add(reported)
-        logging.warning(JalDB.tr("There are no quote/rate for ") + reported)
+        self._missing_quotes.add(name, JalAsset(currency_id).symbol(), timestamp)
 
     # Return a list of tuples (timestamp:int, quote:Decimal) of all quotes available for asset
     # for time interval begin-end

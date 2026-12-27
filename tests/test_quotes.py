@@ -1,7 +1,9 @@
 from decimal import Decimal
 
+from PySide6.QtWidgets import QApplication
+
 from tests.fixtures import project_root, data_path, prepare_db
-from tests.helpers import create_quotes
+from tests.helpers import create_quotes, d2t
 from jal.constants import PredefinedAsset, AssetLocation
 from jal.db.asset import JalAsset, JalAssetCreator
 
@@ -213,3 +215,23 @@ def test_quotes_series_of_a_currency_is_unchanged(prepare_db):
     create_quotes(EUR, RUB, [(LATER, '100')])
     assert JalAsset(EUR).quotes(0, TS, RUB) == [(LATER, Decimal('100'))]
     assert JalAsset(EUR).quotes(0, TS, USD) == []
+
+
+def test_missing_quotes_are_logged_once_with_their_period(prepare_db, caplog):
+    QApplication.processEvents()
+    JalAsset._missing_quotes.clear()
+    caplog.clear()
+    logged = lambda: [x.getMessage().removeprefix("There are no quote/rate for ") for x in caplog.records]
+    asset = JalAsset(_create_crypto("Tron", "TRX"))
+    for day in (200103, 200101, 200102, 200102):
+        asset.quote(d2t(day), USD)
+    asset.quote(d2t(200105), EUR)
+    assert logged() == []
+    QApplication.processEvents()
+    assert logged() == ["TRX (EUR) 05/01/2020", "TRX (USD) 01/01/2020 - 03/01/2020"]
+    asset.quote(d2t(200102) + 3600, USD)     # inside the period already reported
+    QApplication.processEvents()
+    assert len(logged()) == 2
+    asset.quote(d2t(200110), USD)
+    QApplication.processEvents()
+    assert logged()[2:] == ["TRX (USD) 01/01/2020 - 10/01/2020"]
