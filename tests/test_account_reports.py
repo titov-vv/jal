@@ -4,12 +4,14 @@ from decimal import Decimal
 
 from PySide6.QtCore import Qt
 from tests.fixtures import project_root, data_path, prepare_db
-from tests.helpers import d2t, create_dividends, create_trades, create_transfers, symbol_id_for
-from tests.test_account_holdings import wallet, WALLET, LINK, USD
+from tests.helpers import d2t, create_actions, create_dividends, create_quotes, create_trades, create_transfers, symbol_id_for
+from tests.test_account_holdings import wallet, WALLET, LINK, ARB, DISTRIBUTOR, USD
 from jal.constants import PredefinedAccountType, AssetLocation
 from jal.db.account import JalAccount, JalAccountCreator
+from jal.db.chain_balance import JalChainBalance
 from jal.db.ledger import Ledger
 from jal.db.operations import LedgerTransaction, AssetIncome
+from jal.db.receivable import JalReceivable
 from jal.reports.account_balance import AccountBalanceHistoryReportWindow
 from jal.reports.assets_payments import AssetsPaymentsReportWindow
 from jal.reports.deals import DealsReportWindow
@@ -96,6 +98,38 @@ def test_pl_in_out_counts_money_not_coins_moved(wallet):
     model = window.pl_model
     in_out = model.data4period(d2t(210201), d2t(210228), JalAccount(WALLET))['transfers']
     assert in_out == Decimal('-500')            # the 40 LINK sent are not 40 dollars
+
+
+# The account holds 100 LINK at 12 and owes 1,000. On 1 March the chain shows 0.5 LINK more and 4 ARB at 0.5 may be claimed
+def test_pl_total_is_the_balance_of_the_account(wallet):
+    JalChainBalance().store(END, WALLET, LINK, Decimal('100.5'))
+    JalReceivable().store(END, WALLET, ARB, DISTRIBUTOR, Decimal('4'))
+    window = ProfitLossReportWindow(Reports(None, None))
+    model = window.pl_model
+    model.setAccount(WALLET)
+    model.setDatesRange(d2t(210201), END)
+    names = [model.headerData(x, Qt.Horizontal) for x in range(model.columnCount())]
+    column = lambda name: [x[names.index(name)] for x in model._data]     # period start, February, March, period end
+    assert column("Assets") == [Decimal('1200')] * 4
+    assert column("Accrued") == [Decimal(x) for x in ('0', '0', '8', '8')]
+    assert column("Total") == [Decimal(x) for x in ('200', '200', '208', '208')]
+    assert column("Change") == [Decimal(x) for x in ('0', '0', '8', '8')]
+    assert column("Change, %") == [Decimal(x) for x in ('0', '0', '0.04', '0.04')]
+    assert column("Total")[-1] == JalAccount(WALLET).balance(END + 86399)
+
+
+# An operation of the first midnight belongs to the period and not to its start, and so does the price of that day
+def test_pl_period_starts_before_its_first_second(wallet):
+    create_actions([(d2t(210201), WALLET, 1, [(5, Decimal('50'))])])
+    create_quotes(LINK, USD, [(d2t(210201), Decimal('13'))])
+    Ledger().rebuild(from_timestamp=0)
+    window = ProfitLossReportWindow(Reports(None, None))
+    window.pl_model.setAccount(WALLET)
+    window.pl_model.setDatesRange(d2t(210201), d2t(210228))
+    start, month, end = window.pl_model._data
+    assert (start[1], start[7], start[10]) == (Decimal('-1000'), Decimal('1200'), Decimal('200'))
+    assert (month[1], month[7], month[10]) == (Decimal('-950'), Decimal('1300'), Decimal('350'))
+    assert month[11] == end[11] == Decimal('150')
 
 
 # The 100 LINK held (bought at 10) are sold at 15 with 100 more, opening a short that is bought back at 12 the same

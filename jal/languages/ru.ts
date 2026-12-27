@@ -5317,63 +5317,63 @@ Application will be terminated now</source>
         <translation>Невозможно сохранить иконку неизвестного элемента</translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="164"/>
+        <location filename="../db/asset.py" line="200"/>
         <source>Asset is listed under several tickers in one currency, the listing has to be named to get one of them: </source>
         <translation>Актив указан под несколькими тикерами в одной валюте, чтобы получить нужный, укажите название листинга: </translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="293"/>
+        <location filename="../db/asset.py" line="329"/>
         <source>No exact symbol to link identifier with: </source>
         <translation>Неизвестен символ, с которым связать идентификатор: </translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="299"/>
+        <location filename="../db/asset.py" line="335"/>
         <location filename="../db/symbol.py" line="250"/>
         <source>Unexpected attempt to update identifier for </source>
         <translation>Неожиданная попытка обновить идентификатор для </translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="402"/>
+        <location filename="../db/asset.py" line="63"/>
         <source>There are no quote/rate for </source>
         <translation>Нет котировки/курса для </translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="537"/>
+        <location filename="../db/asset.py" line="569"/>
         <source>Quotations were updated: </source>
         <translation>Котировки обновлены: </translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="669"/>
+        <location filename="../db/asset.py" line="701"/>
         <source>Assets merged: </source>
         <translation>Активы объединены: </translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="678"/>
+        <location filename="../db/asset.py" line="710"/>
         <source>one of the assets doesn&apos;t exist</source>
         <translation>один из активов не существует</translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="680"/>
+        <location filename="../db/asset.py" line="712"/>
         <source>an asset can&apos;t be merged into itself</source>
         <translation>актив не может быть объединён сам с собой</translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="683"/>
+        <location filename="../db/asset.py" line="715"/>
         <source>the asset to merge into doesn&apos;t exist</source>
         <translation>актив, в который выполняется объединение, не существует</translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="688"/>
+        <location filename="../db/asset.py" line="720"/>
         <source>a currency can&apos;t be merged</source>
         <translation>валюта не может быть объединена</translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="690"/>
+        <location filename="../db/asset.py" line="722"/>
         <source>the two are assets of different types</source>
         <translation>это активы разных типов</translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="708"/>
+        <location filename="../db/asset.py" line="740"/>
         <source>Country updated for </source>
         <translation>Страна обновлёна для </translation>
     </message>
@@ -5383,42 +5383,42 @@ Application will be terminated now</source>
         <translation>Невозможно добавить идентификатор для пустого символа: </translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="684"/>
+        <location filename="../db/account.py" line="686"/>
         <source>The account is closed already</source>
         <translation>Счет уже закрыт</translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="687"/>
+        <location filename="../db/account.py" line="689"/>
         <source>The account has operations at or after the closure date</source>
         <translation>По счету есть операции в дату закрытия или позже</translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="689"/>
+        <location filename="../db/account.py" line="691"/>
         <source>The ledger isn&apos;t up to date, rebuild it first</source>
         <translation>Итоги не актуальны, сначала пересчитайте их</translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="692"/>
+        <location filename="../db/account.py" line="694"/>
         <source>The account has a debt: </source>
         <translation>На счете есть долг: </translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="696"/>
+        <location filename="../db/account.py" line="698"/>
         <source>The account holds money in another currency: </source>
         <translation>На счете есть деньги в другой валюте: </translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="698"/>
+        <location filename="../db/account.py" line="700"/>
         <source>The account has a negative balance: </source>
         <translation>На счете отрицательный остаток: </translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="706"/>
+        <location filename="../db/account.py" line="708"/>
         <source>The account has a short position: </source>
         <translation>На счете есть короткая позиция: </translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="713"/>
+        <location filename="../db/account.py" line="715"/>
         <source>The account is still owed: </source>
         <translation>Счету еще причитается: </translation>
     </message>
@@ -8966,81 +8966,86 @@ Its other record is found by the transaction, but the two accounts are kept in d
     </message>
     <message>
         <location filename="../reports/profit_loss.py" line="25"/>
+        <source>Accrued</source>
+        <translation>Начислено</translation>
+    </message>
+    <message>
+        <location filename="../reports/profit_loss.py" line="26"/>
         <source>Total</source>
         <translation>Итого</translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="25"/>
+        <location filename="../reports/profit_loss.py" line="26"/>
         <source>P&amp;L before fees</source>
         <translation>ПиУ до комиссий</translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="26"/>
+        <location filename="../reports/profit_loss.py" line="27"/>
         <source>Change</source>
         <translation>Изменение</translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="26"/>
+        <location filename="../reports/profit_loss.py" line="27"/>
         <source>Change, %</source>
         <translation>Изменение, %</translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="28"/>
+        <location filename="../reports/profit_loss.py" line="29"/>
         <source>Jan</source>
         <translation>Янв</translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="28"/>
+        <location filename="../reports/profit_loss.py" line="29"/>
         <source>Feb</source>
         <translation>Фев</translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="28"/>
+        <location filename="../reports/profit_loss.py" line="29"/>
         <source>Mar</source>
         <translation>Мар</translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="28"/>
+        <location filename="../reports/profit_loss.py" line="29"/>
         <source>Apr</source>
         <translation>Апр</translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="28"/>
+        <location filename="../reports/profit_loss.py" line="29"/>
         <source>May</source>
         <translation>Май</translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="28"/>
+        <location filename="../reports/profit_loss.py" line="29"/>
         <source>Jun</source>
         <translation>Июн</translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="29"/>
+        <location filename="../reports/profit_loss.py" line="30"/>
         <source>Jul</source>
         <translation>Июл</translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="29"/>
+        <location filename="../reports/profit_loss.py" line="30"/>
         <source>Aug</source>
         <translation>Авг</translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="29"/>
+        <location filename="../reports/profit_loss.py" line="30"/>
         <source>Sep</source>
         <translation>Сен</translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="29"/>
+        <location filename="../reports/profit_loss.py" line="30"/>
         <source>Oct</source>
         <translation>Окт</translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="29"/>
+        <location filename="../reports/profit_loss.py" line="30"/>
         <source>Nov</source>
         <translation>Ноя</translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="29"/>
+        <location filename="../reports/profit_loss.py" line="30"/>
         <source>Dec</source>
         <translation>Дек</translation>
     </message>
@@ -9050,7 +9055,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation>Начало периода</translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="116"/>
+        <location filename="../reports/profit_loss.py" line="115"/>
         <source>Period end</source>
         <translation>Конец периода</translation>
     </message>
@@ -9058,7 +9063,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>ProfitLossReport</name>
     <message>
-        <location filename="../reports/profit_loss.py" line="158"/>
+        <location filename="../reports/profit_loss.py" line="157"/>
         <source>P&amp;&amp;L &amp;by account</source>
         <translation>ПиУ по &amp;счёту</translation>
     </message>
@@ -9089,17 +9094,17 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>ProfitLossReportWindow</name>
     <message>
-        <location filename="../reports/profit_loss.py" line="170"/>
+        <location filename="../reports/profit_loss.py" line="169"/>
         <source>Choose an account</source>
         <translation>Выберите счёт</translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="172"/>
+        <location filename="../reports/profit_loss.py" line="171"/>
         <source>P&amp;L by account</source>
         <translation>Пи&amp;У по счёту</translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="191"/>
+        <location filename="../reports/profit_loss.py" line="190"/>
         <source>Currency: </source>
         <translation>Валюта: </translation>
     </message>

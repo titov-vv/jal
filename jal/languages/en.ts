@@ -5313,63 +5313,63 @@ Application will be terminated now</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="164"/>
+        <location filename="../db/asset.py" line="200"/>
         <source>Asset is listed under several tickers in one currency, the listing has to be named to get one of them: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="293"/>
+        <location filename="../db/asset.py" line="329"/>
         <source>No exact symbol to link identifier with: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="299"/>
+        <location filename="../db/asset.py" line="335"/>
         <location filename="../db/symbol.py" line="250"/>
         <source>Unexpected attempt to update identifier for </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="402"/>
+        <location filename="../db/asset.py" line="63"/>
         <source>There are no quote/rate for </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="537"/>
+        <location filename="../db/asset.py" line="569"/>
         <source>Quotations were updated: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="669"/>
+        <location filename="../db/asset.py" line="701"/>
         <source>Assets merged: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="678"/>
+        <location filename="../db/asset.py" line="710"/>
         <source>one of the assets doesn&apos;t exist</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="680"/>
+        <location filename="../db/asset.py" line="712"/>
         <source>an asset can&apos;t be merged into itself</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="683"/>
+        <location filename="../db/asset.py" line="715"/>
         <source>the asset to merge into doesn&apos;t exist</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="688"/>
+        <location filename="../db/asset.py" line="720"/>
         <source>a currency can&apos;t be merged</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="690"/>
+        <location filename="../db/asset.py" line="722"/>
         <source>the two are assets of different types</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="708"/>
+        <location filename="../db/asset.py" line="740"/>
         <source>Country updated for </source>
         <translation type="unfinished"></translation>
     </message>
@@ -5379,42 +5379,42 @@ Application will be terminated now</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="684"/>
+        <location filename="../db/account.py" line="686"/>
         <source>The account is closed already</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="687"/>
+        <location filename="../db/account.py" line="689"/>
         <source>The account has operations at or after the closure date</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="689"/>
+        <location filename="../db/account.py" line="691"/>
         <source>The ledger isn&apos;t up to date, rebuild it first</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="692"/>
+        <location filename="../db/account.py" line="694"/>
         <source>The account has a debt: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="696"/>
+        <location filename="../db/account.py" line="698"/>
         <source>The account holds money in another currency: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="698"/>
+        <location filename="../db/account.py" line="700"/>
         <source>The account has a negative balance: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="706"/>
+        <location filename="../db/account.py" line="708"/>
         <source>The account has a short position: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="713"/>
+        <location filename="../db/account.py" line="715"/>
         <source>The account is still owed: </source>
         <translation type="unfinished"></translation>
     </message>
@@ -8947,81 +8947,86 @@ Its other record is found by the transaction, but the two accounts are kept in d
     </message>
     <message>
         <location filename="../reports/profit_loss.py" line="25"/>
-        <source>Total</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../reports/profit_loss.py" line="25"/>
-        <source>P&amp;L before fees</source>
+        <source>Accrued</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../reports/profit_loss.py" line="26"/>
-        <source>Change</source>
+        <source>Total</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../reports/profit_loss.py" line="26"/>
+        <source>P&amp;L before fees</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/profit_loss.py" line="27"/>
+        <source>Change</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../reports/profit_loss.py" line="27"/>
         <source>Change, %</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="28"/>
+        <location filename="../reports/profit_loss.py" line="29"/>
         <source>Jan</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="28"/>
+        <location filename="../reports/profit_loss.py" line="29"/>
         <source>Feb</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="28"/>
+        <location filename="../reports/profit_loss.py" line="29"/>
         <source>Mar</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="28"/>
+        <location filename="../reports/profit_loss.py" line="29"/>
         <source>Apr</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="28"/>
+        <location filename="../reports/profit_loss.py" line="29"/>
         <source>May</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="28"/>
+        <location filename="../reports/profit_loss.py" line="29"/>
         <source>Jun</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="29"/>
+        <location filename="../reports/profit_loss.py" line="30"/>
         <source>Jul</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="29"/>
+        <location filename="../reports/profit_loss.py" line="30"/>
         <source>Aug</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="29"/>
+        <location filename="../reports/profit_loss.py" line="30"/>
         <source>Sep</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="29"/>
+        <location filename="../reports/profit_loss.py" line="30"/>
         <source>Oct</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="29"/>
+        <location filename="../reports/profit_loss.py" line="30"/>
         <source>Nov</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="29"/>
+        <location filename="../reports/profit_loss.py" line="30"/>
         <source>Dec</source>
         <translation></translation>
     </message>
@@ -9031,7 +9036,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="116"/>
+        <location filename="../reports/profit_loss.py" line="115"/>
         <source>Period end</source>
         <translation></translation>
     </message>
@@ -9039,7 +9044,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>ProfitLossReport</name>
     <message>
-        <location filename="../reports/profit_loss.py" line="158"/>
+        <location filename="../reports/profit_loss.py" line="157"/>
         <source>P&amp;&amp;L &amp;by account</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9070,17 +9075,17 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>ProfitLossReportWindow</name>
     <message>
-        <location filename="../reports/profit_loss.py" line="170"/>
+        <location filename="../reports/profit_loss.py" line="169"/>
         <source>Choose an account</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="172"/>
+        <location filename="../reports/profit_loss.py" line="171"/>
         <source>P&amp;L by account</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/profit_loss.py" line="191"/>
+        <location filename="../reports/profit_loss.py" line="190"/>
         <source>Currency: </source>
         <translation></translation>
     </message>

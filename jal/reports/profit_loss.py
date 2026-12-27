@@ -22,7 +22,8 @@ class ProfitLossModel(QAbstractTableModel):
     def __init__(self, parent_view):
         super().__init__(parent_view)
         self._columns = [self.tr("Period"), self.tr("Money"), self.tr("In / Out"), self.tr("Dividends"), self.tr("%"),
-                         self.tr("Fees"), self.tr("Taxes"), self.tr("Assets"), self.tr("P&L before fees"), self.tr("Total"),
+                         self.tr("Fees"), self.tr("Taxes"), self.tr("Assets"), self.tr("Accrued"),
+                         self.tr("P&L before fees"), self.tr("Total"),
                          self.tr("Change"), self.tr("Change, %")]
         self.month_name = [
             self.tr('Jan'), self.tr('Feb'), self.tr('Mar'), self.tr('Apr'), self.tr('May'), self.tr('Jun'),
@@ -35,6 +36,7 @@ class ProfitLossModel(QAbstractTableModel):
         self._end = 0
         self._account_id = 0
         self._float_delegate = None
+        self._accrued_delegate = None
         self._color_delegate = None
         self._percent_delegate = None
 
@@ -73,67 +75,63 @@ class ProfitLossModel(QAbstractTableModel):
     # transfers - amount of money that came in(+) and out(-) of the account
     # dividends, interests, fees, taxes - amount of money that changed account value due to such events
     # assets - valuation of assets held by account by prices at the end of the period
+    # accrued - value that is earned by end of the period but not booked yet
     # p&l - profit and loss of deals closed during the period, before fees
-    # total - total amount of money and assets by end of the period
+    # total - balance of the account by end of the period
     def data4period(self, begin: int, end: int, account: JalAccount) -> dict:
-        assets = account.assets_list(end)
-        asset_value = Decimal('0')
-        for asset_data in assets:
-            asset = asset_data['asset']
-            asset_value += asset_data['amount'] * asset.quote(end, account.currency())[1]
+        valuation = account.valuation(end)
         data = {
-            'money': account.get_asset_amount(end, account.currency()),
+            'money': valuation['money'],
             'transfers': -account.get_book_turnover(BookAccount.Transfers, begin, end, account.currency()),
             'dividends': -account.get_category_turnover(PredefinedCategory.Dividends, begin, end),
             'interest': -account.get_category_turnover(PredefinedCategory.Interest, begin, end),
             'fees': -account.get_category_turnover(PredefinedCategory.Fees, begin, end),
             'taxes': -account.get_category_turnover(PredefinedCategory.Taxes, begin, end),
-            'assets': asset_value,
+            'assets': valuation['assets'],
+            'accrued': valuation['accrued'],
             'p&l': -account.get_category_turnover(PredefinedCategory.Profit, begin, end),
-            'total': account.get_asset_amount(end, account.currency()) + asset_value
+            'total': sum(valuation.values(), Decimal('0'))
         }
         return data
 
     def prepareData(self):
         self.beginResetModel()
         self._data = []
-        money_p = assets_p = money_0 = assets_0 = None
+        total_p = total_0 = None
         if not self._month_list:
             self.endResetModel()
             return
         account = JalAccount(self._account_id)
-        # Prepend table with initial row and extend it with totals row
-        months = [{'begin_ts': self._month_list[0]['begin_ts'], 'end_ts': self._month_list[0]['begin_ts']}]
+        # Prepend table with initial row (it ends before the first second of the period) and extend it with totals row
+        months = [{'begin_ts': self._month_list[0]['begin_ts'], 'end_ts': self._month_list[0]['begin_ts'] - 1}]
         months.extend(self._month_list)
         months.append({'begin_ts': self._month_list[0]['begin_ts'], 'end_ts': self._month_list[-1]['end_ts']})
         for i, month in enumerate(months):
             values = self.data4period(month['begin_ts'], month['end_ts'], account)
             if i == 0:
                 row_name = self.tr("Period start")
-                money_p = money_0 = values['money']
-                assets_p = assets_0 = values['assets']
+                total_p = total_0 = values['total']
             elif i == len(months) - 1:
                 row_name = self.tr("Period end")
-                money_p = money_0
-                assets_p = assets_0
+                total_p = total_0
             else:
                 row_name = f"{month['year']} {self.month_name[month['number'] - 1]}"
+            change = values['total'] - total_p
             try:
-                rel_change = ((values['money'] + values['assets']) - (money_p + assets_p)) / (money_p + assets_p)
+                rel_change = change / total_p
             except (ZeroDivisionError, decimal.InvalidOperation):
                 rel_change = Decimal('0')
             data_row = [row_name, values['money'], values['transfers'], values['dividends'], values['interest'],
-                        values['fees'], values['taxes'], values['assets'], values['p&l'],
-                        values['total'], (values['money'] + values['assets']) - (money_p + assets_p),
-                        rel_change]
+                        values['fees'], values['taxes'], values['assets'], values['accrued'],
+                        values['p&l'], values['total'], change, rel_change]
             self._data.append(data_row)
-            money_p = values['money']
-            assets_p = values['assets']
+            total_p = values['total']
         self.endResetModel()
 
     def configureView(self):
         self._view.setModel(self)
         self._float_delegate = FloatDelegate(2, allow_tail=False)
+        self._accrued_delegate = FloatDelegate(2, allow_tail=False, empty_zero=True)
         self._color_delegate = FloatDelegate(2, allow_tail=False, colors=True)
         self._percent_delegate = FloatDelegate(2, allow_tail=False, colors=True, percent=True)
         self._view.setItemDelegateForColumn(1, self._float_delegate)
@@ -143,11 +141,12 @@ class ProfitLossModel(QAbstractTableModel):
         self._view.setItemDelegateForColumn(5, self._float_delegate)
         self._view.setItemDelegateForColumn(6, self._float_delegate)
         self._view.setItemDelegateForColumn(7, self._float_delegate)
-        self._view.setItemDelegateForColumn(8, self._color_delegate)
-        self._view.setItemDelegateForColumn(9, self._float_delegate)
-        self._view.setItemDelegateForColumn(10, self._color_delegate)
-        self._view.setItemDelegateForColumn(11, self._percent_delegate)
-        self._view.setColumnWidth(8, max(100, self._view.horizontalHeader().sectionSizeHint(8)))
+        self._view.setItemDelegateForColumn(8, self._accrued_delegate)
+        self._view.setItemDelegateForColumn(9, self._color_delegate)
+        self._view.setItemDelegateForColumn(10, self._float_delegate)
+        self._view.setItemDelegateForColumn(11, self._color_delegate)
+        self._view.setItemDelegateForColumn(12, self._percent_delegate)
+        self._view.setColumnWidth(9, max(100, self._view.horizontalHeader().sectionSizeHint(9)))
         restore_columns(self._view, Setup.COLUMNS_STATE_PREFIX)
 
 

@@ -108,8 +108,9 @@ What one investment account did, month by month:
 | **Dividends**, **%** | Dividends received, and interest received |
 | **Fees**, **Taxes** | What was charged |
 | **Assets** | Value of the holdings at the end of the month |
+| **Accrued** | Earned but not booked yet: growth of a staked or lent position measured on the blockchain, and rewards you can claim. Empty if there is none |
 | **P&L before fees** | Profit realised by deals closed that month; their fees are in **Fees** |
-| **Total** | Money + assets — what the account is worth |
+| **Total** | Money + assets + accrued — what the account is worth, the same as in Balances on that day |
 | **Change**, **Change, %** | How *Total* moved since the row above, money you paid in or took out included |
 
 **P&L before fees** is higher than **P/L after fees** of [Deals by account](#deals-by-account) for the same
@@ -122,7 +123,8 @@ them. In the picture November 2025 shows a change of 2,889.61, or 51 %, but 2,72
 what the account earned, subtract **In / Out** from **Change**: 166.30 here. Securities moved in from or out to
 another account change *Total* as well, but they aren't in **In / Out**, which counts money only.
 
-The last row compares the end of the whole period with its start. If the account was empty at the start,
+The first row is the state at the end of the day before the period, the last one compares the end of the whole
+period with it. If the account was empty at the start,
 its **Change, %** is 0, as there is nothing to compare with.
 
 ## Assets' payments

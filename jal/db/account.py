@@ -653,28 +653,26 @@ class JalAccount(JalDB):
                 total += amount
         return total
 
-    # Returns account balance at given timestamp
-    # It is comprised from:
-    # - The quantity is the ledger itself.
-    # - On-chain balance that happend without an operation announcement (e.g. interest on an Aave aToken folded into
-    # its own balance, the rewards a validator credited straight into a stake account. See JalChainBalance.accrual();
-    # - Anything what a distributor owes the account and hasn't paid yet (e.g. Merkl rewards unclaimed).
-    # See JalReceivable.claims().
+    # What the account's balance at 'timestamp' is made of, in the account's currency:
+    # - 'money' and 'assets' are what the ledger holds;
+    # - 'accrued' is what is earned but not booked yet: growth measured on chain without any operation (interest folded
+    #   into an Aave aToken, a validator's rewards, see JalChainBalance.accrual()) and what a distributor owes the
+    #   account (e.g. unclaimed Merkl rewards, see JalReceivable.claims()).
     # 'gaps' is a ValuationGaps that collects what has no quote or an old one
-    def balance(self, timestamp: int, gaps=None) -> Decimal:
-        value = Decimal('0')
-        assets = self.assets_list(timestamp)
-        for asset_data in assets:
+    def valuation(self, timestamp: int, gaps=None) -> dict:
+        value, accrued = Decimal('0'), Decimal('0')
+        for asset_data in self.assets_list(timestamp):
             asset = asset_data['asset']
-            accrued = jal.db.chain_balance.JalChainBalance().accrual(self._id, asset.id(), timestamp)['delta']
             quote_ts, quote = asset.quote(timestamp, self.currency())
             if gaps is not None:
                 gaps.add(asset, self.currency(), quote_ts, timestamp)
-            value += (asset_data['amount'] + accrued) * quote
-        value += jal.db.receivable.JalReceivable().value(self._id, timestamp, self.currency(), gaps)
-        money = self.get_asset_amount(timestamp, self.currency())
-        value += money
-        return value
+            value += asset_data['amount'] * quote
+            accrued += jal.db.chain_balance.JalChainBalance().accrual(self._id, asset.id(), timestamp)['delta'] * quote
+        accrued += jal.db.receivable.JalReceivable().value(self._id, timestamp, self.currency(), gaps)
+        return {'money': self.get_asset_amount(timestamp, self.currency()), 'assets': value, 'accrued': accrued}
+
+    def balance(self, timestamp: int, gaps=None) -> Decimal:
+        return sum(self.valuation(timestamp, gaps).values(), Decimal('0'))
 
     # What closing the account at 'timestamp' writes off: the cash as a Spending and every asset as a Write-off, both
     # to the Losses category. Returns (refusals, records): why it can't be closed, and the [(otype, data)] to create.
