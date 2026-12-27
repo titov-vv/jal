@@ -173,7 +173,7 @@ ALTER TABLE tags ADD COLUMN icon_file TEXT DEFAULT ('') NOT NULL;
 
 
 def _run_migration(project_root):
-    with open(project_root + "/jal/updates/jal_delta_66.sql") as delta:
+    with open(project_root + "/jal/updates/jal_delta_66.sql", encoding='utf-8') as delta:
         text = delta.read()
     start, end = text.index(_MIGRATION_FROM), text.index(_MIGRATION_TO)
     for statement in sqlparse.split(text[start:end]):

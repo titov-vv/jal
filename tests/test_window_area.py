@@ -1,6 +1,7 @@
 import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+import sys
 import pytest
 from PySide6.QtCore import Qt, QEvent
 from PySide6.QtGui import QKeyEvent
@@ -70,6 +71,7 @@ def test_ampersand_in_a_title_stays_a_letter(area):
 
 
 # The reason the MDI area had to go: both forms below claim Alt+Z, and only the one on screen may answer
+@pytest.mark.skipif(sys.platform == "darwin", reason="macOS has no Alt+letter access keys")
 def test_only_the_visible_tab_answers_a_mnemonic(area):
     first = area.addWindow(Window("Operations"))
     second = area.addWindow(Window("Report"))

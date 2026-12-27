@@ -818,7 +818,7 @@ def test_the_migration_creates_the_table_on_an_older_database(prepare_db, projec
     JalDB._exec("DROP TABLE IF EXISTS receivables", commit=True)
     assert JalDB._read("SELECT COUNT(*) FROM sqlite_master WHERE name='receivables'") == 0
 
-    with open(project_root + "/jal/updates/jal_delta_67.sql") as delta:
+    with open(project_root + "/jal/updates/jal_delta_67.sql", encoding='utf-8') as delta:
         text = delta.read()
     start, end = text.index(_MIGRATION_FROM), text.index(_MIGRATION_TO)
     for statement in sqlparse.split(text[start:end]):
@@ -835,9 +835,9 @@ def test_the_migration_creates_the_table_on_an_older_database(prepare_db, projec
 def test_the_delta_and_the_required_version_agree(project_root):
     from jal.constants import Setup
     latest_delta = f"/jal/updates/{Setup.UPDATE_PREFIX}{Setup.DB_REQUIRED_VERSION}.sql"
-    with open(project_root + latest_delta) as delta:
+    with open(project_root + latest_delta, encoding='utf-8') as delta:
         assert f"UPDATE settings SET value={Setup.DB_REQUIRED_VERSION} WHERE name=\'SchemaVersion\'" in delta.read()
-    with open(project_root + "/jal/" + Setup.INIT_SCRIPT_PATH) as init:
+    with open(project_root + "/jal/" + Setup.INIT_SCRIPT_PATH, encoding='utf-8') as init:
         assert f"VALUES(\'SchemaVersion\', {Setup.DB_REQUIRED_VERSION})" in init.read()
 
 

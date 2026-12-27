@@ -51,7 +51,7 @@ _MIGRATION_TO = "-- THE TRIGGERS, RE-STATED AND ADDED"
 def _replay_the_migration(project_root):
     for event in ('delete', 'insert', 'update'):
         JalDB._exec(f"DROP TRIGGER IF EXISTS asset_payments_after_{event}")
-    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql") as delta:
+    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql", encoding='utf-8') as delta:
         text = delta.read()
     start, end = text.index(_MIGRATION_FROM), text.index(_MIGRATION_TO)
     for statement in sqlparse.split(text[start:end]):
@@ -236,7 +236,7 @@ def _created_objects(text: str) -> dict:
 # database ends where a new one starts, and only the last word about an object says where that is.
 def _as_the_upgrade_leaves_it(project_root, name: str, since: int) -> str:
     for version in range(Setup.DB_REQUIRED_VERSION, since - 1, -1):
-        with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{version}.sql") as delta:
+        with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{version}.sql", encoding='utf-8') as delta:
             declared = _created_objects(delta.read())
         if name in declared:
             return declared[name]
@@ -244,9 +244,9 @@ def _as_the_upgrade_leaves_it(project_root, name: str, since: int) -> str:
 
 
 def test_the_delta_and_the_init_script_declare_the_same_objects(project_root):
-    with open(project_root + "/jal/" + Setup.INIT_SCRIPT_PATH) as init:
+    with open(project_root + "/jal/" + Setup.INIT_SCRIPT_PATH, encoding='utf-8') as init:
         from_init = _created_objects(init.read())
-    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql") as delta:
+    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql", encoding='utf-8') as delta:
         from_delta = _created_objects(delta.read())
 
     assert len(from_delta) == 7     # the table and six triggers - its own three, and the three it re-states
@@ -258,7 +258,7 @@ def test_the_delta_and_the_init_script_declare_the_same_objects(project_root):
 # The 'asset_payments' triggers are re-stated because the migration has to drop them first, and a delta that dropped
 # them without putting them back would leave a database that no longer invalidates its ledger when a payment changes.
 def test_the_delta_puts_the_payment_triggers_back(project_root):
-    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql") as delta:
+    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql", encoding='utf-8') as delta:
         text = delta.read()
 
     for event in ('delete', 'insert', 'update'):

@@ -59,7 +59,7 @@ _MIGRATION_TO = "-- THE TRIGGERS, RE-STATED AND ADDED"
 def _replay_the_migration(project_root):
     for event in ('delete', 'insert', 'update'):
         JalDB._exec(f"DROP TRIGGER IF EXISTS asset_payments_after_{event}")
-    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql") as delta:
+    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql", encoding='utf-8') as delta:
         text = delta.read()
     start, end = text.index(_MIGRATION_FROM), text.index(_MIGRATION_TO)
     for statement in sqlparse.split(text[start:end]):
@@ -149,7 +149,7 @@ def _created_objects(text: str) -> dict:
 # database ends where a new one starts, and only the last word about an object says where that is.
 def _as_the_upgrade_leaves_it(project_root, name: str, since: int) -> str:
     for version in range(Setup.DB_REQUIRED_VERSION, since - 1, -1):
-        with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{version}.sql") as delta:
+        with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{version}.sql", encoding='utf-8') as delta:
             declared = _created_objects(delta.read())
         if name in declared:
             return declared[name]
@@ -157,9 +157,9 @@ def _as_the_upgrade_leaves_it(project_root, name: str, since: int) -> str:
 
 
 def test_the_delta_and_the_init_script_declare_the_same_objects(project_root):
-    with open(project_root + "/jal/" + Setup.INIT_SCRIPT_PATH) as init:
+    with open(project_root + "/jal/" + Setup.INIT_SCRIPT_PATH, encoding='utf-8') as init:
         from_init = _created_objects(init.read())
-    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql") as delta:
+    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql", encoding='utf-8') as delta:
         from_delta = _created_objects(delta.read())
 
     assert len(from_delta) == 7     # the table and six triggers - its own three, and the three it re-states
@@ -169,7 +169,7 @@ def test_the_delta_and_the_init_script_declare_the_same_objects(project_root):
 
 
 def test_the_delta_puts_the_payment_triggers_back(project_root):
-    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql") as delta:
+    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql", encoding='utf-8') as delta:
         text = delta.read()
 
     for event in ('delete', 'insert', 'update'):
@@ -194,7 +194,7 @@ _NARROWING_DELTA = 78
 def test_the_upgrade_refuses_a_database_that_holds_a_bond_amortization(prepare_db_fifo, project_root):
     _accounts_and_assets()
     _payment(5)                                    # AssetPayment.BondAmortization as schema 77 numbered it
-    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_NARROWING_DELTA}.sql") as delta:
+    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_NARROWING_DELTA}.sql", encoding='utf-8') as delta:
         guard = [x for x in sqlparse.split(delta.read()) if 'asset_payments WHERE type = 5' in x]
     assert len(guard) == 1
 
@@ -207,7 +207,7 @@ def test_the_upgrade_refuses_a_database_that_holds_a_bond_amortization(prepare_d
 def test_the_guard_passes_a_database_without_one(prepare_db_fifo, project_root):
     _accounts_and_assets()
     _payment(_OLD['dividend'])
-    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_NARROWING_DELTA}.sql") as delta:
+    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_NARROWING_DELTA}.sql", encoding='utf-8') as delta:
         guard = [x for x in sqlparse.split(delta.read()) if 'asset_payments WHERE type = 5' in x]
 
     assert JalDB._exec(sqlparse.format(guard[0], strip_comments=True).strip()) is not None
@@ -217,7 +217,7 @@ def test_the_guard_passes_a_database_without_one(prepare_db_fifo, project_root):
 def test_the_asset_fee_subtype_is_renumbered(prepare_db_fifo, project_root):
     _accounts_and_assets()
     oid = _payment(6)                              # AssetPayment.AssetFee as schema 77 numbered it
-    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_NARROWING_DELTA}.sql") as delta:
+    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_NARROWING_DELTA}.sql", encoding='utf-8') as delta:
         statement = [x for x in sqlparse.split(delta.read()) if 'SET type = 3' in x][0]
 
     assert JalDB._exec(sqlparse.format(statement, strip_comments=True).strip()) is not None
@@ -229,7 +229,7 @@ def test_the_asset_fee_subtype_is_renumbered(prepare_db_fifo, project_root):
 # SQLite drops a column an 'UPDATE OF' list names without a word and leaves the list naming it, so the trigger has to
 # be re-stated BEFORE the column goes - and a fee edit would otherwise stop invalidating the ledger.
 def test_the_delta_restates_the_trigger_before_it_drops_the_column(project_root):
-    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_NARROWING_DELTA}.sql") as delta:
+    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_NARROWING_DELTA}.sql", encoding='utf-8') as delta:
         text = delta.read()
 
     assert text.index("CREATE TRIGGER asset_payments_after_update") < text.index("DROP COLUMN price")

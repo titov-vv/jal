@@ -56,7 +56,7 @@ def lists(prepare_db, data_path):
     provider = TokenListProvider(fetcher=fetcher)
     provider.refresh()
     provider.fetcher = fetcher
-    ARB_ON_ARB = [x['address'] for x in json.load(open(data_path + "token_list_uniswap.json"))['tokens']
+    ARB_ON_ARB = [x['address'] for x in json.load(open(data_path + "token_list_uniswap.json", encoding='utf-8'))['tokens']
                   if x['chainId'] == 42161][0]
     yield provider
 

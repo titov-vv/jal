@@ -208,7 +208,7 @@ def test_account_tag_migration(prepare_db, project_root):
     account = JalAccountCreator(currency_id=2, number='U1', name='Wallet', organization=1).commit()
     account.set_tag(cash)
 
-    with open(project_root + "/jal/updates/jal_delta_67.sql") as delta:
+    with open(project_root + "/jal/updates/jal_delta_67.sql", encoding='utf-8') as delta:
         text = delta.read()
     start, end = text.index(_MIGRATION_FROM), text.index(_MIGRATION_TO)
     for statement in sqlparse.split(text[start:end]):

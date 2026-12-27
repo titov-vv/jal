@@ -95,7 +95,8 @@ def prepare_db(project_root, tmp_path, data_path):
     yield
 
     delete_windows()
-    db.close()
+    del db
+    QSqlDatabase.database(Setup.DB_CONNECTION, open=False).close()   # a test may have opened the database anew
     os.remove(target_path)  # Clean db init script
     os.remove(JalSettings.path(JalSettings.PATH_DB_FILE))  # Clean db file
 

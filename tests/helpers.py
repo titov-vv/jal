@@ -1,6 +1,7 @@
 import os
 import json
 import time
+import pytest
 from collections import Counter
 from copy import deepcopy
 from contextlib import contextmanager
@@ -21,8 +22,11 @@ from jal.data_export.ru_ndfl3 import Ru_NDFL3, FOREIGN_SECTION
 # difference between the clock a timestamp is stored on and the clock the machine runs on - a statement importer
 # converts into the local wall clock, so its expected values are otherwise those of whoever runs the suite.
 # time.tzset() mutates process-global state, so the previous setting is put back on the way out.
+# Windows has no tzset(), so a test that needs another zone is skipped there.
 @contextmanager
 def pinned_tz(zone: str):
+    if not hasattr(time, 'tzset'):
+        pytest.skip("the time zone of a process can't be changed on Windows")
     saved = os.environ.get('TZ')
     os.environ['TZ'] = zone
     time.tzset()

@@ -600,7 +600,7 @@ def test_the_editor_of_a_payment_that_states_its_day_keeps_it(prepare_db_taxes, 
 # transaction, so stated among the statements it would do nothing at all. Every delta before this one states it
 # there; they survive only because the chain is applied with foreign keys already off.
 def test_the_migration_turns_foreign_keys_off_before_it_opens_a_transaction(project_root):
-    with open(project_root + "/jal/updates/jal_delta_65.sql") as delta:
+    with open(project_root + "/jal/updates/jal_delta_65.sql", encoding='utf-8') as delta:
         text = delta.read()
     pragma = text.upper().index("PRAGMA FOREIGN_KEYS")
     assert pragma < text.upper().index("BEGIN TRANSACTION")

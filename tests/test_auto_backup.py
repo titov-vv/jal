@@ -206,9 +206,10 @@ def test_folder_on_every_system(setting, linux, windows):
 
 
 def test_path_of_another_system_is_kept_but_not_used(folder, warnings, caplog):
-    _session(lambda: JalSettings().setValue(AUTO_BACKUP_FOLDER_SETTING, r"E:\jal"))
+    foreign = "/mnt/usb/jal" if os.name == 'nt' else r"E:\jal"
+    _session(lambda: JalSettings().setValue(AUTO_BACKUP_FOLDER_SETTING, foreign))
     assert _backups(folder) == [TODAY] and not warnings
-    assert JalSettings().getStr(AUTO_BACKUP_FOLDER_SETTING) == r"E:\jal"
+    assert JalSettings().getStr(AUTO_BACKUP_FOLDER_SETTING) == foreign
     assert len([x for x in caplog.messages if "another operating system" in x]) == 1
 
 

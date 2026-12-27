@@ -16,6 +16,11 @@ from jal.widgets.operations_widget import OperationsWidget
 # new, copy and delete an operation, commit and revert the form - were unlabelled icons reachable only by mouse.
 # The keys live in code rather than in the .ui files, so they cost no translatable string; what these tests hold
 # in place is the part that is easy to get wrong - the scope each key answers in.
+# The key as this system writes it: Ctrl+S is a sign of its own on macOS
+def _key(sequence) -> str:
+    return QKeySequence(sequence).toString(QKeySequence.NativeText)
+
+
 @pytest.fixture
 def owner(prepare_db):
     parent = QWidget()
@@ -43,7 +48,7 @@ def test_the_helper_clicks_the_button_it_was_given(owner):
 
     assert shortcut.parent() is scope
     assert shortcut.context() == Qt.WidgetWithChildrenShortcut
-    assert button.toolTip() == "Do the thing (Ctrl+S)"
+    assert button.toolTip() == f"Do the thing ({_key('Ctrl+S')})"
 
     fired = []
     button.clicked.connect(lambda: fired.append(True))
@@ -97,9 +102,9 @@ def test_every_operation_form_commits_and_reverts_by_key(operations, key):
 def test_tooltips_name_the_key(operations):
     tooltips = {name: getattr(operations.ui, name).toolTip()
                 for name in ("NewOperationBtn", "CopyOperationBtn", "DeleteOperationBtn")}
-    assert tooltips == {"NewOperationBtn": "New operation (Ctrl+N)",
-                        "CopyOperationBtn": "Copy operation (Ctrl+D)",
-                        "DeleteOperationBtn": "Delete operation (Del)"}
+    assert tooltips == {"NewOperationBtn": f"New operation ({_key('Ctrl+N')})",
+                        "CopyOperationBtn": f"Copy operation ({_key('Ctrl+D')})",
+                        "DeleteOperationBtn": f"Delete operation ({_key('Del')})"}
     form = operations.ui.OperationsTabs.widgets[LedgerTransaction.Trade]
-    assert form.ui.commit_button.toolTip() == "Commit changes (Ctrl+S)"
-    assert form.ui.revert_button.toolTip() == "Cancel changes (Esc)"
+    assert form.ui.commit_button.toolTip() == f"Commit changes ({_key('Ctrl+S')})"
+    assert form.ui.revert_button.toolTip() == f"Cancel changes ({_key('Esc')})"

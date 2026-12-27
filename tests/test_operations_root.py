@@ -61,7 +61,7 @@ def _unwind_to_version_70():
 
 
 def _replay_the_migration(project_root):
-    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql") as delta:
+    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql", encoding='utf-8') as delta:
         text = delta.read()
     start, end = text.index(_MIGRATION_FROM), text.index(_MIGRATION_TO)
     # The delta turns foreign keys off around the whole script, outside its transaction where SQLite honours the

@@ -408,7 +408,7 @@ def test_asset_coin_keys_cover_every_listing(prepare_db):
 
 def test_llama_chart_parsing(data_path):
     coin = 'arbitrum:0xaf88d065e77c8cC2239327C5EDb3A432268e5831'
-    with open(data_path + 'defillama_chart.json', 'r') as sample:
+    with open(data_path + 'defillama_chart.json', encoding='utf-8') as sample:
         content = sample.read()
     # Prices of the sample are given a few seconds after midnight and are expected at the midnight of the same day
     expected = pd.DataFrame({'Close': [Decimal('0.999386'), Decimal('1'), Decimal('0.999924'), Decimal('0.999194')],

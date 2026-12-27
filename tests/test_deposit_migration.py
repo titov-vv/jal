@@ -39,7 +39,7 @@ _OPENING, _TOPUP, _INTEREST, _TAX, _WITHDRAWAL, _CLOSING = 1, 2, 50, 51, 99, 100
 
 
 def _run_migration(project_root):
-    with open(project_root + "/jal/updates/jal_delta_61.sql") as delta:
+    with open(project_root + "/jal/updates/jal_delta_61.sql", encoding='utf-8') as delta:
         text = delta.read()
     start, end = text.index(_MIGRATION_FROM), text.index(_MIGRATION_TO)
     # The delta is replayed against the CURRENT schema, while it was written for version 60 - where an account's

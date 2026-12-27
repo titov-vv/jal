@@ -4,6 +4,7 @@ from decimal import Decimal
 import pytest
 
 from tests.fixtures import project_root, data_path, prepare_db
+from tests.helpers import pinned_tz
 from jal.constants import PredefinedAccountType, AssetLocation, AccountData, PredefinedAsset, SymbolId, \
     TokenList, TokenListKind
 from jal.data_import.statement import JSF
@@ -324,20 +325,11 @@ def test_token_is_matched_by_address_not_by_ticker(fetcher, tron_wallet):
 # ----------------------------------------------------------------------------------------------------------------------
 # A blockchain reports the absolute instant a block was mined, and an instant is exactly what JAL stores - so a chain
 # timestamp is taken as it comes, on whatever machine the fetch runs. The fixture pins a zone to prove it: a value
-# that were still converted would move with it. It restores the process timezone AND re-runs tzset() on teardown -
-# time.tzset() mutates process-global state, so leaving it set would shift timestamps in every later test.
+# that were still converted would move with it.
 @pytest.fixture
 def fixed_tz():
-    import os, time
-    saved = os.environ.get('TZ')
-    os.environ['TZ'] = 'Etc/GMT-2'        # POSIX inverts the sign: this is a fixed UTC+2 zone, no DST
-    time.tzset()
-    yield 2 * 3600
-    if saved is None:
-        os.environ.pop('TZ', None)
-    else:
-        os.environ['TZ'] = saved
-    time.tzset()
+    with pinned_tz('Etc/GMT-2'):        # POSIX inverts the sign: this is a fixed UTC+2 zone, no DST
+        yield 2 * 3600
 
 
 def test_a_block_time_is_stored_as_the_instant_it_is(fixed_tz, prepare_db):

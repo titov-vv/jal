@@ -202,7 +202,8 @@ def test_backup_load(tmp_path, project_root):
     # Check validation
     assert backup._backup_label_date == '2021/01/01 00:00:00+0300'
 
-    backup.do_restore()
+    JalDB.connection().close()    # as JalBackup.restore() does: Windows doesn't replace an open file
+    assert backup.do_restore()
 
     # Check restoration
     db = sqlite3.connect(db_file_name)

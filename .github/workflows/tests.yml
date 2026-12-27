@@ -47,14 +47,18 @@ jobs:
 
   # A trial that shows how much fails on the other systems. Its result doesn't count for the whole run
   trial:
-    name: Trial, ${{ matrix.os }}
+    name: Trial, ${{ matrix.os }} ${{ matrix.part }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        include:      # Windows is several times slower, so its test files are shared out among three machines
+          - {os: macos-latest, part: 0, parts: 1}
+          - {os: windows-latest, part: 0, parts: 3}
+          - {os: windows-latest, part: 1, parts: 3}
+          - {os: windows-latest, part: 2, parts: 3}
     env:
       QT_QPA_PLATFORM: offscreen
       QTWEBENGINE_DISABLE_SANDBOX: 1
@@ -73,10 +77,19 @@ jobs:
           cache-dependency-path: requirements*.txt
       - name: Install the packages
         run: python -m pip install -r requirements-dev.txt
+      - name: Show Qt the fonts of Windows
+        if: runner.os == 'Windows'
+        run: echo "QT_QPA_FONTDIR=C:/Windows/Fonts" >> "$GITHUB_ENV"
+      - name: Install the system library of pyzbar on macOS, where Python looks for it
+        if: runner.os == 'macOS'
+        run: |
+          brew install zbar
+          sudo mkdir -p /usr/local/lib
+          sudo ln -sf "$(brew --prefix zbar)/lib/libzbar.dylib" /usr/local/lib/libzbar.dylib
       # In groups of files, so that a crash or a hang ends its own group only
       - name: Run the tests
         run: |
-          ls tests/test_*.py | xargs -n 20 | {
+          ls tests/test_*.py | awk 'NR % ${{ matrix.parts }} == ${{ matrix.part }}' | xargs -n 20 | {
             failed=0
             while read -r files; do
               python -m pytest $files -m "not live" -v -o log_cli=false -o faulthandler_timeout=180 \

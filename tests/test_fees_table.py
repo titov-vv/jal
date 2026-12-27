@@ -234,7 +234,7 @@ _MIGRATION_TO = "-- THE MOMENT FOLLOWS ITS TYPE ROW"
 
 
 def _replay_the_fill(project_root):
-    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql") as delta:
+    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql", encoding='utf-8') as delta:
         text = delta.read()
     start, end = text.index(_MIGRATION_FROM), text.index(_MIGRATION_TO)
     for statement in sqlparse.split(text[start:end]):
@@ -248,7 +248,7 @@ def _replay_the_fill(project_root):
 # The sixteen triggers are re-stated by the delta, so a replay of that section has to be a no-op on a database that
 # already carries them - which is what makes the section safe to sit in front of the ledger.
 def _replay_the_triggers(project_root):
-    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql") as delta:
+    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql", encoding='utf-8') as delta:
         text = delta.read()
     start, end = text.index(_MIGRATION_TO), text.index("-- A FEE GETS A TABLE OF ITS OWN")
     for statement in sqlparse.split(text[start:end]):
@@ -266,7 +266,7 @@ _POPULATE_TO = "-- A FEE EDIT MUST INVALIDATE THE LEDGER"
 
 
 def _replay_the_populate(project_root):
-    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql") as delta:
+    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql", encoding='utf-8') as delta:
         text = delta.read()
     start, end = text.index(_POPULATE_FROM), text.index(_POPULATE_TO)
     # The state the LEDGER is in when the delta runs this: the populate comes before the section that creates these,
@@ -358,7 +358,7 @@ def test_the_migration_copies_the_amount_verbatim(prepare_db_fifo, project_root)
 # section down and every one of six thousand inserts clears the ledger from its operation's moment - the delta would
 # still be correct, and it would leave the user with an empty ledger and no word about it.
 def test_the_delta_populates_before_it_creates_the_fee_triggers(project_root):
-    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql") as delta:
+    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{_MIGRATION_DELTA}.sql", encoding='utf-8') as delta:
         text = delta.read()
 
     assert text.index("CREATE TABLE fees") < text.index(_POPULATE_FROM) < text.index("CREATE TRIGGER fees_after_insert")
@@ -410,7 +410,7 @@ def _created_objects(text: str) -> dict:
 # database ends where a new one starts, and only the last word about an object says where that is.
 def _as_the_upgrade_leaves_it(project_root, name: str, since: int) -> str:
     for version in range(Setup.DB_REQUIRED_VERSION, since - 1, -1):
-        with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{version}.sql") as delta:
+        with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}{version}.sql", encoding='utf-8') as delta:
             declared = _created_objects(delta.read())
         if name in declared:
             return declared[name]
@@ -418,11 +418,11 @@ def _as_the_upgrade_leaves_it(project_root, name: str, since: int) -> str:
 
 
 def test_the_delta_and_the_init_script_declare_the_same_objects(project_root):
-    with open(project_root + "/jal/" + Setup.INIT_SCRIPT_PATH) as init:
+    with open(project_root + "/jal/" + Setup.INIT_SCRIPT_PATH, encoding='utf-8') as init:
         from_init = _created_objects(init.read())
     # Delta 73 by number and not Setup.DB_REQUIRED_VERSION: this test is about the objects THIS delta declares, and
     # keyed on the current version it would quietly retarget itself at every later one.
-    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}73.sql") as delta:
+    with open(project_root + f"/jal/updates/{Setup.UPDATE_PREFIX}73.sql", encoding='utf-8') as delta:
         from_delta = _created_objects(delta.read())
 
     assert len(from_delta) == 21     # the table, its index, and nineteen triggers

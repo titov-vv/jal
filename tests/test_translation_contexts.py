@@ -34,7 +34,7 @@ def _parse():
     classes = []        # (module, class) of every top-level class
     for path in _sources():
         module = str(path.relative_to(JAL_DIR.parent)).replace(os.sep, ".")[:-3]
-        tree = ast.parse(path.read_text(), str(path))
+        tree = ast.parse(path.read_text(encoding='utf-8'), str(path))
         stack = []
 
         class Visitor(ast.NodeVisitor):
