@@ -347,7 +347,7 @@ class QuoteDownloader(QObject):
         for base in [x for x in currencies if x.symbol() in data_loaders]:
             base_symbol = base.symbol()
             logging.info(self.tr("Loading currency rates for ") + base_symbol)
-            for i, currency in enumerate([x for x in currencies if x.id() != base.id()]):  # base rate is always 1
+            for i, currency in enumerate([x for x in currencies if x.id() != base.id() and not x.no_quotes()]):  # base rate is always 1
                 if self._cancelled:
                     raise KeyboardInterrupt
                 from_timestamp = self._adjust_start(currency, base.id(), start_timestamp)
@@ -378,7 +378,7 @@ class QuoteDownloader(QObject):
         symbols = JalSymbol.get_active_symbols(start_timestamp, end_timestamp)
         symbols = [(x['symbol'], x['currency']) for x in symbols if x['symbol'].location() in sources_list]
         listings = [symbol for symbol, _currency in symbols]   # Icons belong to a listing, quotes to a series
-        symbols = self._quote_series(symbols)
+        symbols = self._quote_series([x for x in symbols if not x[0].asset().no_quotes()])
         logging.info(self.tr("Loading assets prices"))
         for i, (symbol, currency) in enumerate(symbols):
             from_timestamp = self._adjust_start(symbol.asset(), currency, start_timestamp)
@@ -626,7 +626,7 @@ class QuoteDownloader(QObject):
         url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol.symbol()+suffix}"
         params = {
             'period1': start_timestamp,
-            'period2': end_timestamp,
+            'period2': max(end_timestamp, now_ts()),   # Yahoo adjusts for later splits and names only those of the period
             'interval': '1d',
             'events': 'split'
         }
@@ -649,7 +649,7 @@ class QuoteDownloader(QObject):
             data = pd.DataFrame({'Date': timestamps, 'Close': closes})
         except ParserError:
             return None
-        close = data.set_index("Date")
+        close = data[[x <= end_timestamp for x in result['timestamp']]].set_index("Date")
         return close
 
     # The same as Yahoo_Downloader but it adds ".L" suffix to asset_code and returns prices in GBP

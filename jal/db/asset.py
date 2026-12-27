@@ -71,6 +71,7 @@ class JalAsset(JalDB):
             record.rebasing = int(attributes.get(AssetData.Rebasing, 0)) != 0
         except (ValueError, TypeError):
             record.rebasing = False
+        record.no_quotes = attributes.get(AssetData.NoQuotes, '0') == '1'
         # Left as None when absent or unreadable - "not known" rather than "zero", see decimals()
         try:
             record.decimals = int(attributes[AssetData.Decimals])
@@ -559,6 +560,10 @@ class JalAsset(JalDB):
     # row, which is what keeps that table free of zero deltas.
     def rebasing(self) -> bool:
         return self._record.rebasing
+
+    # True if the download of quotes leaves the asset out (see AssetData.NoQuotes)
+    def no_quotes(self) -> bool:
+        return self._record.no_quotes
 
     # Decimal places of this token's on-chain integer amount, or None when JAL has never had to ask.
     #

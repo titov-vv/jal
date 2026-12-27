@@ -53,7 +53,7 @@ Select one and press the pencil button to open it:
 | **Asset name** | The full name of the company or fund. |
 | **Type** | *Shares*, *Bonds*, *ETFs*, *Funds*, *Commodities*, *Derivatives*, *Forex*, *Crypto-currency*, *Money*. |
 | **Country** | Where the issuer is registered. Tax reports care about this. |
-| **Asset attributes** | Extra facts: a bond's *principal*, an *expiry* date, a CoinGecko id for a coin, the *protocol* a receipt token belongs to (see [chapter 8](08-crypto.md#wrapped-positions)), *pegged to* — the currency a stablecoin follows, which makes a swap into or out of it a sale (see [chapter 8](08-crypto.md#swap--one-asset-exchanged-for-another)) — and *rebasing* for a receipt token whose quantity grows on its own. An Aave v3 aToken gets both when it is first imported; set *rebasing* on another such token yourself, and saving the asset then offers to book apart the interest left inside its earlier wrappings. |
+| **Asset attributes** | Extra facts: a bond's *principal*, an *expiry* date, a CoinGecko id for a coin, the *protocol* a receipt token belongs to (see [chapter 8](08-crypto.md#wrapped-positions)), *pegged to* — the currency a stablecoin follows, which makes a swap into or out of it a sale (see [chapter 8](08-crypto.md#swap--one-asset-exchanged-for-another)) — *don't load quotes* for an asset its source has no new prices for (see [Prices](#prices)) — and *rebasing* for a receipt token whose quantity grows on its own. An Aave v3 aToken gets both when it is first imported; set *rebasing* on another such token yourself, and saving the asset then offers to book apart the interest left inside its earlier wrappings. |
 | **Symbols** | The listings: ticker, currency, exchange. **The exchange decides where prices are downloaded from.** |
 | **Identifiers** | ISIN, CUSIP, FIGI, contract addresses — how the asset is named in statements and on chains. |
 
@@ -228,6 +228,10 @@ address. With the on-chain balances ticked they also get the addresses of your w
 
 A monthly download of the whole month is plenty for most people. Prices are stored, so old ones are
 never fetched twice.
+
+If a share was delisted, or trading in it has stopped for good, tick *don't load quotes* in the
+**asset attributes** ([above](#assets-and-their-listings)): JAL stops asking for its prices and keeps
+those it has. Untick it if trading resumes, and the next download continues from the last stored price.
 
 ### Looking at prices
 

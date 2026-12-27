@@ -455,6 +455,8 @@ class AssetData(PredefinedList, QObject):
     # The fiat currency a stablecoin is pegged to, stored as its assets.id; set by hand, like Rebasing.
     # A swap with a pegged asset on either side is a sale by default, any other a conversion (see SwapTreatment).
     PeggedTo = 8
+    # The download of quotes leaves the asset out: its source has no new ones (delisted, for example). Stored as 0/1.
+    NoQuotes = 9
 
     def __init__(self):
         super().__init__()
@@ -465,7 +467,8 @@ class AssetData(PredefinedList, QObject):
             self.Rebasing: self.tr("rebasing"),
             self.Decimals: self.tr("decimals"),
             self.Protocol: self.tr("protocol"),
-            self.PeggedTo: self.tr("pegged to")
+            self.PeggedTo: self.tr("pegged to"),
+            self.NoQuotes: self.tr("don't load quotes")
         }
         self._types = {
             self.ExpiryDate: "date",
@@ -474,7 +477,8 @@ class AssetData(PredefinedList, QObject):
             self.Rebasing: "bool",
             self.Decimals: "int",
             self.Protocol: "str",
-            self.PeggedTo: "currency"
+            self.PeggedTo: "currency",
+            self.NoQuotes: "bool"
         }
 
     def get_type(self, type_id, default='') -> str:

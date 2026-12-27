@@ -157,82 +157,82 @@
 <context>
     <name>AccountData</name>
     <message>
-        <location filename="../constants.py" line="520"/>
+        <location filename="../constants.py" line="524"/>
         <source>Account #</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="521"/>
+        <location filename="../constants.py" line="525"/>
         <source>Credit limit</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="522"/>
+        <location filename="../constants.py" line="526"/>
         <source>Country</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="523"/>
+        <location filename="../constants.py" line="527"/>
         <source>Precision</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="524"/>
+        <location filename="../constants.py" line="528"/>
         <source>Address</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="525"/>
+        <location filename="../constants.py" line="529"/>
         <source>Blockchain</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="526"/>
+        <location filename="../constants.py" line="530"/>
         <source>Sync cursor</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="527"/>
+        <location filename="../constants.py" line="531"/>
         <source>Deposit end date</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="528"/>
+        <location filename="../constants.py" line="532"/>
         <source>Interest rate, %</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="529"/>
+        <location filename="../constants.py" line="533"/>
         <source>Staking state</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="530"/>
+        <location filename="../constants.py" line="534"/>
         <source>Staking protocol</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="531"/>
+        <location filename="../constants.py" line="535"/>
         <source>Tag</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="532"/>
+        <location filename="../constants.py" line="536"/>
         <source>Opened on</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="533"/>
+        <location filename="../constants.py" line="537"/>
         <source>Closed on</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="534"/>
+        <location filename="../constants.py" line="538"/>
         <source>Card (last 4 digits)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="535"/>
+        <location filename="../constants.py" line="539"/>
         <source>Import ID</source>
         <translation type="unfinished"></translation>
     </message>
@@ -713,38 +713,43 @@
 <context>
     <name>AssetData</name>
     <message>
-        <location filename="../constants.py" line="462"/>
+        <location filename="../constants.py" line="464"/>
         <source>expiry</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="463"/>
+        <location filename="../constants.py" line="465"/>
         <source>principal</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="464"/>
+        <location filename="../constants.py" line="466"/>
         <source>CoinGecko id</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="465"/>
+        <location filename="../constants.py" line="467"/>
         <source>rebasing</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="466"/>
+        <location filename="../constants.py" line="468"/>
         <source>decimals</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="467"/>
+        <location filename="../constants.py" line="469"/>
         <source>protocol</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="468"/>
+        <location filename="../constants.py" line="470"/>
         <source>pegged to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../constants.py" line="471"/>
+        <source>don&apos;t load quotes</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -910,147 +915,147 @@
 <context>
     <name>AssetLocation</name>
     <message>
-        <location filename="../constants.py" line="726"/>
+        <location filename="../constants.py" line="730"/>
         <source>Unknown</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="727"/>
+        <location filename="../constants.py" line="731"/>
         <source>Cash</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="728"/>
+        <location filename="../constants.py" line="732"/>
         <source>Bank account</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="729"/>
+        <location filename="../constants.py" line="733"/>
         <source>NYSE</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="730"/>
+        <location filename="../constants.py" line="734"/>
         <source>Nasdaq</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="731"/>
+        <location filename="../constants.py" line="735"/>
         <source>LSE</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="732"/>
+        <location filename="../constants.py" line="736"/>
         <source>Euronext</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="733"/>
+        <location filename="../constants.py" line="737"/>
         <source>Frankfurt Borse</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="734"/>
+        <location filename="../constants.py" line="738"/>
         <source>Borsa Italiana</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="735"/>
+        <location filename="../constants.py" line="739"/>
         <source>Warsaw Stock Exchange</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="736"/>
+        <location filename="../constants.py" line="740"/>
         <source>TMX TSX</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="737"/>
+        <location filename="../constants.py" line="741"/>
         <source>MOEX</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="738"/>
+        <location filename="../constants.py" line="742"/>
         <source>Crypto exchange</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="739"/>
+        <location filename="../constants.py" line="743"/>
         <source>Nasdaq Helsinki</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="740"/>
+        <location filename="../constants.py" line="744"/>
         <source>XETRA</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="741"/>
+        <location filename="../constants.py" line="745"/>
         <source>Ethereum</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="742"/>
+        <location filename="../constants.py" line="746"/>
         <source>Arbitrum</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="743"/>
+        <location filename="../constants.py" line="747"/>
         <source>Bitcoin</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="744"/>
+        <location filename="../constants.py" line="748"/>
         <source>Solana</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="745"/>
+        <location filename="../constants.py" line="749"/>
         <source>Tron</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="746"/>
+        <location filename="../constants.py" line="750"/>
         <source>Hyperliquid</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="747"/>
+        <location filename="../constants.py" line="751"/>
         <source>Avalanche</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="748"/>
+        <location filename="../constants.py" line="752"/>
         <source>NEAR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="749"/>
+        <location filename="../constants.py" line="753"/>
         <source>Cardano</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="750"/>
+        <location filename="../constants.py" line="754"/>
         <source>Polkadot</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="751"/>
+        <location filename="../constants.py" line="755"/>
         <source>Binance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="752"/>
+        <location filename="../constants.py" line="756"/>
         <source>KuCoin</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="753"/>
+        <location filename="../constants.py" line="757"/>
         <source>Bitget</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="754"/>
+        <location filename="../constants.py" line="758"/>
         <source>Victoria Seguros</source>
         <translation></translation>
     </message>
@@ -4418,17 +4423,17 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>ImportIdentity</name>
     <message>
-        <location filename="../constants.py" line="591"/>
+        <location filename="../constants.py" line="595"/>
         <source>Revolut current account</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="592"/>
+        <location filename="../constants.py" line="596"/>
         <source>Revolut savings pocket</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="593"/>
+        <location filename="../constants.py" line="597"/>
         <source>Trading 212</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5308,63 +5313,63 @@ Application will be terminated now</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="158"/>
+        <location filename="../db/asset.py" line="163"/>
         <source>Asset is listed under several tickers in one currency, the listing has to be named to get one of them: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="287"/>
+        <location filename="../db/asset.py" line="292"/>
         <source>No exact symbol to link identifier with: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="293"/>
+        <location filename="../db/asset.py" line="298"/>
         <location filename="../db/symbol.py" line="250"/>
         <source>Unexpected attempt to update identifier for </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="374"/>
+        <location filename="../db/asset.py" line="397"/>
         <source>There are no quote/rate for </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="503"/>
+        <location filename="../db/asset.py" line="526"/>
         <source>Quotations were updated: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="631"/>
+        <location filename="../db/asset.py" line="658"/>
         <source>Assets merged: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="640"/>
+        <location filename="../db/asset.py" line="667"/>
         <source>one of the assets doesn&apos;t exist</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="642"/>
+        <location filename="../db/asset.py" line="669"/>
         <source>an asset can&apos;t be merged into itself</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="645"/>
+        <location filename="../db/asset.py" line="672"/>
         <source>the asset to merge into doesn&apos;t exist</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="650"/>
+        <location filename="../db/asset.py" line="677"/>
         <source>a currency can&apos;t be merged</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="652"/>
+        <location filename="../db/asset.py" line="679"/>
         <source>the two are assets of different types</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="670"/>
+        <location filename="../db/asset.py" line="697"/>
         <source>Country updated for </source>
         <translation type="unfinished"></translation>
     </message>
@@ -9103,92 +9108,92 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="351"/>
+        <location filename="../net/downloader.py" line="349"/>
         <source>Loading currency rates for </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="361"/>
+        <location filename="../net/downloader.py" line="359"/>
         <source>No rates were downloaded for </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="384"/>
+        <location filename="../net/downloader.py" line="382"/>
         <source>Loading assets prices</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="392"/>
+        <location filename="../net/downloader.py" line="390"/>
         <source>No quotes were downloaded for </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="408"/>
+        <location filename="../net/downloader.py" line="406"/>
         <source>Loading asset icons</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="415"/>
+        <location filename="../net/downloader.py" line="413"/>
         <source>There is no icon available for </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="452"/>
+        <location filename="../net/downloader.py" line="450"/>
         <source>No coin logos were resolved: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="499"/>
+        <location filename="../net/downloader.py" line="497"/>
         <source>There are no CBR data for: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="634"/>
+        <location filename="../net/downloader.py" line="638"/>
         <source>Yahoo returned and error: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="637"/>
+        <location filename="../net/downloader.py" line="641"/>
         <source>Yahoo returned more then one result: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="729"/>
+        <location filename="../net/downloader.py" line="733"/>
         <source>Can&apos;t parse data for TSX quotes: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="759"/>
+        <location filename="../net/downloader.py" line="763"/>
         <source>Package pypdf not found for PDF parsing.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="770"/>
+        <location filename="../net/downloader.py" line="774"/>
         <source>Can&apos;t parse server response as pdf: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="773"/>
+        <location filename="../net/downloader.py" line="777"/>
         <source>Unexpected number of pages in Victoria Seguros document: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="801"/>
+        <location filename="../net/downloader.py" line="805"/>
         <source>Can&apos;t parse date from Victoria Seguros file</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="821"/>
+        <location filename="../net/downloader.py" line="825"/>
         <source>Can&apos;t identify crypto asset to download quotes: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="830"/>
+        <location filename="../net/downloader.py" line="834"/>
         <source>No quotes were received from DeFiLlama for </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="747"/>
+        <location filename="../net/downloader.py" line="751"/>
         <source>Can&apos;t find quote for Victoria Seguros fund: </source>
         <translation></translation>
     </message>
@@ -13467,7 +13472,7 @@ Do you want to delete the tag anyway?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_export/tax_reports/russia.py" line="46"/>
+        <location filename="../data_export/tax_reports/russia.py" line="47"/>
         <source>Do not use settlement date for currency rates</source>
         <translation></translation>
     </message>
@@ -13714,37 +13719,37 @@ Do you want to delete the tag anyway?</source>
 <context>
     <name>TokenList</name>
     <message>
-        <location filename="../constants.py" line="785"/>
+        <location filename="../constants.py" line="789"/>
         <source>Jupiter verified tokens</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="786"/>
+        <location filename="../constants.py" line="790"/>
         <source>Uniswap default list</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="787"/>
+        <location filename="../constants.py" line="791"/>
         <source>CoinGecko token list</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="788"/>
+        <location filename="../constants.py" line="792"/>
         <source>DappRadar tokens blacklist</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="789"/>
+        <location filename="../constants.py" line="793"/>
         <source>MyEtherWallet token list</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="790"/>
+        <location filename="../constants.py" line="794"/>
         <source>CoinGecko Tron token list</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="791"/>
+        <location filename="../constants.py" line="795"/>
         <source>CoinGecko Avalanche token list</source>
         <translation></translation>
     </message>
@@ -13752,12 +13757,12 @@ Do you want to delete the tag anyway?</source>
 <context>
     <name>TokenListKind</name>
     <message>
-        <location filename="../constants.py" line="767"/>
+        <location filename="../constants.py" line="771"/>
         <source>Allow-list</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="768"/>
+        <location filename="../constants.py" line="772"/>
         <source>Block-list</source>
         <translation></translation>
     </message>
@@ -15165,12 +15170,12 @@ The asset stays in the account it arrived on, at a cost basis of zero, and the l
 <context>
     <name>YesNo</name>
     <message>
-        <location filename="../constants.py" line="577"/>
+        <location filename="../constants.py" line="581"/>
         <source>No</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="578"/>
+        <location filename="../constants.py" line="582"/>
         <source>Yes</source>
         <translation type="unfinished"></translation>
     </message>

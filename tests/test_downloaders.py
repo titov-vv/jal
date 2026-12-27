@@ -11,7 +11,7 @@ from jal.db.asset import JalAsset, JalAssetCreator
 from jal.db.residence import JalResidence
 from jal.db.ledger import Ledger
 from jal.db.symbol import JalSymbol
-from jal.constants import AssetLocation, PredefinedAsset, SymbolId
+from jal.constants import AssetData, AssetLocation, PredefinedAsset, SymbolId
 from jal.net.downloader import QuoteDownloader, llama_coin_key, llama_coin_keys, parse_llama_chart
 import jal.net.moex
 import jal.net.downloader
@@ -561,6 +561,33 @@ def test_moex_history_is_read_to_the_last_page(prepare_db_moex, monkeypatch):
     assert list(quotes['Close']) == [Decimal(x) for x in range(101, 106)]
 
 
+# An asset or a currency marked 'don't load quotes' isn't asked for, while the icon of the asset still is
+def test_marked_assets_are_left_out_of_the_download(prepare_db_fifo, monkeypatch):
+    usd, eur = 2, 3
+    create_assets([('AAA', 'A Company', '', usd, PredefinedAsset.Stock, 0), ('BBB', 'B Company', '', usd, PredefinedAsset.Stock, 0)])
+    for asset_id, value in [(4, '1'), (5, '0'), (eur, '1')]:
+        JalDB._exec("INSERT INTO asset_data (asset_id, datatype, value) VALUES (:asset, :type, :value)",
+                    [(":asset", asset_id), (":type", AssetData.NoQuotes), (":value", value)], commit=True)
+    JalAsset.db_cache.clear_cache()
+    assert [JalAsset(x).no_quotes() for x in (4, 5, eur, usd)] == [True, False, True, False]
+    listings = [JalSymbol(symbol_id_for(x, usd)) for x in (4, 5)]
+    monkeypatch.setattr(JalSymbol, 'get_active_symbols',
+                        classmethod(lambda _cls, _begin, _end: [{"symbol": x, "currency": usd} for x in listings]))
+    monkeypatch.setattr(JalSymbol, 'location', lambda _self: AssetLocation.NYSE_EXCHANGE)
+    asked, icons = [], []
+    downloader = QuoteDownloader()
+    monkeypatch.setattr(downloader, 'Yahoo_Downloader', lambda symbol, *_args: asked.append(symbol.asset().id()))
+    monkeypatch.setattr(downloader, 'download_icons', lambda symbols: icons.extend(x.asset().id() for x in symbols))
+    downloader.download_asset_prices(d2t(210101), d2t(210201), [AssetLocation.NYSE_EXCHANGE])
+    assert (asked, icons) == ([5], [4, 5])
+
+    rates = []
+    for reader in ('CBR_DataReader', 'ECB_DataReader'):
+        monkeypatch.setattr(downloader, reader, lambda currency, *_args: rates.append(currency.id()))
+    downloader.download_currency_rates(d2t(210101), d2t(210201))
+    assert usd in rates and eur not in rates
+
+
 # A year without prices doesn't end the download: the series may go on after it
 def test_llama_download_goes_on_after_an_empty_year(prepare_db, monkeypatch):
     coin = 'coingecko:bitcoin'
@@ -687,3 +714,7 @@ def test_Yahoo_restores_prices_as_traded(prepare_db, monkeypatch):
     quotes = QuoteDownloader().Yahoo_Downloader(JalSymbol(symbol_id_for(4, 2)), 2, d2t(190101), d2t(241231))
     assert list(quotes['Close']) == [Decimal(x) for x in ('8.73', '9.49', '69.1', '105.41', '136.47', '163.85')]
     assert sent['events'] == 'split'   # Yahoo sends no split events unless asked
+    # A period that ended before a split is asked for up to now, otherwise Yahoo doesn't name the split
+    quotes = QuoteDownloader().Yahoo_Downloader(JalSymbol(symbol_id_for(4, 2)), 2, d2t(190101), d2t(230101))
+    assert list(quotes['Close']) == [Decimal(x) for x in ('8.73', '9.49', '69.1')]
+    assert sent['period2'] > d2t(260101)
