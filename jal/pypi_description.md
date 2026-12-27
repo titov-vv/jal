@@ -39,7 +39,7 @@ Russian tax estimation for open positions.
 - *experimental* Download russian electronic slips from russian tax authority (FNS). This function requires authorization.  
 You may authorize via SMS, FNS personal account or ESIA/Gosuslugi.
 
-Requires Python 3.10 or newer (and PySide6 6.7 or newer, installed by pip).
+Requires Python 3.12 or newer (and PySide6 6.7 or newer, installed by pip).
 
 [**User manual**](https://titov-vv.github.io/jal/manual/) - the whole program explained from the first start onwards.
 

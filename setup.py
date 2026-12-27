@@ -31,7 +31,7 @@ setup(
     long_description=read('jal/pypi_description.md'),
     packages=find_packages(),
     package_dir={'jal': 'jal'},
-    python_requires=">=3.10",
+    python_requires=">=3.12",
     url="https://github.com/titov-vv/jal",
     project_urls={
         "User manual": "https://titov-vv.github.io/jal/manual/",
@@ -54,8 +54,6 @@ setup(
         "Operating System :: OS Independent",
         "Programming Language :: Python",
         "Programming Language :: Python :: 3",
-        "Programming Language :: Python :: 3.10",
-        "Programming Language :: Python :: 3.11",
         "Programming Language :: Python :: 3.12",
         "Programming Language :: Python :: 3.13",
         "Programming Language :: Python :: 3.14"
