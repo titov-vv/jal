@@ -7,6 +7,7 @@ from PySide6.QtCore import QCoreApplication, QTranslator
 from PySide6.QtWidgets import QMessageBox
 
 from tests.fixtures import project_root, data_path, prepare_db, prepare_db_taxes
+import jal.data_import.broker_statements.ibkr as ibkr_module
 from jal.data_import.broker_statements.ibkr import StatementIBKR
 from jal.data_import.statement import JSF, Statement, Statement_ImportError, ImportQuestions
 from tests.helpers import d2t
@@ -1472,3 +1473,17 @@ def test_ibkr_reverse_split_then_isin_change(data_path, prepare_db_taxes, same_s
                                (CorporateAction.SymbolChange, split_id, last_id, '1', 1)]
     assert JalAccount(1).get_asset_amount(d2t(201231), split_id) == (Decimal('9228') if same_security else Decimal('0'))
     assert JalAccount(1).get_asset_amount(d2t(201231), last_id) == Decimal('9228')   # 4228 converted + 5000 bought
+
+
+# Several statements are put in order of their dates. Windows opens a text file in an encoding of its own, which has no
+# character for some bytes of a UTF-8 name
+@pytest.mark.parametrize("encoding, name", [('cp1252', 'Álvaro'), ('cp1251', 'Иван'), ('utf-8', 'Мария')])
+def test_statements_are_ordered_whatever_the_system_encoding(tmp_path, monkeypatch, encoding, name):
+    files = []
+    for year in (2022, 2021):
+        files.append(str(tmp_path / f"{year}.xml"))
+        with open(files[-1], 'w', encoding='utf-8') as file:
+            file.write(f'<FlexStatement accountId="U1" fromDate="{year}0101" toDate="{year}1231" period="">'
+                       f'<AccountInformation name="{name}" />')
+    monkeypatch.setattr(ibkr_module, 'open', lambda path, **kwargs: open(path, **{'encoding': encoding, **kwargs}), raising=False)
+    assert StatementIBKR.order_statements(files) == files[::-1]

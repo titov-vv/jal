@@ -681,7 +681,7 @@ def test_pdf_receipt_of_no_profile_that_does_not_add_up_keeps_its_lines_unproven
 
 
 def test_pdf_codes_are_the_qr_codes_drawn_on_its_pages(prepare_db):
-    pytest.importorskip("pyzbar")
+    pytest.importorskip("pyzbar.pyzbar", exc_type=ImportError)
     pdf = make_pdf(lidl_receipt(), graphics=qr_graphics(FNS_QR_ROWS))
     assert pdf_codes(pdf) == ([ReceiptCode("QR_CODE", FNS, 1)], 1)
     assert pdf_codes(make_pdf(lidl_receipt())) == ([], 1)
@@ -692,7 +692,7 @@ def test_pdf_codes_of_a_file_that_is_not_a_pdf(prepare_db):
 
 
 def test_pdf_codes_without_pyzbar_are_none(prepare_db, monkeypatch):
-    monkeypatch.setattr("jal.data_import.receipt_pdf.dependency_present", lambda modules: False)
+    monkeypatch.setattr("jal.data_import.receipt_pdf.pyzbar", None)
     assert pdf_codes(make_pdf(lidl_receipt(), graphics=qr_graphics(FNS_QR_ROWS))) == ([], 1)
 
 

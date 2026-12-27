@@ -1598,7 +1598,7 @@ class StatementIBKR(StatementXML):
         pattern = re.compile(r'<FlexStatement.*fromDate=\"([0-9]*)\"\stoDate=\"([0-9]*)\".*>')
         files = []
         for file in statementFiles:
-            with open(file) as f:
+            with open(file, encoding='utf-8', errors='replace') as f:   # only the ASCII header is read from it
                 m = re.search(pattern, f.read(READ_COUNT))
                 if not m:
                     logging.error(QApplication.translate("StatementIBKR", "Can't find a FlexStatement in first {} bytes of {}").format(READ_COUNT, file))

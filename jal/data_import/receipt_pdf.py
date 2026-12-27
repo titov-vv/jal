@@ -22,8 +22,8 @@ except ImportError:
     pass  # PDF receipts can't be read without dependency
 try:
     from pyzbar import pyzbar
-except ImportError:
-    pass  # QR codes of a PDF can't be read without dependency
+except (ImportError, OSError):   # the package may be there without the zbar library it needs
+    pyzbar = None  # QR codes of a PDF can't be read without dependency
 
 MONOSPACE_WIDTH = 0.6     # glyph width of a monospaced font, in units of its size
 QR_RENDER_SCALES = (2, 3, 4, 6)     # pixels per point a page is drawn at, tried in turn until a QR code is read
@@ -42,7 +42,7 @@ def pdf_codes(data: bytes) -> tuple:
     pages = document.pageCount()
     if not pages:
         return [], 0
-    if not dependency_present(['pyzbar']):
+    if pyzbar is None:
         logging.warning(ReceiptAPI.tr("Package pyzbar not found for QR recognition."))
         return [], pages
     codes = []
