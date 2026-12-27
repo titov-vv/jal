@@ -77,7 +77,55 @@ def test_currency_quote_is_unchanged(prepare_db):
     # RUB -> EUR is 1 / (EUR -> RUB) exactly as it was before crypto cross-conversion existed.
     create_quotes(EUR, RUB, [(LATER, '100')])
     assert JalAsset(EUR).quote(TS, RUB) == (LATER, Decimal('100'))
-    assert JalAsset(RUB).quote(TS, EUR) == (TS, Decimal('0.01'))
+    assert JalAsset(RUB).quote(TS, EUR) == (LATER, Decimal('0.01'))   # dated by the rate it is made of
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+DAY = 86400
+
+
+# The ECB froze RUB/EUR in 2022 while the CBR goes on with EUR/RUB
+def test_a_frozen_rate_gives_way_to_the_fresher_reversed_one(prepare_db):
+    create_quotes(RUB, EUR, [(EARLIER, '0.0085')])
+    create_quotes(EUR, RUB, [(TS - DAY, '80')])
+    rub = JalAsset(RUB)
+    assert rub.quote(TS, EUR) == (TS - DAY, Decimal('0.0125'))
+    assert rub.quote(TS, EUR, official=True) == (EARLIER, Decimal('0.0085'))      # what taxes take
+    assert rub.quote(TS, EUR, direct_only=True) == (EARLIER, Decimal('0.0085'))
+
+
+# A few days without a rate are normal, so the stored pair is kept though the other one is newer
+def test_a_recent_rate_is_kept(prepare_db):
+    create_quotes(RUB, EUR, [(TS - 7 * DAY, '0.0085')])
+    create_quotes(EUR, RUB, [(TS - DAY, '80')])
+    assert JalAsset(RUB).quote(TS, EUR) == (TS - 7 * DAY, Decimal('0.0085'))
+    assert JalAsset(RUB).quote(TS + 1, EUR) == (TS - DAY, Decimal('0.0125'))
+
+
+def test_an_old_rate_is_used_when_nothing_is_fresher(prepare_db):
+    create_quotes(RUB, EUR, [(LATER, '0.0085')])
+    create_quotes(EUR, RUB, [(EARLIER, '80')])
+    assert JalAsset(RUB).quote(TS, EUR) == (LATER, Decimal('0.0085'))
+
+
+# With EUR as the base currency the frozen rate is a half of every cross-rate of RUB
+def test_a_cross_rate_is_made_of_the_freshest_halves(prepare_db, monkeypatch):
+    monkeypatch.setattr(JalAsset, 'get_base_currency', classmethod(lambda _cls, _timestamp=None: EUR))
+    create_quotes(RUB, EUR, [(EARLIER, '0.0085')])
+    create_quotes(EUR, RUB, [(TS - DAY, '80')])
+    create_quotes(USD, EUR, [(TS - 2 * DAY, '0.5')])
+    assert JalAsset(RUB).quote(TS, USD) == (TS - 2 * DAY, Decimal('0.025'))
+    assert JalAsset(RUB).quote(TS, USD, official=True) == (EARLIER, Decimal('0.017'))
+    asset = _create_crypto("Tron", "TRX")
+    create_quotes(asset, RUB, [(TS - DAY, '40')])
+    assert JalAsset(asset).quote(TS, EUR) == (TS - DAY, Decimal('0.5'))
+    assert JalAsset(asset).quote(TS, EUR, official=True) == (TS - DAY, Decimal('0.34'))
+
+
+# A cross-rate with a missing half is no rate, and it says so with a zero timestamp
+def test_a_cross_rate_without_a_half_is_missing(prepare_db):
+    create_quotes(USD, RUB, [(LATER, '70')])
+    assert JalAsset(USD).quote(TS, EUR) == (0, Decimal('0'))
 
 
 # ----------------------------------------------------------------------------------------------------------------------

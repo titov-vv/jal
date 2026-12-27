@@ -30,7 +30,8 @@ class RuPolicy(JalPolicy):
     def income_cost(self, income) -> Decimal:
         if income.subtype() not in self.INCOMES:
             return super().income_cost(income)
-        quoted, price = income.asset().quote(income.timestamp(), income.account().currency(), report_missing=False)
+        quoted, price = income.asset().quote(income.timestamp(), income.account().currency(), report_missing=False,
+                                             official=True)
         if not quoted:
             self._missing_quote(income.symbol().symbol(), income.timestamp())
             return super().income_cost(income)
@@ -531,7 +532,7 @@ class TaxesRussia(TaxReport):
     # receiving account's currency at the official rate of that day. None, and recorded as missing, without a quote.
     def _income_unit_value(self, income):
         currency_id = income.account().currency()
-        quoted, price = income.asset().quote(income.timestamp(), currency_id, report_missing=False)
+        quoted, price = income.asset().quote(income.timestamp(), currency_id, report_missing=False, official=True)
         if not quoted:
             self.missing_quote(income.symbol().symbol(), income.timestamp())
             return None, None

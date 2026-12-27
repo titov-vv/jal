@@ -29,7 +29,7 @@ class TaxesFlowRus:
         assets = account.assets_list(date)
         assets_value = Decimal('0')
         for asset_data in assets:
-            assets_value += asset_data['amount'] * asset_data['asset'].quote(date, account.currency())[1]
+            assets_value += asset_data['amount'] * asset_data['asset'].quote(date, account.currency(), official=True)[1]
         if assets_value != Decimal('0'):
             values.append({'account': account.id(), 'currency': JalAsset(account.currency()).symbol(),
                            'is_currency': False, 'value': assets_value})

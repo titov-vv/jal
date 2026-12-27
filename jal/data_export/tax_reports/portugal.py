@@ -452,7 +452,8 @@ class TaxesPortugal(TaxReport):
         for income in sorted(incomes, key=lambda x: x.timestamp()):
             if self.excluded(income):
                 continue
-            quoted, price = income.asset().quote(income.timestamp(), self.account_currency.id(), report_missing=False)
+            quoted, price = income.asset().quote(income.timestamp(), self.account_currency.id(), report_missing=False,
+                                                 official=True)
             if not quoted:
                 price = Decimal('0')
             value = income.amount() * price

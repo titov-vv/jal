@@ -25,8 +25,8 @@ class TaxEstimate:
         except ValueError:
             self.currency_name = ''
         self._tax_currency = JalAsset.find({'symbol': self.currency_name, 'type_id': PredefinedAsset.Money}).id()
-        self.quote = asset.quote(timestamp, account.currency())[1]
-        self.rate = JalAsset(account.currency()).quote(timestamp, self._tax_currency)[1]   # tax currency per unit
+        self.quote = asset.quote(timestamp, account.currency(), official=True)[1]
+        self.rate = JalAsset(account.currency()).quote(timestamp, self._tax_currency, official=True)[1]   # tax currency per unit
 
     # The gain of a lot in the tax currency: PT has both legs at the disposal's rate (CIRS a.23), RU the cost at the
     # rate of the purchase's settlement
@@ -34,9 +34,9 @@ class TaxEstimate:
         open_currency = JalAsset(lot.open_operation().account().currency())
         cost_price = lot.open_price() * lot.p_adjustment()   # in the currency it was paid in
         if self.code == 'pt':
-            cost_rate = open_currency.quote(self._timestamp, self._tax_currency)[1]
+            cost_rate = open_currency.quote(self._timestamp, self._tax_currency, official=True)[1]
         else:
-            cost_rate = open_currency.quote(lot.open_operation().settlement(), self._tax_currency)[1]
+            cost_rate = open_currency.quote(lot.open_operation().settlement(), self._tax_currency, official=True)[1]
         return lot.open_qty() * (self.quote * self.rate - cost_price * cost_rate)
 
     # Days held by the jurisdiction's clock: PT restarts it at a crypto-for-crypto exchange (CIRS a.10 n.20)
