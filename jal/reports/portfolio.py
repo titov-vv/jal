@@ -60,6 +60,7 @@ class PortfolioReportWindow(MdiWidget):
 
         self.holdings_model = HoldingsModel(self.ui.PortfolioTreeView)
         self.ui.PortfolioTreeView.setModel(self.holdings_model)
+        self.holdings_model.modelReset.connect(lambda: self.ui.ValuationNoteLbl.showGaps(self.holdings_model.gaps()))
         self.ui.PortfolioTreeView.setContextMenuPolicy(Qt.CustomContextMenu)
         self.holdings_menu = HoldingsMenu(self.ui.PortfolioTreeView, self.ui.PortfolioDate.date, self._add_window)
         # A folded group the reader opens stays open through the rebuilds a ledger update triggers

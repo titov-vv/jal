@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDateEdit, QFrame,
     QWidget)
 
 from jal.widgets.account_select import CurrencyComboBox
+from jal.widgets.custom.valuation_note import ValuationNote
 
 class Ui_PortfolioWidget(object):
     def setupUi(self, PortfolioWidget):
@@ -104,6 +105,13 @@ class Ui_PortfolioWidget(object):
         self.PortfolioTreeView.setAllColumnsShowFocus(True)
 
         self.verticalLayout.addWidget(self.PortfolioTreeView)
+
+        self.ValuationNoteLbl = ValuationNote(PortfolioWidget)
+        self.ValuationNoteLbl.setObjectName(u"ValuationNoteLbl")
+        self.ValuationNoteLbl.setVisible(False)
+        self.ValuationNoteLbl.setWordWrap(True)
+
+        self.verticalLayout.addWidget(self.ValuationNoteLbl)
 
 #if QT_CONFIG(shortcut)
         self.GroupLbl.setBuddy(self.GroupCombo)

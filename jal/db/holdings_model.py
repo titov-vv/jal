@@ -19,6 +19,7 @@ from jal.db.portfolio import JalPortfolio, PortfolioLots
 from jal.db.receivable import JalReceivable
 from jal.db.staking import JalStakingBox
 from jal.db.tag import JalTag
+from jal.db.valuation import ValuationGaps
 from jal.net.chain_fetchers.protocols import protocol_name
 from jal.widgets.delegates import GridLinesDelegate, FloatDelegate, TimestampDelegate, TaggedIconDelegate, TAG_ICON_ROLE
 from jal.widgets.helpers import ts2d, columns_stored
@@ -118,6 +119,7 @@ class HoldingsModel(ReportTreeModel):
         self._min_status = AccountStatus.Background
         self._currency_name = ''
         self._date = today_finish()
+        self._gaps = ValuationGaps()
         self._columns = [{'name': self.tr("Currency/Account/Asset"), 'field': 'header'},
                          {'name': self.tr("Asset Name"), 'field': 'asset_name'},
                          {'name': self.tr("Qty"), 'field': 'qty'},
@@ -274,6 +276,10 @@ class HoldingsModel(ReportTreeModel):
             amount += amount_new
         return since, amount
 
+    # What the values shown are short of
+    def gaps(self) -> ValuationGaps:
+        return self._gaps
+
     # Text of the first column of a position row: whatever the grouping doesn't say already
     def _row_header(self, record: dict) -> str:
         all_fields = ['currency', 'account', 'asset']
@@ -286,10 +292,14 @@ class HoldingsModel(ReportTreeModel):
         account_holdings = []
         tag = JalStakingBox.listed_tag(account)
         assets = account.assets_list(self._date)
-        rate = JalAsset(account.currency()).quote(self._date, self._currency)[1]
+        money = account.get_asset_amount(self._date, account.currency())
+        rate_ts, rate = JalAsset(account.currency()).quote(self._date, self._currency)
+        if assets or money:
+            self._gaps.add(JalAsset(account.currency()), self._currency, rate_ts, self._date)
         for asset_data in assets:
             asset = asset_data['asset']
             quote_ts, quote = asset.quote(self._date, account.currency())
+            self._gaps.add(asset, account.currency(), quote_ts, self._date)
             quote_age = int((local_reading(now_ts()) - quote_ts) / 86400)
             since, payments_amount = self.get_asset_history_payments(account, asset, self._date)
             # What the chain holds beyond what the books do - see JalChainBalance.accrual(). Only 'qty' moves:
@@ -341,7 +351,6 @@ class HoldingsModel(ReportTreeModel):
                 account_holdings += self._portfolio_records(record, account, asset)
             else:
                 account_holdings.append(record)
-        money = account.get_asset_amount(self._date, account.currency())
         if money:
             record = {
                 "currency_id": account.currency(),
@@ -407,6 +416,7 @@ class HoldingsModel(ReportTreeModel):
     # The report tree for the current parameters of the model: _currency, _date, _min_status, _groups
     def _build_tree(self) -> AssetTreeItem:
         holdings = []
+        self._gaps = ValuationGaps()
         # Hidden accounts are asked for explicitly, because a STAKING BOX is one: an asset staked into a container
         # has left the wallet and sits in the box, and leaving it out here would understate the portfolio by exactly
         # what is staked. Deposit boxes - the other hidden type - hold money and are not investing, so they stay out

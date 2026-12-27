@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QFrame, QGroupBo
 from jal.widgets.account_select import CurrencyComboBox
 from jal.widgets.custom.date_range_selector import DateRangeSelector
 from jal.widgets.custom.treeview_with_footer import TreeViewWithFooter
+from jal.widgets.custom.valuation_note import ValuationNote
 from jal.widgets.operations_tabs import JalOperationsTabs
 
 class Ui_OperationsWidget(object):
@@ -105,6 +106,13 @@ class Ui_OperationsWidget(object):
         self.BalancesTreeView.setObjectName(u"BalancesTreeView")
 
         self.verticalLayout.addWidget(self.BalancesTreeView)
+
+        self.BalancesNote = ValuationNote(self.BalanceBox)
+        self.BalancesNote.setObjectName(u"BalancesNote")
+        self.BalancesNote.setVisible(False)
+        self.BalancesNote.setWordWrap(True)
+
+        self.verticalLayout.addWidget(self.BalancesNote)
 
         self.BalanceOperationsSplitter.addWidget(self.BalanceBox)
         self.OperationsBox = QGroupBox(self.BalanceOperationsSplitter)

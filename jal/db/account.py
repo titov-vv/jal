@@ -660,15 +660,18 @@ class JalAccount(JalDB):
     # its own balance, the rewards a validator credited straight into a stake account. See JalChainBalance.accrual();
     # - Anything what a distributor owes the account and hasn't paid yet (e.g. Merkl rewards unclaimed).
     # See JalReceivable.claims().
-    def balance(self, timestamp: int) -> Decimal:
+    # 'gaps' is a ValuationGaps that collects what has no quote or an old one
+    def balance(self, timestamp: int, gaps=None) -> Decimal:
         value = Decimal('0')
         assets = self.assets_list(timestamp)
         for asset_data in assets:
             asset = asset_data['asset']
             accrued = jal.db.chain_balance.JalChainBalance().accrual(self._id, asset.id(), timestamp)['delta']
-            asset_value = (asset_data['amount'] + accrued) * asset.quote(timestamp, self.currency())[1]
-            value += asset_value
-        value += jal.db.receivable.JalReceivable().value(self._id, timestamp, self.currency())
+            quote_ts, quote = asset.quote(timestamp, self.currency())
+            if gaps is not None:
+                gaps.add(asset, self.currency(), quote_ts, timestamp)
+            value += (asset_data['amount'] + accrued) * quote
+        value += jal.db.receivable.JalReceivable().value(self._id, timestamp, self.currency(), gaps)
         money = self.get_asset_amount(timestamp, self.currency())
         value += money
         return value

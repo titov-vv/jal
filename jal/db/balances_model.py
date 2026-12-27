@@ -14,6 +14,7 @@ from jal.db.account import JalAccount
 from jal.db.common_models import account_row_icon, account_tag_icon
 from jal.db.staking import JalStakingBox
 from jal.db.icon import JalIcons
+from jal.db.valuation import ValuationGaps
 from jal.widgets.delegates import GridLinesDelegate, FloatDelegate, TaggedIconDelegate, TAG_ICON_ROLE
 from jal.widgets.icons import JalIcon
 from jal.widgets.theme import Theme, Meaning
@@ -72,6 +73,7 @@ class BalancesModel(ReportTreeModel):
         self._group_by_tag = JalSettings().getBool("GroupBalancesByTag", False)
         self._date = today_finish()
         self._shown_account = 0
+        self._gaps = ValuationGaps()
         self.bold_font = QFont()
         self.bold_font.setBold(True)
         self.italic_font = QFont()
@@ -228,6 +230,10 @@ class BalancesModel(ReportTreeModel):
             return 0
         return index.internalPointer().details().get('account', 0)
 
+    # What the balances shown are short of
+    def gaps(self) -> ValuationGaps:
+        return self._gaps
+
     def update(self):
         self.prepareData()
 
@@ -237,13 +243,15 @@ class BalancesModel(ReportTreeModel):
         # Two levels of grouping to reflect account types and background accounts.
         self.setGrouping("group;subgroup")
         balances = []
+        self._gaps = ValuationGaps()
         # Deposit boxes are asked for explicitly: they are accounts of a hidden type, so they are excluded by
         # default, but the money in an open deposit is part of the balance sheet and gets its own type group here.
         accounts = JalAccount.get_all_accounts(min_status=self._min_status, include_hidden=True)
         for account in accounts:
-            value = account.balance(self._date)
-            rate = JalAsset(account.currency()).quote(self._date, self._currency)[1]
+            value = account.balance(self._date, self._gaps)
+            rate_ts, rate = JalAsset(account.currency()).quote(self._date, self._currency)
             if value != Decimal('0'):
+                self._gaps.add(JalAsset(account.currency()), self._currency, rate_ts, self._date)
                 foreground = account.is_foreground()
                 tag = JalStakingBox.listed_tag(account)
                 balances.append({

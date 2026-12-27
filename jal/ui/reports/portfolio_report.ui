@@ -169,6 +169,16 @@
      </property>
     </widget>
    </item>
+   <item>
+    <widget class="ValuationNote" name="ValuationNoteLbl">
+     <property name="visible">
+      <bool>false</bool>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
   </layout>
  </widget>
  <tabstops>
@@ -184,6 +194,11 @@
    <class>CurrencyComboBox</class>
    <extends>QComboBox</extends>
    <header>jal/widgets/account_select.h</header>
+  </customwidget>
+  <customwidget>
+   <class>ValuationNote</class>
+   <extends>QLabel</extends>
+   <header>jal/widgets/custom/valuation_note.h</header>
   </customwidget>
  </customwidgets>
  <resources/>

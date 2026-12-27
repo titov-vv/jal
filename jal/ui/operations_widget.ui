@@ -147,6 +147,16 @@
        <item>
         <widget class="TreeViewWithFooter" name="BalancesTreeView"/>
        </item>
+       <item>
+        <widget class="ValuationNote" name="BalancesNote">
+         <property name="visible">
+          <bool>false</bool>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
       </layout>
      </widget>
      <widget class="QGroupBox" name="OperationsBox">
@@ -517,6 +527,11 @@
    <extends>QWidget</extends>
    <header>jal/widgets/operations_tabs.h</header>
    <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>ValuationNote</class>
+   <extends>QLabel</extends>
+   <header>jal/widgets/custom/valuation_note.h</header>
   </customwidget>
  </customwidgets>
  <resources/>

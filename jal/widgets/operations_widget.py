@@ -82,6 +82,7 @@ class OperationsWidget(MdiWidget):
         # Customize UI configuration
         self.balances_model = BalancesModel(self.ui.BalancesTreeView)
         self.ui.BalancesTreeView.setModel(self.balances_model)
+        self.balances_model.modelReset.connect(lambda: self.ui.BalancesNote.showGaps(self.balances_model.gaps()))
         self.ui.BalancesTreeView.setContextMenuPolicy(Qt.CustomContextMenu)
 
         self.operations_model = OperationsModel(self.ui.OperationsTableView)

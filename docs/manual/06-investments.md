@@ -231,7 +231,7 @@ never fetched twice.
 
 If a share was delisted, or trading in it has stopped for good, tick *don't load quotes* in the
 **asset attributes** ([above](#assets-and-their-listings)): JAL stops asking for its prices and keeps
-those it has. Untick it if trading resumes, and the next download continues from the last stored price.
+those it has, and no longer warns that they are old. Untick it if trading resumes, and the next download continues from the last stored price.
 
 ### Looking at prices
 
@@ -255,6 +255,19 @@ For every position: quantity, when it was opened, the price you paid, the last k
 of the portfolio, profit in money and in per cent, what it has paid out, and its value in both its
 own and your reporting currency. The **Group by** box regroups it all by currency, account, asset,
 country, the tag of the account or [portfolio](#portfolios).
+
+### When a price is missing or old
+
+A line under the portfolio report and under the **Balances** panel tells you when a total rests on
+incomplete data. It is there only when there is something to say:
+
+* **No price or rate, counted as zero** — JAL has no price of the asset, or no exchange rate of the
+  currency, up to the date of the report. [Download quotes](#prices) for that period
+  or enter the price by hand;
+* **Price is over 14 days old** — counted back from the date of the report. If the asset isn't traded any
+  more, tick *don't load quotes* in its attributes, and the line leaves it out.
+
+Hold the mouse over the line to see all the names and the date of each price.
 
 Chapter 10 describes this and the other investment reports —
 [Deals](10-reports.md#deals-by-account), [P&L](10-reports.md#pl-by-account),
