@@ -45,29 +45,24 @@ jobs:
       - name: Run the tests
         run: python -m pytest tests -m "not live" -o log_cli=false
 
-  # A trial that shows how much fails on the other systems. Its result doesn't count for the whole run
-  trial:
-    name: Trial, ${{ matrix.os }} ${{ matrix.part }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
-    continue-on-error: true
+  windows:
+    name: Windows, part ${{ matrix.part }} of 3
+    runs-on: windows-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        include:      # Windows is several times slower, so its test files are shared out among three machines
-          - {os: macos-latest, part: 0, parts: 1}
-          - {os: windows-latest, part: 0, parts: 3}
-          - {os: windows-latest, part: 1, parts: 3}
-          - {os: windows-latest, part: 2, parts: 3}
+        part: [1, 2, 3]   # Windows is several times slower, so the test files are dealt out among three machines
     env:
       QT_QPA_PLATFORM: offscreen
+      QT_QPA_FONTDIR: C:/Windows/Fonts   # without a font Qt makes up text sizes, and layout tests fail
       QTWEBENGINE_DISABLE_SANDBOX: 1
       PYTHONIOENCODING: utf-8   # the console of Windows can't print Russian test output otherwise
     defaults:
       run:
         shell: bash
     steps:
-      - name: Keep the line ends of test files on Windows
+      - name: Keep the line ends of test files
         run: git config --global core.autocrlf false
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -77,23 +72,33 @@ jobs:
           cache-dependency-path: requirements*.txt
       - name: Install the packages
         run: python -m pip install -r requirements-dev.txt
-      - name: Show Qt the fonts of Windows
-        if: runner.os == 'Windows'
-        run: echo "QT_QPA_FONTDIR=C:/Windows/Fonts" >> "$GITHUB_ENV"
-      - name: Install the system library of pyzbar on macOS, where Python looks for it
-        if: runner.os == 'macOS'
+      - name: Run the tests
+        run: |
+          files=$(ls tests/test_*.py | awk 'NR % 3 == ${{ matrix.part }} % 3')
+          python -m pytest $files -m "not live" -o log_cli=false
+
+  # For a release only: GitHub is often short of these machines, and a job that gets none within 15 minutes fails
+  macos:
+    name: macOS, Python 3.14
+    if: github.ref == 'refs/heads/master'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      QT_QPA_PLATFORM: offscreen
+      QTWEBENGINE_DISABLE_SANDBOX: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install the system library of pyzbar where Python looks for it
         run: |
           brew install zbar
           sudo mkdir -p /usr/local/lib
           sudo ln -sf "$(brew --prefix zbar)/lib/libzbar.dylib" /usr/local/lib/libzbar.dylib
-      # In groups of files, so that a crash or a hang ends its own group only
+      - name: Install the packages
+        run: python -m pip install -r requirements-dev.txt
       - name: Run the tests
-        run: |
-          ls tests/test_*.py | awk 'NR % ${{ matrix.parts }} == ${{ matrix.part }}' | xargs -n 20 | {
-            failed=0
-            while read -r files; do
-              python -m pytest $files -m "not live" -v -o log_cli=false -o faulthandler_timeout=180 \
-                -o faulthandler_exit_on_timeout=true < /dev/null || { echo "GROUP FAILED with exit code $?: $files"; failed=1; }
-            done
-            exit $failed
-          }
+        run: python -m pytest tests -m "not live" -o log_cli=false
