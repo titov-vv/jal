@@ -522,6 +522,58 @@ def test_download_start_is_pulled_back_to_first_operation(prepare_db_fifo):
     create_quotes(4, usd, [(d2t(201110), 100.0)])
     assert downloader._adjust_start(asset, usd, d2t(201201)) == d2t(201202)   # from the last stored quote
     assert downloader._adjust_start(asset, usd, d2t(201101)) == d2t(201101)   # ... or from an earlier start asked
+    # ... and also when the series ended before the start asked for, otherwise the days between stay without quotes
+    assert downloader._adjust_start(asset, usd, d2t(210301)) == d2t(201202)
+
+
+class FakeAnswers:   # stands for WebRequest in the downloader and gives the answers of 'answer(url, params)'
+    GET = 1
+
+    def __init__(self, _operation, url, params=None, **_kwargs):
+        self._data = json.dumps(self.answer(url, params))
+
+    @staticmethod
+    def wait_for(_request, _cancelled=None):
+        pass
+
+    def data(self):
+        return self._data
+
+
+# MOEX gives a long history in pages
+def test_moex_history_is_read_to_the_last_page(prepare_db_moex, monkeypatch):
+    days = [f"2023-01-{x:02d}" for x in range(1, 6)]
+    asked = []
+
+    def answer(_url, params):
+        start = params.get('start', 0)
+        asked.append(start)
+        return {'history': {'columns': ['TRADEDATE', 'CLOSE'], 'data': [[x, 100 + int(x[-2:])] for x in days[start:start + 2]]},
+                'history.cursor': {'columns': ['INDEX', 'TOTAL', 'PAGESIZE'], 'data': [[start, len(days), 2]]}}
+
+    monkeypatch.setattr(FakeAnswers, 'answer', staticmethod(answer), raising=False)
+    monkeypatch.setattr('jal.net.downloader.WebRequest', FakeAnswers)
+    monkeypatch.setattr('jal.net.downloader.MOEX.asset_info',
+                        lambda _self, **_kwargs: {'engine': 'stock', 'market': 'shares', 'board': 'TQBR'})
+    quotes = QuoteDownloader().MOEX_DataReader(JalSymbol(symbol_id_for(4, 1)), 1, d2t(230101), d2t(230105), update_symbol=False)
+    assert asked == [0, 2, 4]
+    assert [f"{x:%Y-%m-%d}" for x in quotes.index] == days
+    assert list(quotes['Close']) == [Decimal(x) for x in range(101, 106)]
+
+
+# A year without prices doesn't end the download: the series may go on after it
+def test_llama_download_goes_on_after_an_empty_year(prepare_db, monkeypatch):
+    coin = 'coingecko:bitcoin'
+    late = d2t(230601)
+
+    def answer(_url, params):
+        prices = [{'timestamp': late, 'price': 1.5}] if params['start'] <= late < params['start'] + params['span'] * 86400 else []
+        return {'coins': {coin: {'prices': prices}} if prices else {}}
+
+    monkeypatch.setattr(FakeAnswers, 'answer', staticmethod(answer), raising=False)
+    monkeypatch.setattr('jal.net.downloader.WebRequest', FakeAnswers)
+    assert list(QuoteDownloader()._llama_chart(coin, d2t(210101), d2t(231231))['Close']) == [Decimal('1.5')]
+    assert QuoteDownloader()._llama_chart(coin, d2t(210101), d2t(211231)) is None
 
 
 # The operation that stops the ledger is the one that needs a quote, and it lies beyond the ledger frontier - so the

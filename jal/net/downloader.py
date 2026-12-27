@@ -314,8 +314,8 @@ class QuoteDownloader(QObject):
         if count:
             logging.info(self.tr("On-chain balances read: ") + f"{count}")
 
-    # Checks for present quotations of 'asset' in given 'currency' and adjusts 'start' timestamp to be at
-    # the end of available quotes interval if needed.
+    # Returns the moment to download the quotes of 'asset' in given 'currency' from. An existing series is always
+    # continued from its last quote, even if it ended before 'start': the days between would stay empty forever.
     def _adjust_start(self, asset: JalAsset, currency_id: int, start) -> int:
         quotes_begin, quotes_end = asset.quotes_range(currency_id)
         # A series that doesn't reach the first operation of the asset leaves that operation unpriced, and no
@@ -326,11 +326,9 @@ class QuoteDownloader(QObject):
         first_operation = asset.first_operation_timestamp()
         if first_operation and (not quotes_begin or first_operation < quotes_begin):
             start = min(start, day_begin(first_operation))
-        if start < quotes_begin:
-            from_timestamp = start
-        else:
-            from_timestamp = quotes_end if quotes_end > start else start
-        return from_timestamp
+        if not quotes_end or start < quotes_begin:
+            return start
+        return quotes_end
 
     def _store_quotations(self, asset: JalAsset, currency_id: int, data: pd.DataFrame) -> None:
         if data is not None:
@@ -573,12 +571,18 @@ class QuoteDownloader(QObject):
             'from': datetime.fromtimestamp(start_timestamp, tz=timezone.utc).strftime('%Y-%m-%d'),
             'till': datetime.fromtimestamp(end_timestamp, tz=timezone.utc).strftime('%Y-%m-%d')
         }
-        self._request = WebRequest(WebRequest.GET, url, params=params)
-        self._wait_for_event()
-        moex_data = json.loads(self._request.data())
-        if 'history' not in moex_data:
-            return None
-        quotes_data = [dict(zip(moex_data['history']['columns'], x)) for x in moex_data['history']['data']]
+        quotes_data = []
+        while True:   # a long history comes in pages
+            self._request = WebRequest(WebRequest.GET, url, params=params | {'start': len(quotes_data)})
+            self._wait_for_event()
+            moex_data = json.loads(self._request.data())
+            if 'history' not in moex_data:
+                return None
+            page = [dict(zip(moex_data['history']['columns'], x)) for x in moex_data['history']['data']]
+            quotes_data += page
+            cursor = moex_data.get('history.cursor', {}).get('data')   # [[index, total, page size]]
+            if not page or not cursor or len(quotes_data) >= cursor[0][1]:
+                break
         quotes = []
         for x in quotes_data:
             if x['CLOSE']:   # CLOSE field is numeric, it gives a lot of digits after direct conversion to Decimal, so we treat it as a string
@@ -862,9 +866,8 @@ class QuoteDownloader(QObject):
                                                'searchWidth': _LLAMA_SEARCH_WIDTH})
             self._wait_for_event()
             chunk = parse_llama_chart(self._request.data(), coin)
-            if chunk.empty:   # There is no data for this interval and it is unlikely to appear in the next ones
-                break
-            chunks.append(chunk)
+            if not chunk.empty:
+                chunks.append(chunk)
             start += span * SECONDS_IN_DAY
         if not chunks:
             return None
