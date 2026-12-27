@@ -2,6 +2,7 @@ import json
 import pytest
 import os
 from shutil import copyfile
+from PySide6.QtCore import Qt, QEvent
 from PySide6.QtWidgets import QApplication
 from PySide6.QtSql import QSqlDatabase
 
@@ -59,6 +60,15 @@ def moex_recorded(data_path, monkeypatch):
     monkeypatch.setattr(jal.net.moex, "WebRequest", RecordedRequest)
 
 
+# Deletes the windows a test left behind. Otherwise Python's garbage collector does it at a random moment of a later
+# test, in an order that Qt may crash on.
+def delete_windows():
+    for widget in QApplication.topLevelWidgets():
+        if widget.parent() is None and widget.windowType() != Qt.Popup:   # a popup is deleted by what it belongs to
+            widget.deleteLater()
+    QApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+
+
 @pytest.fixture
 def prepare_db(project_root, tmp_path, data_path):
     # Prepare environment
@@ -84,6 +94,7 @@ def prepare_db(project_root, tmp_path, data_path):
 
     yield
 
+    delete_windows()
     db.close()
     os.remove(target_path)  # Clean db init script
     os.remove(JalSettings.path(JalSettings.PATH_DB_FILE))  # Clean db file

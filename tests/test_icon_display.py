@@ -747,7 +747,7 @@ def _mark(color, size: int = 64) -> bytes:
 
 def _is_plated(icon, size: int) -> bool:
     from jal.widgets.theme import Theme
-    return icon.pixmap(size).toImage().pixelColor(size // 2, 1) == Theme.plate()
+    return icon.pixmap(size).toImage().pixelColor(size // 2, 0) == Theme.plate()   # the edge no picture reaches
 
 
 def test_only_a_picture_that_dissolves_gets_a_plate(prepare_db):

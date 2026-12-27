@@ -887,7 +887,7 @@ def test_scan_is_shown_beside_the_lines_and_the_selected_line_is_marked(owner, i
 # The scan pane widens the window and gives the width back; the form keeps its width, the pane's is remembered
 def test_scan_pane_widens_the_window(owner, inbox, monkeypatch):
     _scan_with_picture(inbox)
-    monkeypatch.setattr(ImportReceiptDialog, "screen", lambda _self: _WideScreen())    # the test screen is 800 wide
+    monkeypatch.setattr(ImportReceiptDialog, "screen", lambda _self: _Screen(3000))    # the test screen is 800 wide
     JalSettings().setValue(ImportReceiptDialog.SCAN_WIDTH_KEY, 260)
     dialog = _shown_dialog(owner)
     window, form = dialog.width(), dialog.ui.FormPane.width()
@@ -911,9 +911,10 @@ def test_scan_pane_widens_the_window(owner, inbox, monkeypatch):
 
 
 # A window the screen has no room to widen takes the scan pane from the form, and gives it back
-def test_scan_pane_of_a_window_as_wide_as_the_screen(owner, inbox):
+def test_scan_pane_of_a_window_as_wide_as_the_screen(owner, inbox, monkeypatch):
+    monkeypatch.setattr(ImportReceiptDialog, "screen", lambda _self: _Screen(1000))   # fits the form in any font
     _scan_with_picture(inbox)
-    dialog = _shown_dialog(owner, width=dialog_screen_width(owner))
+    dialog = _shown_dialog(owner, width=1000)
     window, form = dialog.width(), dialog.ui.FormPane.width()
     _load(dialog)
     QTest.qWait(200)
@@ -934,13 +935,12 @@ def test_a_long_inbox_path_does_not_widen_the_window(owner, inbox):
     assert dialog.ui.InboxFolderLbl.toolTip() == str(folder)
 
 
-class _WideScreen:
+class _Screen:
+    def __init__(self, width: int):
+        self._width = width
+
     def availableGeometry(self):
-        return QRect(0, 0, 3000, 1000)
-
-
-def dialog_screen_width(owner) -> int:
-    return owner.screen().availableGeometry().width()
+        return QRect(0, 0, self._width, 1000)
 
 
 def _shown_dialog(owner, width=None) -> ImportReceiptDialog:
