@@ -1,6 +1,6 @@
 from functools import partial
 
-from PySide6.QtCore import Qt, Slot, Signal, QTimer
+from PySide6.QtCore import Qt, Slot, Signal, QMetaObject, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence, QShortcut
 from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QDialog, QStyle
 from jal.constants import Setup, AccountStatus
@@ -257,7 +257,7 @@ class OperationsWidget(MdiWidget):
     @Slot()
     def new_operation_by_key(self):
         self.open_details()
-        QTimer.singleShot(0, self.ui.NewOperationBtn.click)
+        QMetaObject.invokeMethod(self.ui.NewOperationBtn, "click", Qt.ConnectionType.QueuedConnection)
 
     @Slot()
     def copy_operation(self):

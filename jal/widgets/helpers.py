@@ -1,7 +1,7 @@
 import base64
 from datetime import time, datetime, timedelta, timezone
 from functools import cmp_to_key, partial
-from PySide6.QtCore import Qt, QDate, QCollator, QItemSelectionModel, QTimer
+from PySide6.QtCore import Qt, QDate, QCollator, QItemSelectionModel
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QAbstractItemView, QDialog, QTableView, QTreeView, QDateTimeEdit,
                                QStyle, QSplitter)
@@ -167,7 +167,6 @@ def columns_state_key(view, prefix: str) -> str:
 # every change of the report parameters, which re-applies the default widths, so the layout in use has to be held
 # somewhere the next configureView() can find it - the database holds the layout of the previous session only.
 _live_columns = {}
-_pending_capture = set()
 _COLUMNS_TRACKED = "jal_columns_key"    # dynamic property that marks a header whose resizes are already followed
 
 
@@ -200,7 +199,7 @@ def restore_columns(view, prefix: str):
             view.footer().sync_sections()           # restoreState() is silent, so the footer has to be told about it
     if header.property(_COLUMNS_TRACKED) is None:   # from now on the table reports what the user does to it
         header.setProperty(_COLUMNS_TRACKED, key)
-        header.sectionResized.connect(partial(_columns_resized, header, key))
+        header.sectionResized.connect(partial(_capture_columns, header, key), Qt.ConnectionType.QueuedConnection)
 
 
 # Stores the column layout of every named table/tree inside the given widget (a window as a rule)
@@ -223,22 +222,14 @@ def save_columns(widget, prefix: str):
 # ledger has no meaning in another.
 def forget_columns():
     _live_columns.clear()
-    _pending_capture.clear()
 
 
 # A resize is reported per pixel of a drag, and configureView() emits a burst of them while it applies the default
-# widths - so the layout is not read here but in the next turn of the event loop, once the table has settled.
+# widths - so the connection is queued: the layout is read when the control returns to the event loop and the table
+# has settled.
 # That deferral is what makes the capture correct during a re-configuration: by the time it runs, restore_columns()
 # has already put the layout in use back, and it is that layout which is captured rather than the defaults.
-def _columns_resized(header, key, *_args):
-    if key in _pending_capture:
-        return
-    _pending_capture.add(key)
-    QTimer.singleShot(0, partial(_capture_columns, header, key))
-
-
-def _capture_columns(header, key):
-    _pending_capture.discard(key)
+def _capture_columns(header, key, *_args):
     try:
         if header.count():      # a view without a model has no layout to keep
             _live_columns[key] = header.saveState()
