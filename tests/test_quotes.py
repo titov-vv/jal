@@ -122,6 +122,36 @@ def test_a_cross_rate_is_made_of_the_freshest_halves(prepare_db, monkeypatch):
     assert JalAsset(asset).quote(TS, EUR, official=True) == (TS - DAY, Decimal('0.34'))
 
 
+# A coin has old quotes in EUR while its source gives USD only
+def test_an_old_price_gives_way_to_a_fresher_one_in_another_currency(prepare_db):
+    asset = JalAsset(_create_crypto("Near", "NEAR"))
+    create_quotes(asset.id(), EUR, [(TS - 100 * DAY, '1.45')])
+    create_quotes(asset.id(), USD, [(TS - 100 * DAY, '1.6'), (TS - DAY, '2.2')])
+    create_quotes(USD, EUR, [(TS - DAY, '0.9')])
+    assert asset.quote(TS, EUR) == (TS - DAY, Decimal('1.98'))
+    assert asset.quote(TS, EUR, official=True) == (TS - DAY, Decimal('1.98'))   # an old price isn't an official one
+    assert asset.quote(TS, EUR, direct_only=True) == (TS - 100 * DAY, Decimal('1.45'))
+    assert asset.quote(TS - 93 * DAY, EUR) == (TS - 100 * DAY, Decimal('1.45'))   # was recent enough then
+
+
+def test_an_old_price_stays_when_the_fresher_one_cant_be_converted(prepare_db):
+    asset = JalAsset(_create_crypto("Near", "NEAR"))
+    create_quotes(asset.id(), EUR, [(LATER, '1.45')])
+    create_quotes(asset.id(), USD, [(TS - DAY, '2.2')])
+    assert asset.quote(TS, EUR) == (LATER, Decimal('1.45'))
+
+
+# The price is the freshest one for taxes too, while the rate it is converted at is the official one
+def test_a_fresher_price_is_converted_at_the_official_rate(prepare_db):
+    asset = JalAsset(_create_crypto("Near", "NEAR"))
+    create_quotes(asset.id(), EUR, [(EARLIER, '1')])
+    create_quotes(asset.id(), RUB, [(TS - DAY, '200')])
+    create_quotes(RUB, EUR, [(EARLIER, '0.0085')])
+    create_quotes(EUR, RUB, [(TS - DAY, '80')])
+    assert asset.quote(TS, EUR) == (TS - DAY, Decimal('2.5'))
+    assert asset.quote(TS, EUR, official=True) == (TS - DAY, Decimal('1.7'))
+
+
 # A cross-rate with a missing half is no rate, and it says so with a zero timestamp
 def test_a_cross_rate_without_a_half_is_missing(prepare_db):
     create_quotes(USD, RUB, [(LATER, '70')])

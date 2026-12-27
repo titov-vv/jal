@@ -12,7 +12,7 @@ from jal.widgets.helpers import ts2d
 from jal.db.cache import DbCache
 
 
-# A currency rate older than this doesn't describe the moment asked about: rates are published every business day
+# A quote older than this doesn't describe the moment asked about: rates and prices appear every business day
 STALE_RATE_LIMIT = 7 * 24 * 60 * 60
 
 
@@ -312,7 +312,8 @@ class JalAsset(JalDB):
     # Returned timestamp might be less than given.
     # Returns (0, 0) if no quotation information present in db. Return value (timestamp, 0) is a valid quote
     # report_missing=False is for a caller to whom a missing quote is an answer, not a miss (dust)
-    # A currency rate older than STALE_RATE_LIMIT gives way to a fresher one: a cross-rate or the reversed pair
+    # A quote older than STALE_RATE_LIMIT gives way to a fresher one: a price in another currency for an asset, a
+    # cross-rate or the reversed pair for a currency
     # 'direct_only' takes the pair as stored and never a cross-rate - what a tax report needs, whose rates must all
     # come from one official source
     # 'official' keeps a stored rate of a currency however old it is: a rate the bank froze is the valid one for taxes
@@ -321,14 +322,17 @@ class JalAsset(JalDB):
         if self._id == currency_id:
             return timestamp, Decimal('1')
         quote = self._stored_quote(timestamp, currency_id)
-        if not direct_only:
-            if self._record.type != PredefinedAsset.Money:
-                quote = quote or self._cross_currency_quote(timestamp, currency_id, official)
-            elif quote is None or (not official and timestamp - quote[0] > STALE_RATE_LIMIT):
-                rates = [quote, self._cross_rate(timestamp, currency_id, official)]
+        money = self._record.type == PredefinedAsset.Money
+        stale = quote is None or timestamp - quote[0] > STALE_RATE_LIMIT
+        if stale and not direct_only and (quote is None or not (money and official)):
+            quotes = [quote]
+            if money:
+                quotes.append(self._cross_rate(timestamp, currency_id, official))
                 if not official:
-                    rates.append(self._reversed_rate(timestamp, currency_id))
-                quote = max([x for x in rates if x is not None], key=lambda x: x[0], default=None)
+                    quotes.append(self._reversed_rate(timestamp, currency_id))
+            else:
+                quotes.append(self._cross_currency_quote(timestamp, currency_id, official))
+            quote = max([x for x in quotes if x is not None], key=lambda x: x[0], default=None)
         if quote is None:
             if report_missing:
                 self._report_missing_quote(timestamp, currency_id)
