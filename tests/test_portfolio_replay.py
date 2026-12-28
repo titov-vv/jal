@@ -27,7 +27,7 @@ def two_lots(prepare_db):
     for name in ('Acc 1', 'Acc 2'):
         JalAccountCreator(currency_id=2, number='', name=name, investing=1, organization=1,
                           account_type=PredefinedAccountType.Broker).commit()
-    create_actions([(T1 - 1, ACC1, 1, [(PredefinedCategory.StartingBalance, 10000.0)])])
+    create_actions([(T1 - 1, ACC1, 1, [(PredefinedCategory.Income, 10000.0)])])
     create_stocks([('S', 'Stock S'), ('T', 'Stock T')], currency_id=2)
     create_trades(ACC1, [(T1, T1, S, 10.0, 100.0, 0.0), (T2, T2, S, 5.0, 110.0, 0.0)])
     yield
@@ -139,7 +139,7 @@ def test_a_spin_off_result_keeps_the_portfolio(two_lots):
 def test_a_short_is_unassigned_and_the_covering_buy_opens_the_rest(prepare_db):
     JalAccountCreator(currency_id=2, number='', name='Acc 1', investing=1, organization=1,
                       account_type=PredefinedAccountType.Broker).commit()
-    create_actions([(T1 - 1, ACC1, 1, [(PredefinedCategory.StartingBalance, 10000.0)])])
+    create_actions([(T1 - 1, ACC1, 1, [(PredefinedCategory.Income, 10000.0)])])
     create_stocks([('S', 'Stock S')], currency_id=2)
     create_trades(ACC1, [(T1, T1, S, -10.0, 100.0, 0.0), (T2, T2, S, 15.0, 90.0, 0.0)])
     b = _tag('Card')

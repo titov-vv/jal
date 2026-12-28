@@ -32,7 +32,7 @@ def _wallet() -> JalAccount:
 def test_rows_at_one_timestamp_answer_with_the_last_of_them(prepare_db):
     wallet = _wallet()
     ts = day_start(QDate(2026, 1, 10)) + 3600
-    create_actions([(ts, wallet.id(), 1, [(PredefinedCategory.StartingBalance, 100.0)]),
+    create_actions([(ts, wallet.id(), 1, [(PredefinedCategory.Income, 100.0)]),
                     (ts, wallet.id(), 1, [(PredefinedCategory.Fees, -30.0)]),
                     (ts + 60, wallet.id(), 1, [(PredefinedCategory.Fees, -5.0)])])
     Ledger().rebuild(from_timestamp=0)
@@ -62,7 +62,7 @@ def test_an_operation_late_on_the_last_local_day_is_charted(prepare_db):
     _resident_in(ZONE)
     wallet = _wallet()
     last_day = QDate(2026, 1, 12)
-    create_actions([(_local(QDate(2026, 1, 11), 8), wallet.id(), 1, [(PredefinedCategory.StartingBalance, 100.0)]),
+    create_actions([(_local(QDate(2026, 1, 11), 8), wallet.id(), 1, [(PredefinedCategory.Income, 100.0)]),
                     (_local(last_day, 23), wallet.id(), 1, [(PredefinedCategory.Fees, -40.0)])])
     Ledger().rebuild(from_timestamp=0)
     points = balance_points(day_start(QDate(2026, 1, 1)), day_finish(last_day), wallet.ledger_start())

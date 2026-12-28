@@ -16,7 +16,7 @@ ACC, USD, A = 1, 2, 4
 @pytest.fixture
 def asset(prepare_db_fifo):
     create_assets([('A', 'Asset A', '', USD, PredefinedAsset.Stock, 0)])   # id = 4
-    create_actions([(d2t(211201), ACC, 1, [(PredefinedCategory.StartingBalance, 1000.0)])])
+    create_actions([(d2t(211201), ACC, 1, [(PredefinedCategory.Income, 1000.0)])])
     yield
 
 

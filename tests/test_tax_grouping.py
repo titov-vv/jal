@@ -70,7 +70,7 @@ def _partial_fills():
     days = (240110, 240112, 240115, 240117, 240304, 240306, 240311, 240313, 240402, 240404)
     create_quotes(2, 1, [(d2t(x), 90.0 + i) for i, x in enumerate(days)])            # USD/RUB
     create_quotes(2, 3, [(d2t(x), 0.9 + i / 100) for i, x in enumerate(days)])       # USD/EUR
-    create_actions([(d2t(230101), 1, 1, [(PredefinedCategory.StartingBalance, 20000.0)])])
+    create_actions([(d2t(230101), 1, 1, [(PredefinedCategory.Income, 20000.0)])])
     create_trades(1, [
         (dt2t(2401101430), d2t(240112), 4, 10, 150.0, 1.0, "B1"),
         (dt2t(2401101500), d2t(240112), 4, 5, 151.0, 0.5, "B2"),

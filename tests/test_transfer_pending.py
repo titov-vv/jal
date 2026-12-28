@@ -177,7 +177,7 @@ def test_a_complete_transfer_stored_later_is_not_a_counterpart(wallets, monkeypa
 
 @pytest.fixture
 def funded(wallets):
-    create_actions([(d2t(210101), WALLET_A, 1, [(PredefinedCategory.StartingBalance, 10000.0)])])
+    create_actions([(d2t(210101), WALLET_A, 1, [(PredefinedCategory.Income, 10000.0)])])
     create_trades(WALLET_A, [(d2t(210102), d2t(210102), USDT, 1000.0, 1.0, 0.0)])   # 1000 USDT at basis 1000
     yield
 
@@ -226,7 +226,7 @@ def test_settled_transfer_leaves_nothing_in_transit(funded):
 
 # The same holds for money, which needs no lots: an unsettled leg is money that left one account and reached none.
 def test_pending_money_transfer_is_money_in_transit(wallets):
-    create_actions([(d2t(210101), WALLET_A, 1, [(PredefinedCategory.StartingBalance, 10000.0)])])
+    create_actions([(d2t(210101), WALLET_A, 1, [(PredefinedCategory.Income, 10000.0)])])
     usd = JalAccount(WALLET_A).currency()
     _transfer(WALLET_A, None, 1500, d2t(210103), asset_id=None, deposit=1500)
     Ledger().rebuild(from_timestamp=0)

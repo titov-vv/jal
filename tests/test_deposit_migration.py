@@ -90,7 +90,7 @@ def prepare_old_deposits(prepare_db):
     account = JalAccountCreator(currency_id=2, number='B1234567', name='Bank account',
                                organization=1, account_type=PredefinedAccountType.Bank).commit()
     assert account.id() == 1
-    create_actions([(d2t(210101), 1, 1, [(PredefinedCategory.StartingBalance, 10000.0)])])
+    create_actions([(d2t(210101), 1, 1, [(PredefinedCategory.Income, 10000.0)])])
     for statement in sqlparse.split(_OLD_SCHEMA):
         if statement.strip():
             assert JalDB._exec(statement.strip()) is not None

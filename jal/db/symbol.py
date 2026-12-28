@@ -190,6 +190,7 @@ class JalSymbol(JalDB):
                "UNION SELECT oid FROM asset_incomes WHERE symbol_id IN listings "
                "UNION SELECT oid FROM asset_actions WHERE symbol_id IN listings "
                "UNION SELECT oid FROM chain_actions WHERE symbol_id IN listings "
+               "UNION SELECT oid FROM opening_balances WHERE symbol_id IN listings "
                "UNION SELECT oid FROM transfers WHERE symbol_id IN listings "
                "UNION SELECT oid FROM conversions WHERE out_symbol_id IN listings OR in_symbol_id IN listings "
                "UNION SELECT oid FROM swaps WHERE out_symbol_id IN listings OR in_symbol_id IN listings "

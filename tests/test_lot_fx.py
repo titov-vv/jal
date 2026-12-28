@@ -25,7 +25,7 @@ def accounts(prepare_db):
                       account_type=PredefinedAccountType.Broker).commit()
     create_assets([('AAA', 'Coin A', '', 2, PredefinedAsset.Crypto, 0),
                    ('BBB', 'Coin B', '', 2, PredefinedAsset.Crypto, 0)])
-    create_actions([(d2t(250101), USD_ACC, 1, [(PredefinedCategory.StartingBalance, 10000.0)])])
+    create_actions([(d2t(250101), USD_ACC, 1, [(PredefinedCategory.Income, 10000.0)])])
     create_quotes(2, 3, [(x, 0.9) for x in (T_BUY, T_MOVE, T_ARRIVE, T_WRAP, T_SELL)])
     create_trades(USD_ACC, [(T_BUY, T_BUY, A, 10, 100, 10, "buy-A")])
     yield

@@ -81,7 +81,7 @@ def test_currency_crossing_transfer_leaves_the_quantity_alone(prepare_db):
     JalAccountCreator(currency_id=3, number='', name='Acc.EUR', investing=1, organization=1,
                       account_type=PredefinedAccountType.Broker).commit()
     create_assets([('ETH', 'Ethereum', '', 2, PredefinedAsset.Crypto, 0)])   # asset id 4
-    create_actions([(d2t(210101), 1, 1, [(PredefinedCategory.StartingBalance, 100000.0)])])
+    create_actions([(d2t(210101), 1, 1, [(PredefinedCategory.Income, 100000.0)])])
     create_trades(1, [(d2t(210102), d2t(210102), 4, Decimal('3'), Decimal('1000'), Decimal('0'))])
     create_transfers([(d2t(210103), 1, Decimal('3'), 2, Decimal('2800'), 4)])
     Ledger().rebuild(from_timestamp=0)
@@ -159,7 +159,7 @@ def test_precision_24_amounts_above_ten_thousand(prepare_db_fifo):
     JalAccountCreator(currency_id=2, number='', name='Wallet', investing=1, organization=1, precision=24,
                       account_type=PredefinedAccountType.Broker).commit()
     create_stocks([('COIN', 'Coin')], currency_id=2)   # asset id 4
-    create_actions([(d2t(220101), 1, 1, [(PredefinedCategory.StartingBalance, 100000.0)])])
+    create_actions([(d2t(220101), 1, 1, [(PredefinedCategory.Income, 100000.0)])])
     qty = Decimal('12345.000000000000000000000001')
     create_trades(1, [(d2t(220102), d2t(220102), 4, qty, Decimal('2'), Decimal('0'))])
     create_transfers([(d2t(220103), 1, qty, 2, qty, 4)])

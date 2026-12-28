@@ -24,7 +24,7 @@ def crumb(prepare_db):
         JalAccountCreator(currency_id=USD, number='', name=name, investing=1, organization=1,
                           account_type=PredefinedAccountType.Broker).commit()
     create_assets([(x, f"Asset {x}", '', USD, PredefinedAsset.Crypto, 0) for x in ('A', 'B', 'C', 'D')])
-    create_actions([(d2t(211201), ACC1, 1, [(PredefinedCategory.StartingBalance, 1000.0)])])
+    create_actions([(d2t(211201), ACC1, 1, [(PredefinedCategory.Income, 1000.0)])])
     create_trades(ACC1, [(T_BUY, T_BUY, A, 1.0, 1.005, 0.0), (T_BUY + 1, T_BUY + 1, A, 1.0, 1.005, 0.0)])
     yield
 

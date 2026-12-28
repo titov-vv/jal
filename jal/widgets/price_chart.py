@@ -172,7 +172,8 @@ def lot_markers(lots, asset, currency_id) -> list:
             meaning, text = Meaning.POSITIVE, QApplication.translate("ChartWidget", "Buy")
         else:
             meaning, text = Meaning.NEGATIVE, QApplication.translate("ChartWidget", "Sell")
-        if operation.type() in (LedgerTransaction.AssetPayment, LedgerTransaction.AssetIncome):
+        if operation.type() in (LedgerTransaction.AssetPayment, LedgerTransaction.AssetIncome,
+                                LedgerTransaction.OpeningBalance):
             text = operation.name() + "\n" + operation.description().split('\n')[0]
         price = lot.open_price(adjusted=True)
         income = operation.type() == LedgerTransaction.AssetIncome and price == Decimal('0')

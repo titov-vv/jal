@@ -140,6 +140,8 @@ def capture_operation_editors(window, operations):
         (3, "2025-01-01", "2026-12-31", split_spending, "op_income_spending"),
         (2, "2026-06-01", "2026-08-31",
          lambda otype, oid: otype == LedgerTransaction.Transfer, "op_transfer"),
+        (2, "2025-01-01", "2025-01-31",
+         lambda otype, oid: otype == LedgerTransaction.OpeningBalance, "op_opening_money"),
         (4, "2025-01-01", "2026-12-31",
          lambda otype, oid: otype == LedgerTransaction.Trade, "op_trade"),
         (4, "2025-01-01", "2026-12-31",
@@ -196,6 +198,21 @@ def capture_blank_editors(window, operations):
         QApplication.processEvents()
         save_editor(operations.ui.OperationsTabs.currentWidget(), name)
         operations.ui.OperationsTabs.widgets[operation_type].revertChanges()
+    capture_opening_asset(operations)
+
+
+# The demo ledger begins empty of shares, so this one is filled in for the picture and not saved
+def capture_opening_asset(operations):
+    from jal.db.db import JalDB
+    from jal.db.operations import LedgerTransaction, OpeningBalance
+    operations.ui.OperationsTabs.new_operation(LedgerTransaction.OpeningBalance, 4)
+    editor = operations.ui.OperationsTabs.widgets[LedgerTransaction.OpeningBalance]
+    listing = JalDB._read("SELECT id FROM asset_symbol WHERE symbol='ACME'")
+    for field, value in (("type", OpeningBalance.Asset), ("symbol_id", listing), ("amount", "40"), ("price", "112.35"),
+                         ("timestamp", 1552521600), ("note", "Bought before I started with JAL")):
+        editor.model.setData(editor.model.index(0, editor.model.fieldIndex(field)), value)
+    save_editor(editor, "op_opening_asset")
+    editor.revertChanges()
 
 
 def capture_menus(window):

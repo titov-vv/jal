@@ -29,7 +29,7 @@ def chains(prepare_db_fifo):
                       account_type=PredefinedAccountType.Broker).commit()   # EUR, id = 3
     create_assets([('A', 'Asset A', '', 2, PredefinedAsset.Crypto, 0),      # id = 4
                    ('B', 'Asset B', '', 2, PredefinedAsset.Crypto, 0)])     # id = 5
-    create_actions([(d2t(210101), ACC1, 1, [(PredefinedCategory.StartingBalance, 100000.0)])])
+    create_actions([(d2t(210101), ACC1, 1, [(PredefinedCategory.Income, 100000.0)])])
     yield
 
 

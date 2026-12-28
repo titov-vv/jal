@@ -235,7 +235,7 @@ def test_fifo(prepare_db_fifo):
     transfer_account = JalAccountCreator(currency_id=2, number='12345', name='Transfer Acc.', investing=1,
                                          organization=1, precision=10).commit()
     assert transfer_account.id() == 2
-    create_actions([(d2t(240101), 2, 1, [(PredefinedCategory.StartingBalance, 1000.0)])])
+    create_actions([(d2t(240101), 2, 1, [(PredefinedCategory.Income, 1000.0)])])
     # Prepare trades and corporate actions setup
     test_assets = [
         ('A', 'A SHARE'),   # asset_id == 4, single buy and sell operation
@@ -512,7 +512,7 @@ def test_asset_transfer(prepare_db):
     assert account2.id() == 2
 
     # Create starting balance
-    create_actions([(d2t(220101), 1, 1, [(4, 1000.0)])])
+    create_actions([(d2t(220101), 1, 1, [(1, 1000.0)])])
 
     # Prepare single stock
     create_stocks([('A.USD', 'A SHARE')], currency_id=2)   # id = 4
@@ -885,7 +885,7 @@ def test_the_sequence_holds_the_golden_order(two_accounts_and_an_asset):
 def test_every_operation_class_declares_its_rank():
     ranks = {x.__name__: x.LedgerRank for x in LedgerTransaction.operation_classes()}
 
-    assert ranks == {'IncomeSpending': 1, 'AssetPayment': 2, 'AssetIncome': 2, 'ChainAction': 2,
+    assert ranks == {'OpeningBalance': 0, 'IncomeSpending': 1, 'AssetPayment': 2, 'AssetIncome': 2, 'ChainAction': 2,
                      'CorporateAction': 3, 'Trade': 4, 'Transfer': 5, 'Conversion': 6, 'Swap': 7, 'Bridge': 8}
     # Rank 2 is the one that is SHARED, and on purpose: the halves of the split payment are one place in the
     # processing order, and a rank of its own for any of them would move FIFO lot consumption wherever two of them

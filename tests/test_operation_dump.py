@@ -62,7 +62,7 @@ def test_dump_renders_payment_type_and_ex_date(prepare_db):
 def test_dump_renders_alt_currency(prepare_db):
     _prepare_account()
     JalPeer(data={'name': 'Shop', 'parent': 0}, create=True)
-    create_actions([(d2t(220101), 1, 1, [(4, 100.0)])])
+    create_actions([(d2t(220101), 1, 1, [(1, 100.0)])])
     operation = LedgerTransaction.get_operation(LedgerTransaction.IncomeSpending, _last("actions"))
     JalDB._exec(f"UPDATE actions SET alt_currency_id=1 WHERE oid={operation.oid()}")
     operation = LedgerTransaction.get_operation(LedgerTransaction.IncomeSpending, _last("actions"))

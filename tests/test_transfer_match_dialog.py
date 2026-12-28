@@ -174,7 +174,7 @@ def test_the_value_of_a_leg_is_read_from_the_quote_of_its_own_date(wallets):
 # A pair across currencies has its cost restated in the currency it arrives in: the dialog offers what the send took
 # out of the sending account at the rate of the day, keeps what the user types instead, and the lots open at that.
 def test_a_pair_across_currencies_is_matched_at_the_cost_basis_stated(wallets):
-    create_actions([(d2t(210101), WALLET_A, 1, [(PredefinedCategory.StartingBalance, 10000.0)])])
+    create_actions([(d2t(210101), WALLET_A, 1, [(PredefinedCategory.Income, 10000.0)])])
     create_trades(WALLET_A, [(d2t(210102), d2t(210102), USDT, 1000.0, 1.0, 0.0)])   # 1000 USDT at 1.0 USD
     create_quotes(USD, EUR, [(d2t(210103), 0.5)])
     sent = _leg(WALLET_A, None, 400, d2t(210103))

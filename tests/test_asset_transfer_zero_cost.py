@@ -24,7 +24,7 @@ def accounts(prepare_db):
     JalAccountCreator(currency_id=3, number='', name='Dest', investing=1, organization=1,
                       account_type=PredefinedAccountType.Broker).commit()
     create_assets([('USDT', 'Tether USD', '', 2, PredefinedAsset.Crypto, 0)])   # ID = 4
-    create_actions([(d2t(210101), ORIGIN, 1, [(PredefinedCategory.StartingBalance, 10000.0)])])
+    create_actions([(d2t(210101), ORIGIN, 1, [(PredefinedCategory.Income, 10000.0)])])
     yield
 
 

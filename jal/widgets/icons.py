@@ -110,6 +110,7 @@ class JalIcon(UserDict):
     MERGER = auto()
     MINUS = auto()
     OK = auto()
+    OPENING_BALANCE = auto()
     PLUS = auto()
     REBASE = auto()
     REMOVE = auto()
@@ -170,6 +171,7 @@ class JalIcon(UserDict):
         MERGER: "merger.ico",
         MINUS: "minus.ico",
         OK: "ok.ico",
+        OPENING_BALANCE: "opening_balance.ico",
         PLUS: "plus.ico",
         REBASE: "rebase.ico",
         REMOVE: "remove.ico",

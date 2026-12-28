@@ -22,7 +22,7 @@ def accounts(prepare_db):
     JalAccountCreator(currency_id=2, number='', name='Chain2', investing=1, organization=1,
                       account_type=PredefinedAccountType.Broker).commit()
     create_assets([('ETH', 'Ethereum', '', 2, PredefinedAsset.Crypto, 0)])   # ID = 4
-    create_actions([(d2t(210101), ACC1, 1, [(PredefinedCategory.StartingBalance, 100000.0)])])
+    create_actions([(d2t(210101), ACC1, 1, [(PredefinedCategory.Income, 100000.0)])])
     yield
 
 

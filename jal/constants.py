@@ -31,7 +31,7 @@ class Setup:
     AUTO_BACKUP_MONTHS = 12         # ... months ...
     AUTO_BACKUP_YEARS = 5           # ... and years that have a backup
     DB_CONNECTION = "JAL.DB"
-    DB_REQUIRED_VERSION = 93
+    DB_REQUIRED_VERSION = 94
     SQLITE_MIN_VERSION = "3.35"
     MAIN_WND_NAME = "JAL_MainWindow"
     SPLITTER_STATE_PREFIX = "SplitterState_"
@@ -158,6 +158,7 @@ class BookAccount:  # PREDEFINED BOOK ACCOUNTS
     # account of its own now (PredefinedAccountType.Deposit), so its money sits in the ordinary Money book and the
     # "not spendable cash" distinction comes from the account type instead. The number is left unused on purpose:
     # re-using it would silently re-interpret any 'ledger' row that a stale cache still holds.
+    Opening = 8   # The other side of what was owned when the records began, neither income nor spending
 
 
 class PredefinedList:
@@ -208,7 +209,7 @@ class PredefinedCategory(PredefinedList, QObject):  # These constants are linked
     Income = 1             # Protected by JalCategory and CategoryTreeModel
     Spending = 2
     Profits = 3
-    StartingBalance = 4
+    # 4 was "Starting balance", which is an operation of its own now (OpeningBalance)
     Fees = 5
     Taxes = 6
     Dividends = 7
@@ -223,7 +224,6 @@ class PredefinedCategory(PredefinedList, QObject):  # These constants are linked
             self.Income: self.tr("Income"),
             self.Spending: self.tr("Spending"),
             self.Profits: self.tr("Profits"),
-            self.StartingBalance: self.tr("Starting balance"),
             self.Fees: self.tr("Fees"),
             self.Taxes: self.tr("Taxes"),
             self.Dividends: self.tr("Dividends"),

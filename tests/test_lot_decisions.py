@@ -33,8 +33,8 @@ def lots(prepare_db):
                    ('GAS', 'Gas coin', '', 2, PredefinedAsset.Crypto, 0),
                    ('SSS', 'Stock S', '', 2, PredefinedAsset.Stock, 0),
                    ('TTT', 'Stock T', '', 2, PredefinedAsset.Stock, 0)])
-    create_actions([(T0, USD_ACC, 1, [(PredefinedCategory.StartingBalance, 10000.0)]),
-                    (T0, EUR_ACC, 1, [(PredefinedCategory.StartingBalance, 10000.0)])])
+    create_actions([(T0, USD_ACC, 1, [(PredefinedCategory.Income, 10000.0)]),
+                    (T0, EUR_ACC, 1, [(PredefinedCategory.Income, 10000.0)])])
     create_quotes(2, 3, [(x, 0.9) for x in (T1, T2, T3, T4)])
     create_trades(USD_ACC, [(T1, T1, A, 10, 100, 10, "buy-A")])
     yield

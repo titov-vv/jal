@@ -25,7 +25,7 @@ def accounts(prepare_db):
                           account_type=PredefinedAccountType.Broker).commit()
     create_assets([('ETH', 'Ethereum', '', 2, PredefinedAsset.Crypto, 0),      # ID = 4
                    ('USDC', 'USD Coin', '', 2, PredefinedAsset.Crypto, 0)])     # ID = 5
-    create_actions([(d2t(210101), ACC1, 1, [(PredefinedCategory.StartingBalance, 100000.0)])])
+    create_actions([(d2t(210101), ACC1, 1, [(PredefinedCategory.Income, 100000.0)])])
     yield
 
 

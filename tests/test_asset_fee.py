@@ -29,7 +29,7 @@ def wallets(prepare_db):
         ('TRX', 'Tron', '', 2, PredefinedAsset.Crypto, 0),        # ID = 4
         ('USDT', 'Tether USD', '', 2, PredefinedAsset.Crypto, 0)  # ID = 5
     ])
-    create_actions([(d2t(210101), WALLET_A, 1, [(PredefinedCategory.StartingBalance, 10000.0)])])
+    create_actions([(d2t(210101), WALLET_A, 1, [(PredefinedCategory.Income, 10000.0)])])
     yield
 
 

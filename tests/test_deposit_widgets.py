@@ -57,7 +57,7 @@ def test_deposits_report_is_registered(prepare_db):
 def bank_with_deposit(prepare_db):
     JalAccountCreator(currency_id=2, number='B1', name='Bank account', organization=1,
                       account_type=PredefinedAccountType.Bank).commit()
-    create_actions([(d2t(210101), 1, 1, [(PredefinedCategory.StartingBalance, 10000.0)])])
+    create_actions([(d2t(210101), 1, 1, [(PredefinedCategory.Income, 10000.0)])])
     box = JalDepositBox.create("Deposit A", currency_id=2, organization_id=1, end_date=d2t(211231),
                                rate=Decimal('4.25'))
     move_money(1, box.id(), Decimal('1000'), d2t(210201))

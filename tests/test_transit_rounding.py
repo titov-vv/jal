@@ -25,7 +25,7 @@ def wallets(prepare_db_fifo):
                       account_type=PredefinedAccountType.Broker).commit()   # id = 3
     create_assets([('A', 'Asset A', '', USD, PredefinedAsset.Crypto, 0),    # id = 4
                    ('B', 'Asset B', '', USD, PredefinedAsset.Crypto, 0)])   # id = 5
-    create_actions([(d2t(211201), FINE, 1, [(PredefinedCategory.StartingBalance, 100.0)])])
+    create_actions([(d2t(211201), FINE, 1, [(PredefinedCategory.Income, 100.0)])])
     create_trades(FINE, [(T_BUY, T_BUY, A, 3.0, BASIS, 0.0)])
     yield
 

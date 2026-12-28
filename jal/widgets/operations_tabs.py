@@ -11,6 +11,7 @@ from jal.widgets.conversion_widget import ConversionWidget
 from jal.widgets.swap_widget import SwapWidget
 from jal.widgets.bridge_widget import BridgeWidget
 from jal.widgets.chain_action_widget import ChainActionWidget
+from jal.widgets.opening_balance_widget import OpeningBalanceWidget
 from jal.db.operations import LedgerTransaction
 
 
@@ -29,7 +30,8 @@ class JalOperationsTabs(QStackedWidget):
                                     (LedgerTransaction.Conversion, ConversionWidget),
                                     (LedgerTransaction.Swap, SwapWidget),
                                     (LedgerTransaction.Bridge, BridgeWidget),
-                                    (LedgerTransaction.ChainAction, ChainActionWidget))
+                                    (LedgerTransaction.ChainAction, ChainActionWidget),
+                                    (LedgerTransaction.OpeningBalance, OpeningBalanceWidget))
         for key, widget_class in operation_widget_classes:
             try:
                 self.widgets[key] = widget_class(self)

@@ -43,7 +43,7 @@ which is used to group them on screen and to decide what JAL offers you to do wi
 
 ### 2. Operations
 
-An **operation** is one thing that happened. JAL has ten kinds:
+An **operation** is one thing that happened. JAL has eleven kinds:
 
 | Operation | What it records |
 |---|---|
@@ -57,9 +57,11 @@ An **operation** is one thing that happened. JAL has ten kinds:
 | **Swap** | One asset exchanged for another |
 | **Bridge** | The same asset moving from one blockchain to another |
 | **Action** | A blockchain transaction that moved nothing but still cost gas: an approval, a failed call |
+| **Opening Balance** | What you already owned when you began with JAL: money, or shares with their cost |
 
-The last four matter almost only to crypto users; see [chapter 8](08-crypto.md). Most people
-use the first five and nothing else.
+*Wrapping*, *Swap*, *Bridge* and *Action* matter almost only to crypto users; see
+[chapter 8](08-crypto.md). *Opening Balance* is needed once, in [chapter 3](03-first-steps.md). Most people use
+the first five and nothing else.
 
 ### 3. The ledger
 

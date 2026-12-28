@@ -468,6 +468,7 @@ class JalAccount(JalDB):
                        "UNION SELECT oid FROM asset_incomes WHERE account_id=:id "
                        "UNION SELECT oid FROM asset_actions WHERE account_id=:id "
                        "UNION SELECT oid FROM chain_actions WHERE account_id=:id "
+                       "UNION SELECT oid FROM opening_balances WHERE account_id=:id "
                        "UNION SELECT oid FROM trades WHERE account_id=:id "
                        "UNION SELECT oid FROM conversions WHERE account_id=:id "
                        "UNION SELECT oid FROM swaps WHERE account_id=:id OR in_account_id=:id "

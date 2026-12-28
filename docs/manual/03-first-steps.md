@@ -67,11 +67,16 @@ starting from by recording one operation per account:
 
 1. In the main window right-click the **Balances** panel, choose **Choose account...** and pick the account.
    An account at zero isn't listed in Balances yet, so this is the way to it.
-2. Press the **+** button at the right and choose **Income / Spending**.
-3. Set the date to the day you are starting from.
-4. In the line that waits in the table at the bottom set the **Category** to *Starting balance* and the
-   **Amount** to what the account holds (a negative amount for a card you owe money on).
+2. Press the **+** button at the right and choose **Opening Balance**.
+3. Set **Type** to *Money* and **Balance on** to the day you are starting from.
+4. Set **Balance** to what the account holds (a negative amount for a card you owe money on).
 5. Press **✓** to save.
+
+![Money the account started with](img/op_opening_money.png)
+
+An opening balance is neither an income nor a spending, so your reports begin with what you really earned
+and spent. Shares you already own are entered in the same way, see
+[chapter 6](06-investments.md#shares-you-already-own).
 
 ## Step 3 — Set up your categories
 
@@ -88,7 +93,7 @@ Open **Data → Categories**:
 Ten or fifteen categories are plenty: *Groceries*, *Rent*, *Utilities*, *Transport*, *Eating out*,
 *Health*, *Leisure*, *Salary*. You can add more at any time.
 
-> Eleven categories are built in — *Income*, *Spending*, *Profits*, *Starting balance*, *Fees*,
+> Ten categories are built in — *Income*, *Spending*, *Profits*, *Fees*,
 > *Taxes*, *Dividends*, *Interest*, *Results of investments*, *Discounts* and *Losses*. JAL writes into them itself
 > when it books a fee or a dividend, a discount off a whole shop receipt, or what an
 > [account closed by its provider](05-everyday-money.md#when-the-provider-closes-the-account) took with it, so they cannot be deleted. You may rename them, and you may put your own

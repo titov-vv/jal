@@ -131,7 +131,7 @@ def prepare_db_fifo(prepare_db):
     account = JalAccountCreator(currency_id=2, number='U7654321', name='Inv. Account', investing=1,
                                 organization=1).commit()
     assert account.id() == 1
-    create_actions([(d2t(201101), 1, 1, [(PredefinedCategory.StartingBalance, 10000.0)])])  # starting balance
+    create_actions([(d2t(201101), 1, 1, [(PredefinedCategory.Income, 10000.0)])])  # starting balance
 
 
 @pytest.fixture

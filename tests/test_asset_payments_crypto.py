@@ -25,7 +25,7 @@ def wallet(prepare_db):
                       account_type=PredefinedAccountType.Wallet, address='TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t',
                       chain=AssetLocation.TRX_BLOCKCHAIN).commit()
     create_assets([('TRX', 'Tron', '', 2, PredefinedAsset.Crypto, 0)])     # ID = 4
-    create_actions([(d2t(210101), WALLET, 1, [(PredefinedCategory.StartingBalance, 10000.0)])])
+    create_actions([(d2t(210101), WALLET, 1, [(PredefinedCategory.Income, 10000.0)])])
     yield
 
 

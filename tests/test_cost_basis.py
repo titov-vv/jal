@@ -33,7 +33,7 @@ def funded(prepare_db):
                       account_type=PredefinedAccountType.Wallet, address='0x' + '2' * 40,
                       chain=AssetLocation.ETH_BLOCKCHAIN).commit()
     create_assets([('USDT', 'Tether USD', '', USD, PredefinedAsset.Crypto, 0)])   # ID = USDT
-    create_actions([(d2t(210101), WALLET, 1, [(PredefinedCategory.StartingBalance, 10000.0)])])
+    create_actions([(d2t(210101), WALLET, 1, [(PredefinedCategory.Income, 10000.0)])])
     yield
 
 

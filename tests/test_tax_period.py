@@ -176,7 +176,7 @@ def _second_account(currency: int, country: str = 'us') -> int:
     create_quotes(3, 1, [(d2t(230101), 100.0)])    # EUR/RUB
     account = JalAccountCreator(currency_id=currency, number='X2', name='Second', investing=1, organization=1,
                                 country=country).commit().id()
-    create_actions([(d2t(230101), account, 1, [(PredefinedCategory.StartingBalance, 5000.0)]),
+    create_actions([(d2t(230101), account, 1, [(PredefinedCategory.Income, 5000.0)]),
                     (dt2t(2406031430), account, 1, [(PredefinedCategory.Interest, 1.5, "CREDIT INT")])])
     create_trades(account, [(dt2t(2402011430), d2t(240205), 4, 10, 100.0, 1.0, "B1"),
                             (dt2t(2405021430), d2t(240506), 4, -10, 120.0, 1.0, "S1")])

@@ -311,8 +311,8 @@ def test_the_portfolio_folds_the_background_group(prepare_db):
     ts = d2t(210101)
     daily = JalAccountCreator(currency_id=2, number='U1', name='Daily', investing=1, organization=1).commit()
     sleeping = JalAccountCreator(currency_id=2, number='U2', name='Sleeping', investing=1, organization=1).commit()
-    create_actions([(ts, daily.id(), 1, [(PredefinedCategory.StartingBalance, 100.0)]),
-                    (ts, sleeping.id(), 1, [(PredefinedCategory.StartingBalance, 10.0)])])
+    create_actions([(ts, daily.id(), 1, [(PredefinedCategory.Income, 100.0)]),
+                    (ts, sleeping.id(), 1, [(PredefinedCategory.Income, 10.0)])])
     sleeping.set_status(AccountStatus.Background)
     Ledger().rebuild(from_timestamp=0)
 
@@ -465,8 +465,8 @@ def test_the_portfolio_opens_grouped_by_status(prepare_db):
     ts = d2t(210101)
     daily = JalAccountCreator(currency_id=2, number='U1', name='Daily', investing=1, organization=1).commit()
     sleeping = JalAccountCreator(currency_id=2, number='U2', name='Sleeping', investing=1, organization=1).commit()
-    create_actions([(ts, daily.id(), 1, [(PredefinedCategory.StartingBalance, 100.0)]),
-                    (ts, sleeping.id(), 1, [(PredefinedCategory.StartingBalance, 10.0)])])
+    create_actions([(ts, daily.id(), 1, [(PredefinedCategory.Income, 100.0)]),
+                    (ts, sleeping.id(), 1, [(PredefinedCategory.Income, 10.0)])])
     sleeping.set_status(AccountStatus.Background)
     Ledger().rebuild(from_timestamp=0)
 

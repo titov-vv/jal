@@ -96,6 +96,7 @@ class JalDB:
         "UNION ALL SELECT symbol_id, account_id, timestamp FROM asset_incomes " \
         "UNION ALL SELECT symbol_id, account_id, timestamp FROM asset_actions " \
         "UNION ALL SELECT symbol_id, account_id, timestamp FROM chain_actions " \
+        "UNION ALL SELECT symbol_id, account_id, timestamp FROM opening_balances " \
         "UNION ALL SELECT r.symbol_id, a.account_id, a.timestamp FROM asset_action_results AS r " \
         "LEFT JOIN asset_actions AS a ON a.oid=r.action_id " \
         "UNION ALL SELECT symbol_id, withdrawal_account, withdrawal_timestamp FROM transfers " \

@@ -37,7 +37,7 @@ def test_operation_asset_resolution(prepare_db, op_type):
         expected_symbol = 'AAPL'
     else:  # corporate_action: merger OLD (id 4) -> NEW (id 5)
         create_stocks([('OLD', 'Old Co'), ('NEW', 'New Co')], currency_id=2)  # asset ids 4, 5
-        create_actions([(d2t(220101), 1, 1, [(4, 1000.0)])])
+        create_actions([(d2t(220101), 1, 1, [(1, 1000.0)])])
         create_trades(1, [(d2t(220201), d2t(220203), 4, 10.0, 100.0, 1.0)])
         create_corporate_actions(1, [(d2t(220301), CorporateAction.Merger, 4, 10.0, 'merger', [(5, 10.0, 1.0)])])
         op = LedgerTransaction.get_operation(LedgerTransaction.CorporateAction, _last_oid("asset_actions"))
@@ -53,7 +53,7 @@ def test_cash_transfer_has_no_asset(prepare_db):
     # rendered as a plain cash transfer (not an asset transfer).
     JalAccountCreator(currency_id=2, number='U1', name='Acc1', investing=1, organization=1).commit()
     JalAccountCreator(currency_id=2, number='U2', name='Acc2', investing=1, organization=1).commit()
-    create_actions([(d2t(220101), 1, 1, [(4, 1000.0)])])
+    create_actions([(d2t(220101), 1, 1, [(1, 1000.0)])])
     create_transfers([(d2t(220201), 1, 100.0, 2, 100.0, None)])  # cash transfer, asset_id None -> symbol_id None
 
     out = LedgerTransaction.get_operation(LedgerTransaction.Transfer, _last_oid("transfers"), Transfer.Outgoing)
@@ -65,7 +65,7 @@ def test_cash_transfer_has_no_asset(prepare_db):
 def test_asset_transfer_resolves_asset(prepare_db):
     JalAccountCreator(currency_id=2, number='U1', name='Acc1', investing=1, organization=1, precision=10).commit()
     JalAccountCreator(currency_id=1, number='U2', name='Acc2', investing=1, organization=1, precision=10).commit()
-    create_actions([(d2t(220101), 1, 1, [(4, 1000.0)])])
+    create_actions([(d2t(220101), 1, 1, [(1, 1000.0)])])
     create_stocks([('A.USD', 'A SHARE')], currency_id=2)  # asset id 4
     JalAsset(4).add_symbol('A.RUB', 1, location_id=AssetLocation.UNDEFINED)
     create_trades(1, [(d2t(220201), d2t(220203), 4, 5.0, 100.0, 1.0)])

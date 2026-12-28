@@ -21,7 +21,7 @@ def ledger(prepare_db):
         JalAccountCreator(currency_id=USD, number='', name=name, investing=1, organization=1,
                           account_type=PredefinedAccountType.Broker).commit()
     create_assets([('A', 'Asset A', '', USD, PredefinedAsset.Crypto, 0)])   # id = 4
-    create_actions([(d2t(211201), ACC1, 1, [(PredefinedCategory.StartingBalance, 1000.0)])])
+    create_actions([(d2t(211201), ACC1, 1, [(PredefinedCategory.Income, 1000.0)])])
     create_trades(ACC1, [(T_BUY, T_BUY, A, 2.0, 1.005, 0.0)])
     create_bridges([{'out_ts': T_OUT, 'out_acc': ACC1, 'out_qty': 2.0, 'in_ts': T_IN, 'in_acc': ACC2,
                      'in_qty': 2.0, 'asset': A}])

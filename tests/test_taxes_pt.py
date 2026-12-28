@@ -34,7 +34,7 @@ def create_pt_scenario():
     create_quotes(8, 2, [(d2t(241101), 32.0)])   # the merger is a disposal in PT, valued from these
     create_quotes(9, 2, [(d2t(241105), 61.0)])
     create_actions([
-        (d2t(230101), 1, 1, [(PredefinedCategory.StartingBalance, 20000.0)]),
+        (d2t(230101), 1, 1, [(PredefinedCategory.Income, 20000.0)]),
         (dt2t(2312011430), 1, 1, [(PredefinedCategory.Interest, 2.0, "USD CREDIT INT FOR NOV-2023")]),  # other year
         (dt2t(2408011430), 1, 1, [(PredefinedCategory.Interest, 3.5, "USD CREDIT INT FOR JUL-2024")])
     ])

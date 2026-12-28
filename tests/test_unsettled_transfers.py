@@ -821,7 +821,7 @@ class _MainWindowStub:
 # Settling is followed by a ledger rebuild, which meets the operation it just wrote - so the account the asset leaves
 # has to actually hold it, as it would in any database where these legs came from a real movement
 def _funded_wallet_a():
-    create_actions([(d2t(210101), WALLET_A, 1, [(PredefinedCategory.StartingBalance, 10000.0)])])
+    create_actions([(d2t(210101), WALLET_A, 1, [(PredefinedCategory.Income, 10000.0)])])
     create_trades(WALLET_A, [(d2t(210102), d2t(210102), USDT, 1000.0, 1.0, 0.0)])
 
 

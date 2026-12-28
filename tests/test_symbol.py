@@ -89,7 +89,7 @@ def test_jalasset_write_invalidates_symbol_cache(prepare_db):
 def test_get_active_symbols_returns_jalsymbol(prepare_db):
     JalAccountCreator(currency_id=2, number='U1', name='Acc', investing=1, organization=1).commit()
     create_assets([('AAPL', 'Apple Inc.', 'US0378331005', 2, PredefinedAsset.Stock, 0)])  # asset id 4
-    create_actions([(d2t(220101), 1, 1, [(4, 100000.0)])])  # starting balance so the trade has funds
+    create_actions([(d2t(220101), 1, 1, [(1, 100000.0)])])  # starting balance so the trade has funds
     create_trades(1, [(d2t(220201), d2t(220203), 4, 10.0, 100.0, 1.0)])
     Ledger().rebuild(from_timestamp=0)
 
@@ -109,7 +109,7 @@ def test_get_active_symbols_returns_jalsymbol(prepare_db):
 def test_get_active_symbols_beyond_incomplete_ledger(prepare_db):
     JalAccountCreator(currency_id=2, number='W1', name='Wallet', investing=1, organization=1).commit()
     create_assets([('TRX', 'Tron', '', 2, PredefinedAsset.Crypto, 0)])  # asset id 4, no quotes at all
-    create_actions([(d2t(220101), 1, 1, [(4, 1000.0)])])
+    create_actions([(d2t(220101), 1, 1, [(1, 1000.0)])])
     vesting = {'timestamp': d2t(220301), 'type': AssetIncome.StockVesting, 'account_id': 1,
                'symbol_id': symbol_id_for(4), 'amount': '100', 'tax': '0', 'number': 'txhash', 'note': ''}
     LedgerTransaction.create_new(LedgerTransaction.AssetIncome, vesting)
@@ -153,7 +153,7 @@ def test_a_claim_paid_off_is_not_listed(prepare_db):
 def test_an_owed_asset_also_in_the_ledger_is_listed_once(prepare_db):
     JalAccountCreator(currency_id=2, number='W1', name='Wallet', investing=1, organization=1).commit()
     create_assets([('ARB', 'Arbitrum', '', 2, PredefinedAsset.Crypto, 0)])
-    create_actions([(d2t(220101), 1, 1, [(4, 1000.0)])])  # cash for the trade
+    create_actions([(d2t(220101), 1, 1, [(1, 1000.0)])])  # cash for the trade
     create_trades(1, [(d2t(220201), d2t(220201), 4, 10.0, 1.0, 0.0)])
     Ledger().rebuild(from_timestamp=0)
     assert JalDB._read("SELECT COUNT(*) FROM ledger WHERE asset_id=4 AND book_account=4") > 0

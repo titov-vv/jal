@@ -84,7 +84,7 @@ def wallets(prepare_db):
     gho = JalAssetCreator(PredefinedAsset.Crypto, 'Gho Token')
     gho.add_identifier(gho.add_symbol('GHO', 2, AssetLocation.ETH_BLOCKCHAIN), SymbolId.ETH_ADDRESS, GHO_ETH)
     assert gho.commit().id() == GHO
-    create_actions([(d2t(210101), ETH_WALLET, 1, [(PredefinedCategory.StartingBalance, 100000.0)])])
+    create_actions([(d2t(210101), ETH_WALLET, 1, [(PredefinedCategory.Income, 100000.0)])])
     yield
 
 

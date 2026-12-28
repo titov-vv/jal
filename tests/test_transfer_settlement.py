@@ -365,7 +365,7 @@ def test_a_complete_transfer_is_never_folded_into_a_pending_leg(wallets):
 
 @pytest.fixture
 def funded(wallets):
-    create_actions([(d2t(210101), WALLET_A, 1, [(PredefinedCategory.StartingBalance, 10000.0)])])
+    create_actions([(d2t(210101), WALLET_A, 1, [(PredefinedCategory.Income, 10000.0)])])
     create_trades(WALLET_A, [(d2t(210102), d2t(210102), USDT, 1000.0, 1.0, 0.0)])   # 1000 USDT at basis 1000
     yield
 

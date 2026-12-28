@@ -162,7 +162,7 @@ class PortfolioLots:
     def _disposes(assigned: dict) -> bool:
         for operation_id in assigned:
             otype = JalDB._read("SELECT otype FROM operations WHERE id=:id", [(":id", operation_id)])
-            if otype == jal.db.operations.LedgerTransaction.AssetIncome:
+            if otype in (jal.db.operations.LedgerTransaction.AssetIncome, jal.db.operations.LedgerTransaction.OpeningBalance):
                 continue
             if otype == jal.db.operations.LedgerTransaction.Trade and \
                     jal.db.operations.Trade(operation_id).qty() > Decimal('0'):

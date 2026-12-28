@@ -290,6 +290,24 @@ CREATE TABLE chain_actions (
     note       TEXT                                   -- Free text comment
 );
 
+-- Table: opening_balances
+-- What was already owned when the records began: a sum of money, or one lot of an asset with its cost. It is neither
+-- an income nor a spending, so its other side is a ledger book of its own (see BookAccount.Opening).
+DROP TABLE IF EXISTS opening_balances;
+CREATE TABLE opening_balances (
+    oid        INTEGER PRIMARY KEY UNIQUE NOT NULL,   -- Unique operation id
+    otype      INTEGER NOT NULL DEFAULT (11),         -- Operation type (11 = opening balance)
+    timestamp  INTEGER NOT NULL,                      -- The day the money was there, or the asset was acquired
+    type       INTEGER NOT NULL,                      -- 1 - money, 2 - asset (see OpeningBalance class)
+    account_id INTEGER REFERENCES accounts (id) ON DELETE CASCADE ON UPDATE CASCADE NOT NULL,
+    symbol_id  INTEGER REFERENCES asset_symbol (id) ON DELETE CASCADE ON UPDATE CASCADE,        -- NULL for money
+    amount     TEXT    NOT NULL,                      -- Sum of money (negative for a debt) or quantity of the asset
+    price      TEXT,                                  -- Cost of one unit in account currency, NULL for money
+    note       TEXT,                                  -- Free text comment
+    CHECK ((type = 1 AND symbol_id IS NULL AND price IS NULL) OR
+           (type = 2 AND symbol_id IS NOT NULL AND price IS NOT NULL))
+);
+
 DROP TABLE IF EXISTS languages;
 CREATE TABLE languages (
     id       INTEGER  PRIMARY KEY AUTOINCREMENT UNIQUE NOT NULL,
@@ -863,6 +881,30 @@ BEGIN
     UPDATE operations SET timestamp = COALESCE(NEW.timestamp, 0) WHERE id = NEW.oid;
 END;
 -- Ledger and trades cleanup after modification
+DROP TRIGGER IF EXISTS opening_balances_after_delete;
+CREATE TRIGGER opening_balances_after_delete AFTER DELETE ON opening_balances FOR EACH ROW
+BEGIN
+    DELETE FROM ledger WHERE timestamp >= OLD.timestamp;
+    DELETE FROM trades_opened WHERE timestamp >= OLD.timestamp;
+    DELETE FROM operations WHERE id = OLD.oid;
+END;
+-- Ledger and trades cleanup after modification
+DROP TRIGGER IF EXISTS opening_balances_after_insert;
+CREATE TRIGGER opening_balances_after_insert AFTER INSERT ON opening_balances FOR EACH ROW
+BEGIN
+    DELETE FROM ledger WHERE timestamp >= NEW.timestamp;
+    DELETE FROM trades_opened WHERE timestamp >= NEW.timestamp;
+    UPDATE operations SET timestamp = COALESCE(NEW.timestamp, 0) WHERE id = NEW.oid;
+END;
+-- Ledger and trades cleanup after modification
+DROP TRIGGER IF EXISTS opening_balances_after_update;
+CREATE TRIGGER opening_balances_after_update AFTER UPDATE OF timestamp, type, account_id, symbol_id, amount, price ON opening_balances FOR EACH ROW
+BEGIN
+    DELETE FROM ledger WHERE timestamp >= OLD.timestamp OR timestamp >= NEW.timestamp;
+    DELETE FROM trades_opened WHERE timestamp >= OLD.timestamp OR timestamp >= NEW.timestamp;
+    UPDATE operations SET timestamp = COALESCE(NEW.timestamp, 0) WHERE id = NEW.oid;
+END;
+-- Ledger and trades cleanup after modification
 DROP TRIGGER IF EXISTS trades_after_delete;
 CREATE TRIGGER trades_after_delete AFTER DELETE ON trades FOR EACH ROW
 BEGIN
@@ -1109,7 +1151,7 @@ BEGIN
 END;
 ------------------------------------------------------------------------------------------------------------------------
 -- Initialize default values for settings
-INSERT INTO settings(name, value) VALUES('SchemaVersion', 93);
+INSERT INTO settings(name, value) VALUES('SchemaVersion', 94);
 INSERT INTO settings(name, value) VALUES('Language', 1);
 INSERT INTO settings(name, value) VALUES('RuTaxClientSecret', 'IyvrAbKt9h/8p6a7QPh8gpkXYQ4=');
 INSERT INTO settings(name, value) VALUES('RuTaxSessionId', '');
@@ -1153,7 +1195,6 @@ INSERT INTO categories (id, pid, name) VALUES (0, 0, '');
 INSERT INTO categories (id, pid, name) VALUES (1, 0, 'Income');
 INSERT INTO categories (id, pid, name) VALUES (2, 0, 'Spending');
 INSERT INTO categories (id, pid, name) VALUES (3, 0, 'Profits');
-INSERT INTO categories (id, pid, name) VALUES (4, 1, 'Starting balance');
 INSERT INTO categories (id, pid, name) VALUES (5, 2, 'Fees');
 INSERT INTO categories (id, pid, name) VALUES (6, 2, 'Taxes');
 INSERT INTO categories (id, pid, name) VALUES (7, 3, 'Dividends');

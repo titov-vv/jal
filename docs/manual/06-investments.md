@@ -66,6 +66,31 @@ Tick it in **Settings → Preferences → Currencies** and press **OK**. It then
 accounts and to the currency boxes everywhere. See
 [chapter 12](12-settings-and-maintenance.md#currencies).
 
+## Shares you already own
+
+If you bought something before you began with JAL, you don't have to enter the old purchase and invent the
+money for it. Press **+ → Opening Balance** and set **Type** to *Asset*:
+
+![Shares owned before the start](img/op_opening_asset.png)
+
+* **Acquired on** — the day you bought it. Your holding period and the exchange rate in the tax reports are
+  counted from it, and the oldest lot is sold first.
+* **Quantity** and **Cost per unit** — in today's units, after every split there has been, with the purchase fee
+  included in the cost if you want it to count. Don't enter those old splits again.
+* The cost is in the currency of the account. A cost of zero is allowed, for coins you received for free.
+
+Enter one operation for each purchase; **Copy** helps here, because it keeps the date and the asset. No money
+moves, and nothing is booked as income.
+
+What to know before you use it:
+
+* If the account's money was already in JAL on that day, enter an ordinary purchase instead. Otherwise the money
+  you paid stays on the account as if you had never spent it.
+* There is one date only, while a purchase also has a settlement date. The Russian tax report takes the exchange
+  rate of the settlement day, so for an opening balance it takes the rate of the day you state.
+* The accrued interest you paid with a bond can't be stated; it counts as zero.
+* Short positions can't be entered.
+
 ## Buying and selling
 
 Press **+ → Buy / Sell**:

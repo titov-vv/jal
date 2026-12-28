@@ -175,7 +175,7 @@ def test_operations_keep_tickers_and_icons_in_step(prepare_db):
     JalAccountCreator(currency_id=2, number='U2', name='Other', investing=1, organization=1).commit()
     create_stocks([('AAPL', 'Apple Inc.'), ('MSFT', 'Microsoft'), ('GAS', 'Native coin')], currency_id=2)  # 4, 5, 6
 
-    create_actions([(d2t(220101), 1, 1, [(PredefinedCategory.StartingBalance, 10000.0)])])
+    create_actions([(d2t(220101), 1, 1, [(PredefinedCategory.Income, 10000.0)])])
     create_trades(1, [(d2t(220201), d2t(220203), 4, 10.0, 100.0, 1.0)])
     LedgerTransaction.create_new(LedgerTransaction.AssetPayment,
                                  {'timestamp': d2t(220301), 'type': AssetPayment.Dividend, 'account_id': 1,
@@ -243,7 +243,7 @@ def test_balances_tree_shows_glyphs_on_groups_and_logos_on_accounts(prepare_db):
     from jal.db.ledger import Ledger
 
     with_logo, _ = _accounts()
-    create_actions([(d2t(220101), with_logo.id(), 1, [(PredefinedCategory.StartingBalance, 1000.0)])])
+    create_actions([(d2t(220101), with_logo.id(), 1, [(PredefinedCategory.Income, 1000.0)])])
     Ledger().rebuild(from_timestamp=0)
 
     parent = QWidget()   # a dialog built without one aborts the process from the cyclic collector
@@ -275,7 +275,7 @@ def test_portfolio_rows_wear_the_icon_of_their_listing(prepare_db):
     JalIcon()   # the glyph table is built by MainWindow in the application, and by hand where there is none
     account = JalAccountCreator(currency_id=2, number='U1', name='Inv', investing=1, organization=1).commit()
     create_stocks([('AAPL', 'Apple Inc.')], currency_id=2)
-    create_actions([(d2t(220101), account.id(), 1, [(PredefinedCategory.StartingBalance, 10000.0)])])
+    create_actions([(d2t(220101), account.id(), 1, [(PredefinedCategory.Income, 10000.0)])])
     create_trades(account.id(), [(d2t(220201), d2t(220203), 4, 10.0, 100.0, 1.0)])
     Ledger().rebuild(from_timestamp=0)
     listing = symbol_id_for(4, 2)
@@ -583,7 +583,7 @@ def test_the_balances_tree_marks_a_wallet_with_its_chain(prepare_db):
     wallet = JalAccountCreator(currency_id=2, number='', name='Tron wallet', organization=1,
                                account_type=PredefinedAccountType.Wallet,
                                address=TRX_ADDRESS, chain=AssetLocation.TRX_BLOCKCHAIN).commit()
-    create_actions([(d2t(220101), wallet.id(), 1, [(PredefinedCategory.StartingBalance, 100.0)])])
+    create_actions([(d2t(220101), wallet.id(), 1, [(PredefinedCategory.Income, 100.0)])])
     Ledger().rebuild(from_timestamp=0)
 
     parent = QWidget()
@@ -1035,8 +1035,8 @@ def test_the_balances_tree_answers_the_tag_mark_beside_the_chain(prepare_db):
 
     wallet, tag_id = _tagged_wallet()
     plain = JalAccountCreator(currency_id=2, number='U9', name='Untagged', organization=1).commit()
-    create_actions([(d2t(220101), wallet.id(), 1, [(PredefinedCategory.StartingBalance, 100.0)]),
-                    (d2t(220101), plain.id(), 1, [(PredefinedCategory.StartingBalance, 50.0)])])
+    create_actions([(d2t(220101), wallet.id(), 1, [(PredefinedCategory.Income, 100.0)]),
+                    (d2t(220101), plain.id(), 1, [(PredefinedCategory.Income, 50.0)])])
     Ledger().rebuild(from_timestamp=0)
 
     parent = QWidget()
@@ -1172,7 +1172,7 @@ def test_the_balances_tree_clusters_the_accounts_of_one_tag(prepare_db):
     for name, tag_id in tags.items():
         account = JalAccountCreator(currency_id=2, number=name, name=name, organization=1).commit()
         account.set_tag(tag_id)
-        create_actions([(d2t(220101), account.id(), 1, [(PredefinedCategory.StartingBalance, 100.0)])])
+        create_actions([(d2t(220101), account.id(), 1, [(PredefinedCategory.Income, 100.0)])])
     Ledger().rebuild(from_timestamp=0)
 
     parent = QWidget()
@@ -1211,7 +1211,7 @@ def test_the_portfolio_can_group_accounts_by_their_tag(prepare_db):
     JalIcons.store(IconOwner.Tag, cash, _png(), IconSource.User)
     account = JalAccountCreator(currency_id=2, number='U1', name='Tagged', investing=1, organization=1).commit()
     account.set_tag(cash)
-    create_actions([(d2t(220101), account.id(), 1, [(PredefinedCategory.StartingBalance, 100.0)])])
+    create_actions([(d2t(220101), account.id(), 1, [(PredefinedCategory.Income, 100.0)])])
     Ledger().rebuild(from_timestamp=0)
 
     parent = QWidget()
@@ -1250,7 +1250,7 @@ def test_the_deposits_report_marks_the_name_column(prepare_db):
     from jal.widgets.deposit_dialogs import move_money
     JalAccountCreator(currency_id=2, number='B1', name='Bank account', organization=1,
                       account_type=PredefinedAccountType.Bank).commit()
-    create_actions([(d2t(210101), 1, 1, [(PredefinedCategory.StartingBalance, 1000.0)])])
+    create_actions([(d2t(210101), 1, 1, [(PredefinedCategory.Income, 1000.0)])])
     box = JalDepositBox.create("Deposit A", currency_id=2, organization_id=1)
     move_money(1, box.id(), Decimal('500'), d2t(210102))
     Ledger().rebuild(from_timestamp=0)

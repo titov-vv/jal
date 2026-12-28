@@ -42,7 +42,7 @@ def funded(prepare_db):
                       account_type=PredefinedAccountType.Wallet, address=ARB2_ADDRESS,
                       chain=AssetLocation.ARB_BLOCKCHAIN).commit()
     create_assets([('USDT', 'Tether USD', '', USD, PredefinedAsset.Crypto, 0)])   # ID = USDT
-    create_actions([(d2t(210101), WALLET_A, 1, [(PredefinedCategory.StartingBalance, 10000.0)])])
+    create_actions([(d2t(210101), WALLET_A, 1, [(PredefinedCategory.Income, 10000.0)])])
     create_trades(WALLET_A, [(d2t(210102), d2t(210102), USDT, 1000.0, 1.0, 0.0)])   # 1000 USDT at basis 1.0
     yield
 

@@ -24,7 +24,7 @@ from jal.db.peer import JalPeer
 from jal.db.tag import JalTag
 from jal.db.portfolio import JalPortfolio
 from jal.db.deposit import JalDepositBox
-from jal.db.operations import LedgerTransaction, AssetPayment, AssetIncome, ChainAction
+from jal.db.operations import LedgerTransaction, AssetPayment, AssetIncome, ChainAction, OpeningBalance
 from jal.db.ledger import Ledger
 from jal.db.residence import JalResidence
 from jal.db.settings import JalSettings
@@ -210,6 +210,12 @@ def spend(timestamp: int, account: int, peer: int, lines: list) -> None:
                                  {'timestamp': timestamp, 'account_id': account, 'peer_id': peer, 'lines': details})
 
 
+def opening(timestamp: int, account: int, amount, note='') -> None:
+    LedgerTransaction.create_new(LedgerTransaction.OpeningBalance,
+                                 {'timestamp': timestamp, 'type': OpeningBalance.Money, 'account_id': account,
+                                  'amount': Decimal(str(amount)), 'note': note})
+
+
 def transfer(timestamp: int, from_account: int, amount, to_account: int, received, fee=None, note='') -> None:
     data = {'withdrawal_timestamp': timestamp, 'withdrawal_account': from_account,
             'withdrawal': Decimal(str(amount)), 'deposit_timestamp': timestamp,
@@ -243,8 +249,8 @@ def months(first: str, count: int):
 
 
 def create_household_operations(accounts: dict, peers: dict, categories: dict, tags: dict) -> None:
-    spend(ts("2025-01-01"), accounts['bank'], 1, [(PredefinedCategory.StartingBalance, '6200.00', '')])
-    spend(ts("2025-01-01"), accounts['cash'], 1, [(PredefinedCategory.StartingBalance, '120.00', '')])
+    opening(ts("2025-01-01"), accounts['bank'], '6200.00', 'Balance on the bank statement')
+    opening(ts("2025-01-01"), accounts['cash'], '120.00')
     salary = ['2450.00'] * 12 + ['2530.00'] * 8
     groceries = [78.40, 64.15, 91.80, 55.60]
     card_spending = Decimal('0')       # repaid in full at the 20th of the next month

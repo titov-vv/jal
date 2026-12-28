@@ -559,7 +559,7 @@ def test_reward_payment_is_booked_like_a_staking_reward(prepare_db):
     JalAccountCreator(currency_id=2, number='', name='KuCoin.1', investing=1, organization=1,
                       account_type=PredefinedAccountType.CEX).commit()
     create_assets([('USDT', 'Tether', '', 2, PredefinedAsset.Crypto, 0)])     # ID = 4
-    create_actions([(d2t(210101), 1, 1, [(PredefinedCategory.StartingBalance, 10000.0)])])
+    create_actions([(d2t(210101), 1, 1, [(PredefinedCategory.Income, 10000.0)])])
     create_quotes(4, 2, [(d2t(210201), '0.98')])
     LedgerTransaction.create_new(LedgerTransaction.AssetIncome,
                                  {'timestamp': d2t(210202), 'type': AssetIncome.Reward, 'account_id': 1,

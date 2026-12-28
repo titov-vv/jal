@@ -51,6 +51,7 @@ RECLOCKED_COLUMNS = (
     ("asset_incomes", "timestamp", "o.account_id", "o.note"),
     ("asset_incomes", "timestamp", "o.account_id", "o.note"),
     ("chain_actions", "timestamp", "o.account_id", "o.note"),
+    ("opening_balances", "timestamp", "o.account_id", "o.note"),
     ("conversions", "timestamp", "o.account_id", "o.note"),
     ("swaps", "timestamp", "o.account_id", "o.note"),
     ("swaps", "in_timestamp", "COALESCE(o.in_account_id, o.account_id)", "o.note"),
