@@ -161,7 +161,7 @@ class JalChainBalance(JalDB):
 
     # Forgets the measurements of a position that is gone from both the chain and the books.
     #
-    # Deletion is deliberately NOT eager: the stored delta is what the realization rule uses as its guard when a
+    # Deletion is deliberately NOT eager: the stored delta is what the realization rule books when a
     # withdrawal digs into the accrual, so it has to outlive the position long enough to be asked. A row is dropped
     # only once there is nothing left for it to describe.
     def forget(self, account_id: int, asset_id: int) -> None:

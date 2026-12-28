@@ -9623,21 +9623,6 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/rebase_residue.py" line="182"/>
-        <source>the on-chain balance of this position wasn&apos;t read before this operation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../db/rebase_residue.py" line="184"/>
-        <source>the chain holds no more than the books do</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../db/rebase_residue.py" line="196"/>
-        <source>the missing quantity exceeds the last known on-chain balance - refresh on-chain balances and rebuild</source>
-        <translation></translation>
-    </message>
-    <message>
         <location filename="../db/rebase_residue.py" line="199"/>
         <source>the account&apos;s precision is too coarse to hold the accrued quantity</source>
         <translation></translation>

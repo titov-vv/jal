@@ -27,8 +27,8 @@ from jal.net import lido, stakelink
 #
 # The second one is what a size-and-value heuristic can never reach: 2.24% of a position and $173 of value is not a
 # rounding artifact by any measure, and nothing about its SIZE tells it apart from a transaction that was missed.
-# What tells them apart is an independent measurement of what the chain really holds, which is what makes case 2
-# possible at all and what its guard is built on.
+# The chain is trusted here: the token's rebasing flag is what allows it, and a missed transaction is the fetcher's
+# to report, not the ledger's to guess.
 #
 # The balance of such a token (an Aave aToken is the case this was built from) is a scaled number times the protocol's
 # index, and the amount carried by each Transfer event is re-derived from that ray math and truncates. So the sum of
@@ -41,14 +41,13 @@ from jal.net import lido, stakelink
 # cost basis was paid in full when it was opened and none of it belongs to the crumb, so the quantity comes in free
 # and the per-unit basis of everything already held is left untouched.
 #
-# What guards this from papering over a genuinely missing transaction is that all of the following must hold:
+# What keeps the crumb a crumb is that all of the following must hold:
 #  - the ledger stopped on a Conversion, and on its OUT leg. That is the only operation a lending interaction is
 #    imported as, and its out leg is the only side on which a receipt token is ever surrendered;
 #  - the shortage is a vanishing fraction of the quantity being converted (Setup.REBASE_RESIDUE_TOLERANCE), which is
 #    what makes it a truncation crumb rather than a quantity;
 #  - it is worth next to nothing (Setup.REBASE_RESIDUE_MAX_VALUE), whenever the asset can be priced at all.
-# Anything that fails one of them is left exactly as it is - the ledger stays stopped and the user is told where, as
-# it was before this existed.
+# Anything that fails one of them isn't a crumb, and is left to _realize_accrual().
 class RebaseResidue(JalDB):
     def __init__(self):
         super().__init__()
@@ -127,13 +126,14 @@ class RebaseResidue(JalDB):
     # an orphan: booking only the shortage empties the books while the chain still holds a remainder, and since the
     # portfolio is ledger-driven that remainder would drop out of sight entirely. Worked through: books 7637.23,
     # chain 7808.43, withdraw 7700 -> recognize 171.20, books become 7808.43, 108.43 is left and the chain agrees.
+    # The token keeps growing after its last reading (or was never read): an exit that needs more books what it needs.
     def _realize_accrual(self, shortage: LedgerAssetShortage) -> bool:
         refusal = self.refusal_to_realize(shortage)
         if refusal:
             logging.debug(self.tr("Asset shortage is not an accrued rebase: ") + refusal)
             return False
         symbol = JalSymbol(shortage.symbol_id)
-        accrued = self._tracked_delta(shortage)
+        accrued = self._accrued(shortage)
         income = AssetIncome.LendingInterest
         note = self.tr("Interest accrued on a rebasing balance, realized on withdrawal")
         if symbol.asset().protocol() in (lido.PROTOCOL, stakelink.PROTOCOL):
@@ -154,6 +154,10 @@ class RebaseResidue(JalDB):
         logging.info(self.tr("Accrued rebasing interest realized: ") + f"{remove_exponent(accrued)} "
                      + f"{symbol.symbol()} " + JalAccount(shortage.account_id).name())
         return True
+
+    # The quantity to book: the accrual of the last reading, or what the exit is short of when that is more
+    def _accrued(self, shortage: LedgerAssetShortage) -> Decimal:
+        return max(shortage.shortage(), self._tracked_delta(shortage) or Decimal('0'))
 
     # How much more the chain held than the books at the last reading before the stop, or None without such a reading.
     # Measured at the reading, not at the stop: a sale or send between the two would count as accrual otherwise.
@@ -177,24 +181,6 @@ class RebaseResidue(JalDB):
         # what the ledger stopping is FOR.
         if not JalSymbol(shortage.symbol_id).asset().rebasing():
             return self.tr("the asset is not marked as rebasing")
-        accrued = self._tracked_delta(shortage)
-        if accrued is None:
-            return self.tr("the on-chain balance of this position wasn't read before this operation")
-        if accrued <= Decimal('0'):
-            return self.tr("the chain holds no more than the books do")
-        # THE GUARD, and the reason this is safe where a size-and-value heuristic is not. Restated from 'the shortage
-        # must not exceed the tracked delta', which is the same inequality: the withdrawal may take out no more than
-        # the chain itself says the wallet was holding. A genuinely missed transaction asks for more than that and
-        # still stops the ledger dead - which is the whole point, since a missed transaction is indistinguishable
-        # from accrual by size alone once the accrual is large enough to matter (2.24% and $173 on the position this
-        # was measured against, past every threshold a heuristic could sensibly draw).
-        #
-        # It does mean a STALE measurement refuses: interest keeps accruing after a snapshot is taken, so a close
-        # made well after the last refresh asks for slightly more than the chain was last seen holding. That is the
-        # safe direction and it is recoverable - refresh the on-chain balances and rebuild.
-        if shortage.required > shortage.available + accrued:
-            return self.tr("the missing quantity exceeds the last known on-chain balance "
-                           "- refresh on-chain balances and rebuild")
-        if round(accrued, JalAccount(shortage.account_id).precision()) == Decimal('0'):
+        if round(self._accrued(shortage), JalAccount(shortage.account_id).precision()) == Decimal('0'):
             return self.tr("the account's precision is too coarse to hold the accrued quantity")
         return ''

@@ -378,7 +378,7 @@ def test_a_stop_ends_the_absorption_before_anything_is_booked(prepare_db_fifo):
 # REALIZING ACCRUED INTEREST. A rebasing position also earns real interest, and unlike the truncation crumb above it
 # is a quantity of real value: the position these figures come from had booked 7637.22561 aEthUSDG against 7810.33702
 # really held on chain - 2.27%, and $173. Nothing about its SIZE distinguishes that from a transaction that was
-# missed, which is why it is not a heuristic that decides but an independent measurement of what the chain holds.
+# missed: the token's rebasing flag decides, and catching a missed transaction is the fetcher's job.
 #
 # It is unrealized while the position is open and is recognized only when a withdrawal turns it into something the
 # wallet actually received - one operation per position lifetime, valued at the market of that day.
@@ -416,6 +416,17 @@ def _rebasing_position(withdrawn, measured=_CHAIN_QTY, exit_by='conversion', mea
     if measured is not None:
         JalChainBalance().store(measured_on, 1, 5, measured)
     return t_exit
+
+
+# The exit books 'amount' once, a second before itself, completes the ledger and empties the position
+def _assert_exit_realizes(t_exit, amount):
+    ledger = Ledger()
+    assert ledger.absorb_residues() == 1
+    assert ledger.stopped_by is None
+    payments = JalDB()._read_to_list("SELECT timestamp, type, amount FROM asset_incomes WHERE account_id=1", named=True)
+    assert [(int(x['timestamp']), int(x['type']), Decimal(x['amount'])) for x in payments] == \
+           [(t_exit - 1, AssetIncome.LendingInterest, amount)]
+    assert JalAccount(1).get_asset_amount(t_exit, 5) == Decimal('0')
 
 
 # CASE 1 - the withdrawal fits inside what the books hold. There is no shortage, the ledger never stops, and the
@@ -510,30 +521,25 @@ def test_a_full_close_realizes_the_accrual_and_empties_the_position(prepare_db_f
     assert JalAccount(1).open_trades_list(JalAsset(5)) == []            # nothing left behind
 
 
-# CASE 4 - THE GUARD. A withdrawal asking for more than the chain was ever seen holding is not accrual: it is a
-# movement that was missed, and it must still stop the ledger dead. This is the case a size-and-value heuristic
-# cannot judge - 173 of interest and 200 of a missed transfer look alike by every measure except this one.
-def test_a_shortage_beyond_the_measured_balance_still_halts(prepare_db_fifo):
-    _rebasing_position(_CHAIN_QTY + Decimal('100'))
-
-    with pytest.raises(LedgerAssetShortage) as stop:
-        Ledger().rebuild(from_timestamp=0)
-    assert RebaseResidue().refusal_to_realize(stop.value) != ''
-    assert not RebaseResidue().absorb(stop.value)
-
-    with pytest.raises(LedgerAssetShortage):                            # and it stays stopped
-        Ledger().rebuild(from_timestamp=0)
+# CASE 4 - the token kept growing after its last reading: the exit books all it needs, not only what was measured
+@pytest.mark.parametrize("exit_by", ['conversion', 'swap', 'transfer'])
+def test_growth_after_the_last_reading_is_realized(prepare_db_fifo, exit_by):
+    grown = Decimal('0.000000000000000012')
+    t_exit = _rebasing_position(_CHAIN_QTY + grown, exit_by=exit_by)
+    _assert_exit_realizes(t_exit, _ACCRUED + grown)
 
 
-# Without a measurement there is nothing to judge the shortage against, so it is refused. An unread position behaves
-# exactly as it did before any of this existed.
-def test_an_unmeasured_position_is_never_absorbed(prepare_db_fifo):
-    _rebasing_position(Decimal('7700'), measured=None)
+# A position that was never read has only the exit to tell what it earned
+@pytest.mark.parametrize("exit_by", ['conversion', 'swap', 'transfer'])
+def test_an_unmeasured_position_realizes_what_the_exit_needs(prepare_db_fifo, exit_by):
+    t_exit = _rebasing_position(Decimal('7700'), measured=None, exit_by=exit_by)
+    _assert_exit_realizes(t_exit, Decimal('62.77439'))
 
-    with pytest.raises(LedgerAssetShortage) as stop:
-        Ledger().rebuild(from_timestamp=0)
-    assert RebaseResidue().refusal_to_realize(stop.value) != ''
-    assert not RebaseResidue().absorb(stop.value)
+
+# A reading below the books takes nothing off what the exit needs
+def test_a_reading_below_the_books_does_not_reduce_the_accrual(prepare_db_fifo):
+    t_exit = _rebasing_position(_CHAIN_QTY, measured=_LEDGER_QTY - Decimal('1'))
+    _assert_exit_realizes(t_exit, _ACCRUED)
 
 
 # The flag is the licence. On an ordinary token a shortage means a movement was missed - which is what the ledger
@@ -594,23 +600,11 @@ def test_a_reading_after_the_exit_is_not_used(prepare_db_fifo):
     assert [Decimal(x['amount']) for x in payments] == [_ACCRUED]
 
 
-# Read only after the exit, the position has no measurement to judge the exit by, and the ledger stays stopped
+# Read only after the exit, the position counts as never read
 @pytest.mark.parametrize("exit_by", ['conversion', 'swap', 'transfer'])
-def test_a_position_read_only_after_the_exit_is_refused(prepare_db_fifo, exit_by):
-    _rebasing_position(_CHAIN_QTY, exit_by=exit_by, measured_on=d2t(220401))
-    with pytest.raises(LedgerAssetShortage) as stop:
-        Ledger().rebuild(from_timestamp=0)
-    assert RebaseResidue().refusal_to_realize(stop.value) != ''
-    assert Ledger().absorb_residues() == 0
-    assert JalDB._read("SELECT COUNT(*) FROM asset_incomes") == 0
-
-
-# The guard holds for a sale and a send as it does for a withdrawal: more than the chain held is a missed movement
-@pytest.mark.parametrize("exit_by", ['swap', 'transfer'])
-def test_a_sale_or_send_beyond_the_measured_balance_still_halts(prepare_db_fifo, exit_by):
-    _rebasing_position(_CHAIN_QTY + Decimal('100'), exit_by=exit_by)
-    assert Ledger().absorb_residues() == 0
-    assert JalDB._read("SELECT COUNT(*) FROM asset_incomes") == 0
+def test_a_position_read_only_after_the_exit_realizes_what_it_needs(prepare_db_fifo, exit_by):
+    t_exit = _rebasing_position(_CHAIN_QTY, exit_by=exit_by, measured_on=d2t(220401))
+    _assert_exit_realizes(t_exit, _ACCRUED)
 
 
 # A sale or a send of a token not marked rebasing is never explained as accrual, nor absorbed as a crumb
