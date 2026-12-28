@@ -16,6 +16,8 @@ from jal.db.cache import DbCache
 
 # A quote older than this doesn't describe the moment asked about: rates and prices appear every business day
 STALE_RATE_LIMIT = 7 * 24 * 60 * 60
+# Rates of currencies are downloaded against these only (see QuoteDownloader.download_currency_rates())
+BANK_RATE_CURRENCIES = ("RUB", "EUR")
 
 
 # Helper function to convert db timestamp string into an integer and replace it as 0 if error happens
@@ -350,7 +352,7 @@ class JalAsset(JalDB):
     # Returns (0, 0) if no quotation information present in db. Return value (timestamp, 0) is a valid quote
     # report_missing=False is for a caller to whom a missing quote is an answer, not a miss (dust)
     # A quote older than STALE_RATE_LIMIT gives way to a fresher one: a price in another currency for an asset, a
-    # cross-rate or the reversed pair for a currency
+    # cross-rate or the reversed pair for a currency, and a cross-rate through a bank's own currency if these don't help
     # 'direct_only' takes the pair as stored and never a cross-rate - what a tax report needs, whose rates must all
     # come from one official source
     # 'official' keeps a stored rate of a currency however old it is: a rate the bank froze is the valid one for taxes
@@ -370,6 +372,9 @@ class JalAsset(JalDB):
             else:
                 quotes.append(self._cross_currency_quote(timestamp, currency_id, official))
             quote = max([x for x in quotes if x is not None], key=lambda x: x[0], default=None)
+            if money and not official and (quote is None or timestamp - quote[0] > STALE_RATE_LIMIT):
+                quotes = [x for x in [quote, self._bank_cross_rate(timestamp, currency_id)] if x is not None]
+                quote = max(quotes, key=lambda x: x[0], default=None)
         if quote is None:
             if report_missing:
                 self._report_missing_quote(timestamp, currency_id)
@@ -399,6 +404,23 @@ class JalAsset(JalDB):
     def _reversed_rate(self, timestamp: int, currency_id: int):
         moment, rate = JalAsset(currency_id)._stored_quote(timestamp, self._id) or (0, Decimal('0'))
         return (moment, Decimal('1') / rate) if rate else None
+
+    # The rate of a currency through one of BANK_RATE_CURRENCIES, for a pair that has no way through the base currency.
+    # Its halves are stored rates only, straight or reversed: quote() here could recurse endlessly.
+    def _bank_cross_rate(self, timestamp: int, currency_id: int):
+        def half(asset: JalAsset, pivot: int):
+            rates = [asset._stored_quote(timestamp, pivot), asset._reversed_rate(timestamp, pivot)]
+            return max([x for x in rates if x is not None and x[1]], key=lambda x: x[0], default=None)
+
+        rates = []
+        for symbol in BANK_RATE_CURRENCIES:
+            pivot = self.find({'symbol': symbol, 'type': PredefinedAsset.Money}).id()
+            if not pivot or pivot in (self._id, currency_id):
+                continue
+            half1, half2 = half(self, pivot), half(JalAsset(currency_id), pivot)
+            if half1 and half2:
+                rates.append((min(half1[0], half2[0]), half1[1] / half2[1]))
+        return max(rates, key=lambda x: x[0], default=None)
 
     # A non-Money asset is often quoted in one currency only while it may be held in an account denominated in
     # any other - crypto sources, for example.

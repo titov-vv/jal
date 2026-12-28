@@ -1,3 +1,4 @@
+import pytest
 from decimal import Decimal
 
 from PySide6.QtWidgets import QApplication
@@ -18,6 +19,12 @@ def _create_crypto(name: str, symbol: str) -> int:
     creator = JalAssetCreator(PredefinedAsset.Crypto, name)
     creator.add_symbol(symbol, USD, location_id=AssetLocation.TRX_BLOCKCHAIN)
     return creator.commit().id()
+
+
+def _create_currency(symbol: str) -> int:
+    currency = JalAssetCreator(PredefinedAsset.Money, symbol).commit()
+    currency.add_symbol(symbol, currency.id(), AssetLocation.BANK_ACCOUNT)
+    return currency.id()
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -158,6 +165,46 @@ def test_a_fresher_price_is_converted_at_the_official_rate(prepare_db):
 def test_a_cross_rate_without_a_half_is_missing(prepare_db):
     create_quotes(USD, RUB, [(LATER, '70')])
     assert JalAsset(USD).quote(TS, EUR) == (0, Decimal('0'))
+
+
+# Rates are downloaded into EUR and RUB only, so with any other base currency these are what links a pair
+@pytest.mark.parametrize("base", ["USD", "GBP"])
+def test_a_pair_is_linked_through_a_bank_currency(prepare_db, monkeypatch, base):
+    gbp = _create_currency("GBP")
+    base_id = {"USD": USD, "GBP": gbp}[base]
+    monkeypatch.setattr(JalAsset, 'get_base_currency', classmethod(lambda _cls, _timestamp=None: base_id))
+    create_quotes(gbp, EUR, [(TS - DAY, '1.2')])
+    create_quotes(USD, EUR, [(TS - 2 * DAY, '0.8')])
+    assert JalAsset(gbp).quote(TS, USD) == (TS - 2 * DAY, Decimal('1.5'))
+    assert JalAsset(USD).quote(TS, gbp)[1] == Decimal('0.8') / Decimal('1.2')
+    assert JalAsset(gbp).quote(TS, USD, report_missing=False, official=True) == (0, Decimal('0'))
+    assert JalAsset(gbp).quote(TS, USD, report_missing=False, direct_only=True) == (0, Decimal('0'))
+    asset = _create_crypto("Tron", "TRX")
+    create_quotes(asset, USD, [(TS - DAY, '3')])
+    assert JalAsset(asset).quote(TS, gbp) == (TS - DAY, 3 * (Decimal('0.8') / Decimal('1.2')))
+
+
+# The ECB has no rate of the lari, the CBR has: its way to EUR is the reversed EUR/RUB
+def test_a_currency_of_one_bank_reaches_the_currency_of_the_other(prepare_db, monkeypatch):
+    monkeypatch.setattr(JalAsset, 'get_base_currency', classmethod(lambda _cls, _timestamp=None: EUR))
+    gel = _create_currency("GEL")
+    create_quotes(gel, RUB, [(TS - DAY, '30')])
+    create_quotes(EUR, RUB, [(TS - DAY, '100')])
+    create_quotes(RUB, EUR, [(EARLIER, '0.0085')])
+    create_quotes(USD, EUR, [(TS - DAY, '0.8')])
+    assert JalAsset(gel).quote(TS, EUR) == (TS - DAY, Decimal('0.3'))
+    assert JalAsset(gel).quote(TS, USD) == (TS - DAY, Decimal('0.375'))
+
+
+# The freshest way wins and a recent rate is never replaced
+def test_a_bank_cross_rate_replaces_an_old_rate_only(prepare_db, monkeypatch):
+    monkeypatch.setattr(JalAsset, 'get_base_currency', classmethod(lambda _cls, _timestamp=None: USD))
+    gbp = _create_currency("GBP")
+    create_quotes(gbp, USD, [(TS - 30 * DAY, '1.4')])
+    create_quotes(gbp, EUR, [(TS - 25 * DAY, '1.2'), (TS - DAY, '1.2')])
+    create_quotes(USD, EUR, [(TS - 25 * DAY, '0.8'), (TS - DAY, '0.8')])
+    assert JalAsset(gbp).quote(TS - 24 * DAY, USD) == (TS - 30 * DAY, Decimal('1.4'))
+    assert JalAsset(gbp).quote(TS, USD) == (TS - DAY, Decimal('1.5'))
 
 
 # ----------------------------------------------------------------------------------------------------------------------
