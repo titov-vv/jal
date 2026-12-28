@@ -1,21 +1,32 @@
-# Runs the test suite on every push, without the tests marked 'live' (they need web services that fail by themselves)
+# Runs the test suite by the 'Run workflow' button and for pull requests, without the tests marked 'live' (they need web services that fail by themselves)
 name: Tests
 
 on:
-  push:
-    branches: [master, next_release]
+  workflow_dispatch:
+    inputs:
+      system:
+        description: Where to run the tests
+        type: choice
+        options: [Everything, Linux, Windows, macOS]
+        default: Everything
+      macos:
+        description: Version of macOS
+        type: choice
+        options: [macos-latest, macos-15]
+        default: macos-latest
   pull_request:
 
 permissions:
   contents: read
 
 concurrency:
-  group: tests-${{ github.ref }}
+  group: tests-${{ github.ref }}-${{ inputs.system }}   # a run for one system doesn't cancel a run for another
   cancel-in-progress: true
 
 jobs:
   linux:
     name: Linux, Python ${{ matrix.python }}
+    if: github.event_name == 'pull_request' || inputs.system == 'Everything' || inputs.system == 'Linux'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -47,6 +58,7 @@ jobs:
 
   windows:
     name: Windows, part ${{ matrix.part }} of 3
+    if: github.event_name == 'pull_request' || inputs.system == 'Everything' || inputs.system == 'Windows'
     runs-on: windows-latest
     timeout-minutes: 30
     strategy:
@@ -77,11 +89,11 @@ jobs:
           files=$(ls tests/test_*.py | awk 'NR % 3 == ${{ matrix.part }} % 3')
           python -m pytest $files -m "not live" -o log_cli=false
 
-  # For a release only: GitHub is often short of these machines, and a job that gets none within 15 minutes fails
+  # By the button only: GitHub is often short of these machines, and a job that gets none within 15 minutes fails
   macos:
     name: macOS, Python 3.14
-    if: github.ref == 'refs/heads/master'
-    runs-on: macos-latest
+    if: inputs.system == 'Everything' || inputs.system == 'macOS'
+    runs-on: ${{ inputs.macos }}
     timeout-minutes: 30
     env:
       QT_QPA_PLATFORM: offscreen
