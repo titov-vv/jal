@@ -21,6 +21,13 @@ def main():
     if error.code != JalDBError.NoError:
         raise RuntimeError(f"Can't initialize an empty database: {error.message}")
 
+    from jal.widgets.first_start_dialog import FirstStartDialog
+    questions = FirstStartDialog()
+    questions.show()
+    QApplication.processEvents()
+    save(questions, "first_run_questions")
+    questions.accept()
+
     from jal.widgets.main_window import MainWindow
     window = MainWindow(None)
     window.resize(*WINDOW_SIZE)
@@ -30,15 +37,7 @@ def main():
     QApplication.processEvents()
     save(window, "first_run_main_window")
 
-    from jal.widgets.reference_dialogs import ResidenceDialog
     from jal.widgets.account_dialog import AccountListDialog
-    residence = ResidenceDialog(window)
-    residence.resize(700, 260)
-    residence.show()
-    QApplication.processEvents()
-    save(residence, "first_run_residence")
-    residence.close()
-
     accounts = AccountListDialog(window)
     accounts.resize(860, 300)
     accounts.show()

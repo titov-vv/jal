@@ -73,12 +73,13 @@ JAL shows the folder where it will keep your ledger:
   JAL opens it.
 * **Exit** — close JAL without creating anything.
 
-JAL then opens an empty window: no accounts, no operations, and a
-reporting currency of **RUB**, which is only a placeholder until you say where you live.
+JAL then asks where you live and in which currency to show your totals, see
+[the next chapter](03-first-steps.md#step-1--tell-jal-where-you-live), and opens its main window. There are
+no accounts and no operations yet, so the place of the list of operations is taken by the first steps:
 
 ![JAL on the very first start](img/first_run_main_window.png)
 
-Do not worry about the emptiness — [the next chapter](03-first-steps.md) fills it in.
+[The next chapter](03-first-steps.md) fills it in.
 
 ## Where your data is kept
 

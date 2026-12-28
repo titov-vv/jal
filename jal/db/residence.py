@@ -12,11 +12,31 @@ from jal.db.cache import DbCache
 # asking for a moment is a single bisect over dates.
 #
 # The timeline is asked for every timestamp that gets displayed or bucketed into a tax day, so it is kept in memory
-# rather than queried each time - a query costs more than formatting the date it is needed for. It is written in one
-# place only, the residence dialog, which drops the cache when it commits; restoring a database asks for a restart,
-# so nothing else can leave the cache stale.
+# rather than queried each time - a query costs more than formatting the date it is needed for. It is written by the
+# residence dialog and by state() below, both drop the cache; restoring a database asks for a restart, so nothing
+# else can leave the cache stale.
 class JalResidence(JalDB):
     db_cache = DbCache()
+    _INITIAL = (946684800, 1, 0, '')   # the row a new database has (see jal_init.sql)
+
+    # True while the timeline is the one of a new database, i.e. the user has said nothing yet
+    @classmethod
+    def is_initial(cls) -> bool:
+        query = cls._exec("SELECT since_timestamp, currency_id, country_id, timezone FROM residence")
+        rows = []
+        while query.next():
+            rows.append(tuple(cls._read_record(query, cast=[int, int, int, str])))
+        return rows == [cls._INITIAL]
+
+    # Puts the facts into the row of a new database. False if it isn't a new one or the row can't be written.
+    @classmethod
+    def state(cls, currency_id: int, country_id: int, timezone: str) -> bool:
+        if not cls.is_initial():
+            return False
+        query = cls._exec("UPDATE residence SET currency_id=:currency, country_id=:country, timezone=:timezone",
+                          [(":currency", currency_id), (":country", country_id), (":timezone", timezone)], commit=True)
+        cls.db_cache.clear_cache()
+        return query is not None
 
     # Returns the timeline as two parallel lists: the dates rows are in force from, and the (currency, country,
     # timezone) each of them states - with the facts of the earlier rows already carried forward.

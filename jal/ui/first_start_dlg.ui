@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>FirstStartDialog</class>
+ <widget class="QDialog" name="FirstStartDialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>520</width>
+    <height>310</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Welcome to JAL</string>
+  </property>
+  <layout class="QFormLayout" name="formLayout">
+   <property name="fieldGrowthPolicy">
+    <enum>QFormLayout::FieldGrowthPolicy::AllNonFixedFieldsGrow</enum>
+   </property>
+   <item row="0" column="0" colspan="2">
+    <widget class="QLabel" name="IntroLbl">
+     <property name="text">
+      <string>Where do you live, and in which currency do you want to see your totals? The answers below are a guess from the settings of this computer, please check them.</string>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item row="1" column="0">
+    <widget class="QLabel" name="LanguageLbl">
+     <property name="text">
+      <string>&amp;Language:</string>
+     </property>
+     <property name="buddy">
+      <cstring>LanguageCombo</cstring>
+     </property>
+    </widget>
+   </item>
+   <item row="1" column="1">
+    <widget class="QComboBox" name="LanguageCombo"/>
+   </item>
+   <item row="2" column="0">
+    <widget class="QLabel" name="CountryLbl">
+     <property name="text">
+      <string>&amp;Country:</string>
+     </property>
+     <property name="buddy">
+      <cstring>CountryCombo</cstring>
+     </property>
+    </widget>
+   </item>
+   <item row="2" column="1">
+    <widget class="QComboBox" name="CountryCombo"/>
+   </item>
+   <item row="3" column="0">
+    <widget class="QLabel" name="CurrencyLbl">
+     <property name="text">
+      <string>C&amp;urrency of totals:</string>
+     </property>
+     <property name="buddy">
+      <cstring>CurrencyCombo</cstring>
+     </property>
+    </widget>
+   </item>
+   <item row="3" column="1">
+    <widget class="QComboBox" name="CurrencyCombo"/>
+   </item>
+   <item row="4" column="1">
+    <widget class="QLabel" name="NoRatesLbl">
+     <property name="text">
+      <string>⚠ JAL has no source of rates for this currency: money in other currencies will count as zero in the totals.</string>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item row="5" column="0">
+    <widget class="QLabel" name="TimezoneLbl">
+     <property name="text">
+      <string>&amp;Timezone:</string>
+     </property>
+     <property name="buddy">
+      <cstring>TimezoneCombo</cstring>
+     </property>
+    </widget>
+   </item>
+   <item row="5" column="1">
+    <widget class="QComboBox" name="TimezoneCombo"/>
+   </item>
+   <item row="6" column="0" colspan="2">
+    <widget class="QLabel" name="HintLbl">
+     <property name="text">
+      <string>JAL will assume that you have lived there since 2000, which matters for tax reports. If you have moved since then, add it in Data → Residence. More currencies are in Settings → Preferences → Currencies.</string>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item row="7" column="0" colspan="2">
+    <spacer name="bottomSpacer">
+     <property name="orientation">
+      <enum>Qt::Orientation::Vertical</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>20</width>
+       <height>0</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
+   <item row="8" column="0" colspan="2">
+    <layout class="QHBoxLayout" name="buttonsLayout">
+     <item>
+      <spacer name="buttonsSpacer">
+       <property name="orientation">
+        <enum>Qt::Orientation::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="SkipBtn">
+       <property name="toolTip">
+        <string>JAL will ask again at the next start, until there is an account</string>
+       </property>
+       <property name="text">
+        <string>Skip</string>
+       </property>
+       <property name="autoDefault">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="SaveBtn">
+       <property name="text">
+        <string>Save</string>
+       </property>
+       <property name="default">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <tabstops>
+  <tabstop>LanguageCombo</tabstop>
+  <tabstop>CountryCombo</tabstop>
+  <tabstop>CurrencyCombo</tabstop>
+  <tabstop>TimezoneCombo</tabstop>
+  <tabstop>SaveBtn</tabstop>
+  <tabstop>SkipBtn</tabstop>
+ </tabstops>
+ <resources/>
+ <connections/>
+</ui>

@@ -55,6 +55,19 @@ class CurrencyChoice(JalDB):
             logging.error(JalDB.tr("The list of currencies wasn't changed"))
         self.invalidate_cache()
 
+    # Returns [(code, name, True if its rate is published)] of the ISO currencies with names in the given language
+    @classmethod
+    def choices(cls, language: str) -> list:
+        return [(x['code'], x.get(language, x['en']), bool(x['rates'])) for x in cls._known()]
+
+    # Id of the ISO currency, which is added to the ledger if it isn't there. 0 if that fails.
+    def provide(self, code: str) -> int:
+        number = next((x['number'] for x in self._known() if x['code'] == code), '')
+        if number and number not in self._in_ledger():
+            self.apply(set(self._in_ledger()) | {number})
+        currency = self._in_ledger().get(number)
+        return currency.id() if currency is not None else 0
+
     @classmethod
     def _known(cls) -> list:
         with open(cls._FILE, 'r', encoding='utf-8') as json_file:

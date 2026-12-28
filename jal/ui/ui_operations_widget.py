@@ -191,11 +191,71 @@ class Ui_OperationsWidget(object):
         self.operationsPaneLayout.setContentsMargins(0, 0, 10, 0)
         self.operationsListLayout = QVBoxLayout()
         self.operationsListLayout.setObjectName(u"operationsListLayout")
-        self.OperationsTableView = QTableView(self.OperationsPane)
-        self.OperationsTableView.setObjectName(u"OperationsTableView")
+        self.FirstStepsFrame = QFrame(self.OperationsPane)
+        self.FirstStepsFrame.setObjectName(u"FirstStepsFrame")
         sizePolicy8 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         sizePolicy8.setHorizontalStretch(0)
         sizePolicy8.setVerticalStretch(0)
+        sizePolicy8.setHeightForWidth(self.FirstStepsFrame.sizePolicy().hasHeightForWidth())
+        self.FirstStepsFrame.setSizePolicy(sizePolicy8)
+        self.FirstStepsFrame.setFrameShape(QFrame.Shape.StyledPanel)
+        self.firstStepsLayout = QVBoxLayout(self.FirstStepsFrame)
+        self.firstStepsLayout.setObjectName(u"firstStepsLayout")
+        self.firstStepsTopSpacer = QSpacerItem(20, 20, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.firstStepsLayout.addItem(self.firstStepsTopSpacer)
+
+        self.NoAccountsLbl = QLabel(self.FirstStepsFrame)
+        self.NoAccountsLbl.setObjectName(u"NoAccountsLbl")
+        self.NoAccountsLbl.setWordWrap(True)
+        self.NoAccountsLbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.firstStepsLayout.addWidget(self.NoAccountsLbl)
+
+        self.NoOperationsLbl = QLabel(self.FirstStepsFrame)
+        self.NoOperationsLbl.setObjectName(u"NoOperationsLbl")
+        self.NoOperationsLbl.setWordWrap(True)
+        self.NoOperationsLbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.firstStepsLayout.addWidget(self.NoOperationsLbl)
+
+        self.firstStepsButtonsLayout = QHBoxLayout()
+        self.firstStepsButtonsLayout.setObjectName(u"firstStepsButtonsLayout")
+        self.firstStepsLeftSpacer = QSpacerItem(20, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.firstStepsButtonsLayout.addItem(self.firstStepsLeftSpacer)
+
+        self.CreateAccountBtn = QPushButton(self.FirstStepsFrame)
+        self.CreateAccountBtn.setObjectName(u"CreateAccountBtn")
+
+        self.firstStepsButtonsLayout.addWidget(self.CreateAccountBtn)
+
+        self.OpeningBalanceBtn = QPushButton(self.FirstStepsFrame)
+        self.OpeningBalanceBtn.setObjectName(u"OpeningBalanceBtn")
+
+        self.firstStepsButtonsLayout.addWidget(self.OpeningBalanceBtn)
+
+        self.ImportStatementBtn = QPushButton(self.FirstStepsFrame)
+        self.ImportStatementBtn.setObjectName(u"ImportStatementBtn")
+
+        self.firstStepsButtonsLayout.addWidget(self.ImportStatementBtn)
+
+        self.firstStepsRightSpacer = QSpacerItem(20, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.firstStepsButtonsLayout.addItem(self.firstStepsRightSpacer)
+
+
+        self.firstStepsLayout.addLayout(self.firstStepsButtonsLayout)
+
+        self.firstStepsBottomSpacer = QSpacerItem(20, 20, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.firstStepsLayout.addItem(self.firstStepsBottomSpacer)
+
+
+        self.operationsListLayout.addWidget(self.FirstStepsFrame)
+
+        self.OperationsTableView = QTableView(self.OperationsPane)
+        self.OperationsTableView.setObjectName(u"OperationsTableView")
         sizePolicy8.setHeightForWidth(self.OperationsTableView.sizePolicy().hasHeightForWidth())
         self.OperationsTableView.setSizePolicy(sizePolicy8)
         self.OperationsTableView.setAlternatingRowColors(True)
@@ -303,7 +363,10 @@ class Ui_OperationsWidget(object):
         QWidget.setTabOrder(self.ResetAccountBtn, self.BalancesTreeView)
         QWidget.setTabOrder(self.BalancesTreeView, self.PositionsTreeView)
         QWidget.setTabOrder(self.PositionsTreeView, self.PositionsCollapseBtn)
-        QWidget.setTabOrder(self.PositionsCollapseBtn, self.OperationsTableView)
+        QWidget.setTabOrder(self.PositionsCollapseBtn, self.CreateAccountBtn)
+        QWidget.setTabOrder(self.CreateAccountBtn, self.OpeningBalanceBtn)
+        QWidget.setTabOrder(self.OpeningBalanceBtn, self.ImportStatementBtn)
+        QWidget.setTabOrder(self.ImportStatementBtn, self.OperationsTableView)
         QWidget.setTabOrder(self.OperationsTableView, self.OperationsCollapseBtn)
         QWidget.setTabOrder(self.OperationsCollapseBtn, self.DetailsToggleBtn)
         QWidget.setTabOrder(self.DetailsToggleBtn, self.OperationsTabs)
@@ -329,6 +392,11 @@ class Ui_OperationsWidget(object):
         self.PositionsCollapseBtn.setToolTip(QCoreApplication.translate("OperationsWidget", u"Hide positions", None))
 #endif // QT_CONFIG(tooltip)
         self.PositionsCollapseBtn.setText("")
+        self.NoAccountsLbl.setText(QCoreApplication.translate("OperationsWidget", u"There are no accounts yet. Create the first one: a bank account, a card, cash, a broker. A statement of a broker creates its account while it is imported.", None))
+        self.NoOperationsLbl.setText(QCoreApplication.translate("OperationsWidget", u"There are no operations yet. Enter what the account holds now, import a statement, or press + to record an operation.", None))
+        self.CreateAccountBtn.setText(QCoreApplication.translate("OperationsWidget", u"Create an account...", None))
+        self.OpeningBalanceBtn.setText(QCoreApplication.translate("OperationsWidget", u"Enter opening balance", None))
+        self.ImportStatementBtn.setText(QCoreApplication.translate("OperationsWidget", u"Import a statement", None))
 #if QT_CONFIG(tooltip)
         self.OperationsCollapseBtn.setToolTip(QCoreApplication.translate("OperationsWidget", u"Hide operations", None))
 #endif // QT_CONFIG(tooltip)

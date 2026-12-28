@@ -146,6 +146,11 @@ class Ledger(QObject, JalDB):
         return ("SELECT oid, opart, timestamp, account_id FROM (" + " UNION ALL ".join(branches) + ") "
                 "ORDER BY timestamp, seq, opart, oid")
 
+    # True if there are no operations at all
+    @classmethod
+    def is_empty(cls) -> bool:
+        return cls._read("SELECT seq_no FROM ledger_sequence LIMIT 1") is None
+
     # Rebuilds 'ledger_sequence' from scratch. False when an operation has no row in 'operations': the foreign
     # key refuses it, and a rebuild over an empty sequence would zero the whole ledger in silence.
     @classmethod
@@ -157,7 +162,7 @@ class Ledger(QObject, JalDB):
     # A database can arrive without a sequence - a schema upgrade, a re-clocked file, a rebuild the user declined -
     # and until one is built no operation is listed at all.
     def refresh_sequence_if_missing(self):
-        if JalSettings().getInt('RebuildDB') == 1 or self._read("SELECT seq_no FROM ledger_sequence LIMIT 1") is None:
+        if JalSettings().getInt('RebuildDB') == 1 or self.is_empty():
             self.refresh_sequence()
 
     @classmethod

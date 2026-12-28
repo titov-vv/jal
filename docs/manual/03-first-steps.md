@@ -11,31 +11,38 @@ JAL needs to know one thing before anything else: **which currency your totals s
 It takes that from your *residence* — the country you live in, the currency you report in, and the
 clock your dates are read on.
 
-Open **Data → Residence**. A new database already has one row in it, dated 1 January 2000, with the
-currency set to RUB:
+A new ledger asks for it at the first start:
 
-![The Residence window of a new database](img/first_run_residence.png)
+![The questions of the first start](img/first_run_questions.png)
 
-Change that row to describe you:
+The answers are a guess from the settings of your computer. Check them:
 
-1. Double-click the **Currency** cell and pick your own currency from the list.
-2. Double-click **Country** and pick your country.
-3. Double-click **Timezone** and pick the zone you live in (for example `Europe/Berlin`).
-4. Click the **✓** button at the top right to save, then **Close**.
+* **Language** — of JAL itself. The window switches to it at once.
+* **Country** — where you live. The currency follows it until you pick one yourself.
+* **Currency of totals** — any currency of the world. JAL warns you if it has no source of rates for it.
+* **Timezone** — the clock your dates are read on.
 
-![After it has been filled in](img/dlg_residence.png)
+Click **Save**. If you click **Skip**, nothing is stored, totals are in RUB, and JAL asks again at the next
+start until you have an account.
 
-> **Only three currencies are offered at first** — EUR, USD and RUB, the ones JAL is shipped with.
-> If yours is not there, tick it in **Settings → Preferences → Currencies** first, see
-> [chapter 12](12-settings-and-maintenance.md#currencies).
+**To change it later**, open **Data → Residence**:
 
-> **Moved country?** Do not overwrite the old row — add a second one (the **+** button) dated from
-> the day you moved. JAL keeps a timeline, so each operation is reported under the rules that applied
+![The Residence window](img/dlg_residence.png)
+
+Double-click a cell to edit it, then click the **✓** button at the top right to save, and **Close**.
+
+> **This window offers fewer currencies** — the ones your ledger has: EUR, USD, RUB and the one you chose at the
+> first start. Tick others in **Settings → Preferences → Currencies**, see
+> [chapter 12](12-settings-and-maintenance.md#currencies). Accounts are offered the same ones.
+
+> **Moved country?** The first row counts from 1 January 2000. Do not overwrite it — add a second one
+> (the **+** button) dated from the day you moved. JAL keeps a timeline, so each operation is reported under the rules that applied
 > when it happened. Most people only ever need one row.
 
 ## Step 2 — Create your accounts
 
-Open **Data → Accounts**. The list is empty:
+For the first account, click **Create an account...** in the middle of the main window: the form below opens at
+once. For the others open **Data → Accounts**. The list is empty in the beginning:
 
 ![The empty account list](img/first_run_accounts.png)
 
@@ -66,8 +73,10 @@ JAL computes balances from operations, so a brand-new account starts at zero. Te
 starting from by recording one operation per account:
 
 1. In the main window right-click the **Balances** panel, choose **Choose account...** and pick the account.
-   An account at zero isn't listed in Balances yet, so this is the way to it.
-2. Press the **+** button at the right and choose **Opening Balance**.
+   An account at zero isn't listed in Balances yet, so this is the way to it. The account you made with the
+   **Create an account...** button is already chosen.
+2. Press the **+** button at the right and choose **Opening Balance**. For the very first one there is also the
+   **Enter opening balance** button in the middle of the window.
 3. Set **Type** to *Money* and **Balance on** to the day you are starting from.
 4. Set **Balance** to what the account holds (a negative amount for a card you owe money on).
 5. Press **✓** to save.

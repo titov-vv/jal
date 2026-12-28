@@ -469,6 +469,13 @@ class MainWindow(QMainWindow):
         dialog.exec()
         if dialog.data_changed:
             self.ledger.rebuild()
+            self.updateFirstSteps()
+
+    # A rebuild without operations doesn't report that it is over, so a new account has to be told about here
+    def updateFirstSteps(self):
+        for window in self.ui.windowArea.windows():
+            if isinstance(window, OperationsWidget):
+                window.update_first_steps()
 
     # Preferences change application settings only and never any operation, so no ledger rebuild is needed here.
     # The date layout and the row padding are visible everywhere at once, so both are put into use immediately
@@ -480,6 +487,7 @@ class MainWindow(QMainWindow):
             refresh_row_heights()
             self.createStatementsImportMenu()
             self.createBlockchainImportMenu()
+            self.updateFirstSteps()
             for window in self.ui.windowArea.windows():
                 for combo in window.findChildren(CurrencyComboBox) + window.findChildren(DbLookupComboBox):
                     combo.reload()

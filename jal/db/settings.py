@@ -69,6 +69,10 @@ class JalSettings(JalDB):
         lang_id = self.getInt('Language', 1)
         return self._read("SELECT language FROM languages WHERE id = :language_id", [(':language_id', lang_id)])
 
+    # 2-letter codes of the languages JAL is translated to
+    def languages(self) -> list:
+        return self._read_to_list("SELECT language FROM languages ORDER BY id")
+
     # Set 'Language' setting in DB that corresponds to given 2-letter language code
     def setLanguage(self, language_code):
         lang_id = self._read("SELECT id FROM languages WHERE language = :language_code",

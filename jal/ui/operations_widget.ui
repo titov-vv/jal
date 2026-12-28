@@ -302,6 +302,124 @@
             <item>
              <layout class="QVBoxLayout" name="operationsListLayout">
               <item>
+               <widget class="QFrame" name="FirstStepsFrame">
+                <property name="sizePolicy">
+                 <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                 </sizepolicy>
+                </property>
+                <property name="frameShape">
+                 <enum>QFrame::Shape::StyledPanel</enum>
+                </property>
+                <layout class="QVBoxLayout" name="firstStepsLayout">
+                <item>
+                 <spacer name="firstStepsTopSpacer">
+                  <property name="orientation">
+                   <enum>Qt::Orientation::Vertical</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>20</width>
+                    <height>20</height>
+                   </size>
+                  </property>
+                 </spacer>
+                </item>
+                <item>
+                 <widget class="QLabel" name="NoAccountsLbl">
+                  <property name="text">
+                   <string>There are no accounts yet. Create the first one: a bank account, a card, cash, a broker. A statement of a broker creates its account while it is imported.</string>
+                  </property>
+                  <property name="wordWrap">
+                   <bool>true</bool>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="NoOperationsLbl">
+                  <property name="text">
+                   <string>There are no operations yet. Enter what the account holds now, import a statement, or press + to record an operation.</string>
+                  </property>
+                  <property name="wordWrap">
+                   <bool>true</bool>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <layout class="QHBoxLayout" name="firstStepsButtonsLayout">
+                  <item>
+                 <spacer name="firstStepsLeftSpacer">
+                  <property name="orientation">
+                   <enum>Qt::Orientation::Horizontal</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>20</width>
+                    <height>20</height>
+                   </size>
+                  </property>
+                 </spacer>
+                </item>
+                  <item>
+                   <widget class="QPushButton" name="CreateAccountBtn">
+                    <property name="text">
+                     <string>Create an account...</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QPushButton" name="OpeningBalanceBtn">
+                    <property name="text">
+                     <string>Enter opening balance</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QPushButton" name="ImportStatementBtn">
+                    <property name="text">
+                     <string>Import a statement</string>
+                    </property>
+                   </widget>
+                  </item>
+<item>
+                 <spacer name="firstStepsRightSpacer">
+                  <property name="orientation">
+                   <enum>Qt::Orientation::Horizontal</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>20</width>
+                    <height>20</height>
+                   </size>
+                  </property>
+                 </spacer>
+                </item>
+                 </layout>
+                </item>
+                <item>
+                 <spacer name="firstStepsBottomSpacer">
+                  <property name="orientation">
+                   <enum>Qt::Orientation::Vertical</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>20</width>
+                    <height>20</height>
+                   </size>
+                  </property>
+                 </spacer>
+                </item>
+                </layout>
+               </widget>
+              </item>
+              <item>
                <widget class="QTableView" name="OperationsTableView">
                 <property name="sizePolicy">
                  <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
@@ -497,6 +615,9 @@
   <tabstop>BalancesTreeView</tabstop>
   <tabstop>PositionsTreeView</tabstop>
   <tabstop>PositionsCollapseBtn</tabstop>
+  <tabstop>CreateAccountBtn</tabstop>
+  <tabstop>OpeningBalanceBtn</tabstop>
+  <tabstop>ImportStatementBtn</tabstop>
   <tabstop>OperationsTableView</tabstop>
   <tabstop>OperationsCollapseBtn</tabstop>
   <tabstop>DetailsToggleBtn</tabstop>

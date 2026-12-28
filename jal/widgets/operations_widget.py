@@ -10,7 +10,7 @@ from jal.widgets.mdi import MdiWidget
 from jal.widgets.custom.date_range_selector import day_bounds
 from jal.widgets.selection_dialog import SelectReferenceDialog
 from jal.widgets.reference_dialogs import TagsListDialog
-from jal.widgets.account_dialog import AccountListDialog
+from jal.widgets.account_dialog import AccountDialog, AccountListDialog
 from jal.widgets.helpers import (ManipulateDate, DateFormat, TableSelectionRestorer, restore_splitters, save_splitters,
                                 assign_shortcut, ts2dt)
 from jal.widgets.delegates import set_grids_metrics
@@ -18,6 +18,7 @@ from jal.widgets.icons import JalIcon
 from jal.db.settings import JalSettings
 from jal.db.account import JalAccount
 from jal.db.clock import now_dt
+from jal.db.ledger import Ledger
 from jal.db.asset import JalAsset
 from jal.db.balances_model import BalancesModel
 from jal.db.holdings_model import AccountHoldingsModel
@@ -109,6 +110,9 @@ class OperationsWidget(MdiWidget):
         for key, name in self.ui.OperationsTabs.get_operations_list().items():
             self.NewOperationMenu.addAction(name, partial(self.create_operation, key))
         self.ui.NewOperationBtn.setMenu(self.NewOperationMenu)
+        self._statement_menu = parent.ui.menuStatement if parent is not None and hasattr(parent, 'ui') else None
+        self.ui.ImportStatementBtn.setMenu(self._statement_menu)
+        self.update_first_steps()
 
         # Setup balance and holdings parameters
         self.ui.CurrencyCombo.setIndex(JalAsset.get_base_currency())
@@ -144,6 +148,8 @@ class OperationsWidget(MdiWidget):
         self.ui.OperationsTableView.customContextMenuRequested.connect(self.operation_context_menu)
         self.ui.DeleteOperationBtn.clicked.connect(self.delete_operation)
         self.ui.CopyOperationBtn.clicked.connect(self.ui.OperationsTabs.copy_operation)
+        self.ui.CreateAccountBtn.clicked.connect(self.create_first_account)
+        self.ui.OpeningBalanceBtn.clicked.connect(self.enter_opening_balance)
 
     # Shows operations and positions of the account, or operations of all accounts for 0
     def set_account(self, account_id):
@@ -299,6 +305,31 @@ class OperationsWidget(MdiWidget):
     @Slot()
     def create_operation(self, operation_type):
         self.ui.OperationsTabs.new_operation(operation_type, self.operations_model.getAccount())
+
+    # While the ledger has no operations, the place of their list is taken by the steps that lead to the first one
+    def update_first_steps(self):
+        empty, has_accounts = Ledger.is_empty(), JalAccount.any_exists()
+        self.ui.OperationsTableView.setVisible(not empty)
+        self.ui.FirstStepsFrame.setVisible(empty)
+        for widget in (self.ui.NoAccountsLbl, self.ui.CreateAccountBtn):
+            widget.setVisible(not has_accounts)
+        for widget in (self.ui.NoOperationsLbl, self.ui.OpeningBalanceBtn):
+            widget.setVisible(has_accounts)
+        self.ui.ImportStatementBtn.setVisible(self._statement_menu is not None and not self._statement_menu.isEmpty())
+
+    # The new account becomes the shown one, so its opening balance is entered without a search for it
+    @Slot()
+    def create_first_account(self):
+        dialog = AccountDialog(self)
+        dialog.createNewRecord()
+        if dialog.exec() == QDialog.Accepted:
+            self.set_account(dialog.getSelectedId())
+            self.update_first_steps()
+
+    @Slot()
+    def enter_opening_balance(self):
+        self.open_details()
+        self.create_operation(LedgerTransaction.OpeningBalance)
 
     @Slot(str)
     def search_typed(self, text):
@@ -536,6 +567,7 @@ class OperationsWidget(MdiWidget):
         self.balances_model.update()
         self.update_positions()
         self.operations_model.refresh()
+        self.update_first_steps()
 
     # Asks for the ledger rebuild with no row selected, so the reload after it doesn't select whatever took the row
     def _emit_without_selection(self):

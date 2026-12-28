@@ -44,6 +44,17 @@ class JalCountry(JalDB):
             countries[country_id] = name
         return countries
 
+    # Returns [(id, code, name)] of all countries with names in the given language, sorted by name
+    @classmethod
+    def choices(cls, language: str) -> list:
+        query = cls._exec("SELECT c.id, c.code, n.name FROM countries c JOIN country_names n ON n.country_id=c.id "
+                          "JOIN languages l ON l.id=n.language_id WHERE l.language=:language AND c.id!=0 ORDER BY n.name",
+                          [(":language", language)])
+        countries = []
+        while query.next():
+            countries.append(tuple(cls._read_record(query, cast=[int, str, str])))
+        return countries
+
     def id(self) -> int:
         return self._id
 
