@@ -4,8 +4,7 @@ import os
 from functools import partial
 
 from PySide6.QtCore import QObject, Signal, Slot, Qt, QT_TRANSLATE_NOOP
-from PySide6.QtWidgets import QMessageBox, QDialog, QVBoxLayout, QLabel, QListWidget, QListWidgetItem, \
-    QCheckBox, QDialogButtonBox
+from PySide6.QtWidgets import QMessageBox, QDialog, QVBoxLayout, QLabel, QDialogButtonBox
 
 from jal.constants import Setup, AssetLocation
 from jal.net.token_lists import TokenListProvider
@@ -14,6 +13,7 @@ from jal.db.ledger import Ledger
 from jal.db.operations import Bridge
 from jal.db.settings import JalSettings
 from jal.db.settings_registry import ModuleChoice, SettingsRegistry, SettingDescriptor, SettingType
+from jal.widgets.custom.check_tree import CheckTree
 from jal.widgets.helpers import menu_label, sort_menu_items, ts2dt
 from jal.data_import.statement import Statement_ImportError, ImportQuestions, SkippedRecord
 from jal.net.arrival_reconciler import ArrivalReconciler, log_findings
@@ -32,73 +32,22 @@ _MAX_SKIPPED_DETAILS = 250
 # selects or clears the whole list at once - the same interaction the quotes-download dialog uses. Shown only when a
 # chain has more than one wallet; a single wallet is fetched without asking.
 class WalletSelectDialog(QDialog):
-    _ACCOUNT_ROLE = Qt.UserRole
-
     def __init__(self, chain_name: str, wallets: list, parent=None):
         super().__init__(parent=parent)
         self.setWindowTitle(self.tr("Fetch blockchain transactions"))
-        self._syncing = False   # guards the two-way sync between the "all" checkbox and the item checkboxes
-        self._all_state_before_click = Qt.Unchecked
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel(self.tr("Select wallets to fetch:") + f" {chain_name}"))
-        self._all = QCheckBox(self.tr("All wallets"))
-        self._all.setTristate(True)
-        layout.addWidget(self._all)
-        self._list = QListWidget(self)
-        for wallet in wallets:
-            item = QListWidgetItem(f"{wallet.name()}  ({wallet.address()})", self._list)
-            item.setData(self._ACCOUNT_ROLE, wallet.id())
-            item.setCheckState(Qt.Checked)
-        layout.addWidget(self._list)
+        self.wallets = CheckTree(self.tr("All wallets"), [self.tr("Wallet"), self.tr("Address")],
+                                 [(chain_name, [(x.id(), [x.name(), x.address()]) for x in wallets])], self)
+        layout.addWidget(self.wallets)
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
 
-        self._list.itemChanged.connect(self._on_item_changed)
-        self._all.pressed.connect(self._on_all_pressed)
-        self._all.clicked.connect(self._on_all_clicked)
-        self._sync_all_checkbox()
-
     # Ids of the wallets the user left checked
     def selected_ids(self) -> list:
-        return [self._list.item(i).data(self._ACCOUNT_ROLE) for i in range(self._list.count())
-                if self._list.item(i).checkState() == Qt.Checked]
-
-    def _on_item_changed(self, _item):
-        if not self._syncing:
-            self._sync_all_checkbox()
-
-    # The state is captured before the click because Qt has already cycled the tristate box by the time 'clicked'
-    # fires - a partially-checked box would otherwise step to 'checked' on its own and confuse the decision below.
-    def _on_all_pressed(self):
-        self._all_state_before_click = self._all.checkState()
-
-    def _on_all_clicked(self, _checked):
-        # A click clears the list only when it was fully checked; from empty or partial it checks everything.
-        target = Qt.Unchecked if self._all_state_before_click == Qt.Checked else Qt.Checked
-        self._syncing = True
-        try:
-            for i in range(self._list.count()):
-                self._list.item(i).setCheckState(target)
-        finally:
-            self._syncing = False
-        self._sync_all_checkbox()
-
-    # Reflects the item states onto the "all" checkbox: checked / unchecked / partially checked
-    def _sync_all_checkbox(self):
-        checked = sum(1 for i in range(self._list.count())
-                      if self._list.item(i).checkState() == Qt.Checked)
-        self._syncing = True
-        try:
-            if checked == 0:
-                self._all.setCheckState(Qt.Unchecked)
-            elif checked == self._list.count():
-                self._all.setCheckState(Qt.Checked)
-            else:
-                self._all.setCheckState(Qt.PartiallyChecked)
-        finally:
-            self._syncing = False
+        return self.wallets.selected_ids()
 
 
 # ----------------------------------------------------------------------------------------------------------------------

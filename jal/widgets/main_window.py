@@ -23,6 +23,7 @@ from jal.widgets.reference_dialogs import TagsListDialog, CategoryListDialog, Pe
 from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.account_select import CurrencyComboBox
 from jal.widgets.assets_dialogs import SymbolListDialog, QuotesListDialog
+from jal.widgets.csv_export_dialog import CsvExportDialog
 from jal.widgets.preferences_dialog import PreferencesDialog, near_database_path
 from jal.constants import Setup, JalGlobals
 from jal.db.db import JalDB
@@ -122,6 +123,7 @@ class MainWindow(QMainWindow):
         self.ui.action_LoadQuotes.triggered.connect(partial(self.downloader.showQuoteDownloadDialog, self))
         self.ui.actionLoadTokenLists.triggered.connect(self.loadTokenLists)
         self.ui.actionImportShopReceipt.triggered.connect(self.importShopReceipt)
+        self.ui.actionExportCsv.triggered.connect(self.exportCsv)
         self.ui.actionMergeRuTaxFiles.triggered.connect(self.mergeRuTaxFiles)
         self.ui.actionBackup.triggered.connect(self.backup.create)
         self.ui.actionRestore.triggered.connect(self.backup.restore)
@@ -452,6 +454,10 @@ class MainWindow(QMainWindow):
     @Slot()
     def onSlipImportFinished(self):
         self.ledger.rebuild()
+
+    @Slot()
+    def exportCsv(self):
+        CsvExportDialog(self).exec()
 
     @Slot()
     def mergeRuTaxFiles(self):

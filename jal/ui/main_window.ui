@@ -96,6 +96,12 @@
     <addaction name="action_LoadQuotes"/>
     <addaction name="actionLoadTokenLists"/>
    </widget>
+   <widget class="QMenu" name="menuExport">
+    <property name="title">
+     <string>&amp;Export</string>
+    </property>
+    <addaction name="actionExportCsv"/>
+   </widget>
    <widget class="QMenu" name="menuReports">
     <property name="title">
      <string>&amp;Reports</string>
@@ -143,6 +149,7 @@
    <addaction name="menuLedger"/>
    <addaction name="menu_Data"/>
    <addaction name="menuImport"/>
+   <addaction name="menuExport"/>
    <addaction name="menuReports"/>
    <addaction name="menuReview"/>
    <addaction name="menuTax"/>
@@ -236,6 +243,11 @@
   <action name="actionLoadTokenLists">
    <property name="text">
     <string>Download token &amp;lists</string>
+   </property>
+  </action>
+  <action name="actionExportCsv">
+   <property name="text">
+    <string>&amp;CSV files...</string>
    </property>
   </action>
   <action name="PrepareTaxForms">

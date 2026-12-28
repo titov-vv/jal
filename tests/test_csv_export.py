@@ -17,7 +17,7 @@ from jal.db.account import JalAccount
 from jal.db.db import JalDB
 from jal.db.ledger import Ledger
 from jal.db.lots import LotEngine
-from jal.db.operations import LedgerTransaction, AssetIncome, CorporateAction
+from jal.db.operations import LedgerTransaction, LedgerError, AssetIncome, CorporateAction
 from jal.db.residence import JalResidence
 
 DAY = 24 * 60 * 60
@@ -242,6 +242,23 @@ def test_incomplete_ledger_is_refused(lots, tmp_path):
     Ledger().refresh_sequence()
     assert export.refusal()
     assert not CsvExport([USD_ACC], T0, T2).refusal()   # the ledger covers this period
+
+
+# The rebuild stopped between two operations of the same second, or between two legs of a transfer
+def test_ledger_stopped_within_a_second_is_refused(lots):
+    create_trades(USD_ACC, [(T3, T3, A, 1, 100, 0, "good")])
+    create_transfers([(T3, USD_ACC, 5, EUR_ACC, 450, A)])
+    Ledger().rebuild(from_timestamp=0)
+    export = CsvExport([USD_ACC], T0, T4)
+    assert not export.refusal()
+    JalDB._exec("DELETE FROM ledger WHERE otype=:transfer AND account_id=:account",
+                [(":transfer", LedgerTransaction.Transfer), (":account", EUR_ACC)])
+    assert export.refusal()
+    create_trades(USD_ACC, [(T3, T3, A, -100, 100, 0, "more than there is")])
+    with pytest.raises(LedgerError):
+        Ledger().rebuild(from_timestamp=0)
+    assert '20/01/2025' in export.refusal()
+    assert not CsvExport([USD_ACC], T0, T3 - 1).refusal()
 
 
 def test_wrong_request_is_refused(lots):

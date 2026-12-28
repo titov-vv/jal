@@ -1325,20 +1325,20 @@ def _wallet_dialog(prepare_db):
 def test_wallet_dialog_defaults_to_all_checked(prepare_db):
     dialog, Qt = _wallet_dialog(prepare_db)
     assert dialog.selected_ids() == [1, 2, 3]                 # everything is checked by default
-    assert dialog._all.checkState() == Qt.Checked
+    assert dialog.wallets.all.checkState() == Qt.Checked
 
 
 def test_wallet_dialog_unchecking_one_partially_checks_all(prepare_db):
     dialog, Qt = _wallet_dialog(prepare_db)
-    dialog._list.item(1).setCheckState(Qt.Unchecked)
+    dialog.wallets.tree.topLevelItem(1).setCheckState(0, Qt.Unchecked)
     assert dialog.selected_ids() == [1, 3]
-    assert dialog._all.checkState() == Qt.PartiallyChecked    # a mixed selection shows as partially checked
+    assert dialog.wallets.all.checkState() == Qt.PartiallyChecked    # a mixed selection shows as partially checked
 
 
 def _click_all(dialog):
     # Reproduces a real click: 'pressed' captures the pre-click state, then 'clicked' acts on it
-    dialog._on_all_pressed()
-    dialog._on_all_clicked(False)
+    dialog.wallets._on_all_pressed()
+    dialog.wallets._on_all_clicked(False)
 
 
 def test_wallet_dialog_all_checkbox_clears_and_restores(prepare_db):
@@ -1351,8 +1351,8 @@ def test_wallet_dialog_all_checkbox_clears_and_restores(prepare_db):
 
 def test_wallet_dialog_all_checkbox_from_partial_checks_everything(prepare_db):
     dialog, Qt = _wallet_dialog(prepare_db)
-    dialog._list.item(0).setCheckState(Qt.Unchecked)   # partial selection
-    assert dialog._all.checkState() == Qt.PartiallyChecked
+    dialog.wallets.tree.topLevelItem(0).setCheckState(0, Qt.Unchecked)   # partial selection
+    assert dialog.wallets.all.checkState() == Qt.PartiallyChecked
     _click_all(dialog)                                 # clicking "all" from partial checks every wallet
     assert dialog.selected_ids() == [1, 2, 3]
 

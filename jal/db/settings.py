@@ -8,13 +8,15 @@ class FolderFor:
     Statement = auto()
     Report = auto()
     Icon = auto()
+    Export = auto()
 
 class JalSettings(JalDB):
     __RECENT_PREFIX = "RecentFolder_"
     __folders = {
         FolderFor.Statement: "Statement",
         FolderFor.Report: "Report",
-        FolderFor.Icon: "Icon"
+        FolderFor.Icon: "Icon",
+        FolderFor.Export: "Export"
     }
 
     def __init__(self):

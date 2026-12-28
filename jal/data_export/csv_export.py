@@ -12,6 +12,7 @@ from jal.db.db import JalDB
 from jal.db.helpers import format_decimal, is_day_marker
 from jal.db.operations import LedgerTransaction, AssetPayment, AssetIncome, ChainAction, CorporateAction, OpeningBalance
 from jal.db.peer import JalPeer
+from jal.widgets.helpers import ts2dt
 
 
 # A lot as one operation left it; 'qty' is negative for a short position and 'cost' is per unit, in account currency
@@ -109,14 +110,21 @@ class CsvExport(JalDB):
             return self.tr("No account is selected for export")
         if self._begin > self._end:
             return self.tr("The export period ends before it starts")
-        # The event of a chain action posts nothing, so the ledger never reaches it if it is the last one
+        reached = self._read("SELECT MAX(timestamp) FROM ledger")
+        reached = int(reached) if reached else 0
+        # A rebuild may have stopped between operations of the same second. The event of a chain action posts nothing.
         missing = self._read("SELECT COUNT(*) FROM ledger_sequence AS s JOIN operations AS o ON o.id=s.operation_id "
-                             "WHERE s.timestamp>(SELECT COALESCE(MAX(timestamp), -1) FROM ledger) "
-                             "AND s.timestamp<=:end AND NOT (o.otype=:chain_action AND s.opart=:event)",
-                             [(":end", self._end), (":chain_action", LedgerTransaction.ChainAction),
-                              (":event", ChainAction.Whole)])
+                             "WHERE s.timestamp>=:reached AND s.timestamp<=:end "
+                             "AND NOT (o.otype=:chain_action AND s.opart=:event) AND NOT EXISTS "
+                             "(SELECT 1 FROM ledger AS l WHERE l.timestamp>=:reached AND l.oid=s.operation_id "
+                             "AND l.account_id=s.account_id)",
+                             [(":reached", reached), (":end", self._end),
+                              (":chain_action", LedgerTransaction.ChainAction), (":event", ChainAction.Whole)])
+        if missing and not reached:
+            return self.tr("The ledger is empty, rebuild it first")
         if missing:
-            return self.tr("The ledger isn't up to date, rebuild it first")
+            return self.tr("Not all operations of the period are in the ledger, it ends at ") + ts2dt(reached) + ".\n" \
+                + self.tr("Rebuild the ledger or export a period that ends earlier.")
         return ''
 
     # Names of the files that are in the folder already
