@@ -28,6 +28,9 @@ blockchain can hand you the data, JAL will read it.
 If you use only a few of them, untick the rest in
 [**Settings → Preferences → Import**](12-settings-and-maintenance.md#import).
 
+Your bank or broker is not here, or you come from another finance program? See
+[*Something else to import from*](#something-else-to-import-from).
+
 > **VTB Investments is stale,** the menu calls it *(old layout)*. This importer was written for an older statement layout and is no longer
 > kept up with the broker's changes. If it fails on your statement, open a request for improvement in the
 > [issue tracker](https://github.com/titov-vv/jal/issues) — an example statement, with your personal
@@ -196,6 +199,27 @@ change it and JAL may no longer recognise it as the same operation.
 The log names the reason, and JAL leaves the database untouched. The usual causes are a file from a
 different broker, a statement in a format the broker has changed since, or an incomplete export. If
 the format has changed, please report it — see [chapter 13](13-troubleshooting.md).
+
+## Something else to import from
+
+JAL reads only the files listed in this chapter. It has no general import of CSV, QIF or OFX files, and
+none from other finance programs such as Quicken, GnuCash or Portfolio Performance: each of them
+writes its data in its own way, so each needs an importer of its own.
+
+**If you need one, ask for it.** Importers are added when somebody needs them. Open a request in the
+[issue tracker](https://github.com/titov-vv/jal/issues), or write to [jal@gmx.ru](mailto:jal@gmx.ru)
+or [Telegram](https://t.me/jal_support), and say:
+
+* which bank, broker or program it is, and in which country;
+* which file formats it can export;
+* what you want to bring over: everyday spending, trades, or both.
+
+An example file will be required, as an importer can't be written without one. **Clean your personal
+data out of it first** — names, account numbers, addresses — and remember that everything in the issue
+tracker is public.
+
+Until then you can start without the old history: enter what you own today as
+[**Opening Balance**](03-first-steps.md) operations and go on from there.
 
 ## Blockchain wallets
 
