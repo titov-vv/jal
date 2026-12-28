@@ -6,6 +6,7 @@ from tests.fixtures import project_root, data_path, prepare_db, prepare_db_taxes
 from tests.helpers import d2t, create_assets, create_actions, create_quotes, create_trades, create_transfers, \
     create_conversions, create_bridges, create_swaps, create_cross_chain_swaps, create_corporate_actions, \
     create_stock_dividends, symbol_id_for
+from tests.test_csv_export import tax_history
 from tests.test_lot_decisions import lots, USD_ACC, EUR_ACC, A, B, GAS, S, T, T1, T2, T3, T4
 from jal.constants import SwapTreatment
 from jal.db.db import JalDB
@@ -26,6 +27,7 @@ def _rows(table, columns, schema='main') -> list:
 # The default replay of the built ledger writes the same lots and deals as the rebuild did, row for row
 def _assert_replay_equal():
     Ledger().rebuild(from_timestamp=0)
+    assert _rows('trades_opened', OPENED) and _rows('trades_closed', CLOSED)   # there is something to compare
     store = ScratchLotStore()
     try:
         replay(store)
@@ -64,6 +66,6 @@ def test_replay_reproduces_every_lot_path(lots):
     _assert_replay_equal()
 
 
-# The tax fixture: a long real history of trades, corporate actions, transfers and bonds
-def test_replay_reproduces_the_tax_fixture(prepare_db_taxes):
+# Histories of the tax reports: mergers and spin-offs, bonds, stock dividends, short CFDs, options adjusted by a split
+def test_replay_reproduces_the_tax_histories(tax_history):
     _assert_replay_equal()
