@@ -302,6 +302,100 @@
             <item>
              <layout class="QVBoxLayout" name="operationsListLayout">
               <item>
+               <widget class="QFrame" name="SearchOfferFrame">
+                <property name="visible">
+                 <bool>false</bool>
+                </property>
+                <property name="sizePolicy">
+                 <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                 </sizepolicy>
+                </property>
+                <property name="frameShape">
+                 <enum>QFrame::Shape::StyledPanel</enum>
+                </property>
+                <layout class="QVBoxLayout" name="searchOfferLayout">
+                 <item>
+                  <spacer name="searchOfferTopSpacer">
+                   <property name="orientation">
+                    <enum>Qt::Orientation::Vertical</enum>
+                   </property>
+                   <property name="sizeHint" stdset="0">
+                    <size>
+                     <width>20</width>
+                     <height>20</height>
+                    </size>
+                   </property>
+                  </spacer>
+                 </item>
+                 <item>
+                  <widget class="QLabel" name="SearchOfferLbl">
+                   <property name="text">
+                    <string>Nothing is found in the chosen period.</string>
+                   </property>
+                   <property name="wordWrap">
+                    <bool>true</bool>
+                   </property>
+                   <property name="alignment">
+                    <set>Qt::AlignmentFlag::AlignCenter</set>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <layout class="QHBoxLayout" name="searchOfferButtonsLayout">
+                   <item>
+                    <spacer name="searchOfferLeftSpacer">
+                     <property name="orientation">
+                      <enum>Qt::Orientation::Horizontal</enum>
+                     </property>
+                     <property name="sizeHint" stdset="0">
+                      <size>
+                       <width>20</width>
+                       <height>20</height>
+                      </size>
+                     </property>
+                    </spacer>
+                   </item>
+                   <item>
+                    <widget class="QPushButton" name="SearchAllDatesBtn">
+                     <property name="text">
+                      <string>Search all dates</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <spacer name="searchOfferRightSpacer">
+                     <property name="orientation">
+                      <enum>Qt::Orientation::Horizontal</enum>
+                     </property>
+                     <property name="sizeHint" stdset="0">
+                      <size>
+                       <width>20</width>
+                       <height>20</height>
+                      </size>
+                     </property>
+                    </spacer>
+                   </item>
+                  </layout>
+                 </item>
+                 <item>
+                  <spacer name="searchOfferBottomSpacer">
+                   <property name="orientation">
+                    <enum>Qt::Orientation::Vertical</enum>
+                   </property>
+                   <property name="sizeHint" stdset="0">
+                    <size>
+                     <width>20</width>
+                     <height>20</height>
+                    </size>
+                   </property>
+                  </spacer>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item>
                <widget class="QFrame" name="FirstStepsFrame">
                 <property name="sizePolicy">
                  <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
@@ -618,6 +712,7 @@
   <tabstop>CreateAccountBtn</tabstop>
   <tabstop>OpeningBalanceBtn</tabstop>
   <tabstop>ImportStatementBtn</tabstop>
+  <tabstop>SearchAllDatesBtn</tabstop>
   <tabstop>OperationsTableView</tabstop>
   <tabstop>OperationsCollapseBtn</tabstop>
   <tabstop>DetailsToggleBtn</tabstop>

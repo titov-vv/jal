@@ -148,6 +148,15 @@ class DateRangeSelector(QWidget):
     def lastDay(self) -> QDate:
         return self.to_date.date()
 
+    # True if the range covers everything up to today
+    def coversAllDates(self) -> bool:
+        begin, end = day_bounds(*ManipulateDate.AllDates(now_dt().date()))
+        return self._begin <= begin and self._end >= end
+
+    # Selects the "All dates" preset, which has to be in the list
+    def showAllDates(self):
+        self.setCurrentIndex(self.range_combo.findData('all'))
+
     # Shows the days that 'begin_ts' and 'end_ts' fall on; a zero 'begin_ts' keeps the range open at the start
     def setRange(self, begin_ts, end_ts):
         self._select_custom()

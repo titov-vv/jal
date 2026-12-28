@@ -245,3 +245,57 @@ def test_changed_note_is_found_after_a_refresh(window):
     JalDB._exec("UPDATE actions SET note='Paid by Bob'", commit=True)
     window.operations_model.refresh()
     assert len(_rows(window)) == 1
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+def _offered(window) -> bool:
+    assert window.ui.SearchOfferFrame.isHidden() != window.ui.OperationsTableView.isHidden()
+    return not window.ui.SearchOfferFrame.isHidden()
+
+
+def test_all_dates_are_offered_when_nothing_is_found(window):
+    assert not _offered(window)
+    _search(window, "rockets")
+    assert not _offered(window)
+    _search(window, "no such thing")
+    assert _offered(window)
+    _search(window, "")
+    assert not _offered(window)
+
+
+# The search is kept, and the found operations are of any time
+def test_offer_searches_all_dates(window):
+    window.ui.DateRange.setRange(d2t(260401), d2t(260430))
+    assert not _offered(window)   # an empty period without a search
+    assert _search(window, "rockets") == []
+    assert _offered(window)
+    window.ui.SearchAllDatesBtn.click()
+    assert not _offered(window)
+    assert len(_rows(window)) == 1
+    assert window.ui.SearchString.text() == "rockets"
+    assert window.ui.DateRange.coversAllDates()
+
+
+def test_nothing_is_offered_when_all_dates_are_searched(window):
+    window.ui.DateRange.showAllDates()
+    assert _search(window, "no such thing") == []
+    assert not _offered(window)
+
+
+def test_offer_follows_the_period(window):
+    _search(window, "rockets")
+    window.ui.DateRange.setRange(d2t(260401), d2t(260430))
+    assert _offered(window)
+    window.ui.DateRange.setRange(0, d2t(260110))   # open at the start, but it ends before today
+    assert _offered(window)
+    window.ui.DateRange.setRange(d2t(260201), d2t(260331))
+    assert not _offered(window)
+
+
+def test_empty_ledger_shows_the_first_steps_only(prepare_db_fifo):
+    parent = QWidget()
+    window = OperationsWidget(parent)
+    _search(window, "rockets")
+    assert not window.ui.FirstStepsFrame.isHidden()
+    assert window.ui.SearchOfferFrame.isHidden() and window.ui.OperationsTableView.isHidden()
+    parent.deleteLater()

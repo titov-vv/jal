@@ -293,5 +293,8 @@ class OperationsFilterModel(QSortFilterProxyModel):
             self._text = text
             self.invalidateRowsFilter()
 
+    def hasSearch(self) -> bool:
+        return bool(self._text)
+
     def filterAcceptsRow(self, source_row, source_parent):
         return not self._text or self._text in self.sourceModel().search_text(source_row)

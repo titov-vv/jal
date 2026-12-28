@@ -149,6 +149,8 @@ class OperationsWidget(MdiWidget):
         self.ui.CopyOperationBtn.clicked.connect(self.ui.OperationsTabs.copy_operation)
         self.ui.CreateAccountBtn.clicked.connect(self.create_first_account)
         self.ui.OpeningBalanceBtn.clicked.connect(self.enter_opening_balance)
+        self.operations_filtered_model.modelReset.connect(self.update_search_offer)
+        self.ui.SearchAllDatesBtn.clicked.connect(self.search_all_dates)
 
     # Shows operations and positions of the account, or operations of all accounts for 0
     def set_account(self, account_id):
@@ -308,8 +310,8 @@ class OperationsWidget(MdiWidget):
     # While the ledger has no operations, the place of their list is taken by the steps that lead to the first one
     def update_first_steps(self):
         empty, has_accounts = Ledger.is_empty(), JalAccount.any_exists()
-        self.ui.OperationsTableView.setVisible(not empty)
         self.ui.FirstStepsFrame.setVisible(empty)
+        self.update_search_offer()
         for widget in (self.ui.NoAccountsLbl, self.ui.CreateAccountBtn):
             widget.setVisible(not has_accounts)
         for widget in (self.ui.NoOperationsLbl, self.ui.OpeningBalanceBtn):
@@ -343,6 +345,25 @@ class OperationsWidget(MdiWidget):
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
             self.operations_filtered_model.setSearch(self.ui.SearchString.text())
+            self.update_search_offer()
+        finally:
+            QApplication.restoreOverrideCursor()
+
+    # A search that finds nothing in a part of the history gives the place of the list to an offer to search it all
+    @Slot()
+    def update_search_offer(self):
+        first_steps = not self.ui.FirstStepsFrame.isHidden()
+        offer = not first_steps and self.operations_filtered_model.hasSearch() \
+            and not self.operations_filtered_model.rowCount() and not self.ui.DateRange.coversAllDates()
+        self.ui.SearchOfferFrame.setVisible(offer)
+        self.ui.OperationsTableView.setVisible(not offer and not first_steps)
+
+    @Slot()
+    def search_all_dates(self):
+        self.ui.SearchString.setFocus()   # the button is about to be hidden
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            self.ui.DateRange.showAllDates()
         finally:
             QApplication.restoreOverrideCursor()
 

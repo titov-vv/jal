@@ -45,6 +45,9 @@ A single row of controls above both panels:
   wallet address. **Amounts, quantities, prices and rates aren't searched.** The list follows as you type. The first
   search of a long period may take a couple of seconds, the next ones are instant. The **✕** at the right end of the
   box clears it.
+
+  Only the chosen period is searched. If nothing is found there, press **Search all dates** in place of the list: the
+  period becomes *All dates* and the search text stays.
 * When you have [chosen an account](#the-balances-panel), a button with its name at the right end goes
   back to all of them.
 

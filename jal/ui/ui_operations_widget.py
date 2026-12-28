@@ -191,11 +191,55 @@ class Ui_OperationsWidget(object):
         self.operationsPaneLayout.setContentsMargins(0, 0, 10, 0)
         self.operationsListLayout = QVBoxLayout()
         self.operationsListLayout.setObjectName(u"operationsListLayout")
-        self.FirstStepsFrame = QFrame(self.OperationsPane)
-        self.FirstStepsFrame.setObjectName(u"FirstStepsFrame")
+        self.SearchOfferFrame = QFrame(self.OperationsPane)
+        self.SearchOfferFrame.setObjectName(u"SearchOfferFrame")
+        self.SearchOfferFrame.setVisible(False)
         sizePolicy8 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         sizePolicy8.setHorizontalStretch(0)
         sizePolicy8.setVerticalStretch(0)
+        sizePolicy8.setHeightForWidth(self.SearchOfferFrame.sizePolicy().hasHeightForWidth())
+        self.SearchOfferFrame.setSizePolicy(sizePolicy8)
+        self.SearchOfferFrame.setFrameShape(QFrame.Shape.StyledPanel)
+        self.searchOfferLayout = QVBoxLayout(self.SearchOfferFrame)
+        self.searchOfferLayout.setObjectName(u"searchOfferLayout")
+        self.searchOfferTopSpacer = QSpacerItem(20, 20, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.searchOfferLayout.addItem(self.searchOfferTopSpacer)
+
+        self.SearchOfferLbl = QLabel(self.SearchOfferFrame)
+        self.SearchOfferLbl.setObjectName(u"SearchOfferLbl")
+        self.SearchOfferLbl.setWordWrap(True)
+        self.SearchOfferLbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.searchOfferLayout.addWidget(self.SearchOfferLbl)
+
+        self.searchOfferButtonsLayout = QHBoxLayout()
+        self.searchOfferButtonsLayout.setObjectName(u"searchOfferButtonsLayout")
+        self.searchOfferLeftSpacer = QSpacerItem(20, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.searchOfferButtonsLayout.addItem(self.searchOfferLeftSpacer)
+
+        self.SearchAllDatesBtn = QPushButton(self.SearchOfferFrame)
+        self.SearchAllDatesBtn.setObjectName(u"SearchAllDatesBtn")
+
+        self.searchOfferButtonsLayout.addWidget(self.SearchAllDatesBtn)
+
+        self.searchOfferRightSpacer = QSpacerItem(20, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.searchOfferButtonsLayout.addItem(self.searchOfferRightSpacer)
+
+
+        self.searchOfferLayout.addLayout(self.searchOfferButtonsLayout)
+
+        self.searchOfferBottomSpacer = QSpacerItem(20, 20, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.searchOfferLayout.addItem(self.searchOfferBottomSpacer)
+
+
+        self.operationsListLayout.addWidget(self.SearchOfferFrame)
+
+        self.FirstStepsFrame = QFrame(self.OperationsPane)
+        self.FirstStepsFrame.setObjectName(u"FirstStepsFrame")
         sizePolicy8.setHeightForWidth(self.FirstStepsFrame.sizePolicy().hasHeightForWidth())
         self.FirstStepsFrame.setSizePolicy(sizePolicy8)
         self.FirstStepsFrame.setFrameShape(QFrame.Shape.StyledPanel)
@@ -366,7 +410,8 @@ class Ui_OperationsWidget(object):
         QWidget.setTabOrder(self.PositionsCollapseBtn, self.CreateAccountBtn)
         QWidget.setTabOrder(self.CreateAccountBtn, self.OpeningBalanceBtn)
         QWidget.setTabOrder(self.OpeningBalanceBtn, self.ImportStatementBtn)
-        QWidget.setTabOrder(self.ImportStatementBtn, self.OperationsTableView)
+        QWidget.setTabOrder(self.ImportStatementBtn, self.SearchAllDatesBtn)
+        QWidget.setTabOrder(self.SearchAllDatesBtn, self.OperationsTableView)
         QWidget.setTabOrder(self.OperationsTableView, self.OperationsCollapseBtn)
         QWidget.setTabOrder(self.OperationsCollapseBtn, self.DetailsToggleBtn)
         QWidget.setTabOrder(self.DetailsToggleBtn, self.OperationsTabs)
@@ -392,6 +437,8 @@ class Ui_OperationsWidget(object):
         self.PositionsCollapseBtn.setToolTip(QCoreApplication.translate("OperationsWidget", u"Hide positions", None))
 #endif // QT_CONFIG(tooltip)
         self.PositionsCollapseBtn.setText("")
+        self.SearchOfferLbl.setText(QCoreApplication.translate("OperationsWidget", u"Nothing is found in the chosen period.", None))
+        self.SearchAllDatesBtn.setText(QCoreApplication.translate("OperationsWidget", u"Search all dates", None))
         self.NoAccountsLbl.setText(QCoreApplication.translate("OperationsWidget", u"There are no accounts yet. Create the first one: a bank account, a card, cash, a broker. A statement of a broker creates its account while it is imported.", None))
         self.NoOperationsLbl.setText(QCoreApplication.translate("OperationsWidget", u"There are no operations yet. Enter what the account holds now, import a statement, or press + to record an operation.", None))
         self.CreateAccountBtn.setText(QCoreApplication.translate("OperationsWidget", u"Create an account...", None))
