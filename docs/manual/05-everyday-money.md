@@ -94,7 +94,7 @@ Peers can be nested — you might keep every supermarket under one parent — an
 [operations by peer](10-reports.md#operations-by-category-peer-or-tag) report totals everything you
 have ever paid to one of them.
 
-You do not have to fill the peer in. Leave it empty when it does not help you.
+Every income or spending needs a peer. When there is nobody to name, choose the built-in *None*.
 
 ## Tags
 
