@@ -290,8 +290,8 @@ class StatementTrading212(Statement):
     # CardImportDialog, for the rows that are not in the database already. A refund ('Card credit') is the same row
     # with a positive 'Total'.
     #
-    # The merchant string describes the operation and is kept as its note; a line note names a purchased item,
-    # which the statement doesn't report, so it stays empty.
+    # The merchant string is kept as the note of the operation: JalMerchantMemory recognises the merchant by it.
+    # A line note names a purchased item, which the statement doesn't report, so it stays empty.
     def _load_card(self, row: dict) -> None:
         operation_id = self._next_id(JSF.INCOME_SPENDING)
         timestamp = self._timestamp(row)

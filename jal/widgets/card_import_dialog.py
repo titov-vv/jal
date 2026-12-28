@@ -6,21 +6,26 @@ from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QTableView, QDialogB
 from jal.constants import Setup
 from jal.db.common_models import PeerTreeModel, CategoryTreeModel
 from jal.db.helpers import localize_decimal
+from jal.db.merchant_memory import JalMerchantMemory, merchant_key
 from jal.db.settings import JalSettings
 from jal.widgets.delegates import LookupSelectorDelegate, set_grids_metrics
 from jal.widgets.helpers import center_window, restore_columns, save_columns, ts2dt
 from jal.widgets.reference_dialogs import PeerListDialog, CategoryListDialog
+from jal.widgets.theme import Meaning, Theme
 
 
 # ----------------------------------------------------------------------------------------------------------------------
 # One row per card purchase the statement reports, with what the matcher proposed for it and what the user decides.
-# 'peer' and 'category' start empty: a merchant string as the acquirer sent it is not a peer of this ledger, and
-# a merchant code the acquirer sent is not a spending category, so neither can be filled in without the user.
+# 'peer' and 'category' are never made of the statement's own data: a merchant string as the acquirer sent it is not
+# a peer of this ledger, and a merchant code isn't a spending category. They start with what the user gave the same
+# merchant before, marked as a guess, and stay empty for a new merchant.
 # A statement that has no merchant code at all (Revolut) leaves that column empty.
 # A row marked 'transfer' is a transfer leg that resembles a stored operation: ticked, it is stored as a leg and
 # takes no peer and no category.
 class CardOperationsModel(QAbstractTableModel):
     DATE, MERCHANT, MCC, AMOUNT, STORED, IMPORT, PEER, CATEGORY, DESCRIPTION = range(9)
+    GUESSED = {PEER: 'peer', CATEGORY: 'category'}    # columns that may hold a guess -> field of the row
+    REVIEW = "review"          # source of a guess taken from another row of the review
 
     def __init__(self, rows: list, proposal: list, parent=None):
         super().__init__(parent)
@@ -34,8 +39,50 @@ class CardOperationsModel(QAbstractTableModel):
             self._rows.append({
                 'row': row, 'match': match,
                 # A purchase that is in the database already is proposed as 'don't import'; everything else as 'do'.
-                'import': match is None, 'peer': 0, 'category': 0, 'description': row['merchant']
+                'import': match is None, 'peer': 0, 'category': 0, 'description': row['merchant'],
+                'guess': {}    # column -> where its value was guessed from; no entry for a value given by the user
             })
+        self._recall()
+
+    # Fills in what is known about the merchants. A paired row isn't judged by the operation it was paired with:
+    # the row needs a peer only if the user rejects that pairing.
+    def _recall(self):
+        paired = sorted((x for x in self._rows if x['match'] is not None and 'transfer' not in x['row']),
+                        key=lambda x: x['match']['timestamp'])
+        memory = JalMerchantMemory([(x['row']['merchant'], x['match']['oid']) for x in paired])
+        for record in self._rows:
+            if 'transfer' in record['row']:
+                continue
+            peer, category, source = memory.find(record['row']['merchant'],
+                                                 except_oid=record['match']['oid'] if record['match'] else 0)
+            for column, value in ((self.PEER, peer), (self.CATEGORY, category)):
+                if value:
+                    record[self.GUESSED[column]] = value
+                    record['guess'][column] = source
+
+    # Gives the value to other rows of the same merchant that have none or only a guess
+    def _spread(self, row: int, column: int, value: int):
+        key = merchant_key(self._rows[row]['row']['merchant'])
+        if not key or not value:
+            return
+        field = self.GUESSED[column]
+        for i, record in enumerate(self._rows):
+            if i == row or 'transfer' in record['row'] or merchant_key(record['row']['merchant']) != key:
+                continue
+            if record[field] and column not in record['guess']:
+                continue
+            record[field] = value
+            record['guess'][column] = self.REVIEW
+            self.dataChanged.emit(self.index(i, column), self.index(i, column))
+
+    def _guess_text(self, source: str):
+        texts = {
+            JalMerchantMemory.LEDGER: self.tr("A guess by an earlier operation with this merchant, check it"),
+            JalMerchantMemory.STATEMENT: self.tr("A guess by a purchase from this merchant that is in the database "
+                                                 "already, check it"),
+            self.REVIEW: self.tr("A guess by what you gave to this merchant in another row, check it")
+        }
+        return texts.get(source)
 
     def rowCount(self, parent=QModelIndex()) -> int:
         return len(self._rows)
@@ -65,6 +112,10 @@ class CardOperationsModel(QAbstractTableModel):
         column = index.column()
         if role == Qt.CheckStateRole and column == self.IMPORT:
             return Qt.Checked if record['import'] else Qt.Unchecked
+        if role == Qt.ForegroundRole and column in record['guess']:
+            return Theme.text(Meaning.INFO)
+        if role == Qt.ToolTipRole:
+            return self._guess_text(record['guess'].get(column, ''))
         if role in (Qt.DisplayRole, Qt.EditRole):
             if column == self.DATE:
                 return ts2dt(record['row']['timestamp'])
@@ -95,10 +146,10 @@ class CardOperationsModel(QAbstractTableModel):
                                   index.sibling(index.row(), self.columnCount() - 1))
             return True
         if role == Qt.EditRole:
-            if index.column() == self.PEER:
-                record['peer'] = value if value else 0
-            elif index.column() == self.CATEGORY:
-                record['category'] = value if value else 0
+            if index.column() in self.GUESSED:
+                record[self.GUESSED[index.column()]] = value if value else 0
+                record['guess'].pop(index.column(), None)
+                self._spread(index.row(), index.column(), value)
             elif index.column() == self.DESCRIPTION:
                 record['description'] = str(value)
             else:
@@ -130,7 +181,7 @@ class CardOperationsModel(QAbstractTableModel):
 # user's to confirm. Accepting a wrong pairing loses a purchase; rejecting a right one stores it twice.
 class CardImportDialog(QDialog):
     GEOMETRY_KEY = "DlgGeometry_CardImport"
-    # Peer, category and description hold nothing until the user fills them in, so their content gives them no
+    # Peer and category may hold nothing until the user fills them in, so their content may give them no
     # width at all - and they are the columns the typing happens in, with a full selector (a field with a
     # completer and two buttons) opening inside the cell. They are sized by the text they are meant to hold.
     TYPED_COLUMN_CHARS = 22
@@ -143,7 +194,7 @@ class CardImportDialog(QDialog):
 
         layout = QVBoxLayout(self)
         prompt = self.tr("Purchases that are in the database already are unticked. Tick a purchase "
-                         "to import it and give it a peer and a category:")
+                         "to import it and give it a peer and a category. Coloured ones are guesses, check them:")
         if any('transfer' in x for x in rows):
             prompt += "\n" + self.tr("A transfer that is ticked is stored as an unsettled transfer and needs neither.")
         layout.addWidget(QLabel(prompt, self))

@@ -330,7 +330,7 @@ class StatementRevolut(Statement):
     # sent it, not a peer of this ledger, and there is no category in the file at all. Both are chosen by the user
     # in CardImportDialog, for the rows that are not in the database already.
     #
-    # The merchant string describes the operation and is kept as its note.
+    # The merchant string is kept as the note of the operation: JalMerchantMemory recognises the merchant by it.
     #
     # What is stored is the amount less the fee - the money that actually left the account - which is how such a
     # purchase is already recorded here.

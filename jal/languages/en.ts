@@ -1871,17 +1871,17 @@
 <context>
     <name>CardImportDialog</name>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="140"/>
+        <location filename="../widgets/card_import_dialog.py" line="191"/>
         <source>Card purchases</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="145"/>
-        <source>Purchases that are in the database already are unticked. Tick a purchase to import it and give it a peer and a category:</source>
+        <location filename="../widgets/card_import_dialog.py" line="196"/>
+        <source>Purchases that are in the database already are unticked. Tick a purchase to import it and give it a peer and a category. Coloured ones are guesses, check them:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="148"/>
+        <location filename="../widgets/card_import_dialog.py" line="199"/>
         <source>A transfer that is ticked is stored as an unsettled transfer and needs neither.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1889,48 +1889,63 @@
 <context>
     <name>CardOperationsModel</name>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="29"/>
+        <location filename="../widgets/card_import_dialog.py" line="34"/>
         <source>Date</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="29"/>
+        <location filename="../widgets/card_import_dialog.py" line="34"/>
         <source>Merchant</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="29"/>
+        <location filename="../widgets/card_import_dialog.py" line="34"/>
         <source>Merchant category</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="29"/>
+        <location filename="../widgets/card_import_dialog.py" line="34"/>
         <source>Amount</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="30"/>
+        <location filename="../widgets/card_import_dialog.py" line="35"/>
         <source>In database</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="30"/>
+        <location filename="../widgets/card_import_dialog.py" line="35"/>
         <source>Import</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="30"/>
+        <location filename="../widgets/card_import_dialog.py" line="35"/>
         <source>Peer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="30"/>
+        <location filename="../widgets/card_import_dialog.py" line="35"/>
         <source>Category</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="31"/>
+        <location filename="../widgets/card_import_dialog.py" line="36"/>
         <source>Note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/card_import_dialog.py" line="80"/>
+        <source>A guess by an earlier operation with this merchant, check it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/card_import_dialog.py" line="81"/>
+        <source>A guess by a purchase from this merchant that is in the database already, check it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/card_import_dialog.py" line="83"/>
+        <source>A guess by what you gave to this merchant in another row, check it</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

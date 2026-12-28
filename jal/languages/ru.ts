@@ -1871,17 +1871,17 @@
 <context>
     <name>CardImportDialog</name>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="140"/>
+        <location filename="../widgets/card_import_dialog.py" line="191"/>
         <source>Card purchases</source>
         <translation>Покупка по карте</translation>
     </message>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="145"/>
-        <source>Purchases that are in the database already are unticked. Tick a purchase to import it and give it a peer and a category:</source>
-        <translation>Покупки, присутствующие в базе данных, уже отмечены. Отметьте покупки, которые нужно импортировать и укажите торговую точку и категорию:</translation>
+        <location filename="../widgets/card_import_dialog.py" line="196"/>
+        <source>Purchases that are in the database already are unticked. Tick a purchase to import it and give it a peer and a category. Coloured ones are guesses, check them:</source>
+        <translation>С покупок, которые уже есть в базе данных, отметка снята. Отметьте покупки, которые нужно импортировать, и укажите для них контрагента и категорию. Цветом выделены предположения, проверьте их:</translation>
     </message>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="148"/>
+        <location filename="../widgets/card_import_dialog.py" line="199"/>
         <source>A transfer that is ticked is stored as an unsettled transfer and needs neither.</source>
         <translation>Отмеченный перевод сохраняется как незавершённый перевод и не требует ни того, ни другого.</translation>
     </message>
@@ -1889,49 +1889,64 @@
 <context>
     <name>CardOperationsModel</name>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="29"/>
+        <location filename="../widgets/card_import_dialog.py" line="34"/>
         <source>Date</source>
         <translation>Дата</translation>
     </message>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="29"/>
+        <location filename="../widgets/card_import_dialog.py" line="34"/>
         <source>Merchant</source>
         <translation>Продавец</translation>
     </message>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="29"/>
+        <location filename="../widgets/card_import_dialog.py" line="34"/>
         <source>Merchant category</source>
         <translation>Категория продавца</translation>
     </message>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="29"/>
+        <location filename="../widgets/card_import_dialog.py" line="34"/>
         <source>Amount</source>
         <translation>Сумма</translation>
     </message>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="30"/>
+        <location filename="../widgets/card_import_dialog.py" line="35"/>
         <source>In database</source>
         <translation>В базе данных</translation>
     </message>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="30"/>
+        <location filename="../widgets/card_import_dialog.py" line="35"/>
         <source>Import</source>
         <translation>Импорт</translation>
     </message>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="30"/>
+        <location filename="../widgets/card_import_dialog.py" line="35"/>
         <source>Peer</source>
         <translation>Контрагент</translation>
     </message>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="30"/>
+        <location filename="../widgets/card_import_dialog.py" line="35"/>
         <source>Category</source>
         <translation>Категория</translation>
     </message>
     <message>
-        <location filename="../widgets/card_import_dialog.py" line="31"/>
+        <location filename="../widgets/card_import_dialog.py" line="36"/>
         <source>Note</source>
         <translation>Описание</translation>
+    </message>
+    <message>
+        <location filename="../widgets/card_import_dialog.py" line="80"/>
+        <source>A guess by an earlier operation with this merchant, check it</source>
+        <translation>Предположение по прежней операции с этим продавцом, проверьте его</translation>
+    </message>
+    <message>
+        <location filename="../widgets/card_import_dialog.py" line="81"/>
+        <source>A guess by a purchase from this merchant that is in the database already, check it</source>
+        <translation>Предположение по покупке у этого продавца, которая уже есть в базе данных, проверьте его</translation>
+    </message>
+    <message>
+        <location filename="../widgets/card_import_dialog.py" line="83"/>
+        <source>A guess by what you gave to this merchant in another row, check it</source>
+        <translation>Предположение по тому, что вы указали для этого продавца в другой строке, проверьте его</translation>
     </message>
 </context>
 <context>

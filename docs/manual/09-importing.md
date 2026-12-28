@@ -111,6 +111,14 @@ unticked and say which operation they matched; the ones it did not are ticked an
 them a **peer** and a **category**. Untick a row to leave it out, tick one to bring it in. Trades, dividends, interest and cashback do not
 go through this step; they are imported straight away.
 
+**A merchant you have named before is filled in for you.** An imported purchase keeps the merchant's
+name as its note, and JAL gives the next purchase from the same merchant the peer and category of the
+latest such operation. If that one was split into several categories, the category may be left for you to
+choose. What you give to one row also goes to the other rows of that merchant, except those you
+filled in yourself. All of these are guesses: they are coloured, a tooltip says where each came from, and
+**OK** accepts them as they are, so look them over first. To correct what JAL offers next time, correct
+the latest operation. If you change the *Note*, the merchant won't be recognised by that operation.
+
 One consequence to keep in mind: interest and cashback are recorded one operation per statement row,
 and JAL cannot recognise them on a second import. Import each period once.
 
@@ -130,7 +138,7 @@ exactly one currency, and the account must be in that currency too.
 
 **Purchases go through the same review step** as Trading 212's: one row per purchase, refund, ATM
 withdrawal, fee and cashback, already-matched ones unticked, the rest waiting for a peer and a
-category.
+category. Merchants you have named before are filled in here too, as coloured guesses.
 
 What is imported without asking: money moved between the current account and the savings pocket
 (as one transfer, both of its ends being in the file) and the interest of the pocket — the gross Revolut
