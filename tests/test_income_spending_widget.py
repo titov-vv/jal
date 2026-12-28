@@ -3,17 +3,21 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from decimal import Decimal
 
+import pytest
+
 from tests.fixtures import project_root, data_path, prepare_db, prepare_db_ledger
 from tests.helpers import d2t
 from jal.constants import PredefinedCategory
 from PySide6.QtCore import QItemSelectionModel, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QMessageBox, QWidget
+from PySide6.QtWidgets import QApplication, QMessageBox, QStyleOptionViewItem, QWidget
+from jal.db.category import JalCategory
 from jal.db.db import JalDB
 from jal.db.peer import JalPeer
 from jal.db.operations import LedgerTransaction
 from jal.widgets.income_spending_widget import IncomeSpendingWidget
 from jal.widgets.reference_selector import ReferenceSelectorWidget
+from jal.widgets.theme import Theme, Meaning
 
 NUMBER = "503340855:FS 0421/000317"
 
@@ -250,3 +254,52 @@ def test_peer_change_stays_in_place_when_the_line_is_filled(prepare_db_ledger):
     widget.ui.peer_widget.name.setFocus()
     _type_and_pick(widget.ui.peer_widget.name, 'market')
     assert widget._test_parent.focusWidget() is widget.ui.peer_widget.name
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+def _new_category(parent) -> int:
+    JalDB._exec("INSERT INTO categories(pid, name) VALUES(:pid, :name)", [(":pid", parent), (":name", f"Sub {parent}")],
+                commit=True)
+    return JalDB._read("SELECT MAX(id) FROM categories")
+
+
+@pytest.mark.parametrize('category, sign', [
+    (PredefinedCategory.Spending, -1), (PredefinedCategory.Fees, -1), (PredefinedCategory.Taxes, -1),
+    (PredefinedCategory.Discounts, 1), (PredefinedCategory.Income, 1), (PredefinedCategory.Interest, 1), (0, 0)])
+def test_usual_sign_of_a_category(prepare_db_ledger, category, sign):
+    assert JalCategory(category).usual_sign() == sign
+
+
+def test_usual_sign_comes_from_the_top_category(prepare_db_ledger):
+    assert JalCategory(_new_category(_new_category(PredefinedCategory.Spending))).usual_sign() == -1
+    assert JalCategory(_new_category(_new_category(PredefinedCategory.Income))).usual_sign() == 1
+    assert JalCategory(_new_category(0)).usual_sign() == 0
+
+
+# Money that comes back is green, money that goes out of an income or a discount is red
+@pytest.mark.parametrize('category, amount, meaning', [
+    (PredefinedCategory.Taxes, '100', Meaning.POSITIVE), (PredefinedCategory.Taxes, '-100', None),
+    (PredefinedCategory.Discounts, '-3', Meaning.NEGATIVE), (PredefinedCategory.Discounts, '3', None),
+    (PredefinedCategory.Interest, '-3', Meaning.NEGATIVE), (PredefinedCategory.Taxes, '0', None), (0, '5', None)])
+def test_amount_against_its_category_is_colored(prepare_db_ledger, category, amount, meaning):
+    widget = _widget()
+    widget.createNew(account_id=1)
+    model = widget.details_model
+    model.setData(model.index(0, model.fieldIndex("category_id")), category)
+    model.setData(model.index(0, model.fieldIndex("amount")), amount)
+    index = model.index(0, model.fieldIndex("amount"))
+    option = QStyleOptionViewItem()
+    widget.float_delegate.initStyleOption(option, index)
+    painted = option.backgroundBrush.color() if option.backgroundBrush.style() != Qt.NoBrush else None
+    assert painted == (Theme.fill(meaning) if meaning else None)
+    assert bool(index.data(Qt.ToolTipRole)) == bool(meaning)
+
+
+@pytest.mark.parametrize('amounts, label', [(('-54.2', '3.1'), "Total: spending"), (('54.2', '3.1'), "Total: income"),
+                                            (('-5', '5'), "Total")])
+def test_total_names_its_direction(prepare_db_ledger, amounts, label):
+    widget = _widget()
+    widget.createNew(account_id=1)
+    _fill_line(widget, 0, amounts[0])
+    _add_line(widget, amounts[1])
+    assert widget.details_model.footerData(6) == label

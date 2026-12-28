@@ -3699,27 +3699,47 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>DetailsModel</name>
     <message>
-        <location filename="../widgets/income_spending_widget.py" line="240"/>
+        <location filename="../widgets/income_spending_widget.py" line="258"/>
         <source>Category</source>
         <translation>Категория</translation>
     </message>
     <message>
-        <location filename="../widgets/income_spending_widget.py" line="240"/>
+        <location filename="../widgets/income_spending_widget.py" line="258"/>
         <source>Tag</source>
         <translation>Метка</translation>
     </message>
     <message>
-        <location filename="../widgets/income_spending_widget.py" line="241"/>
+        <location filename="../widgets/income_spending_widget.py" line="259"/>
         <source>Amount</source>
         <translation>Сумма</translation>
     </message>
     <message>
-        <location filename="../widgets/income_spending_widget.py" line="241"/>
+        <location filename="../widgets/income_spending_widget.py" line="259"/>
         <source>Note</source>
         <translation>Описание</translation>
     </message>
     <message>
-        <location filename="../widgets/income_spending_widget.py" line="253"/>
+        <location filename="../widgets/income_spending_widget.py" line="289"/>
+        <source>Money comes in, though this category usually takes it out</source>
+        <translation>Деньги поступают, хотя обычно в этой категории они расходуются</translation>
+    </message>
+    <message>
+        <location filename="../widgets/income_spending_widget.py" line="290"/>
+        <source>Money goes out, though this category usually brings it in</source>
+        <translation>Деньги расходуются, хотя обычно в этой категории они поступают</translation>
+    </message>
+    <message>
+        <location filename="../widgets/income_spending_widget.py" line="298"/>
+        <source>Total: income</source>
+        <translation>Итого: доход</translation>
+    </message>
+    <message>
+        <location filename="../widgets/income_spending_widget.py" line="298"/>
+        <source>Total: spending</source>
+        <translation>Итого: расход</translation>
+    </message>
+    <message>
+        <location filename="../widgets/income_spending_widget.py" line="299"/>
         <source>Total</source>
         <translation>Итого</translation>
     </message>
@@ -4039,22 +4059,22 @@ one for ParentCo and second for Subsidiary</source>
         <translation>JAL будет считать, что вы живёте там с 2000 года, это важно для налоговых отчётов. Если вы с тех пор переезжали, добавьте переезд в «Данные → Место жительства». Другие валюты — в «Настройки → Параметры → Валюты».</translation>
     </message>
     <message>
-        <location filename="../ui/first_start_dlg.ui" line="120"/>
+        <location filename="../ui/first_start_dlg.ui" line="133"/>
         <source>JAL will ask again at the next start, until there is an account</source>
         <translation>JAL спросит снова при следующем запуске, пока не появится первый счёт</translation>
     </message>
     <message>
-        <location filename="../ui/first_start_dlg.ui" line="123"/>
+        <location filename="../ui/first_start_dlg.ui" line="136"/>
         <source>Skip</source>
         <translation>Пропустить</translation>
     </message>
     <message>
-        <location filename="../ui/first_start_dlg.ui" line="133"/>
+        <location filename="../ui/first_start_dlg.ui" line="146"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
     <message>
-        <location filename="../widgets/first_start_dialog.py" line="130"/>
+        <location filename="../widgets/first_start_dialog.py" line="135"/>
         <source>The answers can&apos;t be saved</source>
         <translation>Не удалось сохранить ответы</translation>
     </message>
@@ -5121,38 +5141,38 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>IncomeSpendingWidget</name>
     <message>
-        <location filename="../widgets/income_spending_widget.py" line="43"/>
+        <location filename="../widgets/income_spending_widget.py" line="54"/>
         <source>Paid in foreign currency:</source>
         <translation>Оплата в валюте:</translation>
     </message>
     <message>
-        <location filename="../widgets/income_spending_widget.py" line="98"/>
-        <location filename="../widgets/income_spending_widget.py" line="121"/>
+        <location filename="../widgets/income_spending_widget.py" line="110"/>
+        <location filename="../widgets/income_spending_widget.py" line="139"/>
         <source>Failed to add new record: </source>
         <translation>Невозможно добавить новую запись: </translation>
     </message>
     <message>
-        <location filename="../widgets/income_spending_widget.py" line="132"/>
+        <location filename="../widgets/income_spending_widget.py" line="150"/>
         <source>Please choose an account and a peer</source>
         <translation>Выберите счёт и контрагента</translation>
     </message>
     <message>
-        <location filename="../widgets/income_spending_widget.py" line="135"/>
+        <location filename="../widgets/income_spending_widget.py" line="153"/>
         <source>Operation contains no details</source>
         <translation>Операция не содержит детальных записей</translation>
     </message>
     <message>
-        <location filename="../widgets/income_spending_widget.py" line="140"/>
+        <location filename="../widgets/income_spending_widget.py" line="158"/>
         <source>Category isn&apos;t set for &apos;{}&apos; (Amount: {})</source>
         <translation>Не задана категория для &apos;{}&apos; (Сумма: {})</translation>
     </message>
     <message>
-        <location filename="../widgets/income_spending_widget.py" line="147"/>
+        <location filename="../widgets/income_spending_widget.py" line="165"/>
         <source>Operation submit failed: </source>
         <translation>Ошибка при записи операции: </translation>
     </message>
     <message>
-        <location filename="../widgets/income_spending_widget.py" line="154"/>
+        <location filename="../widgets/income_spending_widget.py" line="172"/>
         <source>Operation details submit failed: </source>
         <translation>Ошибка при записи деталей операции: </translation>
     </message>
@@ -14307,32 +14327,32 @@ Do you want to delete the tag anyway?</source>
         <translation>Форма</translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="48"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="104"/>
         <source>Tax treatment</source>
         <translation>Налоговый режим</translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="70"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="126"/>
         <source>Commit changes</source>
         <translation>Сохранить изменения</translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="186"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="230"/>
         <source>D&amp;ate/Time</source>
         <translation>Дата/&amp;Время</translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="254"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="298"/>
         <source>Ass&amp;et</source>
         <translation>&amp;Актив</translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="163"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="207"/>
         <source>Settle&amp;ment</source>
         <translation>Дата &amp;расчетов</translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="173"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="217"/>
         <source>&amp;Note</source>
         <translation>&amp;Примечание</translation>
     </message>
@@ -14342,69 +14362,89 @@ Do you want to delete the tag anyway?</source>
         <translation>&amp;Счет</translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="80"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="136"/>
         <source>&amp;Fee</source>
         <translation>&amp;Комиссия</translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="267"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="311"/>
         <source>&amp;Qty</source>
         <translation>Ко&amp;л-во</translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="111"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="155"/>
         <source>Cancel changes</source>
         <translation>Отменить изменения</translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="121"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="165"/>
         <source>dd/MM/yyyy hh:mm:ss</source>
         <translation>dd/MM/yyyy hh:mm:ss</translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="98"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="43"/>
         <source>Buy / Sell</source>
         <translation>Покупка / Продажа</translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="304"/>
-        <location filename="../ui/widgets/trade_operation.ui" line="353"/>
-        <location filename="../ui/widgets/trade_operation.ui" line="405"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="53"/>
+        <source>The quantity is bought</source>
+        <translation>Количество покупается</translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/trade_operation.ui" line="56"/>
+        <source>Buy</source>
+        <translation>Покупка</translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/trade_operation.ui" line="75"/>
+        <source>The quantity is sold</source>
+        <translation>Количество продаётся</translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/trade_operation.ui" line="78"/>
+        <source>Sell</source>
+        <translation>Продажа</translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/trade_operation.ui" line="348"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="397"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="449"/>
         <source>CUR</source>
         <translation>ВАЛ</translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="313"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="357"/>
         <source>T&amp;otal</source>
         <translation>С&amp;умма</translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="343"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="387"/>
         <source>Quantity multiplied by price, without the fee. Type it to have the price calculated</source>
         <translation>Количество, умноженное на цену, без комиссии. Введите её, и цена будет рассчитана</translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="362"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="406"/>
         <source>With fee</source>
         <translation>С комиссией</translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="392"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="436"/>
         <source>What the account pays for a purchase or receives for a sale</source>
         <translation>Сколько счёт платит при покупке или получает при продаже</translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="430"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="474"/>
         <source>#</source>
         <translation>№</translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="225"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="269"/>
         <source>dd/MM/yyyy</source>
         <translation>dd/MM/yyyy</translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="215"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="259"/>
         <source>Price</source>
         <translation>Цена</translation>
     </message>
@@ -14412,22 +14452,22 @@ Do you want to delete the tag anyway?</source>
 <context>
     <name>TradeWidget</name>
     <message>
-        <location filename="../widgets/trade_widget.py" line="171"/>
+        <location filename="../widgets/trade_widget.py" line="247"/>
         <source>An account isn&apos;t chosen for the trade</source>
         <translation>Не выбран счёт для сделки</translation>
     </message>
     <message>
-        <location filename="../widgets/trade_widget.py" line="173"/>
+        <location filename="../widgets/trade_widget.py" line="249"/>
         <source>A symbol isn&apos;t chosen for the trade</source>
         <translation>Не выбран символ для сделки</translation>
     </message>
     <message>
-        <location filename="../widgets/trade_widget.py" line="179"/>
+        <location filename="../widgets/trade_widget.py" line="255"/>
         <source>Trade quantity can&apos;t be zero</source>
         <translation>Количество в сделке не может быть нулевым</translation>
     </message>
     <message>
-        <location filename="../widgets/trade_widget.py" line="181"/>
+        <location filename="../widgets/trade_widget.py" line="257"/>
         <source>The marked field should hold a number</source>
         <translation>В отмеченном поле должно быть число</translation>
     </message>

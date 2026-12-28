@@ -1,15 +1,17 @@
 import logging
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from PySide6.QtCore import Qt, Slot, QByteArray
 from PySide6.QtWidgets import QHeaderView
 from PySide6.QtSql import QSqlTableModel
-from PySide6.QtGui import QFont
+from PySide6.QtGui import QBrush, QFont
 from jal.ui.widgets.ui_income_spending_operation import Ui_IncomeSpendingOperation
 from jal.widgets.abstract_operation_details import AbstractOperationDetails
 from jal.constants import Setup
 from jal.widgets.helpers import restore_columns
 from jal.widgets.icons import JalIcon
+from jal.widgets.theme import Theme, Meaning
+from jal.db.category import JalCategory
 from jal.db.db import JalDB
 from jal.db.view_model import JalViewModel
 from jal.db.helpers import localize_decimal, db_row2dict, now_ts
@@ -28,6 +30,15 @@ class IncomeSpendingWidgetDelegate(WidgetMapperDelegateBase):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# Colors an amount that goes against its category: green for money that comes in, red for money that goes out
+class LineAmountDelegate(FloatDelegate):
+    def initStyleOption(self, option, index):
+        super().initStyleOption(option, index)
+        if sign := index.model().unusual_sign(index.row()):
+            option.backgroundBrush = QBrush(Theme.fill(Meaning.POSITIVE if sign > 0 else Meaning.NEGATIVE))
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 class IncomeSpendingWidget(AbstractOperationDetails):
     def __init__(self, parent=None):
         super().__init__(parent=parent, ui_class=Ui_IncomeSpendingOperation)
@@ -38,7 +49,7 @@ class IncomeSpendingWidget(AbstractOperationDetails):
 
         self.category_delegate = LookupSelectorDelegate(self, CategoryTreeModel, CategoryListDialog, self)
         self.tag_delegate = LookupSelectorDelegate(self, TagTreeModel, TagsListDialog, self)
-        self.float_delegate = FloatDelegate(2)
+        self.float_delegate = LineAmountDelegate(2)
 
         self.ui.a_currency.setText(self.tr("Paid in foreign currency:"))
         self.ui.add_button.setIcon(JalIcon[JalIcon.LINE_ADD])
@@ -57,6 +68,7 @@ class IncomeSpendingWidget(AbstractOperationDetails):
         self.details_model.setEditStrategy(QSqlTableModel.OnManualSubmit)
         self.ui.details_table.setModel(self.details_model)
         self.details_model.dataChanged.connect(self.onDataChange)
+        self.details_model.dataChanged.connect(self._repaint_lines)
         self.ui.details_table.selectionModel().selectionChanged.connect(self._update_copy_button)
         self.details_model.modelReset.connect(self._update_copy_button)   # a reset clears the selection without a signal
         self._update_copy_button()
@@ -97,6 +109,12 @@ class IncomeSpendingWidget(AbstractOperationDetails):
         if not self.details_model.insertRecord(-1, new_record):
             logging.fatal(self.tr("Failed to add new record: ") + self.details_model.lastError().text())
             return
+
+    # A change of one cell shows in others: a category colors its amount, an amount names the total
+    @Slot()
+    def _repaint_lines(self, *_args):
+        self.ui.details_table.viewport().update()
+        self.ui.details_table.footer().viewport().update()
 
     @Slot()
     def _update_copy_button(self):
@@ -247,19 +265,40 @@ class DetailsModel(JalViewModel):
         else:
             return super().headerData(section, orientation, role)
 
+    def _total(self, column) -> Decimal:
+        return sum((self._amount(row, column) for row in range(self.rowCount())), Decimal('0'))
+
+    def _amount(self, row, column) -> Decimal:
+        try:
+            return Decimal(self.index(row, column).data())
+        except (InvalidOperation, TypeError):
+            return Decimal('0')
+
+    # The sign of the line's amount (1 or -1) if its category usually has the opposite one, 0 otherwise
+    def unusual_sign(self, row) -> int:
+        amount = self._amount(row, 4)
+        category_id = self.index(row, 2).data(Qt.EditRole)
+        if not amount or not category_id:
+            return 0
+        sign = 1 if amount > 0 else -1
+        return sign if JalCategory(category_id).usual_sign() == -sign else 0
+
+    def data(self, index, role=Qt.DisplayRole):
+        if role == Qt.ToolTipRole and index.column() in (4, 5):
+            if sign := self.unusual_sign(index.row()):
+                return self.tr("Money comes in, though this category usually takes it out") if sign > 0 \
+                    else self.tr("Money goes out, though this category usually brings it in")
+        return super().data(index, role)
+
     def footerData(self, section, role=Qt.DisplayRole):
         if role == Qt.DisplayRole:
             if section == 6:
+                total = self._total(4)
+                if total:
+                    return self.tr("Total: income") if total > 0 else self.tr("Total: spending")
                 return self.tr("Total")
             elif section == 4 or section == 5:
-                total = Decimal('0')
-                for row in range(self.rowCount()):
-                    try:
-                        value = Decimal(self.index(row, section).data())
-                    except:
-                        value = Decimal('0')
-                    total += value
-                return localize_decimal(total, precision=2)
+                return localize_decimal(self._total(section), precision=2)
         elif role == Qt.FontRole:
             font = QFont()
             font.setBold(True)

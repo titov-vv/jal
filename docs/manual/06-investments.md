@@ -104,7 +104,8 @@ Press **+ → Buy / Sell**:
 | **#** | The broker's trade number. |
 | **Account** | The investment account. |
 | **Asset** | The listing being traded. Its full name is shown beside the box. |
-| **Qty** | **Positive to buy, negative to sell.** |
+| **Buy / Sell** | The switch at the top: whether you bought or sold. |
+| **Qty** | How many, without a sign. Typing a minus turns the switch to **Sell**. |
 | **Price** | Per unit, in the account's currency. |
 | **Total** | **Qty** multiplied by **Price**, without the fee and without a sign. Type it, and the price is calculated from it — handy when the broker states only the quantity and the amount. |
 | **With fee** | What the account pays for a purchase or receives for a sale; not editable. Compare it with the broker's note. |

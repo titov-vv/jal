@@ -27,8 +27,64 @@
      </property>
     </widget>
    </item>
-   <item row="0" column="1" colspan="12">
+   <item row="0" column="0" colspan="13">
     <layout class="QHBoxLayout" name="tax_box">
+     <item>
+      <widget class="QLabel" name="main_label">
+       <property name="visible">
+        <bool>false</bool>
+       </property>
+       <property name="font">
+        <font>
+         <bold>true</bold>
+        </font>
+       </property>
+       <property name="text">
+        <string>Buy / Sell</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QToolButton" name="buy_button">
+       <property name="focusPolicy">
+        <enum>Qt::FocusPolicy::StrongFocus</enum>
+       </property>
+       <property name="toolTip">
+        <string>The quantity is bought</string>
+       </property>
+       <property name="text">
+        <string>Buy</string>
+       </property>
+       <property name="checkable">
+        <bool>true</bool>
+       </property>
+       <property name="checked">
+        <bool>true</bool>
+       </property>
+       <property name="autoExclusive">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QToolButton" name="sell_button">
+       <property name="focusPolicy">
+        <enum>Qt::FocusPolicy::StrongFocus</enum>
+       </property>
+       <property name="toolTip">
+        <string>The quantity is sold</string>
+       </property>
+       <property name="text">
+        <string>Sell</string>
+       </property>
+       <property name="checkable">
+        <bool>true</bool>
+       </property>
+       <property name="autoExclusive">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
      <item>
       <spacer name="tax_spacer">
        <property name="orientation">
@@ -84,18 +140,6 @@
      </property>
      <property name="buddy">
       <cstring>fee_widget</cstring>
-     </property>
-    </widget>
-   </item>
-   <item row="0" column="0">
-    <widget class="QLabel" name="main_label">
-     <property name="font">
-      <font>
-       <bold>true</bold>
-      </font>
-     </property>
-     <property name="text">
-      <string>Buy / Sell</string>
      </property>
     </widget>
    </item>
@@ -463,6 +507,8 @@
   <tabstop>number</tabstop>
   <tabstop>account_widget</tabstop>
   <tabstop>symbol_widget</tabstop>
+  <tabstop>buy_button</tabstop>
+  <tabstop>sell_button</tabstop>
   <tabstop>qty_edit</tabstop>
   <tabstop>price_edit</tabstop>
   <tabstop>total_edit</tabstop>

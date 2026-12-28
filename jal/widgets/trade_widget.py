@@ -1,8 +1,10 @@
 from decimal import Decimal, InvalidOperation
-from PySide6.QtCore import Slot
+from PySide6.QtCore import Slot, QEvent
+from PySide6.QtGui import QPalette
 from jal.ui.widgets.ui_trade_operation import Ui_TradeOperation
 from jal.widgets.abstract_operation_details import AbstractOperationDetails
-from jal.widgets.delegates import WidgetMapperDelegateBase
+from jal.widgets.delegates import WidgetMapperDelegateBase, FloatDelegate
+from jal.widgets.theme import Theme, Meaning
 from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.assets_dialogs import SymbolListDialog
 from jal.db.operations import LedgerTransaction, FeeKind
@@ -14,13 +16,31 @@ from jal.db.helpers import db_row2dict, now_ts, delocalize_decimal, derived_pric
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# Shows the quantity without its sign, which is_sale() tells when the quantity is stored
+class TradeQtyDelegate(FloatDelegate):
+    def __init__(self, is_sale):
+        super().__init__(2, allow_tail=True)
+        self._is_sale = is_sale
+
+    def setEditorData(self, editor, index):
+        super().setEditorData(editor, index)
+        editor.setText(editor.text().removeprefix('-'))
+
+    def setModelData(self, editor, model, index):
+        if not reads_as_decimal(editor.text()):
+            return
+        qty = abs(delocalize_decimal(editor.text()))
+        model.setData(index, format_decimal(-qty if qty and self._is_sale() else qty))
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 class TradeWidgetDelegate(WidgetMapperDelegateBase):
-    def __init__(self, parent=None):
+    def __init__(self, is_sale, parent=None):
         super().__init__(parent=parent)
         self.delegates = {'timestamp': self.timestamp_delegate,
                           'settlement': self.timestamp_delegate,
                           'symbol_id': self.symbol_delegate,
-                          'qty': self.decimal_long_delegate,
+                          'qty': TradeQtyDelegate(is_sale),
                           'price': self.decimal_long_delegate}
 
 
@@ -36,7 +56,7 @@ class TradeWidget(AbstractOperationDetails):
         super()._init_db("trades")
         super()._init_fees([FeeKind.Commission], precision=2)   # a trade is charged in the money of its account
 
-        self._set_delegate(TradeWidgetDelegate(self.mapper))
+        self._set_delegate(TradeWidgetDelegate(self.ui.sell_button.isChecked, self.mapper))
 
         self.ui.account_widget.changed.connect(self.mapper.submit)
         self.ui.account_widget.changed.connect(self.fee_account_changed)
@@ -54,6 +74,9 @@ class TradeWidget(AbstractOperationDetails):
         self.mapper.addMapping(self.ui.price_edit, self.model.fieldIndex("price"))
         self.mapper.addMapping(self.ui.note, self.model.fieldIndex("note"))
 
+        self.ui.buy_button.clicked.connect(self._direction_chosen)
+        self.ui.sell_button.clicked.connect(self._direction_chosen)
+        self._color_direction()
         self.ui.qty_edit.textEdited.connect(self._qty_edited)
         self.ui.price_edit.textEdited.connect(self._price_edited)
         self.ui.total_edit.textEdited.connect(self._total_edited)
@@ -63,10 +86,62 @@ class TradeWidget(AbstractOperationDetails):
 
         self.model.select()
 
+    # The direction isn't stored, it is the sign of the quantity: this shows the one of the trade on view
+    def _show_direction(self):
+        sale = False
+        if self.model.rowCount():
+            try:
+                sale = Decimal(self.model.record(0).value("qty")) < Decimal('0')
+            except (InvalidOperation, TypeError):
+                pass
+        self._set_direction(sale)
+
+    def _set_direction(self, sale: bool):
+        (self.ui.sell_button if sale else self.ui.buy_button).setChecked(True)
+        self._color_direction()
+
+    def _color_direction(self):
+        for button, meaning in ((self.ui.buy_button, Meaning.POSITIVE), (self.ui.sell_button, Meaning.NEGATIVE)):
+            palette = QPalette()   # empty: every role is inherited again
+            font = button.font()
+            font.setBold(button.isChecked())
+            button.setFont(font)
+            if button.isChecked():
+                palette.setColor(QPalette.Button, Theme.fill(meaning))
+            button.setPalette(palette)
+
+    # A theme switch changes the color of the chosen direction
+    def changeEvent(self, event):
+        if event.type() == QEvent.ApplicationPaletteChange:
+            self._color_direction()
+        super().changeEvent(event)
+
+    @Slot()
+    def _direction_chosen(self):
+        self._color_direction()
+        qty = self._qty()
+        if qty:
+            self.model.setData(self.model.index(0, self.model.fieldIndex("qty")), format_decimal(qty))
+        self._show_totals()
+
+    # The typed quantity with the sign of the direction, None if the text isn't a number
+    def _qty(self):
+        qty = self._number(self.ui.qty_edit)
+        if qty is None:
+            return None
+        return -abs(qty) if self.ui.sell_button.isChecked() else abs(qty)
+
     # The three fields qty, price and total are linked. The total isn't stored: it is calculated from the other two
     # until it is typed, and from then on the price is calculated from it. Only typing changes the price.
     @Slot()
     def _qty_edited(self):
+        text = self.ui.qty_edit.text()
+        if text.startswith('-'):   # a typed minus means a sale
+            cursor = self.ui.qty_edit.cursorPosition()
+            self.ui.qty_edit.setText(text[1:])
+            self.ui.qty_edit.setCursorPosition(max(0, cursor - 1))
+            self._set_direction(sale=True)
+            self.onDataChange(None, None, None)
         self._calculate_price()
         self._show_totals()
 
@@ -113,7 +188,7 @@ class TradeWidget(AbstractOperationDetails):
     # A total being typed is left as it is until it is 'finished'
     @Slot()
     def _show_totals(self, *_args, finished=False):
-        qty, price, fee = self._number(self.ui.qty_edit), self._number(self.ui.price_edit), self.fee_widget.money_total()
+        qty, price, fee = self._qty(), self._number(self.ui.price_edit), self.fee_widget.money_total()
         total = None if qty is None or price is None else price * qty
         if finished or not self._total_leads:
             self.ui.total_edit.setText(self._money_text(None if total is None else abs(total)))
@@ -130,6 +205,7 @@ class TradeWidget(AbstractOperationDetails):
         return localize_decimal(amount, max(2, -amount.normalize().as_tuple().exponent))
 
     def _reset_totals(self):
+        self._show_direction()
         self._total_leads = False
         self._show_totals()
 

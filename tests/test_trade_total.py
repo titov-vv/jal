@@ -213,3 +213,108 @@ def test_derived_price_gives_the_total_back():
     for amount, qty in [('1000', '3'), ('0.01', '7'), ('9876543.21', '-1234567')]:
         back = derived_price(Decimal(amount), Decimal(qty)) * abs(Decimal(qty))
         assert abs(back - Decimal(amount)) < Decimal('1E-18')
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+def _stored_qty(widget) -> Decimal:
+    return Decimal(widget.model.record(0).value("qty"))
+
+
+def _is_sale(widget) -> bool:
+    assert widget.ui.buy_button.isChecked() != widget.ui.sell_button.isChecked()
+    return widget.ui.sell_button.isChecked()
+
+
+def test_new_trade_is_a_purchase(widget):
+    assert not _is_sale(widget)
+    _type(widget.ui.qty_edit, '10')
+    assert _stored_qty(widget) == 10
+
+
+@pytest.mark.parametrize('switch_first', [True, False])
+def test_switch_gives_the_sign(widget, switch_first):
+    if switch_first:
+        widget.ui.sell_button.click()
+    _type(widget.ui.qty_edit, '10')
+    if not switch_first:
+        widget.ui.sell_button.click()
+    assert _stored_qty(widget) == -10
+    assert _shown(widget.ui.qty_edit) == 10
+    widget.ui.buy_button.click()
+    assert _stored_qty(widget) == 10
+
+
+# A quantity that is still being typed isn't lost by the switch
+def test_switch_takes_an_unfinished_quantity(widget):
+    _type(widget.ui.qty_edit, '12', enter=False)
+    widget.ui.sell_button.click()
+    assert _stored_qty(widget) == -12
+    assert _shown(widget.ui.qty_edit) == 12
+
+
+# A minus always means a sale, it doesn't turn a sale into a purchase
+@pytest.mark.parametrize('sale_chosen', [True, False])
+def test_typed_minus_means_a_sale(widget, sale_chosen):
+    if sale_chosen:
+        widget.ui.sell_button.click()
+    _type(widget.ui.qty_edit, '-10')
+    _type(widget.ui.price_edit, '5')
+    assert _is_sale(widget)
+    assert _shown(widget.ui.qty_edit) == 10
+    widget.saveChanges()
+    assert [Decimal(x) for x in _stored(_last_oid())] == [-10, 5]
+
+
+def test_minus_put_before_a_stored_quantity(widget):
+    oid = _store('10', '5')
+    widget.revertChanges()
+    widget.set_id(oid)
+    widget.ui.qty_edit.home(False)
+    QTest.keyClicks(widget.ui.qty_edit, '-')
+    assert _is_sale(widget) and widget.modified
+    QTest.keyClick(widget.ui.qty_edit, Qt.Key_Return)
+    QApplication.processEvents()
+    widget.saveChanges()
+    assert [Decimal(x) for x in _stored(oid)] == [-10, 5]
+
+
+def test_switch_follows_the_trade_on_view(widget):
+    purchase, sale = _store('10', '5'), _store('-7.123456789', '5')
+    widget.revertChanges()
+    for oid, is_sale, qty in ((sale, True, '7.123456789'), (purchase, False, '10'), (sale, True, '7.123456789')):
+        widget.set_id(oid)
+        assert (_is_sale(widget), _shown(widget.ui.qty_edit)) == (is_sale, Decimal(qty))
+    widget.ui.buy_button.click()
+    assert widget.modified
+    widget.revertChanges()
+    assert _is_sale(widget) and not widget.modified
+    widget.copyNew()
+    assert _is_sale(widget)
+    widget.createNew(account_id=1)
+    assert not _is_sale(widget)
+
+
+# Leaving the quantity untouched keeps a stored sale as it is, to the last digit
+def test_a_stored_sale_is_not_touched(widget):
+    oid = _store('-7.123456789', '5')
+    widget.revertChanges()
+    widget.set_id(oid)
+    widget.ui.qty_edit.setFocus()
+    QTest.keyClick(widget.ui.qty_edit, Qt.Key_Return)
+    QApplication.processEvents()
+    assert not widget.modified
+    _type(widget.ui.note, 'a remark')
+    widget.saveChanges()
+    assert _stored(oid) == ['-7.123456789', '5']
+
+
+def test_fee_follows_the_switch(widget):
+    _type(widget.ui.qty_edit, '10')
+    _type(widget.ui.total_edit, '1000')
+    widget.fee_widget.add_button.click()
+    _type(widget.fee_widget.amount, '1.5', enter=False)
+    widget.ui.sell_button.click()
+    assert _shown(widget.ui.total_with_fee) == Decimal('998.5')
+    assert (_price(widget), _shown(widget.ui.total_edit)) == (Decimal('100'), Decimal('1000'))
+    widget.ui.buy_button.click()
+    assert _shown(widget.ui.total_with_fee) == Decimal('1001.5')

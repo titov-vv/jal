@@ -17,7 +17,7 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QDateEdit, QDateTimeEdit, QGridLayout,
     QHBoxLayout, QLabel, QLineEdit, QPushButton,
-    QSizePolicy, QSpacerItem, QWidget)
+    QSizePolicy, QSpacerItem, QToolButton, QWidget)
 
 from jal.widgets.account_select import AccountCurrencyLabel
 from jal.widgets.fee_widget import FeeWidget
@@ -38,6 +38,32 @@ class Ui_TradeOperation(object):
 
         self.tax_box = QHBoxLayout()
         self.tax_box.setObjectName(u"tax_box")
+        self.main_label = QLabel(TradeOperation)
+        self.main_label.setObjectName(u"main_label")
+        self.main_label.setVisible(False)
+        font = QFont()
+        font.setBold(True)
+        self.main_label.setFont(font)
+
+        self.tax_box.addWidget(self.main_label)
+
+        self.buy_button = QToolButton(TradeOperation)
+        self.buy_button.setObjectName(u"buy_button")
+        self.buy_button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.buy_button.setCheckable(True)
+        self.buy_button.setChecked(True)
+        self.buy_button.setAutoExclusive(True)
+
+        self.tax_box.addWidget(self.buy_button)
+
+        self.sell_button = QToolButton(TradeOperation)
+        self.sell_button.setObjectName(u"sell_button")
+        self.sell_button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.sell_button.setCheckable(True)
+        self.sell_button.setAutoExclusive(True)
+
+        self.tax_box.addWidget(self.sell_button)
+
         self.tax_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         self.tax_box.addItem(self.tax_spacer)
@@ -55,7 +81,7 @@ class Ui_TradeOperation(object):
         self.tax_box.addWidget(self.tax_decisions)
 
 
-        self.layout.addLayout(self.tax_box, 0, 1, 1, 12)
+        self.layout.addLayout(self.tax_box, 0, 0, 1, 13)
 
         self.commit_button = QPushButton(TradeOperation)
         self.commit_button.setObjectName(u"commit_button")
@@ -68,14 +94,6 @@ class Ui_TradeOperation(object):
         self.fee_label.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.layout.addWidget(self.fee_label, 4, 0, 1, 1)
-
-        self.main_label = QLabel(TradeOperation)
-        self.main_label.setObjectName(u"main_label")
-        font = QFont()
-        font.setBold(True)
-        self.main_label.setFont(font)
-
-        self.layout.addWidget(self.main_label, 0, 0, 1, 1)
 
         self.revert_button = QPushButton(TradeOperation)
         self.revert_button.setObjectName(u"revert_button")
@@ -268,7 +286,9 @@ class Ui_TradeOperation(object):
         QWidget.setTabOrder(self.settlement_editor, self.number)
         QWidget.setTabOrder(self.number, self.account_widget)
         QWidget.setTabOrder(self.account_widget, self.symbol_widget)
-        QWidget.setTabOrder(self.symbol_widget, self.qty_edit)
+        QWidget.setTabOrder(self.symbol_widget, self.buy_button)
+        QWidget.setTabOrder(self.buy_button, self.sell_button)
+        QWidget.setTabOrder(self.sell_button, self.qty_edit)
         QWidget.setTabOrder(self.qty_edit, self.price_edit)
         QWidget.setTabOrder(self.price_edit, self.total_edit)
         QWidget.setTabOrder(self.total_edit, self.fee_widget)
@@ -284,6 +304,15 @@ class Ui_TradeOperation(object):
     def retranslateUi(self, TradeOperation):
         TradeOperation.setWindowTitle(QCoreApplication.translate("TradeOperation", u"Form", None))
         self.account_label.setText(QCoreApplication.translate("TradeOperation", u"A&ccount", None))
+        self.main_label.setText(QCoreApplication.translate("TradeOperation", u"Buy / Sell", None))
+#if QT_CONFIG(tooltip)
+        self.buy_button.setToolTip(QCoreApplication.translate("TradeOperation", u"The quantity is bought", None))
+#endif // QT_CONFIG(tooltip)
+        self.buy_button.setText(QCoreApplication.translate("TradeOperation", u"Buy", None))
+#if QT_CONFIG(tooltip)
+        self.sell_button.setToolTip(QCoreApplication.translate("TradeOperation", u"The quantity is sold", None))
+#endif // QT_CONFIG(tooltip)
+        self.sell_button.setText(QCoreApplication.translate("TradeOperation", u"Sell", None))
 #if QT_CONFIG(tooltip)
         self.tax_icon.setToolTip(QCoreApplication.translate("TradeOperation", u"Tax treatment", None))
 #endif // QT_CONFIG(tooltip)
@@ -292,7 +321,6 @@ class Ui_TradeOperation(object):
 #endif // QT_CONFIG(tooltip)
         self.commit_button.setText("")
         self.fee_label.setText(QCoreApplication.translate("TradeOperation", u"&Fee", None))
-        self.main_label.setText(QCoreApplication.translate("TradeOperation", u"Buy / Sell", None))
 #if QT_CONFIG(tooltip)
         self.revert_button.setToolTip(QCoreApplication.translate("TradeOperation", u"Cancel changes", None))
 #endif // QT_CONFIG(tooltip)

@@ -38,6 +38,19 @@ class JalCategory(JalDB):
                 return child.name()
         return ''
 
+    # The sign its amounts usually have: 1 for money coming in, -1 for money going out, 0 if it can't be told
+    def usual_sign(self) -> int:
+        if self._id == PredefinedCategory.Discounts:   # reduces a spending, though it belongs to them
+            return 1
+        query = self._exec("WITH RECURSIVE up(id, pid) AS (SELECT id, pid FROM categories WHERE id=:id "
+                           "UNION SELECT c.id, c.pid FROM categories c JOIN up ON c.id=up.pid) SELECT id FROM up",
+                           [(":id", self._id)])
+        signs = {PredefinedCategory.Income: 1, PredefinedCategory.Profits: 1, PredefinedCategory.Spending: -1}
+        while query.next():
+            if sign := signs.get(self._read_record(query, cast=[int]), 0):
+                return sign
+        return 0
+
     # Number of operations that have lines with the category or any of its sub-categories
     def operations_count(self) -> int:
         return self._read("WITH RECURSIVE tree(id) AS (SELECT :id UNION SELECT c.id FROM categories c JOIN tree ON c.pid=tree.id) "

@@ -32,7 +32,12 @@ Each line of the table has:
 A new operation starts with one empty line, and choosing the **Peer** takes you straight to its
 **Category**. The three buttons above the table, each with a table row in its picture, add, copy and remove lines;
 the plain **+**, **copy** and **−** at the right do the same to the whole operation. **Total** at
-the bottom is what the operation does to the account.
+the bottom is what the operation does to the account, and it says whether that is income or spending.
+
+An amount whose sign doesn't fit its category is coloured: **green** when money comes in where it usually goes
+out, such as a refund or a returned tax, and **red** when it goes out where it usually comes in, such as a negative
+discount. A refund is entered exactly so, and nothing stops you from saving it; but if you see green on your weekly
+shopping, you have forgotten the minus.
 
 ### Splitting one payment across categories
 
