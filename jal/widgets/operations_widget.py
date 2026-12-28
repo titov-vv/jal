@@ -40,7 +40,6 @@ from jal.widgets.tax_override_dialog import TaxOverrideDialog, decision_lines
 # ----------------------------------------------------------------------------------------------------------------------
 class OperationsWidget(MdiWidget):
     dbUpdated = Signal()
-    LIVE_SEARCH_ROWS = 2500   # a longer list is searched on Enter only
     BALANCES_WIDTH = 430      # of the Balances panel until the user moves the splitter
     SHOW_BOTH, SHOW_OPERATIONS, SHOW_POSITIONS = range(3)   # what the positions and operations panes show
 
@@ -335,7 +334,7 @@ class OperationsWidget(MdiWidget):
     def search_typed(self, text):
         if not text.strip():     # clearing is cheap at any length
             self.update_operations_filter()
-        elif self.operations_model.rowCount() <= self.LIVE_SEARCH_ROWS:
+        else:
             self._search_timer.start()
 
     @Slot()

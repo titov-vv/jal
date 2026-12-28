@@ -2627,6 +2627,18 @@ class CorporateAction(LedgerTransaction):
         }
     }
 
+    @classmethod
+    def subtype_names(cls) -> dict:
+        return {
+            CorporateAction.NA: LedgerTransaction.tr("UNDEFINED"),
+            CorporateAction.SymbolChange: LedgerTransaction.tr("Symbol change"),
+            CorporateAction.Split: LedgerTransaction.tr("Split"),
+            CorporateAction.SpinOff: LedgerTransaction.tr("Spin-off"),
+            CorporateAction.Merger: LedgerTransaction.tr("Merger"),
+            CorporateAction.Delisting: LedgerTransaction.tr("Delisting"),
+            CorporateAction.WriteOff: LedgerTransaction.tr("Write-off")
+        }
+
     def __init__(self, oid=None):
         if type(oid) == dict:   # a result without an explicit choice gets the rule's default
             for result in oid.get('outcome', []):
@@ -2640,15 +2652,7 @@ class CorporateAction(LedgerTransaction):
             CorporateAction.Delisting: JalIcon.DELISTING,
             CorporateAction.WriteOff: JalIcon.WRITE_OFF
         }
-        self.names = {
-            CorporateAction.NA: LedgerTransaction.tr("UNDEFINED"),
-            CorporateAction.SymbolChange: LedgerTransaction.tr("Symbol change"),
-            CorporateAction.Split: LedgerTransaction.tr("Split"),
-            CorporateAction.SpinOff: LedgerTransaction.tr("Spin-off"),
-            CorporateAction.Merger: LedgerTransaction.tr("Merger"),
-            CorporateAction.Delisting: LedgerTransaction.tr("Delisting"),
-            CorporateAction.WriteOff: LedgerTransaction.tr("Write-off")
-        }
+        self.names = self.subtype_names()
         super().__init__(oid)
         self._data = self._read("SELECT a.type, a.timestamp, a.timestamp_day_only, a.number, a.account_id, "
                                 "a.qty, a.symbol_id, a.note "

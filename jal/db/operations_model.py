@@ -5,6 +5,7 @@ from jal.constants import Setup
 from jal.db.ledger import Ledger
 from jal.db.helpers import localize_decimal, localize_compact_amount
 from jal.db.operations import LedgerTransaction
+from jal.db.operation_search import OperationSearch
 from jal.db.tax_override import JalTaxOverride
 from jal.db.portfolio import JalPortfolio
 from jal.db.tag import JalTag
@@ -44,8 +45,9 @@ class OperationsModel(QAbstractTableModel):
         self._data = []
         self._overridden = set()   # ids of the operations with a tax treatment override
         self._portfolios = {}      # {operation id: portfolio tag id}
-        self._search_names = None  # {operation id: names it refers to}, read on the first search
-        self._search_texts = {}    # {row: lower-case text a search looks in}
+        self._operation_texts = None   # {operation id: lower-case text}, read on the first search
+        self._day_only = set()         # ids of the operations dated by a day, read together with the texts
+        self._search_texts = {}        # {row: lower-case text a search looks in}
         self._cache = UniversalCache()
         self._begin = 0
         self._end = 0
@@ -227,25 +229,23 @@ class OperationsModel(QAbstractTableModel):
         self._data = group_operation_parts(Ledger.get_operations_sequence(self._begin, self._end, self._account))
         self._overridden = JalTaxOverride.operation_ids()
         self._portfolios = JalPortfolio.assignments()
-        self._search_names = None
+        self._operation_texts = None
         self._search_texts = {}
         self._cache.clear_cache()
         self.endResetModel()
 
-    # Lower-case text of the row's columns and of the names its operation refers to but doesn't show
+    # Lower-case text of the row a search looks in: its date and portfolio and the texts of its operation
     def search_text(self, row) -> str:
         if row not in self._search_texts:
-            if self._search_names is None:
-                self._search_names = Ledger.get_search_names(self._begin, self._end)
-            oid = self._data[row]['oid']
-            texts = [self._search_names.get(oid, '')]
+            if self._operation_texts is None:
+                self._operation_texts = OperationSearch.texts(self._begin, self._end)
+                self._day_only = OperationSearch.day_only()
+            odata = self._data[row]
+            oid = odata['oid']
+            texts = [ts2dt(odata['timestamp'], oid in self._day_only), self._operation_texts.get(oid, '')]
             if oid in self._portfolios:
-                texts.append(JalTag(self._portfolios[oid]).name())
-            for column in range(self.columnCount()):
-                text = self.index(row, column).data()
-                if isinstance(text, str):
-                    texts.append(text)
-            self._search_texts[row] = "\n".join(texts).casefold()
+                texts.append(JalTag(self._portfolios[oid]).name().casefold())
+            self._search_texts[row] = "\n".join(texts)
         return self._search_texts[row]
 
     # Re-reads which operations have a tax treatment override and repaints the columns that show it
