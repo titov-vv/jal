@@ -16,10 +16,12 @@ from jal.widgets.operations_widget import OperationsWidget
 from jal.widgets.tax_widget import TaxWidget, MoneyFlowWidget, TaxMergeDialog
 from jal.widgets.helpers import (menu_label, menu_mnemonic, ts2dt, restore_splitters, save_splitters, save_columns,
                                 refresh_date_formats)
+from jal.widgets.custom.db_lookup_combobox import DbLookupComboBox
 from jal.widgets.delegates import refresh_row_heights
 from jal.widgets.icons import JalIcon, AUX_PREFIX, CHAIN_PREFIX
 from jal.widgets.reference_dialogs import TagsListDialog, CategoryListDialog, PeerListDialog, ResidenceDialog, TokenBlacklistDialog
 from jal.widgets.account_dialog import AccountListDialog
+from jal.widgets.account_select import CurrencyComboBox
 from jal.widgets.assets_dialogs import SymbolListDialog, QuotesListDialog
 from jal.widgets.preferences_dialog import PreferencesDialog, near_database_path
 from jal.constants import Setup, JalGlobals
@@ -457,6 +459,9 @@ class MainWindow(QMainWindow):
         if PreferencesDialog(parent=self).exec():
             refresh_date_formats()
             refresh_row_heights()
+            for window in self.ui.windowArea.windows():
+                for combo in window.findChildren(CurrencyComboBox) + window.findChildren(DbLookupComboBox):
+                    combo.reload()
 
     # A ledger that halted on a rebasing residue can be finished, and the halt carries the numbers to do it with - so
     # it is offered here instead of being left in the log as a dead end. Asked and not done silently, because it

@@ -6,7 +6,7 @@
 
 ![The Settings menu](img/menu_settings.png)
 
-**Settings → Preferences** — a small dialog with four pages:
+**Settings → Preferences** — a small dialog with five pages:
 
 ![Preferences](img/dlg_preferences.png)
 
@@ -23,6 +23,20 @@
 API keys for the blockchain explorers, the dust thresholds — explained in
 [chapter 8](08-crypto.md#api-keys) — and the *BTC address gap limit*, see
 [chapter 8](08-crypto.md#two-kinds-of-crypto-account).
+
+### Currencies
+
+![The Currencies page](img/dlg_preferences_currencies.png)
+
+The world's currencies, those of your ledger on top. Tick the ones you need, untick the ones you don't;
+the field above the list searches by code and by name.
+
+- **Rates from** names the banks JAL can download the rate from: the European Central Bank (ECB) and the
+  Central Bank of Russia (CBR). A currency with *no rates* counts as zero in totals of another currency.
+- **Used by** says what needs the currency. Such a currency can't be unticked. EUR and USD always stay:
+  the ECB rates are kept in one and crypto prices in the other. RUB stays while you have a currency that
+  only the CBR has a rate of.
+- Removing a currency removes its downloaded rates as well. Tick it again and download quotes to get them back.
 
 ### Import
 

@@ -62,9 +62,9 @@ Select one and press the pencil button to open it:
 
 ### Adding a currency
 
-A currency is an asset of type *Money* whose listing is on the *Bank account* location, with an
-*ISO4217 currency code* identifier (`826` for GBP, for instance). Add it in **Data → Assets** with
-the **+** button, then it becomes available to accounts and to the currency boxes everywhere.
+Tick it in **Settings → Preferences → Currencies** and press **OK**. It then becomes available to
+accounts and to the currency boxes everywhere. See
+[chapter 12](12-settings-and-maintenance.md#currencies).
 
 ## Buying and selling
 

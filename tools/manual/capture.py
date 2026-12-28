@@ -443,11 +443,15 @@ def capture_tax_corrections(window):
 
 
 def capture_dialogs(window):
+    from jal.db.settings_registry import SettingsRegistry
     from jal.widgets.preferences_dialog import PreferencesDialog
     preferences = PreferencesDialog(window)
     preferences.show()
     QApplication.processEvents()
     save(preferences, "dlg_preferences")
+    preferences.ui.PagesList.setCurrentRow(SettingsRegistry.pages().index("Currencies"))
+    QApplication.processEvents()
+    save(preferences, "dlg_preferences_currencies")
     preferences.close()
 
     window.showAboutWindow()

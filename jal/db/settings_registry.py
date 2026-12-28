@@ -22,6 +22,16 @@ class SettingType:
     Choice = 4     # one of a fixed set of values, listed in the 'options' of the descriptor
     Account = 5    # id of an account, picked through the same selector every operation form uses
     Folder = 6     # path of a folder, typed or picked in the system dialog
+    TickList = 7   # a list to tick the wanted elements in, provided by the 'source' of the descriptor
+
+
+# A row of a TickList setting
+@dataclass
+class TickItem:
+    key: str
+    texts: tuple             # what the columns show
+    ticked: bool = False
+    locked: bool = False     # the tick can't be changed
 
 
 # Describes one setting that the user may edit in the preferences dialog. The 'settings' table also holds values
@@ -42,6 +52,8 @@ class SettingDescriptor:
     default: object = ''
     tooltip: str = ''
     options: tuple = ()                  # Choice settings only: the values the user may pick from, as (stored value, untranslated label) pairs
+    columns: tuple = ()                  # TickList settings only: untranslated headers of the columns
+    source: type = None                  # TickList settings only: a class with items() -> list of TickItem and apply(set of ticked keys)
     near_database: bool = False          # Folder settings only: a picked folder of the same disk is stored relative to the database
 
     def translated_page(self) -> str:
@@ -57,8 +69,14 @@ class SettingDescriptor:
     def translated_options(self) -> list:
         return [(value, QCoreApplication.translate(TR_CONTEXT, label)) for value, label in self.options]
 
-    # Current value of the setting, typed according to the descriptor
+    def translated_columns(self) -> list:
+        return [QCoreApplication.translate(TR_CONTEXT, x) for x in self.columns]
+
+    # Current value of the setting, typed according to the descriptor. It is a list of TickItem for a TickList, which
+    # is written as a set of the ticked keys.
     def value(self):
+        if self.type == SettingType.TickList:
+            return self.source().items()
         settings = JalSettings()
         if self.type == SettingType.Boolean:
             return settings.getBool(self.key, bool(self.default))
@@ -67,6 +85,9 @@ class SettingDescriptor:
         return settings.getStr(self.key, str(self.default))
 
     def set_value(self, value) -> None:
+        if self.type == SettingType.TickList:
+            self.source().apply(value)
+            return
         JalSettings().setValue(self.key, value)
 
 

@@ -26,7 +26,8 @@ Change that row to describe you:
 ![After it has been filled in](img/dlg_residence.png)
 
 > **Only three currencies are offered at first** — EUR, USD and RUB, the ones JAL is shipped with.
-> If yours is not there, see *Adding a currency* in [chapter 6](06-investments.md#adding-a-currency).
+> If yours is not there, tick it in **Settings → Preferences → Currencies** first, see
+> [chapter 12](12-settings-and-maintenance.md#currencies).
 
 > **Moved country?** Do not overwrite the old row — add a second one (the **+** button) dated from
 > the day you moved. JAL keeps a timeline, so each operation is reported under the rules that applied

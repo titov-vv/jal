@@ -58,6 +58,15 @@ class CurrencyComboBox(QComboBox):
             return
         self.setCurrentIndex(self.findText(name))
 
+    # Reads the currencies anew; the base currency replaces a selected one that was removed
+    def reload(self):
+        self.blockSignals(True)
+        self.model.select()
+        self.setCurrentIndex(self.findText(JalAsset(self.p_selected_id).symbol()))
+        self.blockSignals(False)
+        if self.p_selected_id and self.currentIndex() == -1:
+            self.setIndex(JalAsset.get_base_currency())
+
     selected_id = Property(int, get_id, set_id, notify=changed, user=True)
 
     def setIndex(self, index):

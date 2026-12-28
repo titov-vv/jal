@@ -1,7 +1,10 @@
 import os
-from PySide6.QtWidgets import (QDialog, QWidget, QFormLayout, QHBoxLayout, QLineEdit, QSpinBox, QCheckBox, QComboBox,
-                               QFileDialog, QListWidgetItem, QStyle, QToolButton)
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (QDialog, QWidget, QFormLayout, QHBoxLayout, QVBoxLayout, QLineEdit, QSpinBox, QCheckBox,
+                               QComboBox, QFileDialog, QHeaderView, QListWidgetItem, QStyle, QToolButton, QTreeWidget,
+                               QTreeWidgetItem)
 from jal.ui.ui_preferences_dlg import Ui_PreferencesDlg
+import jal.db.currency   # registers its page
 from jal.db.common_models import AccountListModel
 from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingsRegistry, SettingType
@@ -58,6 +61,45 @@ class FolderSelectorWidget(QWidget):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# A list of TickItem with a field to search in it. A locked row shows its tick and doesn't let it be changed.
+class TickListWidget(QWidget):
+    def __init__(self, parent, columns: list, items: list):
+        super().__init__(parent)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        self.search = QLineEdit(self)
+        self.search.setPlaceholderText(self.tr("Search"))
+        self.search.setClearButtonEnabled(True)
+        self.search.textChanged.connect(self._filter)
+        layout.addWidget(self.search)
+        self.list = QTreeWidget(self)
+        self.list.setRootIsDecorated(False)
+        self.list.setUniformRowHeights(True)
+        self.list.setHeaderLabels(columns)
+        layout.addWidget(self.list)
+        for item in items:
+            row = QTreeWidgetItem(self.list, list(item.texts))
+            row.setData(0, Qt.UserRole, item.key)
+            if item.locked:
+                row.setFlags(row.flags() & ~Qt.ItemIsUserCheckable)
+            row.setCheckState(0, Qt.Checked if item.ticked else Qt.Unchecked)
+            row.setToolTip(len(columns) - 1, item.texts[-1])
+        self.list.header().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.setFocusProxy(self.search)
+
+    def _rows(self) -> list:
+        return [self.list.topLevelItem(i) for i in range(self.list.topLevelItemCount())]
+
+    def ticked(self) -> set:
+        return {x.data(0, Qt.UserRole) for x in self._rows() if x.checkState(0) == Qt.Checked}
+
+    def _filter(self, text: str):
+        text = text.strip().casefold()
+        for row in self._rows():
+            row.setHidden(not any(text in row.text(i).casefold() for i in range(self.list.columnCount())))
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 # Modal dialog that shows every setting registered in SettingsRegistry, one page per registered page name.
 # The dialog knows nothing about any particular setting: pages, labels and editors are built from the registered
 # descriptors, so a module that registers a new setting gets it displayed without a change here.
@@ -94,7 +136,10 @@ class PreferencesDialog(QDialog):
             if setting.tooltip:
                 editor.setToolTip(setting.translated_tooltip())
             self._editors[setting.key] = editor
-            layout.addRow(setting.translated_label(), editor)
+            if setting.type == SettingType.TickList:
+                layout.addRow(editor)     # it takes the page, whose name says what the list is of
+            else:
+                layout.addRow(setting.translated_label(), editor)
         return page
 
     # Creates the editor that matches the type of the setting, loaded with its current value
@@ -122,6 +167,8 @@ class PreferencesDialog(QDialog):
         elif setting.type == SettingType.Folder:
             editor = FolderSelectorWidget(self, near_database=setting.near_database)
             editor.setText(value)
+        elif setting.type == SettingType.TickList:
+            editor = TickListWidget(self, setting.translated_columns(), value)
         else:
             editor = QLineEdit(self)
             editor.setText(value)
@@ -144,4 +191,6 @@ class PreferencesDialog(QDialog):
             return editor.currentData()
         if setting.type == SettingType.Account:
             return editor.selected_id
+        if setting.type == SettingType.TickList:
+            return editor.ticked()
         return editor.text().strip()

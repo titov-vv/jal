@@ -58,6 +58,16 @@ class DbLookupComboBox(QComboBox):
         value = self._model.get_value(self._field, self._key_field, selected_id)
         self.setCurrentIndex(self.findText(value))
 
+    # Reads the table anew and keeps the selection
+    def reload(self):
+        if self._model is None:
+            return
+        text = self.currentText()
+        self.blockSignals(True)
+        self._model.select()
+        self.setCurrentIndex(self.findText(text))
+        self.blockSignals(False)
+
     def getTable(self):
         return self._table
 
