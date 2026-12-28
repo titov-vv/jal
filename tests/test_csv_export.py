@@ -10,6 +10,7 @@ from tests.fixtures import project_root, data_path, prepare_db, prepare_db_taxes
 from tests.helpers import d2t, dt2t, operation_id, create_actions, create_bridges, create_conversions, \
     create_corporate_actions, create_quotes, create_stock_dividends, create_swaps, create_trades, create_transfers, \
     symbol_id_for
+import tests.test_taxes_rus as taxes_rus
 from tests.test_lot_decisions import lots, USD_ACC, EUR_ACC, A, B, GAS, S, T, T0, T1, T2, T3, T4
 from jal.constants import PredefinedCategory
 from jal.data_export.csv_export import CsvExport
@@ -127,12 +128,30 @@ def test_files_are_consistent(every_operation, tmp_path, accounts, begin, end):
     _assert_consistent(_export(tmp_path, accounts, begin, end), accounts, begin, end)
 
 
-# A long real history of trades, corporate actions, transfers and bonds
-@pytest.mark.parametrize("begin, end", [(d2t(100101), d2t(251231)), (d2t(200101), d2t(201231))])
-def test_tax_fixture_is_consistent(prepare_db_taxes, tmp_path, begin, end):
+# Histories of the tax reports: mergers and spin-offs, bonds, stock dividends, short CFDs, options adjusted by a split
+TAX_HISTORIES = ['test_taxes_rus', 'test_taxes_merger_complex', 'test_taxes_spinoff', 'test_taxes_merger_spinoff',
+                 'test_taxes_cfd_short_dividends', 'test_taxes_short_option_adjusted_by_split']
+
+
+@pytest.fixture(params=TAX_HISTORIES)
+def tax_history(request, tmp_path, data_path, prepare_db_taxes):
+    getattr(taxes_rus, request.param)(tmp_path, data_path, None)
     Ledger().rebuild(from_timestamp=0)
+
+
+# The whole history and each half of it
+def periods_of_history() -> list:
+    first, last = JalDB._read("SELECT MIN(timestamp), MAX(timestamp) FROM ledger")
+    middle = (first + last) // 2
+    return [(first, last), (first, middle), (middle + 1, last)]
+
+
+def test_tax_history_is_consistent(tax_history, tmp_path):
     accounts = [x.id() for x in JalAccount.get_all_accounts(min_status=0, include_hidden=True)]
-    _assert_consistent(_export(tmp_path, accounts, begin, end), accounts, begin, end)
+    for begin, end in periods_of_history():
+        files = _export(tmp_path, accounts, begin, end)
+        assert files[CsvExport.MOVEMENTS] and files[CsvExport.LOT_CHANGES]
+        _assert_consistent(files, accounts, begin, end)
 
 
 # ----------------------------------------------------------------------------------------------------------------------

@@ -4,7 +4,8 @@ from collections import namedtuple
 from decimal import Decimal
 
 from PySide6.QtWidgets import QApplication
-from jal.constants import AccountStatus, AssetLocation, BookAccount, PredefinedAccountType, PredefinedAsset, SymbolId
+from jal.constants import AccountStatus, AssetLocation, BookAccount, PredefinedAccountType, PredefinedAgents, \
+    PredefinedAsset, SymbolId
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.clock import local_time
@@ -215,7 +216,8 @@ class CsvExport(JalDB):
     def _movements(self) -> list:
         categories = self._paths('categories', 'name')
         tags = self._paths('tags', 'tag')
-        peers = dict(self._read_to_list("SELECT id, name FROM agents"))
+        peers = dict(self._read_to_list("SELECT id, name FROM agents WHERE id!=:empty",
+                                        [(":empty", PredefinedAgents.Empty)]))
         line_notes = dict(self._read_to_list("SELECT id, note FROM action_details WHERE note!=''"))
         rows = []
         query = self._exec("SELECT timestamp, otype, oid, opart, book_account, asset_id, account_id, amount, value, "
@@ -329,7 +331,8 @@ class CsvExport(JalDB):
     def _account_rows(self) -> list:
         return [[account_id, x.name(), x.number(), self._constant(PredefinedAccountType, x.account_type()),
                  self._currency(account_id), self._constant(AccountStatus, x.status()),
-                 JalPeer(x.organization()).name(), x.country().code(), x.precision(),
+                 JalPeer(x.organization()).name() if x.organization() != PredefinedAgents.Empty else '',
+                 x.country().code(), x.precision(),
                  self._date(x.opened_on()), self._date(x.closed_on())] for account_id, x in self._accounts.items()]
 
     def _asset_rows(self) -> list:
