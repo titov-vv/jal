@@ -58,13 +58,15 @@ def main():
     setup_root_logging()
     translator_installed = False
     sys.excepthook = exception_logger
+    # Matches jal.desktop so Wayland can find the window icon. Goes before QApplication(): its constructor calls the
+    # XDG portal, which refuses to register the name after that.
+    QApplication.setDesktopFileName("jal")
     app = QApplication(sys.argv)   # sys.argv is passed to enable Qt built-in options: -style, -stylesheet, -platform, etc.
     app.setApplicationName("JAL")          # Without it macOS shows the interpreter name in the application menu
     instance = os.environ.get('JAL_INSTANCE', '').strip()   # Marks the window when several jal copies run side by side
     app.setApplicationDisplayName("JAL" + (f" [{instance}]" if instance else ""))   # The user-visible name: the macOS application menu and window titles use it
     app.setApplicationVersion(__version__)
     app.setOrganizationName("jal")
-    app.setDesktopFileName("jal")          # Matches jal.desktop so Wayland can find the window icon
     follow_desktop_color_scheme(app)       # Qt alone may miss the light/dark preference of Linux desktop
 
     lock = LedgerLock()    # taken before the database is opened: that may upgrade it already
