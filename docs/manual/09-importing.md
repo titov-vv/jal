@@ -25,7 +25,10 @@ blockchain can hand you the data, JAL will read it.
 | **KuCoin** (crypto exchange) | export archive, `.zip` |
 | **Bitget** (crypto exchange) | export archive, `.zip` |
 
-> **VTB Investments is stale.** This importer was written for an older statement layout and is no longer
+If you use only a few of them, untick the rest in
+[**Settings → Preferences → Import**](12-settings-and-maintenance.md#import).
+
+> **VTB Investments is stale,** the menu calls it *(old layout)*. This importer was written for an older statement layout and is no longer
 > kept up with the broker's changes. If it fails on your statement, open a request for improvement in the
 > [issue tracker](https://github.com/titov-vv/jal/issues) — an example statement, with your personal
 > data cleaned out of it, will be required.

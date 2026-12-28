@@ -3,7 +3,7 @@ import importlib
 import os
 from functools import partial
 
-from PySide6.QtCore import QObject, Signal, Slot, Qt
+from PySide6.QtCore import QObject, Signal, Slot, Qt, QT_TRANSLATE_NOOP
 from PySide6.QtWidgets import QMessageBox, QDialog, QVBoxLayout, QLabel, QListWidget, QListWidgetItem, \
     QCheckBox, QDialogButtonBox
 
@@ -13,7 +13,8 @@ from jal.db.helpers import remove_exponent
 from jal.db.ledger import Ledger
 from jal.db.operations import Bridge
 from jal.db.settings import JalSettings
-from jal.widgets.helpers import sort_menu_items, ts2dt
+from jal.db.settings_registry import ModuleChoice, SettingsRegistry, SettingDescriptor, SettingType
+from jal.widgets.helpers import menu_label, sort_menu_items, ts2dt
 from jal.data_import.statement import Statement_ImportError, ImportQuestions, SkippedRecord
 from jal.net.arrival_reconciler import ArrivalReconciler, log_findings
 
@@ -425,3 +426,23 @@ class ChainFetchers(QObject):
         details = "\n".join(f"{name}: {error}" for name, error in failed)
         QMessageBox().warning(None, self.tr("Some wallets could not be fetched"),
                               self.tr("Fetching failed for these wallets:") + "\n\n" + details, QMessageBox.Ok)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Which blockchains are listed in the import menu
+class BlockchainChoice(ModuleChoice):
+    KEY = "HiddenBlockchains"
+
+    def modules(self) -> list:
+        def wallets(item: dict) -> str:
+            return ', '.join(x.name() for x in getattr(item['module'], item['loader_class']).wallets())
+        return [(x['module'], (menu_label(x['name']), wallets(x))) for x in ChainFetchers(None).items]
+
+
+SettingsRegistry.register(SettingDescriptor(
+    key=BlockchainChoice.KEY,
+    page=QT_TRANSLATE_NOOP("Preferences", "Import"),
+    label=QT_TRANSLATE_NOOP("Preferences", "Blockchains in the menu"),
+    type=SettingType.TickList, source=BlockchainChoice,
+    columns=(QT_TRANSLATE_NOOP("Preferences", "Blockchain"), QT_TRANSLATE_NOOP("Preferences", "Your wallets")),
+    tooltip=QT_TRANSLATE_NOOP("Preferences", "Only the ticked ones are listed in Import - Blockchain.")))

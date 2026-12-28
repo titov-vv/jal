@@ -23,6 +23,7 @@ class StatementVTB(StatementXLS):
     AccountPattern = None  # to be set during validation
     PeriodPattern = None  # to be set during validation
     HeaderCol = 1
+    old_layout = True
     money_section = "^Отчет об остатках денежных средств"
     money_columns = {
         "name": "Валюта",

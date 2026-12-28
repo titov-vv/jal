@@ -452,6 +452,9 @@ def capture_dialogs(window):
     preferences.ui.PagesList.setCurrentRow(SettingsRegistry.pages().index("Currencies"))
     QApplication.processEvents()
     save(preferences, "dlg_preferences_currencies")
+    preferences.ui.PagesList.setCurrentRow(SettingsRegistry.pages().index("Import"))
+    QApplication.processEvents()
+    save(preferences, "dlg_preferences_import")
     preferences.close()
 
     window.showAboutWindow()

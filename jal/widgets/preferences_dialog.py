@@ -1,7 +1,7 @@
 import os
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QDialog, QWidget, QFormLayout, QHBoxLayout, QVBoxLayout, QLineEdit, QSpinBox, QCheckBox,
-                               QComboBox, QFileDialog, QHeaderView, QListWidgetItem, QStyle, QToolButton, QTreeWidget,
+from PySide6.QtWidgets import (QDialog, QWidget, QFormLayout, QHBoxLayout, QVBoxLayout, QLabel, QLineEdit, QSpinBox,
+                               QCheckBox, QComboBox, QFileDialog, QHeaderView, QListWidgetItem, QStyle, QToolButton, QTreeWidget,
                                QTreeWidgetItem)
 from jal.ui.ui_preferences_dlg import Ui_PreferencesDlg
 import jal.db.currency   # registers its page
@@ -63,6 +63,8 @@ class FolderSelectorWidget(QWidget):
 # ----------------------------------------------------------------------------------------------------------------------
 # A list of TickItem with a field to search in it. A locked row shows its tick and doesn't let it be changed.
 class TickListWidget(QWidget):
+    SEARCH_FROM = 20    # a shorter list is seen without a search
+
     def __init__(self, parent, columns: list, items: list):
         super().__init__(parent)
         layout = QVBoxLayout(self)
@@ -71,6 +73,7 @@ class TickListWidget(QWidget):
         self.search.setPlaceholderText(self.tr("Search"))
         self.search.setClearButtonEnabled(True)
         self.search.textChanged.connect(self._filter)
+        self.search.setVisible(len(items) >= self.SEARCH_FROM)
         layout.addWidget(self.search)
         self.list = QTreeWidget(self)
         self.list.setRootIsDecorated(False)
@@ -85,7 +88,7 @@ class TickListWidget(QWidget):
             row.setCheckState(0, Qt.Checked if item.ticked else Qt.Unchecked)
             row.setToolTip(len(columns) - 1, item.texts[-1])
         self.list.header().setSectionResizeMode(QHeaderView.ResizeToContents)
-        self.setFocusProxy(self.search)
+        self.setFocusProxy(self.search if len(items) >= self.SEARCH_FROM else self.list)
 
     def _rows(self) -> list:
         return [self.list.topLevelItem(i) for i in range(self.list.topLevelItemCount())]
@@ -110,6 +113,7 @@ class PreferencesDialog(QDialog):
         self.ui = Ui_PreferencesDlg()
         self.ui.setupUi(self)
         self._editors = {}    # SettingDescriptor.key -> editor widget
+        self._settings = []   # what is shown: a module loaded later may register more
 
         for page in SettingsRegistry.pages():
             settings = SettingsRegistry.settings_of_page(page)
@@ -136,8 +140,11 @@ class PreferencesDialog(QDialog):
             if setting.tooltip:
                 editor.setToolTip(setting.translated_tooltip())
             self._editors[setting.key] = editor
+            self._settings.append(setting)
             if setting.type == SettingType.TickList:
-                layout.addRow(editor)     # it takes the page, whose name says what the list is of
+                if len(settings) > 1:     # a list alone on a page is named by the page
+                    layout.addRow(QLabel(setting.translated_label(), page))
+                layout.addRow(editor)
             else:
                 layout.addRow(setting.translated_label(), editor)
         return page
@@ -176,9 +183,8 @@ class PreferencesDialog(QDialog):
 
     # Stores the edited values. Called on 'Ok' only, as the button box is connected to accept() in the .ui file.
     def accept(self) -> None:
-        for page in SettingsRegistry.pages():
-            for setting in SettingsRegistry.settings_of_page(page):
-                setting.set_value(self._editor_value(setting))
+        for setting in self._settings:
+            setting.set_value(self._editor_value(setting))
         super().accept()
 
     def _editor_value(self, setting):

@@ -3,11 +3,12 @@ import importlib
 import os
 from collections import defaultdict
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, Signal, QT_TRANSLATE_NOOP
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 from jal.constants import Setup
 from jal.db.settings import JalSettings, FolderFor
-from jal.widgets.helpers import sort_menu_items
+from jal.db.settings_registry import ModuleChoice, SettingsRegistry, SettingDescriptor, SettingType
+from jal.widgets.helpers import menu_label, sort_menu_items
 from jal.data_import.statement import Statement_ImportError, Statement_Capabilities, ImportQuestions
 
 
@@ -45,7 +46,7 @@ class Statements(QObject):
                 continue
             statement = class_instance()
             self.items.append({
-                'name': statement.name,
+                'name': statement.name + (self.tr(" (old layout)") if statement.old_layout else ''),
                 'module': module,
                 'loader_class': statement_class_name,
                 'icon': statement.icon_name,
@@ -91,3 +92,21 @@ class Statements(QObject):
                 self.load_failed.emit()
                 return
         self.load_completed.emit(statement.period()[1], totals)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Which statements are listed in the import menu
+class StatementChoice(ModuleChoice):
+    KEY = "HiddenStatements"
+
+    def modules(self) -> list:
+        return [(x['module'], (menu_label(x['name']), x['filename_filter'])) for x in Statements(None).items]
+
+
+SettingsRegistry.register(SettingDescriptor(
+    key=StatementChoice.KEY,
+    page=QT_TRANSLATE_NOOP("Preferences", "Import"),
+    label=QT_TRANSLATE_NOOP("Preferences", "Statements in the menu"),
+    type=SettingType.TickList, source=StatementChoice,
+    columns=(QT_TRANSLATE_NOOP("Preferences", "Statement"), QT_TRANSLATE_NOOP("Preferences", "File")),
+    tooltip=QT_TRANSLATE_NOOP("Preferences", "Only the ticked ones are listed in Import - Statement.")))

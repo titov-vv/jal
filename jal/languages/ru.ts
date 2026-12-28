@@ -2590,159 +2590,159 @@ To move them, open the list of categories from the &apos;Data&apos; menu, right-
 <context>
     <name>ChainFetchers</name>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="141"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="142"/>
         <source>Chain fetcher module can&apos;t be imported: </source>
         <translation>Не удалось импортировать модуль загрузчика блокчейна: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="150"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="151"/>
         <source>Chain fetcher class can&apos;t be loaded: </source>
         <translation>Не удалось загрузить класс загрузчика блокчейна: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="164"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="165"/>
         <source>No wallets</source>
         <translation>Нет кошельков</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="165"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="166"/>
         <source>There is no active wallet account for this blockchain. Create one with its Blockchain and Address attributes filled.</source>
         <translation>Нет активного счёта-кошелька для этого блокчейна. Создайте его, заполнив атрибуты Блокчейн и Адрес.</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="189"/>
-        <location filename="../net/chain_fetchers/fetchers.py" line="216"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="190"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="217"/>
         <source>Interrupted by user</source>
         <translation>Прервано пользователем</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="202"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="203"/>
         <source>Blockchain fetch failed: </source>
         <translation>Загрузка из блокчейна не удалась: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="213"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="214"/>
         <source>Transactions were fetched from blockchain for account: </source>
         <translation>Транзакции загружены из блокчейна для счёта: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="255"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="256"/>
         <source>Pending transfers could not be settled: </source>
         <translation>Не удалось завершить ожидающие переводы: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="260"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="261"/>
         <source>Settling of transfers was interrupted by user</source>
         <translation>Сверка переводов была прервана пользователем</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="263"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="264"/>
         <source>Transfers settled from the route they were sent by: </source>
         <translation>Переводы завершены по маршруту, которым они были отправлены: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="301"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="302"/>
         <source>Cross-chain check of swaps could not be completed: </source>
         <translation>Не удалось завершить межсетевую проверку обменов: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="306"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="307"/>
         <source>Check of swaps was interrupted by user</source>
         <translation>Проверка обменов была прервана пользователем</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="311"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="312"/>
         <source>Check these swaps</source>
         <translation>Проверьте эти обмены</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="312"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="313"/>
         <source>The aggregator that routed these operations describes them differently than they are booked. Each one has to be corrected by hand - what the ledger says about them is wrong:</source>
         <translation>Агрегатор, проложивший маршрут этих операций, описывает их иначе, чем они записаны. Каждую нужно исправить вручную - то, что о них указано, неверно:</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="319"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="320"/>
         <source>fetching page</source>
         <translation>загрузка страницы</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="324"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="325"/>
         <source>checking swaps</source>
         <translation>проверка обменов</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="329"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="330"/>
         <source>settling transfers</source>
         <translation>завершение переводов</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="345"/>
-        <location filename="../net/chain_fetchers/fetchers.py" line="351"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="346"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="352"/>
         <source>Token lists</source>
         <translation>Списки токенов</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="346"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="347"/>
         <source>Token allow/block lists are not loaded yet. They are needed to tell real tokens from unsolicited spam airdrops during import, and will be downloaded now.</source>
         <translation>Списки разрешённых/заблокированных токенов ещё не загружены. Они нужны, чтобы отличать настоящие токены от нежелательных спам-airdrop при импорте, и сейчас будут загружены.</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="352"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="353"/>
         <source>Token lists could not be loaded (see log for details). Fetching now could hide real tokens as spam, so the import was stopped. Try again later, or load the lists manually from the Import menu.</source>
         <translation>Не удалось загрузить списки токенов (подробности в журнале). Загрузка сейчас могла бы скрыть настоящие токены под видом спама, поэтому импорт остановлен. Повторите попытку позже или загрузите списки вручную из меню Импорт.</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="375"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="376"/>
         <source>cross-chain transactions awaiting matching</source>
         <translation>межсетевые транзакции, ожидающие сопоставления</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="378"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="379"/>
         <source>sent: </source>
         <translation>отправлено: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="395"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="396"/>
         <source>... and more: </source>
         <translation>... и ещё: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="399"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="400"/>
         <source>The log describes each transaction.</source>
         <translation>Описание каждой транзакции есть в журнале.</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="405"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="406"/>
         <source>time unknown</source>
         <translation>время неизвестно</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="417"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="418"/>
         <source>Tokens were hidden as dust/spam, review them in the token blacklist</source>
         <translation>Токены скрыты как пыль/спам, проверьте их в чёрном списке токенов</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="426"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="427"/>
         <source>Some wallets could not be fetched</source>
         <translation>Не удалось загрузить некоторые кошельки</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="427"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="428"/>
         <source>Fetching failed for these wallets:</source>
         <translation>Загрузка не удалась для следующих кошельков:</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="396"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="397"/>
         <source>Some transactions were not imported:</source>
         <translation>Некоторые транзакции не были импортированы:</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="400"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="401"/>
         <source>Not everything was imported</source>
         <translation>Импортировано не всё</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="397"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="398"/>
         <source>These transactions were recognized but not imported:</source>
         <translation>Эти транзакции были распознаны, но не импортированы:</translation>
     </message>
@@ -6587,7 +6587,7 @@ do you want to save them?</source>
         <translation>Подтверждение</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="395"/>
+        <location filename="../widgets/main_window.py" line="408"/>
         <source>About</source>
         <translation>О программе</translation>
     </message>
@@ -6669,43 +6669,43 @@ Application will be terminated now.</source>
 Сейчас приложение будет закрыто.</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="397"/>
+        <location filename="../widgets/main_window.py" line="410"/>
         <source>version</source>
         <translation>версия</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="401"/>
+        <location filename="../widgets/main_window.py" line="414"/>
         <source>github home page</source>
         <translation>домашней странице github</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="400"/>
+        <location filename="../widgets/main_window.py" line="413"/>
         <source>More information, manuals and problem reports are at </source>
         <translation>Дополнительная информация, инструкции, сообщения о проблемах на </translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="402"/>
+        <location filename="../widgets/main_window.py" line="415"/>
         <source>Questions, comments, help or donations:</source>
         <translation>Вопросы, комментарии, помощь или донаты:</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="426"/>
-        <location filename="../widgets/main_window.py" line="430"/>
+        <location filename="../widgets/main_window.py" line="439"/>
+        <location filename="../widgets/main_window.py" line="443"/>
         <source>Token lists</source>
         <translation>Списки токенов</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="427"/>
+        <location filename="../widgets/main_window.py" line="440"/>
         <source>Token lists were updated, entries loaded: </source>
         <translation>Списки токенов обновлены, загружено записей: </translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="431"/>
+        <location filename="../widgets/main_window.py" line="444"/>
         <source>Failed to download token lists, see log for details</source>
         <translation>Не удалось загрузить списки токенов, подробности в журнале</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="481"/>
+        <location filename="../widgets/main_window.py" line="496"/>
         <source>Ledger stopped at {} on account &apos;{}&apos;: {} {} is missing.
 
 This looks like the quantity a rebasing position gained without reporting it, which JAL can book to complete the ledger. Book it and continue?</source>
@@ -6714,12 +6714,12 @@ This looks like the quantity a rebasing position gained without reporting it, wh
 Вероятно это вызвано остатком переоценки, которая не была отражена и которую JAL может учесть самостоятельно. Учесть и продолжить?</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="486"/>
+        <location filename="../widgets/main_window.py" line="501"/>
         <source>Ledger is incomplete</source>
         <translation>Расчёт итогов не завершён</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="517"/>
+        <location filename="../widgets/main_window.py" line="532"/>
         <source>Statement ending balance doesn&apos;t match: </source>
         <translation>Конечный баланс по отчёту не совпадает: </translation>
     </message>
@@ -8731,93 +8731,94 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>Preferences</name>
     <message>
-        <location filename="../db/settings_registry.py" line="134"/>
-        <location filename="../db/settings_registry.py" line="146"/>
-        <location filename="../db/settings_registry.py" line="157"/>
+        <location filename="../db/settings_registry.py" line="160"/>
+        <location filename="../db/settings_registry.py" line="172"/>
+        <location filename="../db/settings_registry.py" line="183"/>
         <source>Interface</source>
         <translation>Интерфейс</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="135"/>
+        <location filename="../db/settings_registry.py" line="161"/>
         <source>Date format</source>
         <translation>Формат даты</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="137"/>
+        <location filename="../db/settings_registry.py" line="163"/>
         <source>EU (dd/mm/yyyy)</source>
         <translation>EU (dd/mm/yyyy)</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="138"/>
+        <location filename="../db/settings_registry.py" line="164"/>
         <source>EU short (dd/mm/yy)</source>
         <translation>Короткий EU (dd/mm/yy)</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="139"/>
+        <location filename="../db/settings_registry.py" line="165"/>
         <source>US (mm/dd/yyyy)</source>
         <translation>US (mm/dd/yyyy)</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="140"/>
+        <location filename="../db/settings_registry.py" line="166"/>
         <source>US short (mm/dd)</source>
         <translation>Короткий US (mm/dd)</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="141"/>
+        <location filename="../db/settings_registry.py" line="167"/>
         <source>ISO (yyyy-mm-dd)</source>
         <translation>ISO (yyyy-mm-dd)</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="142"/>
+        <location filename="../db/settings_registry.py" line="168"/>
         <source>The layout every date in the application is shown in.</source>
         <translation>Формат, в котором приложение отображает дату.</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="147"/>
+        <location filename="../db/settings_registry.py" line="173"/>
         <source>Table row padding</source>
         <translation>Отступы в строках таблиц</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="149"/>
+        <location filename="../db/settings_registry.py" line="175"/>
         <source>None (densest)</source>
         <translation>Нет (максимально плотно)</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="150"/>
+        <location filename="../db/settings_registry.py" line="176"/>
         <source>Normal</source>
         <translation>Обычные</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="151"/>
+        <location filename="../db/settings_registry.py" line="177"/>
         <source>Roomy</source>
         <translation>Просторные</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="152"/>
+        <location filename="../db/settings_registry.py" line="178"/>
         <source>How much air every table and tree row keeps around its text. The row always follows the font; this only sets what is added on top of it.</source>
         <translation>Сколько свободного места строка таблицы или дерева оставляет вокруг текста. Высота строки всегда следует за шрифтом, эта настройка задает только то, что добавляется сверх него.</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="158"/>
+        <location filename="../db/settings_registry.py" line="184"/>
         <source>Align rows by icons</source>
         <translation>Выравнивать строки по иконкам</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="160"/>
+        <location filename="../db/settings_registry.py" line="186"/>
         <source>Keep the place of an icon on the rows that have none, so that the names of a list start at one and the same place. Switch it off to give that space back to the text where few elements carry a picture.</source>
         <translation>Сохранять место под иконку в строках, где ее нет, чтобы названия в списке начинались с одной и той же позиции. Отключите, чтобы вернуть это место тексту там, где картинка есть лишь у немногих элементов.</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="166"/>
-        <location filename="../db/settings_registry.py" line="174"/>
-        <location filename="../db/settings_registry.py" line="182"/>
-        <location filename="../db/settings_registry.py" line="190"/>
-        <location filename="../db/settings_registry.py" line="198"/>
+        <location filename="../db/settings_registry.py" line="192"/>
+        <location filename="../db/settings_registry.py" line="200"/>
+        <location filename="../db/settings_registry.py" line="208"/>
+        <location filename="../db/settings_registry.py" line="216"/>
+        <location filename="../db/settings_registry.py" line="224"/>
         <location filename="../net/chain_fetchers/avalanche.py" line="48"/>
         <location filename="../net/chain_fetchers/bitcoin.py" line="433"/>
         <location filename="../net/chain_fetchers/bitcoin.py" line="440"/>
         <location filename="../net/chain_fetchers/cardano.py" line="351"/>
         <location filename="../net/chain_fetchers/evm.py" line="1298"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="447"/>
         <location filename="../net/chain_fetchers/polkadot.py" line="502"/>
         <location filename="../net/chain_fetchers/solana.py" line="1080"/>
         <location filename="../net/chain_fetchers/tron.py" line="443"/>
@@ -8825,52 +8826,52 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation>Блокчейн</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="167"/>
+        <location filename="../db/settings_registry.py" line="193"/>
         <source>TronGrid API key</source>
         <translation>Ключ API TronGrid</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="168"/>
+        <location filename="../db/settings_registry.py" line="194"/>
         <source>Required to fetch Tron (TRX/TRC-20) transactions. A free key allows 15 requests per second and 100000 requests per day; without a key TronGrid rejects almost every request.</source>
         <translation>Требуется для загрузки транзакций Tron (TRX/TRC-20). Бесплатный ключ допускает 15 запросов в секунду и 100000 запросов в день; без ключа TronGrid отклоняет почти все запросы.</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="175"/>
+        <location filename="../db/settings_registry.py" line="201"/>
         <source>Etherscan API key</source>
         <translation>Ключ API Etherscan</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="176"/>
+        <location filename="../db/settings_registry.py" line="202"/>
         <source>Required to fetch Ethereum and Arbitrum (ETH/ERC-20) transactions. Etherscan&apos;s V2 API uses one key for every supported chain; a free key allows 5 requests per second and 100000 requests per day.</source>
         <translation>Требуется для загрузки транзакций Ethereum и Arbitrum (ETH/ERC-20). API V2 Etherscan использует один ключ для всех поддерживаемых блокчейнов; бесплатный ключ допускает 5 запросов в секунду и 100000 запросов в день.</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="183"/>
+        <location filename="../db/settings_registry.py" line="209"/>
         <source>Routescan API key</source>
         <translation>Ключ API Routescan</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="184"/>
+        <location filename="../db/settings_registry.py" line="210"/>
         <source>Required to fetch Avalanche C-chain (AVAX/ERC-20) transactions. Etherscan serves that chain on a paid tier only, so Routescan is used instead; a free key allows 5 requests per second and 100000 requests per day.</source>
         <translation>Требуется для загрузки транзакций Avalanche C-Chain (AVAX/ERC-20). Etherscan обслуживает эту сеть только на платном тарифе, поэтому вместо него используется Routescan; бесплатный ключ допускает 5 запросов в секунду и 100000 запросов в день.</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="191"/>
+        <location filename="../db/settings_registry.py" line="217"/>
         <source>Helius API key</source>
         <translation>Ключ API Helius</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="192"/>
+        <location filename="../db/settings_registry.py" line="218"/>
         <source>Required to fetch Solana (SOL/SPL) transactions. Helius returns transactions already parsed, which a plain Solana node does not; its free plan allows 1000000 credits per month.</source>
         <translation>Требуется для загрузки транзакций Solana (SOL/SPL). Helius возвращает уже разобранные транзакции, чего не делает обычный узел Solana; бесплатный тариф допускает 1000000 кредитов в месяц.</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="199"/>
+        <location filename="../db/settings_registry.py" line="225"/>
         <source>Dust airdrop threshold</source>
         <translation>Порог пылевого airdrop</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="200"/>
+        <location filename="../db/settings_registry.py" line="226"/>
         <source>An incoming token transfer that is worth less than this value in account currency, and comes from an address you never dealt with, is treated as an unsolicited airdrop and is not imported.</source>
         <translation>Входящий перевод токена стоимостью меньше этого значения в валюте счёта, поступивший с адреса, с которым ранее не было операций, считается незапрошенным airdrop и не импортируется.</translation>
     </message>
@@ -8936,6 +8937,8 @@ Its other record is found by the transaction, but the two accounts are kept in d
     </message>
     <message>
         <location filename="../data_import/shop_receipt.py" line="44"/>
+        <location filename="../data_import/statements.py" line="108"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="444"/>
         <source>Import</source>
         <translation>Импорт</translation>
     </message>
@@ -9014,6 +9017,41 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <location filename="../db/currency.py" line="121"/>
         <source>Ticked currencies are offered for accounts, assets and reports. One that is in use can&apos;t be removed. Without a bank that publishes its rate a currency counts as zero in totals of another one.</source>
         <translation>Отмеченные валюты предлагаются для счетов, активов и отчётов. Используемую валюту убрать нельзя. Если ни один банк не публикует курс валюты, то в итогах в другой валюте она считается нулём.</translation>
+    </message>
+    <message>
+        <location filename="../data_import/statements.py" line="109"/>
+        <source>Statements in the menu</source>
+        <translation>Отчёты в меню</translation>
+    </message>
+    <message>
+        <location filename="../data_import/statements.py" line="111"/>
+        <source>Statement</source>
+        <translation>Отчёт</translation>
+    </message>
+    <message>
+        <location filename="../data_import/statements.py" line="111"/>
+        <source>File</source>
+        <translation>Файл</translation>
+    </message>
+    <message>
+        <location filename="../data_import/statements.py" line="112"/>
+        <source>Only the ticked ones are listed in Import - Statement.</source>
+        <translation>В меню «Импорт - Отчёт» есть только отмеченные.</translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/fetchers.py" line="445"/>
+        <source>Blockchains in the menu</source>
+        <translation>Блокчейны в меню</translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/fetchers.py" line="447"/>
+        <source>Your wallets</source>
+        <translation>Ваши кошельки</translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/fetchers.py" line="448"/>
+        <source>Only the ticked ones are listed in Import - Blockchain.</source>
+        <translation>В меню «Импорт - Блокчейн» есть только отмеченные.</translation>
     </message>
 </context>
 <context>
@@ -10610,444 +10648,444 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>Statement</name>
     <message>
-        <location filename="../data_import/statement.py" line="452"/>
+        <location filename="../data_import/statement.py" line="453"/>
         <source>Failed to read JSON from file: </source>
         <translation>Невозможно прочитать JSON из файла: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="454"/>
+        <location filename="../data_import/statement.py" line="455"/>
         <source>Failed to read file: </source>
         <translation>Невозможно прочесть файл: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="459"/>
+        <location filename="../data_import/statement.py" line="460"/>
         <source>Unsupported db_ids domain: </source>
         <translation>Неподдерживаемый домен db_ids: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="850"/>
+        <location filename="../data_import/statement.py" line="851"/>
         <source>Statement is not a valid JSF document</source>
         <translation>JSF-документ некорректен</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="857"/>
+        <location filename="../data_import/statement.py" line="858"/>
         <source>Invalid statement section: </source>
         <translation>Неверная секция отчёта: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="860"/>
+        <location filename="../data_import/statement.py" line="861"/>
         <source>Invalid asset record: </source>
         <translation>Неверная запись ЦБ: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="934"/>
+        <location filename="../data_import/statement.py" line="935"/>
         <source>Statement period starts before last recorded operation for the account </source>
         <translation>Период отчёта начинается раньше даты последней операции для счёта </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="935"/>
+        <location filename="../data_import/statement.py" line="936"/>
         <source>Continue import?</source>
         <translation>Продолжить импорт?</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="956"/>
+        <location filename="../data_import/statement.py" line="957"/>
         <source>Can&apos;t create asset: </source>
         <translation>Невозможно создать ЦБ: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="969"/>
+        <location filename="../data_import/statement.py" line="970"/>
         <source>Unmatched currency for symbol: </source>
         <translation>Не найдена валюта для символа: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1101"/>
+        <location filename="../data_import/statement.py" line="1102"/>
         <source>Invalid category for income/spending: </source>
         <translation>Неверная категория дохода/расхода: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1128"/>
+        <location filename="../data_import/statement.py" line="1129"/>
         <source>Unmatched symbol for transfer: </source>
         <translation>Не найден символ для трансфера: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1148"/>
+        <location filename="../data_import/statement.py" line="1149"/>
         <source>Both ends of a transfer are unknown: </source>
         <translation>Оба конца перевода неизвестны: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1277"/>
+        <location filename="../data_import/statement.py" line="1278"/>
         <source>Unmatched symbol for trade: </source>
         <translation>Не найден символ для сделки: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1374"/>
+        <location filename="../data_import/statement.py" line="1375"/>
         <source>Unmatched symbol for payment: </source>
         <translation>Не найден символ для платежа: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1463"/>
-        <location filename="../data_import/statement.py" line="1469"/>
+        <location filename="../data_import/statement.py" line="1464"/>
+        <location filename="../data_import/statement.py" line="1470"/>
         <source>Unmatched symbol for corporate action: </source>
         <translation>Не найден символ для корпоративного события: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1686"/>
+        <location filename="../data_import/statement.py" line="1687"/>
         <source>Can&apos;t resolve an exact symbol for: </source>
         <translation>Невозможно определить символ для: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1066"/>
+        <location filename="../data_import/statement.py" line="1067"/>
         <source>Unmatched currency for account: </source>
         <translation>Невозможно сопоставить валюту для счёта: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="494"/>
+        <location filename="../data_import/statement.py" line="495"/>
         <source>Kept as two assets, as their FIGIs differ: </source>
         <translation>Оставлены два актива, так как их FIGI различаются: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="516"/>
+        <location filename="../data_import/statement.py" line="517"/>
         <source>Symbol change</source>
         <translation>Смена символа</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="517"/>
+        <location filename="../data_import/statement.py" line="518"/>
         <source>Is this the same security under a new name? &apos;No&apos; keeps two assets.</source>
         <translation>Это та же ценная бумага под новым именем? «Нет» оставит два актива.</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="521"/>
+        <location filename="../data_import/statement.py" line="522"/>
         <source>Asset name</source>
         <translation>Название актива</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="522"/>
+        <location filename="../data_import/statement.py" line="523"/>
         <source>Rename the asset?</source>
         <translation>Переименовать актив?</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="911"/>
+        <location filename="../data_import/statement.py" line="912"/>
         <source>incomes/spendings</source>
         <translation>доходы/расходы</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="911"/>
+        <location filename="../data_import/statement.py" line="912"/>
         <source>transfers</source>
         <translation>переводы</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="912"/>
+        <location filename="../data_import/statement.py" line="913"/>
         <source>trades</source>
         <translation>сделки</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="912"/>
+        <location filename="../data_import/statement.py" line="913"/>
         <source>swaps</source>
         <translation>обмены</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="912"/>
+        <location filename="../data_import/statement.py" line="913"/>
         <source>bridges</source>
         <translation>бриджи</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="913"/>
+        <location filename="../data_import/statement.py" line="914"/>
         <source>conversions</source>
         <translation>обёртки</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="913"/>
+        <location filename="../data_import/statement.py" line="914"/>
         <source>asset payments</source>
         <translation>выплаты по ЦБ</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="914"/>
+        <location filename="../data_import/statement.py" line="915"/>
         <source>asset incomes</source>
         <translation>доходы активом</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="914"/>
+        <location filename="../data_import/statement.py" line="915"/>
         <source>corporate actions</source>
         <translation>корпоративные действия</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="915"/>
+        <location filename="../data_import/statement.py" line="916"/>
         <source>chain actions</source>
         <translation>действия в блокчейне</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="918"/>
+        <location filename="../data_import/statement.py" line="919"/>
         <source>Operations imported (new / already present): </source>
         <translation>Импортировано операций (новых / уже имеющихся): </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="890"/>
+        <location filename="../data_import/statement.py" line="891"/>
         <source>Operation times corrected from the statement: </source>
         <translation>Время операций исправлено по отчёту: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="656"/>
+        <location filename="../data_import/statement.py" line="657"/>
         <source>Token can&apos;t be merged into an asset that lists the same ticker on this chain under another contract: </source>
         <translation>Токен нельзя объединить с активом, у которого в этом блокчейне уже есть тот же тикер с другим контрактом: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="824"/>
+        <location filename="../data_import/statement.py" line="825"/>
         <source>Several accounts are marked with the same import ID: </source>
         <translation>Несколько счетов отмечены одним и тем же ID импорта: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="830"/>
+        <location filename="../data_import/statement.py" line="831"/>
         <source>No account is chosen for the import: </source>
         <translation>Не выбран счёт для импорта: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="833"/>
+        <location filename="../data_import/statement.py" line="834"/>
         <source>The account chosen for the import is in another currency: </source>
         <translation>Счёт, выбранный для импорта, ведётся в другой валюте: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="837"/>
+        <location filename="../data_import/statement.py" line="838"/>
         <source>The account chosen for the import is marked for another one: </source>
         <translation>Счёт, выбранный для импорта, уже отмечен для другого: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="844"/>
+        <location filename="../data_import/statement.py" line="845"/>
         <source>No account is marked to receive these statement rows yet: </source>
         <translation>Ни один счёт ещё не отмечен для этих строк выписки: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="845"/>
+        <location filename="../data_import/statement.py" line="846"/>
         <source>Choose it - it will be marked with this import ID for the next imports.</source>
         <translation>Выберите его - он будет отмечен этим ID импорта для следующих импортов.</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="920"/>
+        <location filename="../data_import/statement.py" line="921"/>
         <source>Statement brought no operations</source>
         <translation>В отчёте нет операций</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="977"/>
+        <location filename="../data_import/statement.py" line="978"/>
         <source>Trading venue isn&apos;t known to JAL, its listings are kept without one: </source>
         <translation>Торговая площадка неизвестна JAL, символы сохранены без неё: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="982"/>
+        <location filename="../data_import/statement.py" line="983"/>
         <source>The ledger has no currency this venue is quoted in: </source>
         <translation>В базе нет валюты, в которой котируется эта площадка: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1050"/>
+        <location filename="../data_import/statement.py" line="1051"/>
         <source>New listing, venue unknown</source>
         <translation>Новый символ, площадка неизвестна</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1051"/>
-        <location filename="../data_import/statement.py" line="1057"/>
+        <location filename="../data_import/statement.py" line="1052"/>
+        <location filename="../data_import/statement.py" line="1058"/>
         <source>Trading venue</source>
         <translation>Торговая площадка</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1052"/>
+        <location filename="../data_import/statement.py" line="1053"/>
         <source>The statement doesn&apos;t say where this was traded: </source>
         <translation>В отчёте не указано, где совершались сделки: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1057"/>
+        <location filename="../data_import/statement.py" line="1058"/>
         <source>Is this listing traded on </source>
         <translation>Этот символ торгуется на площадке </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1085"/>
+        <location filename="../data_import/statement.py" line="1086"/>
         <source>Can&apos;t create account: </source>
         <translation>Невозможно создать счёт: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1092"/>
+        <location filename="../data_import/statement.py" line="1093"/>
         <source>Unmatched account for income/spending: </source>
         <translation>Невозможно сопоставить счёт для операции прихода/расхода: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1122"/>
+        <location filename="../data_import/statement.py" line="1123"/>
         <source>Unmatched account for transfer: </source>
         <translation>Невозможно сопоставить счёт для перевода: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1133"/>
+        <location filename="../data_import/statement.py" line="1134"/>
         <source>Impossible to convert asset type in transfer: </source>
         <translation>Невозможно конвертировать тип актива в трансфере: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1167"/>
+        <location filename="../data_import/statement.py" line="1168"/>
         <source>Unmatched fee symbol for transfer: </source>
         <translation>Не найден символ комиссии для перевода: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1194"/>
+        <location filename="../data_import/statement.py" line="1195"/>
         <source>Transfer crosses currencies and is stored at zero cost basis, state it in the transfer: </source>
         <translation>Перевод между валютами сохранён с нулевой стоимостью позиции, укажите её в переводе: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1260"/>
+        <location filename="../data_import/statement.py" line="1261"/>
         <source>transfers that could not be settled with the leg already stored</source>
         <translation>Переводы, которые не могут быть урегулированы с сохранённой частью</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1262"/>
+        <location filename="../data_import/statement.py" line="1263"/>
         <source>Transfer was not settled and was not stored, its leg stays pending: </source>
         <translation>Перевод не был урегулировал или сохранён, его часть в ожидании: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1274"/>
+        <location filename="../data_import/statement.py" line="1275"/>
         <source>Unmatched account for trade: </source>
         <translation>Невозможно сопоставить счёт для сделки: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1293"/>
-        <location filename="../data_import/statement.py" line="1297"/>
+        <location filename="../data_import/statement.py" line="1294"/>
+        <location filename="../data_import/statement.py" line="1298"/>
         <source>Unmatched account for swap: </source>
         <translation>Не найден счёт для обмена: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1305"/>
+        <location filename="../data_import/statement.py" line="1306"/>
         <source>Unmatched symbol for swap: </source>
         <translation>Не найден символ для обмена: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1323"/>
+        <location filename="../data_import/statement.py" line="1324"/>
         <source>Unmatched account for bridge: </source>
         <translation>Не найден счёт для бриджа: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1326"/>
+        <location filename="../data_import/statement.py" line="1327"/>
         <source>Unmatched symbol for bridge: </source>
         <translation>Не найден символ для бриджа: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1349"/>
+        <location filename="../data_import/statement.py" line="1350"/>
         <source>Unmatched account for conversion: </source>
         <translation>Не найден счёт для конвертации: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1353"/>
+        <location filename="../data_import/statement.py" line="1354"/>
         <source>Unmatched symbol for conversion: </source>
         <translation>Не найден символ для конвертации: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1370"/>
+        <location filename="../data_import/statement.py" line="1371"/>
         <source>Unmatched account for payment: </source>
         <translation>Невозможно сопоставить счёт для выплаты: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1381"/>
+        <location filename="../data_import/statement.py" line="1382"/>
         <source>Unmatched fee symbol for payment: </source>
         <translation>Не найден символ комиссии для выплаты: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1386"/>
+        <location filename="../data_import/statement.py" line="1387"/>
         <source>Unmatched fee account for payment: </source>
         <translation>Не найден счёт комиссии для выплаты: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1429"/>
+        <location filename="../data_import/statement.py" line="1430"/>
         <source>Unsupported payment type: </source>
         <translation>Неподдерживаемый тип выплаты: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1460"/>
+        <location filename="../data_import/statement.py" line="1461"/>
         <source>Unmatched account for corporate action: </source>
         <translation>Невозможно сопоставить счёт для корпоративного действия: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1475"/>
+        <location filename="../data_import/statement.py" line="1476"/>
         <source>Unsupported corporate action: </source>
         <translation>Неподдерживаемое корпоративное действие: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1489"/>
+        <location filename="../data_import/statement.py" line="1490"/>
         <source>Multiple accounts found: </source>
         <translation>Несколько счетов найдено: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1512"/>
+        <location filename="../data_import/statement.py" line="1513"/>
         <source>Asset id not found</source>
         <translation>ЦБ id не найден</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1521"/>
-        <location filename="../data_import/statement.py" line="1529"/>
+        <location filename="../data_import/statement.py" line="1522"/>
+        <location filename="../data_import/statement.py" line="1530"/>
         <source>Symbol id not found: </source>
         <translation>ID символа не найден: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1538"/>
-        <location filename="../data_import/statement.py" line="1555"/>
-        <location filename="../data_import/statement.py" line="1607"/>
+        <location filename="../data_import/statement.py" line="1539"/>
+        <location filename="../data_import/statement.py" line="1556"/>
+        <location filename="../data_import/statement.py" line="1608"/>
         <source>Multiple match for </source>
         <translation>Неоднозначное совпадение для </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1567"/>
+        <location filename="../data_import/statement.py" line="1568"/>
         <source>Multiple currency match for </source>
         <translation>Неоднозначное совпадение валюты для </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1580"/>
+        <location filename="../data_import/statement.py" line="1581"/>
         <source>Can&apos;t find exact symbol for asset: </source>
         <translation>Не найден символ для ЦБ: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1619"/>
+        <location filename="../data_import/statement.py" line="1620"/>
         <source>Asset found in the database is listed under several tickers, it can&apos;t be matched by one: </source>
         <translation>Актив, найденный в базе данных, зарегистрирован под несколькими тикерами, его нельзя сопоставить по одному из них: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1645"/>
+        <location filename="../data_import/statement.py" line="1646"/>
         <source>Can&apos;t find asset on moex.com: </source>
         <translation>Не удалось найти ЦБ на moex.com: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1649"/>
+        <location filename="../data_import/statement.py" line="1650"/>
         <source>Unsupported asset type from moex.com: </source>
         <translation>Неподдерживаемый тип ЦБ с moex.com: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1654"/>
+        <location filename="../data_import/statement.py" line="1655"/>
         <source>Unknown online search source: </source>
         <translation>Неизвестный источник для онлайн поиска: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="1657"/>
+        <location filename="../data_import/statement.py" line="1658"/>
         <source>Can&apos;t locate asset in statement data: </source>
         <translation>Невозможно найти ЦБ в отчёте: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="936"/>
+        <location filename="../data_import/statement.py" line="937"/>
         <source>Statement import was cancelled</source>
         <translation>Импорт отчёта прерван</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="854"/>
-        <location filename="../data_import/statement.py" line="924"/>
+        <location filename="../data_import/statement.py" line="855"/>
+        <location filename="../data_import/statement.py" line="925"/>
         <source>Statement period is invalid</source>
         <translation>Неверный период отчёта</translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="467"/>
+        <location filename="../data_import/statement.py" line="468"/>
         <source>Some sections are not supported: </source>
         <translation>Некоторые секции не поддерживаются: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="319"/>
+        <location filename="../data_import/statement.py" line="320"/>
         <source>Debug information is saved in </source>
         <translation>Отладочная информация сохранена в </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="322"/>
+        <location filename="../data_import/statement.py" line="323"/>
         <source>Failed to write statement dump into: </source>
         <translation>Ошибка при сохранении отладочной информации: </translation>
     </message>
     <message>
-        <location filename="../data_import/statement.py" line="933"/>
+        <location filename="../data_import/statement.py" line="934"/>
         <source>Confirmation</source>
         <translation>Подтверждение</translation>
     </message>
@@ -12343,128 +12381,128 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>StatementVTB</name>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="39"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="40"/>
         <source>&amp;VTB Investments</source>
         <translation>&amp;VTB Investments</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="41"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="42"/>
         <source>VTB statement (*.xlsx)</source>
         <translation>Отчёт ВТБ (*.xlsx)</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="71"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="72"/>
         <source>Account currencies loaded: </source>
         <translation>Валюты счёта загружены: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="85"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="86"/>
         <source>Assets section not found</source>
         <translation>Раздел ценных бумаг не найден</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="94"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="95"/>
         <source>Can&apos;t parse asset name </source>
         <translation>Невозможно разделить название ценной бумаги </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="110"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="111"/>
         <source>Securities loaded: </source>
         <translation>ЦБ загружены: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="142"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="143"/>
         <source>No asset match in deals for </source>
         <translation>Не найдена ЦБ для </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="152"/>
-        <location filename="../data_import/broker_statements/vtb.py" line="202"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="153"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="203"/>
         <source>Unknown trade type: </source>
         <translation>Неизвестный тип сделки: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="175"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="176"/>
         <source>Stock trades loaded: </source>
         <translation>Сделки с акциями загружены: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="215"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="216"/>
         <source>Derivative trades loaded: </source>
         <translation>Сделки с деривативами загружены: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="238"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="239"/>
         <source>Can&apos;t parse currency exchange symbol</source>
         <translation>Невозможно распознать символ валюты</translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="245"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="246"/>
         <source>Unknown currency trade type: </source>
         <translation>Неизвестный тип сделки при обмене валюты: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="263"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="264"/>
         <source>Currency trades loaded: </source>
         <translation>Сделки обмена валюты загружены: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="289"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="290"/>
         <source>Unsuppported asset transaction </source>
         <translation>Неподдерживаемая транзакция с ЦБ </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="296"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="297"/>
         <source>No asset match in asset transactions </source>
         <translation>Не найдена ЦБ для транзакции с ценной бумагой </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="302"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="303"/>
         <source>Failed to convert asset amount </source>
         <translation>Невозможно сконвертировать количество ЦБ </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="307"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="308"/>
         <source>Asset transactions loaded: </source>
         <translation>Транзакции с ЦБ загружены: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="346"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="347"/>
         <source>Unsuppported cash transaction </source>
         <translation>Неподдерживаемая денежная транзакция </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="355"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="356"/>
         <source>Cash operations loaded: </source>
         <translation>Денежных операций загружено: </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="377"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="378"/>
         <source>Can&apos;t parse bond interest description </source>
         <translation>Невозможно распознать описание купона </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="386"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="387"/>
         <source>Can&apos;t parse dividend description </source>
         <translation>Невозможно распознать описание дивиденда </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="392"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="393"/>
         <source>Failed to convert dividend tax </source>
         <translation>Ошибка при конвертации суммы налога </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="400"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="401"/>
         <source>Can&apos;t parse bond maturity description </source>
         <translation>Невозможно разобрать описание погашения облигации </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="404"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="405"/>
         <source>Can&apos;t find asset cancellation record for </source>
         <translation>Невозможно найти запись списания ЦБ для </translation>
     </message>
     <message>
-        <location filename="../data_import/broker_statements/vtb.py" line="406"/>
+        <location filename="../data_import/broker_statements/vtb.py" line="407"/>
         <source>Multiple asset cancellation match for </source>
         <translation>Найдены несколько записей погашения ЦБ для </translation>
     </message>
@@ -12553,47 +12591,52 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>Statements</name>
     <message>
-        <location filename="../data_import/statements.py" line="35"/>
+        <location filename="../data_import/statements.py" line="36"/>
         <source>Statement module can&apos;t be imported: </source>
         <translation>Модуль отчёта не может быть импортирован: </translation>
     </message>
     <message>
-        <location filename="../data_import/statements.py" line="44"/>
+        <location filename="../data_import/statements.py" line="45"/>
         <source>Statement class can&apos;t be loaded: </source>
         <translation>Класс отчёта не может быть загружен: </translation>
     </message>
     <message>
-        <location filename="../data_import/statements.py" line="61"/>
+        <location filename="../data_import/statements.py" line="49"/>
+        <source> (old layout)</source>
+        <translation> (старый формат)</translation>
+    </message>
+    <message>
+        <location filename="../data_import/statements.py" line="62"/>
         <source>Select statement files to import</source>
         <translation>Выберите файлы отчётов для загрузки</translation>
     </message>
     <message>
-        <location filename="../data_import/statements.py" line="72"/>
+        <location filename="../data_import/statements.py" line="73"/>
         <source> - module doesn&apos;t support multiple statements load.</source>
         <translation> - модуль не поддерживает загрузку нескольких отчётов одновременно.</translation>
     </message>
     <message>
-        <location filename="../data_import/statements.py" line="82"/>
+        <location filename="../data_import/statements.py" line="83"/>
         <source>Statement file loaded successfully</source>
         <translation>Файл отчёта брокера загружен успешно</translation>
     </message>
     <message>
-        <location filename="../data_import/statements.py" line="85"/>
+        <location filename="../data_import/statements.py" line="86"/>
         <source>Importing statement into database...</source>
         <translation>Импорт отчёта брокера в базу данных...</translation>
     </message>
     <message>
-        <location filename="../data_import/statements.py" line="87"/>
+        <location filename="../data_import/statements.py" line="88"/>
         <source>Statement import completed successfully</source>
         <translation>Импорт отчёта брокера успешно завершён</translation>
     </message>
     <message>
-        <location filename="../data_import/statements.py" line="89"/>
+        <location filename="../data_import/statements.py" line="90"/>
         <source>Import failed: </source>
         <translation>Ошибка импорта: </translation>
     </message>
     <message>
-        <location filename="../data_import/statements.py" line="90"/>
+        <location filename="../data_import/statements.py" line="91"/>
         <source>Import failed</source>
         <translation>Ошибка импорта</translation>
     </message>
@@ -13816,7 +13859,7 @@ Do you want to delete the tag anyway?</source>
 <context>
     <name>TickListWidget</name>
     <message>
-        <location filename="../widgets/preferences_dialog.py" line="71"/>
+        <location filename="../widgets/preferences_dialog.py" line="73"/>
         <source>Search</source>
         <translation>Поиск</translation>
     </message>
@@ -15277,17 +15320,17 @@ The asset stays in the account it arrived on, at a cost basis of zero, and the l
 <context>
     <name>WalletSelectDialog</name>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="38"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="39"/>
         <source>Fetch blockchain transactions</source>
         <translation>Загрузить транзакции блокчейна</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="42"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="43"/>
         <source>Select wallets to fetch:</source>
         <translation>Выберите кошельки для загрузки:</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="43"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="44"/>
         <source>All wallets</source>
         <translation>Все кошельки</translation>
     </message>

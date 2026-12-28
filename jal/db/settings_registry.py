@@ -92,6 +92,32 @@ class SettingDescriptor:
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# Source of a TickList setting that says which of the dynamically loaded modules have an item in the menu. The unticked
+# ones are what is stored, so a module that comes with a new version is in the menu until the user removes it.
+class ModuleChoice:
+    KEY = ''    # name of the row in the 'settings' table
+
+    # To be implemented by a descendant: [(python module, texts of the columns)]
+    def modules(self) -> list:
+        raise NotImplementedError
+
+    def items(self) -> list:
+        return [TickItem(self._name(module), texts, ticked=self.shown(module)) for module, texts in self.modules()]
+
+    def apply(self, keys: set) -> None:
+        hidden = {self._name(module) for module, _texts in self.modules()} - set(keys)
+        JalSettings().setValue(self.KEY, ','.join(sorted(hidden)))
+
+    @classmethod
+    def shown(cls, module) -> bool:
+        return cls._name(module) not in JalSettings().getStr(cls.KEY, '').split(',')
+
+    @staticmethod
+    def _name(module) -> str:
+        return module.__name__.split('.')[-1]
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 # Holds every setting that the user may edit. Modules register the settings they own themselves, so that adding
 # a new data source (a blockchain fetcher, a receipt API, a quote provider) doesn't require an edit of any central
 # list or of the preferences dialog - it declares its settings next to the code that reads them.

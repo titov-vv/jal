@@ -38,8 +38,8 @@ from jal.net.web_request import WebRequest
 from jal.net.downloader import QuoteDownloader
 from jal.net.token_lists import TokenListProvider
 from jal.db.ledger import Ledger
-from jal.data_import.statements import Statements
-from jal.net.chain_fetchers.fetchers import ChainFetchers
+from jal.data_import.statements import Statements, StatementChoice
+from jal.net.chain_fetchers.fetchers import ChainFetchers, BlockchainChoice
 from jal.widgets.import_questions import ImportDialogs
 from jal.reports.reports import Reports, ReportSection
 from jal.data_import.shop_receipt import ImportReceiptDialog
@@ -330,15 +330,28 @@ class MainWindow(QMainWindow):
             else:
                 used[key] = menu_label(label)
 
-    # Create import menu for all known statements based on self.statements.items values
+    # Removes the items of a menu of modules; the menu itself is seen only if it is 'used' again
+    @staticmethod
+    def clearModuleMenu(menu, group, used: bool):
+        for action in group.actions():
+            group.removeAction(action)
+            menu.removeAction(action)
+            action.deleteLater()
+        menu.menuAction().setVisible(used)
+
+    # Create import menu for the statements of self.statements.items that the user wants to see
     def createStatementsImportMenu(self):
-        for i, statement in enumerate(self.statements.items):
+        shown = [(i, x) for i, x in enumerate(self.statements.items) if StatementChoice.shown(x['module'])]
+        self.clearModuleMenu(self.ui.menuStatement, self.statementGroup, bool(shown))
+        for i, statement in shown:
             self.addModuleAction(self.ui.menuStatement, self.statementGroup, statement['name'], i, icon_name=statement['icon'], asks_input=True)
         self.checkMenuMnemonics("Import->Statement", [x['name'] for x in self.statements.items])
 
-    # Create import menu for all known blockchain fetchers based on self.chain_fetchers.items values
+    # Create import menu for the blockchain fetchers of self.chain_fetchers.items that the user wants to see
     def createBlockchainImportMenu(self):
-        for i, fetcher in enumerate(self.chain_fetchers.items):
+        shown = [(i, x) for i, x in enumerate(self.chain_fetchers.items) if BlockchainChoice.shown(x['module'])]
+        self.clearModuleMenu(self.ui.menuBlockchain, self.blockchainGroup, bool(shown))
+        for i, fetcher in shown:
             self.addModuleAction(self.ui.menuBlockchain, self.blockchainGroup, fetcher['name'], i, icon_name=fetcher['icon'], icon_prefix=CHAIN_PREFIX, asks_input=True)
         self.checkMenuMnemonics("Import->Blockchain", [x['name'] for x in self.chain_fetchers.items])
 
@@ -459,6 +472,8 @@ class MainWindow(QMainWindow):
         if PreferencesDialog(parent=self).exec():
             refresh_date_formats()
             refresh_row_heights()
+            self.createStatementsImportMenu()
+            self.createBlockchainImportMenu()
             for window in self.ui.windowArea.windows():
                 for combo in window.findChildren(CurrencyComboBox) + window.findChildren(DbLookupComboBox):
                     combo.reload()

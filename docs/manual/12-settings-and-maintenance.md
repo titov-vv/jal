@@ -40,6 +40,12 @@ the field above the list searches by code and by name.
 
 ### Import
 
+![The Import page](img/dlg_preferences_import.png)
+
+*Statements in the menu* and *Blockchains in the menu* say what **Import → Statement** and
+**Import → Blockchain** list. All are ticked at first; untick those you don't use to make the menus
+shorter. Nothing else changes: what you have imported stays, and a tick brings the item back.
+
 *Phone receipt inbox folder* is the folder the phone app's receipt files arrive in; an imported file
 is moved into its `done` subfolder. The button beside the field picks it. It is needed only for
 [shop receipts](09-importing.md#shop-receipts-experimental).

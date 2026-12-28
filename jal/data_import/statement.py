@@ -182,6 +182,7 @@ class Statement(QObject):   # derived from QObject to have proper string transla
     RU_PRICE_TOLERANCE = Decimal('0.0001')
 
     currency_substitutions = {}
+    old_layout = False   # True if the broker has changed its statements since the module was written
     # Operation sections whose records reference symbols, see _operation_symbol_ids()
     _SYMBOL_SECTIONS = (JSF.TRANSFERS, JSF.SWAPS, JSF.BRIDGES, JSF.CONVERSIONS, JSF.ASSET_PAYMENTS, JSF.TRADES,
                         JSF.CORP_ACTIONS)
