@@ -29,7 +29,8 @@ Read the first four chapters in order — after that, take whichever chapter mat
 8. [Crypto-currency](08-crypto.md) — wallets, exchanges, tokens, staking. *(Advanced.)*
 
 ### Getting data in and out
-9. [Importing](09-importing.md) — broker statements, blockchain wallets, shop receipts, prices.
+9. [Importing and exporting](09-importing.md) — broker statements, blockchain wallets, shop receipts, prices;
+   CSV files and Beancount on the way out.
 10. [Reports](10-reports.md) — every report, what it shows, and how to read it.
 11. [Tax reports](11-taxes.md) — Portugal and Russia. *(Advanced.)*
 

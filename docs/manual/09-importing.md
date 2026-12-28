@@ -1,9 +1,10 @@
 [← Crypto-currency](08-crypto.md) | [Contents](README.md) | [Next: Reports →](10-reports.md)
 
-# 9. Importing
+# 9. Importing and exporting
 
 Typing every trade by hand is tedious and error-prone. Where your broker, your bank or a public
-blockchain can hand you the data, JAL will read it.
+blockchain can hand you the data, JAL will read it. The way out is at the end of this chapter:
+[*Getting data out*](#getting-data-out).
 
 ![The Import menu](img/menu_import.png)
 
@@ -293,13 +294,156 @@ that fetched wallets can tell a real token from an impostor. See [chapter 8](08-
 
 ## Getting data out
 
-JAL has no single "export everything" command, but:
+Your data is yours, and there are several ways to take it out of JAL:
 
+* **Export → CSV files…** writes the operations, lots and balances of the accounts you choose — see
+  [below](#export-to-csv-files);
+* a script turns these files into a **Beancount** ledger, for that program and its companions such as
+  Fava — see [*Moving to Beancount*](#moving-to-beancount);
 * every report has a **Save…** button that writes it to an Excel `.xlsx` file
   ([chapter 10](10-reports.md));
 * tax reports produce Excel files and, where supported, the tax authority's own format
   ([chapter 11](11-taxes.md));
 * the whole database is one file you can copy — [chapter 12](12-settings-and-maintenance.md).
+
+### Export to CSV files
+
+CSV is plain text that every spreadsheet, database and programming language can read. Use it to analyse
+your data in another program, to move to one, or to keep a copy that doesn't need JAL to be read.
+
+![Export to CSV files](img/dlg_csv_export.png)
+
+1. Choose **Export → CSV files…**
+2. Set the **Period**. *All dates* gives the whole history up to today.
+3. Tick the **Accounts**. They are grouped by type, and a tick on a group applies to all of it, so leaving
+   out the term deposits or taking the brokers only is one click. *Search* finds accounts by any
+   column; while it is in use, *All shown accounts* and the groups change only what you see.
+4. Choose the **Folder** and press **Export**. JAL asks before it replaces the files of an earlier export.
+
+Closed accounts are in the list too: without them, money that passed through them would seem to come from nowhere.
+If JAL says that the ledger ends before the period does, some operations are not processed yet:
+[re-build the ledger](12-settings-and-maintenance.md#re-building-the-ledger), or choose a period that ends earlier.
+
+> **These files are your whole financial life in readable form.** They have names, account numbers, amounts and
+> your notes, and nothing protects them. Think before you mail them or put them into a cloud. The addresses of crypto
+> wallets are left out, but the hashes of their transactions are there.
+
+You get six files:
+
+| File | What is in it |
+|---|---|
+| `accounts.csv` | the accounts you chose |
+| `assets.csv` | every currency, stock, coin and other asset the other files mention |
+| `movements.csv` | everything that happened in the period, line by line |
+| `balances.csv` | what each account held at the start and at the end of the period |
+| `open_lots.csv` | the purchases that your assets consist of, at the start and at the end |
+| `lot_changes.csv` | what each operation did to those purchases |
+
+If you only want to look at your spending or trades in a spreadsheet, `movements.csv` is all you need.
+
+### What the columns mean
+
+This part is for those who process the files with a program or a spreadsheet of their own.
+
+**In all files.** The text is UTF-8, columns are separated by commas, decimals by a point, and numbers are never
+rounded for display. The names of columns and types are English in every language of JAL. Names of accounts, categories
+and the like are as you gave them. `account_id`, `asset_id`, `operation_id` and `lot_id` connect the files with each
+other. A time looks like `2026-03-05T14:30:00+01:00`: your own clock and its difference from UTC. If only the day is
+known, it is just the day.
+
+**`movements.csv`.** An operation takes several lines, one for each thing it changed. Buying a share, for example, is a line
+for the money, one for the share and one for the commission.
+
+| Column | Meaning |
+|---|---|
+| `operation_id`, `time` | the same for all the lines of one operation; the two sides of a transfer may differ in time |
+| `operation`, `subtype` | what it was: `trade`, `transfer`, `income_spending`, `asset_payment` and `dividend`, … |
+| `account_id`, `account` | where it happened |
+| `book` | what the line changes, see the next table |
+| `asset_id`, `asset` | the currency or the asset that moved |
+| `quantity` | how much of it, negative if it left |
+| `value`, `currency` | the same in the currency of the account; for an asset it is what it had cost, not its price |
+| `peer`, `category`, `tag` | as you see them in JAL, a category or a tag with those above it: `Spending/Groceries` |
+| `number`, `note` | the number or the transaction hash, and the note |
+
+| `book` | Meaning |
+|---|---|
+| `money` | money in the account; a debt is a negative balance |
+| `asset` | an asset in the account |
+| `income`, `spending` | what you earned and what you spent |
+| `transit` | on the way between two accounts; there is no other side in the files if you left that account out |
+| `opening` | owned before the records began (*Opening Balance*) |
+
+> **Income is negative and spending is positive.** It looks odd, but it makes the lines of every operation add up to
+> zero by `value` on each account: what came into the account came out of the income. Change the sign of `income` lines
+> if you add up what you earned.
+
+**`balances.csv`** has `moment`, which is `start` or `end`, then the account, the asset, its `quantity` and its `value` at cost.
+The balance at the start plus the `money` and `asset` lines of `movements.csv` give the balance at the end.
+
+**`open_lots.csv`** and **`lot_changes.csv`** show *lots*. A lot is what is left of one purchase, with its own date and cost.
+
+| Column | Meaning |
+|---|---|
+| `lot_id` | names the lot; one that moves to another account becomes a new lot |
+| `opened_by` | `operation_id` of the purchase |
+| `acquired` | the date it is held from, also after transfers |
+| `quantity` | how much is in the lot, negative for a short position; in `lot_changes.csv`, how much was added or taken |
+| `unit_cost`, `currency` | the cost of one piece without commissions, which are `spending` lines of their own |
+
+An operation that changes the cost, such as a split, takes the lot out at the old cost and puts it back at the new one.
+
+**`accounts.csv`** and **`assets.csv`** list the names, numbers, types and identifiers. `accounts.csv` also has `precision`, the
+number of decimals the account is kept with, and `assets.csv` has the ISIN and other codes, the maturity date of a bond
+(`expiry`) and its face value (`principal`).
+
+Prices, portfolios, receipts and settings are not exported.
+
+### Moving to Beancount
+
+[Beancount](https://beancount.github.io/) keeps accounts in a plain text file, which you can edit in any text editor, and has
+companions such as [Fava](https://beancount.github.io/fava/), which shows them in a web browser. If you like that way of
+working, a script made for JAL converts the exported files into a Beancount ledger, lots and cost included.
+
+You need to be at ease with a command line:
+
+1. Export the CSV files as described above. Take all accounts if you can: transfers have both their sides then.
+2. Download
+   [`jal2beancount.py`](https://github.com/titov-vv/jal/blob/master/tools/beancount/jal2beancount.py)
+   (*Download raw file* on that page). It isn't installed together with JAL. It needs the same Python as JAL does
+   and nothing else, not even Beancount.
+3. Run it on the folder with the files:
+
+   ```bash
+   python3 jal2beancount.py "/home/user/JAL export"
+   ```
+
+   On Windows type `python` instead of `python3`.
+4. The result is `jal.beancount` in the same folder. If you have Beancount, check it: `bean-check jal.beancount`.
+   No output means that all is well.
+
+The ledger ends with the balances JAL had on the last day of the period, and `bean-check` compares every one of them. So
+you don't have to take the conversion on trust. A purchase looks like this in it, here without some details:
+
+```
+2025-01-20 * "Northgate Securities" "trade"
+  jal-id: "275"
+  Assets:Broker:Northgate-Trading  -2942.5 USD
+  Expenses:Spending:Fees  2.5 USD
+  Assets:Broker:Northgate-Trading  25 ACME {117.6 USD, 2025-01-20, "lot-1"}
+```
+
+Good to know:
+
+* it goes one way: JAL can't read a Beancount ledger;
+* run it again whenever you like, it writes the whole ledger anew. Don't edit `jal.beancount`, your changes would
+  be lost;
+* there are no prices in it, so assets are shown at cost;
+* how accounts, categories and symbols are named and what else to expect is in the
+  [description of the script](https://github.com/titov-vv/jal/blob/master/tools/beancount/README.md).
+
+You use another program? The CSV files have all it takes for a similar script. If you write one, or would
+like to have one, [tell us](https://github.com/titov-vv/jal/issues).
 
 ---
 

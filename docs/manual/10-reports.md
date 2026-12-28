@@ -1,4 +1,4 @@
-[← Importing](09-importing.md) | [Contents](README.md) | [Next: Tax reports →](11-taxes.md)
+[← Importing and exporting](09-importing.md) | [Contents](README.md) | [Next: Tax reports →](11-taxes.md)
 
 # 10. Reports
 
@@ -221,4 +221,4 @@ columns, same grouping. A report that is a chart is saved as a `.png` picture in
 
 ---
 
-[← Importing](09-importing.md) | [Contents](README.md) | [Next: Tax reports →](11-taxes.md)
+[← Importing and exporting](09-importing.md) | [Contents](README.md) | [Next: Tax reports →](11-taxes.md)

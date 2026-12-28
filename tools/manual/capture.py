@@ -217,7 +217,8 @@ def capture_opening_asset(operations):
 
 def capture_menus(window):
     for menu, name in [(window.ui.menuLedger, "menu_ledger"), (window.ui.menu_Data, "menu_data"),
-                       (window.ui.menuImport, "menu_import"), (window.ui.menuReports, "menu_reports"),
+                       (window.ui.menuImport, "menu_import"),
+                       (window.ui.menuReports, "menu_reports"),
                        (window.ui.menuReview, "menu_review"),
                        (window.ui.menuTax, "menu_tax"), (window.ui.menuSettings, "menu_settings"),
                        (window.ui.menuHelp, "menu_help"), (window.ui.menuStatement, "menu_statements"),
@@ -498,6 +499,20 @@ def capture_dialogs(window):
     QApplication.processEvents()
     save(receipt, "dlg_receipt")
     receipt.close()
+
+    from jal.widgets.csv_export_dialog import CsvExportDialog
+    from PySide6.QtWidgets import QDialogButtonBox
+    export = CsvExportDialog(window)
+    set_range(export.period, "2026-01-01", "2026-08-31")
+    export.accounts.tree.topLevelItem(0).setCheckState(0, Qt.Unchecked)
+    export.accounts.tree.topLevelItem(1).setExpanded(True)
+    export.folder.setText("/home/user/JAL export")     # an invented folder, the button is on as if it was there
+    export.buttons.button(QDialogButtonBox.Ok).setEnabled(True)
+    export.resize(760, 420)
+    export.show()
+    QApplication.processEvents()
+    save(export, "dlg_csv_export")
+    export.close()
 
     from jal.net.downloader import QuotesUpdateDialog
     quotes = QuotesUpdateDialog(window)

@@ -1,4 +1,4 @@
-[← Term deposits](07-deposits.md) | [Contents](README.md) | [Next: Importing →](09-importing.md)
+[← Term deposits](07-deposits.md) | [Contents](README.md) | [Next: Importing and exporting →](09-importing.md)
 
 # 8. Crypto-currency
 
@@ -586,4 +586,4 @@ the fee of whatever it paid for, or the cost of an [Action](#action--a-transacti
 
 ---
 
-[← Term deposits](07-deposits.md) | [Contents](README.md) | [Next: Importing →](09-importing.md)
+[← Term deposits](07-deposits.md) | [Contents](README.md) | [Next: Importing and exporting →](09-importing.md)

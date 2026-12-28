@@ -2590,159 +2590,159 @@ To move them, open the list of categories from the &apos;Data&apos; menu, right-
 <context>
     <name>ChainFetchers</name>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="142"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="91"/>
         <source>Chain fetcher module can&apos;t be imported: </source>
         <translation>Не удалось импортировать модуль загрузчика блокчейна: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="151"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="100"/>
         <source>Chain fetcher class can&apos;t be loaded: </source>
         <translation>Не удалось загрузить класс загрузчика блокчейна: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="165"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="114"/>
         <source>No wallets</source>
         <translation>Нет кошельков</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="166"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="115"/>
         <source>There is no active wallet account for this blockchain. Create one with its Blockchain and Address attributes filled.</source>
         <translation>Нет активного счёта-кошелька для этого блокчейна. Создайте его, заполнив атрибуты Блокчейн и Адрес.</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="190"/>
-        <location filename="../net/chain_fetchers/fetchers.py" line="217"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="139"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="166"/>
         <source>Interrupted by user</source>
         <translation>Прервано пользователем</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="203"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="152"/>
         <source>Blockchain fetch failed: </source>
         <translation>Загрузка из блокчейна не удалась: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="214"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="163"/>
         <source>Transactions were fetched from blockchain for account: </source>
         <translation>Транзакции загружены из блокчейна для счёта: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="256"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="205"/>
         <source>Pending transfers could not be settled: </source>
         <translation>Не удалось завершить ожидающие переводы: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="261"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="210"/>
         <source>Settling of transfers was interrupted by user</source>
         <translation>Сверка переводов была прервана пользователем</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="264"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="213"/>
         <source>Transfers settled from the route they were sent by: </source>
         <translation>Переводы завершены по маршруту, которым они были отправлены: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="302"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="251"/>
         <source>Cross-chain check of swaps could not be completed: </source>
         <translation>Не удалось завершить межсетевую проверку обменов: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="307"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="256"/>
         <source>Check of swaps was interrupted by user</source>
         <translation>Проверка обменов была прервана пользователем</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="312"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="261"/>
         <source>Check these swaps</source>
         <translation>Проверьте эти обмены</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="313"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="262"/>
         <source>The aggregator that routed these operations describes them differently than they are booked. Each one has to be corrected by hand - what the ledger says about them is wrong:</source>
         <translation>Агрегатор, проложивший маршрут этих операций, описывает их иначе, чем они записаны. Каждую нужно исправить вручную - то, что о них указано, неверно:</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="320"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="269"/>
         <source>fetching page</source>
         <translation>загрузка страницы</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="325"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="274"/>
         <source>checking swaps</source>
         <translation>проверка обменов</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="330"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="279"/>
         <source>settling transfers</source>
         <translation>завершение переводов</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="346"/>
-        <location filename="../net/chain_fetchers/fetchers.py" line="352"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="295"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="301"/>
         <source>Token lists</source>
         <translation>Списки токенов</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="347"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="296"/>
         <source>Token allow/block lists are not loaded yet. They are needed to tell real tokens from unsolicited spam airdrops during import, and will be downloaded now.</source>
         <translation>Списки разрешённых/заблокированных токенов ещё не загружены. Они нужны, чтобы отличать настоящие токены от нежелательных спам-airdrop при импорте, и сейчас будут загружены.</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="353"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="302"/>
         <source>Token lists could not be loaded (see log for details). Fetching now could hide real tokens as spam, so the import was stopped. Try again later, or load the lists manually from the Import menu.</source>
         <translation>Не удалось загрузить списки токенов (подробности в журнале). Загрузка сейчас могла бы скрыть настоящие токены под видом спама, поэтому импорт остановлен. Повторите попытку позже или загрузите списки вручную из меню Импорт.</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="376"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="325"/>
         <source>cross-chain transactions awaiting matching</source>
         <translation>межсетевые транзакции, ожидающие сопоставления</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="379"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="328"/>
         <source>sent: </source>
         <translation>отправлено: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="396"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="345"/>
         <source>... and more: </source>
         <translation>... и ещё: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="400"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="349"/>
         <source>The log describes each transaction.</source>
         <translation>Описание каждой транзакции есть в журнале.</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="406"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="355"/>
         <source>time unknown</source>
         <translation>время неизвестно</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="418"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="367"/>
         <source>Tokens were hidden as dust/spam, review them in the token blacklist</source>
         <translation>Токены скрыты как пыль/спам, проверьте их в чёрном списке токенов</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="427"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="376"/>
         <source>Some wallets could not be fetched</source>
         <translation>Не удалось загрузить некоторые кошельки</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="428"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="377"/>
         <source>Fetching failed for these wallets:</source>
         <translation>Загрузка не удалась для следующих кошельков:</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="397"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="346"/>
         <source>Some transactions were not imported:</source>
         <translation>Некоторые транзакции не были импортированы:</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="401"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="350"/>
         <source>Not everything was imported</source>
         <translation>Импортировано не всё</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="398"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="347"/>
         <source>These transactions were recognized but not imported:</source>
         <translation>Эти транзакции были распознаны, но не импортированы:</translation>
     </message>
@@ -3157,6 +3157,117 @@ one for ParentCo and second for Subsidiary</source>
         <location filename="../widgets/cost_basis_box.py" line="71"/>
         <source>{} paid {} for it, over {} lot(s).</source>
         <translation>{} заплатил за это {}, за {} лот(ов).</translation>
+    </message>
+</context>
+<context>
+    <name>CsvExport</name>
+    <message>
+        <location filename="../data_export/csv_export.py" line="111"/>
+        <source>No account is selected for export</source>
+        <translation>Не выбран ни один счёт для экспорта</translation>
+    </message>
+    <message>
+        <location filename="../data_export/csv_export.py" line="113"/>
+        <source>The export period ends before it starts</source>
+        <translation>Период экспорта заканчивается раньше, чем начинается</translation>
+    </message>
+    <message>
+        <location filename="../data_export/csv_export.py" line="125"/>
+        <source>The ledger is empty, rebuild it first</source>
+        <translation>Итоги не рассчитаны, сначала пересчитайте их</translation>
+    </message>
+    <message>
+        <location filename="../data_export/csv_export.py" line="127"/>
+        <source>Not all operations of the period are in the ledger, it ends at </source>
+        <translation>Не все операции периода учтены в итогах, они рассчитаны до </translation>
+    </message>
+    <message>
+        <location filename="../data_export/csv_export.py" line="128"/>
+        <source>Rebuild the ledger or export a period that ends earlier.</source>
+        <translation>Пересчитайте итоги или выберите период, который заканчивается раньше.</translation>
+    </message>
+</context>
+<context>
+    <name>CsvExportDialog</name>
+    <message>
+        <location filename="../widgets/csv_export_dialog.py" line="25"/>
+        <source>Export to CSV files</source>
+        <translation>Экспорт в файлы CSV</translation>
+    </message>
+    <message>
+        <location filename="../widgets/csv_export_dialog.py" line="31"/>
+        <source>Period</source>
+        <translation>Период</translation>
+    </message>
+    <message>
+        <location filename="../widgets/csv_export_dialog.py" line="33"/>
+        <source>Search</source>
+        <translation>Поиск</translation>
+    </message>
+    <message>
+        <location filename="../widgets/csv_export_dialog.py" line="35"/>
+        <source>Accounts</source>
+        <translation>Счета</translation>
+    </message>
+    <message>
+        <location filename="../widgets/csv_export_dialog.py" line="36"/>
+        <source>All shown accounts</source>
+        <translation>Все показанные счета</translation>
+    </message>
+    <message>
+        <location filename="../widgets/csv_export_dialog.py" line="37"/>
+        <source>Name</source>
+        <translation>Наименование</translation>
+    </message>
+    <message>
+        <location filename="../widgets/csv_export_dialog.py" line="37"/>
+        <source>Currency</source>
+        <translation>Валюта</translation>
+    </message>
+    <message>
+        <location filename="../widgets/csv_export_dialog.py" line="37"/>
+        <source>Account #</source>
+        <translation>№ счёта</translation>
+    </message>
+    <message>
+        <location filename="../widgets/csv_export_dialog.py" line="38"/>
+        <source>Bank/Broker</source>
+        <translation>Банк/Брокер</translation>
+    </message>
+    <message>
+        <location filename="../widgets/csv_export_dialog.py" line="38"/>
+        <source>Status</source>
+        <translation>Статус</translation>
+    </message>
+    <message>
+        <location filename="../widgets/csv_export_dialog.py" line="47"/>
+        <source>Folder</source>
+        <translation>Папка</translation>
+    </message>
+    <message>
+        <location filename="../widgets/csv_export_dialog.py" line="50"/>
+        <source>Export</source>
+        <translation>Экспорт</translation>
+    </message>
+    <message>
+        <location filename="../widgets/csv_export_dialog.py" line="80"/>
+        <source>Selected accounts: </source>
+        <translation>Выбрано счетов: </translation>
+    </message>
+    <message>
+        <location filename="../widgets/csv_export_dialog.py" line="94"/>
+        <source>The folder has these files already, replace them?</source>
+        <translation>В папке уже есть эти файлы, заменить их?</translation>
+    </message>
+    <message>
+        <location filename="../widgets/csv_export_dialog.py" line="107"/>
+        <source>Can&apos;t write the files: </source>
+        <translation>Не удалось записать файлы: </translation>
+    </message>
+    <message>
+        <location filename="../widgets/csv_export_dialog.py" line="110"/>
+        <source>CSV files were saved to folder </source>
+        <translation>Файлы CSV сохранены в папку </translation>
     </message>
 </context>
 <context>
@@ -4991,7 +5102,7 @@ one for ParentCo and second for Subsidiary</source>
         <translation>jal</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="120"/>
+        <location filename="../ui/main_window.ui" line="126"/>
         <source>&amp;Settings</source>
         <translation>&amp;Настройки</translation>
     </message>
@@ -5001,32 +5112,32 @@ one for ParentCo and second for Subsidiary</source>
         <translation>&amp;Блокчейн</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="180"/>
+        <location filename="../ui/main_window.ui" line="187"/>
         <source>&amp;Exit</source>
         <translation>&amp;Выход</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="188"/>
+        <location filename="../ui/main_window.ui" line="195"/>
         <source>&amp;Accounts</source>
         <translation>&amp;Счета</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="193"/>
+        <location filename="../ui/main_window.ui" line="200"/>
         <source>A&amp;ssets</source>
         <translation>&amp;Ценные бумаги</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="198"/>
+        <location filename="../ui/main_window.ui" line="205"/>
         <source>&amp;Peers</source>
         <translation>К&amp;онтрагенты</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="203"/>
+        <location filename="../ui/main_window.ui" line="210"/>
         <source>&amp;Categories</source>
         <translation>&amp;Категории</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="160"/>
+        <location filename="../ui/main_window.ui" line="167"/>
         <source>&amp;Backup...</source>
         <translation>&amp;Бэкап...</translation>
     </message>
@@ -5036,122 +5147,132 @@ one for ParentCo and second for Subsidiary</source>
         <translation>&amp;Файл</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="106"/>
+        <location filename="../ui/main_window.ui" line="101"/>
+        <source>&amp;Export</source>
+        <translation>&amp;Экспорт</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_window.ui" line="112"/>
         <source>Re&amp;view</source>
         <translation>&amp;Проверка</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="111"/>
+        <location filename="../ui/main_window.ui" line="117"/>
         <source>&amp;Tax</source>
         <translation>&amp;Налоги</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="132"/>
+        <location filename="../ui/main_window.ui" line="138"/>
         <source>&amp;Help</source>
         <translation>&amp;Справка</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="165"/>
+        <location filename="../ui/main_window.ui" line="172"/>
         <source>&amp;Restore...</source>
         <translation>&amp;Восстановление...</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="170"/>
+        <location filename="../ui/main_window.ui" line="177"/>
         <source>Re-build &amp;ledger...</source>
         <translation>Пересчитать &amp;итоги</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="175"/>
+        <location filename="../ui/main_window.ui" line="182"/>
         <source>&amp;Delete all data...</source>
         <translation>&amp;Удалить все данные...</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="213"/>
+        <location filename="../ui/main_window.ui" line="220"/>
         <source>&amp;Residence</source>
         <translation>&amp;Место жительства</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="218"/>
+        <location filename="../ui/main_window.ui" line="225"/>
         <source>Quote &amp;history</source>
         <translation>&amp;История котировок</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="233"/>
+        <location filename="../ui/main_window.ui" line="240"/>
         <source>&amp;Download quotes...</source>
         <translation>&amp;Обновить котировки...</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="238"/>
+        <location filename="../ui/main_window.ui" line="245"/>
         <source>Download token &amp;lists</source>
         <translation>Обновить &amp;списки токенов</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="243"/>
+        <location filename="../ui/main_window.ui" line="250"/>
+        <source>&amp;CSV files...</source>
+        <translation>Файлы &amp;CSV...</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_window.ui" line="255"/>
         <source>Investment &amp;tax report</source>
         <translation>Инвестиционный &amp;налоговый отчет</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="266"/>
+        <location filename="../ui/main_window.ui" line="278"/>
         <source>&amp;User manual</source>
         <translation>&amp;Руководство пользователя</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="271"/>
+        <location filename="../ui/main_window.ui" line="283"/>
         <source>&amp;Documentation</source>
         <translation>&amp;Документация</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="276"/>
+        <location filename="../ui/main_window.ui" line="288"/>
         <source>&amp;FAQ</source>
         <translation>&amp;FAQ</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="281"/>
+        <location filename="../ui/main_window.ui" line="293"/>
         <source>Description of &amp;error messages</source>
         <translation>Описание сообщений об &amp;ошибках</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="286"/>
+        <location filename="../ui/main_window.ui" line="298"/>
         <source>&amp;Report a problem</source>
         <translation>Сообщить о &amp;проблеме</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="291"/>
+        <location filename="../ui/main_window.ui" line="303"/>
         <source>&amp;About JAL</source>
         <translation>О &amp;программе</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="228"/>
+        <location filename="../ui/main_window.ui" line="235"/>
         <source>&amp;Receipt...</source>
         <translation>&amp;Чек...</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="248"/>
+        <location filename="../ui/main_window.ui" line="260"/>
         <source>Foreign accounts &amp;flow report</source>
         <translation>Отчет о &amp;движениях по зарубежным счетам</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="223"/>
+        <location filename="../ui/main_window.ui" line="230"/>
         <source>To&amp;ken blacklist</source>
         <translation>Чёрный &amp;список токенов</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="253"/>
+        <location filename="../ui/main_window.ui" line="265"/>
         <source>&amp;Merge Russian tax files (*.de5)...</source>
         <translation>&amp;Объединить файлы налоговой декларации (*.de5)...</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="258"/>
+        <location filename="../ui/main_window.ui" line="270"/>
         <source>&amp;Preferences</source>
         <translation>&amp;Параметры</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="208"/>
+        <location filename="../ui/main_window.ui" line="215"/>
         <source>&amp;Tags</source>
         <translation>&amp;Тэги</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="155"/>
+        <location filename="../ui/main_window.ui" line="162"/>
         <source>&amp;Operations</source>
         <translation>&amp;Операции</translation>
     </message>
@@ -5161,12 +5282,12 @@ one for ParentCo and second for Subsidiary</source>
         <translation>&amp;Данные</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="101"/>
+        <location filename="../ui/main_window.ui" line="107"/>
         <source>&amp;Reports</source>
         <translation>&amp;Отчеты</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.ui" line="124"/>
+        <location filename="../ui/main_window.ui" line="130"/>
         <source>L&amp;anguage</source>
         <translation>&amp;Язык</translation>
     </message>
@@ -6587,146 +6708,146 @@ do you want to save them?</source>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../widgets/main_window.py" line="282"/>
-        <location filename="../widgets/main_window.py" line="297"/>
+        <location filename="../widgets/main_window.py" line="284"/>
+        <location filename="../widgets/main_window.py" line="299"/>
         <source>Restart required</source>
         <translation>Требуется рестарт</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="283"/>
+        <location filename="../widgets/main_window.py" line="285"/>
         <source>Language was changed to </source>
         <translation>Язык был изменён на </translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="179"/>
+        <location filename="../widgets/main_window.py" line="181"/>
         <source>Info</source>
         <translation>Информация</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="183"/>
+        <location filename="../widgets/main_window.py" line="185"/>
         <source>Confirmation</source>
         <translation>Подтверждение</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="408"/>
+        <location filename="../widgets/main_window.py" line="410"/>
         <source>About</source>
         <translation>О программе</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="74"/>
+        <location filename="../widgets/main_window.py" line="75"/>
         <source>Stop</source>
         <translation>Стоп</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="183"/>
+        <location filename="../widgets/main_window.py" line="185"/>
         <source>Database data may be inconsistent after recent update. Rebuild it now?</source>
         <translation>База данных может содержать неверные итоги после недавнего апдейта. Пересчитать сейчас?</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="195"/>
+        <location filename="../widgets/main_window.py" line="197"/>
         <source>Operation in progress</source>
         <translation>Выполняется операция</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="196"/>
+        <location filename="../widgets/main_window.py" line="198"/>
         <source>An operation is still running.
 Stop it and close the application when it has finished?</source>
         <translation>Операция всё ещё выпоняется.
 Остановить её и закрыть приложение по её завершению?</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="249"/>
+        <location filename="../widgets/main_window.py" line="251"/>
         <source>Can&apos;t save an automatic backup.</source>
         <translation>Не удалось сохранить автоматическую резервную копию.</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="250"/>
+        <location filename="../widgets/main_window.py" line="252"/>
         <source>Choose another folder? It will be used from now on.
 If you answer &apos;No&apos;, JAL closes without a backup and tries again next time.</source>
         <translation>Выбрать другую папку? Она будет использоваться и дальше.
 Если ответить «Нет», JAL закроется без резервной копии и попробует снова в следующий раз.</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="253"/>
+        <location filename="../widgets/main_window.py" line="255"/>
         <source>Folder for automatic backups</source>
         <translation>Папка для автоматических резервных копий</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="278"/>
+        <location filename="../widgets/main_window.py" line="280"/>
         <source>Translation</source>
         <translation>Перевод</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="279"/>
+        <location filename="../widgets/main_window.py" line="281"/>
         <source>Translate predefined names in the database?
 (Default answer is &apos;yes&apos;, if haven&apos;t renamed manually before)</source>
         <translation>Перевести предопределённые названия в базе данных?
 (Ответ по умолчанию &apos;да&apos;, если вы не переименовывали их ранее вручную)</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="285"/>
+        <location filename="../widgets/main_window.py" line="287"/>
         <source>You should restart application to apply changes.
 Application will be terminated now.</source>
         <translation>Нужно перезапустить приложение для применения изменений.
 Сейчас приложение будет закрыто.</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="292"/>
+        <location filename="../widgets/main_window.py" line="294"/>
         <source>Full clean-up</source>
         <translation>Полная очистка</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="293"/>
+        <location filename="../widgets/main_window.py" line="295"/>
         <source>All data will be deleted. The actions can&apos;t be undone.
 Are you sure?</source>
         <translation>Все данные будут удалены без возможности восстановления.
 Вы уверены?</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="298"/>
+        <location filename="../widgets/main_window.py" line="300"/>
         <source>Database will be removed at next JAL start.
 Application will be terminated now.</source>
         <translation>База данных будет очищена при следующем запуске JAL.
 Сейчас приложение будет закрыто.</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="410"/>
+        <location filename="../widgets/main_window.py" line="412"/>
         <source>version</source>
         <translation>версия</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="414"/>
+        <location filename="../widgets/main_window.py" line="416"/>
         <source>github home page</source>
         <translation>домашней странице github</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="413"/>
+        <location filename="../widgets/main_window.py" line="415"/>
         <source>More information, manuals and problem reports are at </source>
         <translation>Дополнительная информация, инструкции, сообщения о проблемах на </translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="415"/>
+        <location filename="../widgets/main_window.py" line="417"/>
         <source>Questions, comments, help or donations:</source>
         <translation>Вопросы, комментарии, помощь или донаты:</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="439"/>
-        <location filename="../widgets/main_window.py" line="443"/>
+        <location filename="../widgets/main_window.py" line="441"/>
+        <location filename="../widgets/main_window.py" line="445"/>
         <source>Token lists</source>
         <translation>Списки токенов</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="440"/>
+        <location filename="../widgets/main_window.py" line="442"/>
         <source>Token lists were updated, entries loaded: </source>
         <translation>Списки токенов обновлены, загружено записей: </translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="444"/>
+        <location filename="../widgets/main_window.py" line="446"/>
         <source>Failed to download token lists, see log for details</source>
         <translation>Не удалось загрузить списки токенов, подробности в журнале</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="496"/>
+        <location filename="../widgets/main_window.py" line="502"/>
         <source>Ledger stopped at {} on account &apos;{}&apos;: {} {} is missing.
 
 This looks like the quantity a rebasing position gained without reporting it, which JAL can book to complete the ledger. Book it and continue?</source>
@@ -6735,46 +6856,46 @@ This looks like the quantity a rebasing position gained without reporting it, wh
 Вероятно это вызвано остатком переоценки, которая не была отражена и которую JAL может учесть самостоятельно. Учесть и продолжить?</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="501"/>
+        <location filename="../widgets/main_window.py" line="507"/>
         <source>Ledger is incomplete</source>
         <translation>Расчёт итогов не завершён</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="532"/>
+        <location filename="../widgets/main_window.py" line="538"/>
         <source>Statement ending balance doesn&apos;t match: </source>
         <translation>Конечный баланс по отчёту не совпадает: </translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="238"/>
+        <location filename="../widgets/main_window.py" line="240"/>
         <source>Backup folder</source>
         <translation>Папка для резервных копий</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="239"/>
+        <location filename="../widgets/main_window.py" line="241"/>
         <source>The folder for automatic backups holds backups of another database:
 </source>
         <translation>Папка для автоматических резервных копий содержит копии другой базы данных:
 </translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="241"/>
+        <location filename="../widgets/main_window.py" line="243"/>
         <source>Use it for this database? Its backups will replace the other ones.
 If you answer &apos;No&apos;, this database will use the &apos;backup&apos; folder beside it.</source>
         <translation>Использовать её для этой базы данных? Её копии заменят копии другой базы.
 Если ответить «Нет», эта база данных будет использовать папку &apos;backup&apos; рядом с собой.</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="220"/>
+        <location filename="../widgets/main_window.py" line="222"/>
         <source>Saving a backup...</source>
         <translation>Сохранение резервной копии...</translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="230"/>
+        <location filename="../widgets/main_window.py" line="232"/>
         <source>Can&apos;t save an automatic backup: </source>
         <translation>Не удалось сохранить автоматическую резервную копию: </translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="248"/>
+        <location filename="../widgets/main_window.py" line="250"/>
         <source>No backup</source>
         <translation>Нет резервной копии</translation>
     </message>
@@ -8956,7 +9077,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <location filename="../net/chain_fetchers/bitcoin.py" line="440"/>
         <location filename="../net/chain_fetchers/cardano.py" line="351"/>
         <location filename="../net/chain_fetchers/evm.py" line="1298"/>
-        <location filename="../net/chain_fetchers/fetchers.py" line="447"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="396"/>
         <location filename="../net/chain_fetchers/polkadot.py" line="502"/>
         <location filename="../net/chain_fetchers/solana.py" line="1080"/>
         <location filename="../net/chain_fetchers/tron.py" line="443"/>
@@ -9076,7 +9197,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
     <message>
         <location filename="../data_import/shop_receipt.py" line="44"/>
         <location filename="../data_import/statements.py" line="108"/>
-        <location filename="../net/chain_fetchers/fetchers.py" line="444"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="393"/>
         <source>Import</source>
         <translation>Импорт</translation>
     </message>
@@ -9177,17 +9298,17 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation>В меню «Импорт - Отчёт» есть только отмеченные.</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="445"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="394"/>
         <source>Blockchains in the menu</source>
         <translation>Блокчейны в меню</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="447"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="396"/>
         <source>Your wallets</source>
         <translation>Ваши кошельки</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="448"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="397"/>
         <source>Only the ticked ones are listed in Import - Blockchain.</source>
         <translation>В меню «Импорт - Блокчейн» есть только отмеченные.</translation>
     </message>
@@ -9572,43 +9693,43 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>RebaseResidue</name>
     <message>
-        <location filename="../db/rebase_residue.py" line="76"/>
+        <location filename="../db/rebase_residue.py" line="75"/>
         <source>Asset shortage is not a rebase residue: </source>
         <translation>Недостача актива не является остатком переоценки: </translation>
     </message>
     <message>
-        <location filename="../db/rebase_residue.py" line="85"/>
+        <location filename="../db/rebase_residue.py" line="84"/>
         <source>Rebasing balance not reported by a transfer</source>
         <translation>Переоценённый баланс не подтверждён переводом</translation>
     </message>
     <message>
-        <location filename="../db/rebase_residue.py" line="87"/>
+        <location filename="../db/rebase_residue.py" line="86"/>
         <source>Rebase residue booked: </source>
         <translation>Записан остаток переоценки: </translation>
     </message>
     <message>
-        <location filename="../db/rebase_residue.py" line="94"/>
+        <location filename="../db/rebase_residue.py" line="93"/>
         <source>only a wrapping can surrender a rebasing receipt token</source>
         <translation>только обёртка может списать токен-расписку с переоценкой</translation>
     </message>
     <message>
-        <location filename="../db/rebase_residue.py" line="97"/>
-        <location filename="../db/rebase_residue.py" line="174"/>
+        <location filename="../db/rebase_residue.py" line="96"/>
+        <location filename="../db/rebase_residue.py" line="178"/>
         <source>nothing is missing</source>
         <translation>ничего не пропало</translation>
     </message>
     <message>
-        <location filename="../db/rebase_residue.py" line="102"/>
+        <location filename="../db/rebase_residue.py" line="101"/>
         <source>the account&apos;s precision is too coarse to hold the missing quantity</source>
         <translation>точность счёта слишком грубая, чтобы отразить недостающее количество</translation>
     </message>
     <message>
-        <location filename="../db/rebase_residue.py" line="104"/>
+        <location filename="../db/rebase_residue.py" line="103"/>
         <source>the missing quantity is too large to be a rounding residue</source>
         <translation>недостающее количество слишком велико для остатка округления</translation>
     </message>
     <message>
-        <location filename="../db/rebase_residue.py" line="108"/>
+        <location filename="../db/rebase_residue.py" line="107"/>
         <source>the missing quantity is worth too much to be a rounding residue</source>
         <translation>недостающее количество стоит слишком дорого для остатка округления</translation>
     </message>
@@ -9633,17 +9754,17 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation>Реализованы накопленные проценты переоценки: </translation>
     </message>
     <message>
-        <location filename="../db/rebase_residue.py" line="172"/>
+        <location filename="../db/rebase_residue.py" line="176"/>
         <source>only a wrapping, a swap or a transfer can surrender a rebasing token</source>
         <translation>только обёртка, обмен или перевод может списать токен с переоценкой</translation>
     </message>
     <message>
-        <location filename="../db/rebase_residue.py" line="179"/>
+        <location filename="../db/rebase_residue.py" line="183"/>
         <source>the asset is not marked as rebasing</source>
         <translation>актив не помечен как переоцениваемый</translation>
     </message>
     <message>
-        <location filename="../db/rebase_residue.py" line="199"/>
+        <location filename="../db/rebase_residue.py" line="185"/>
         <source>the account&apos;s precision is too coarse to hold the accrued quantity</source>
         <translation>точность счёта слишком грубая, чтобы отразить накопленное количество</translation>
     </message>
@@ -15443,19 +15564,29 @@ The asset stays in the account it arrived on, at a cost basis of zero, and the l
 <context>
     <name>WalletSelectDialog</name>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="39"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="37"/>
         <source>Fetch blockchain transactions</source>
         <translation>Загрузить транзакции блокчейна</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="43"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="39"/>
         <source>Select wallets to fetch:</source>
         <translation>Выберите кошельки для загрузки:</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetchers.py" line="44"/>
+        <location filename="../net/chain_fetchers/fetchers.py" line="40"/>
         <source>All wallets</source>
         <translation>Все кошельки</translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/fetchers.py" line="40"/>
+        <source>Wallet</source>
+        <translation>Кошелёк</translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/fetchers.py" line="40"/>
+        <source>Address</source>
+        <translation>Адрес</translation>
     </message>
 </context>
 <context>

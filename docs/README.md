@@ -38,6 +38,9 @@ JAL is tailored for those who want a clear insight into their personal incomes, 
 - Supports various Russian and international brokers.
 - Supports centralized crypto exchange statements (KuCoin, Bitget).
 - Supports bank and card statements (Revolut), where card purchases are reviewed against what is already recorded before anything is imported.
+### Export
+- Operations, lots and balances of chosen accounts as CSV files.
+- A script converts them into a [Beancount](https://github.com/titov-vv/jal/blob/master/tools/beancount/README.md) ledger.
 ### Tax Reports
 - Assistance for tax declaration in Russia and Portugal.
 - Tax burden estimation for a given asset in the portfolio.
