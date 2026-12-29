@@ -351,14 +351,14 @@ class AccountListDialog(ReferenceDataDialog):
 
     # Add/Edit open the modal AccountDialog to create/edit an account and its account_data attributes.
     @Slot()
-    def OnAdd(self):
+    def onAdd(self):
         dialog = AccountDialog(self)
         dialog.createNewRecord()
         if dialog.exec() == QDialog.Accepted:
             self._reload()
 
     @Slot()
-    def OnEdit(self):
+    def onEdit(self):
         idx = self._view.currentIndex()
         if not idx.isValid():
             return
@@ -369,7 +369,7 @@ class AccountListDialog(ReferenceDataDialog):
             self._reload()
 
     @Slot()
-    def OnRemove(self):
+    def onRemove(self):
         idx = self._view.selectionModel().selection().indexes()
         if not idx:
             return
@@ -379,11 +379,11 @@ class AccountListDialog(ReferenceDataDialog):
 
     # In management mode a double-click opens the editor; in selection mode it keeps the base 'pick & close' behavior
     @Slot()
-    def OnDoubleClicked(self, index):
+    def onDoubleClicked(self, index):
         if self.selection_enabled:
-            super().OnDoubleClicked(index)
+            super().onDoubleClicked(index)
         else:
-            self.OnEdit()
+            self.onEdit()
 
     def _reload(self):
         self.model.invalidate_cache()

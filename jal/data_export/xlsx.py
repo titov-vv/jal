@@ -16,7 +16,7 @@ class XLSX:
     def __init__(self, xlsx_filename):
         self.filename = xlsx_filename
         self.workbook = xlsxwriter.Workbook(filename=xlsx_filename)
-        self.formats = xslxFormat(self.workbook)
+        self.formats = XlsxFormat(self.workbook)
 
     def tr(self, text):
         return QApplication.translate("XLSX", text)
@@ -102,13 +102,13 @@ class XLSX:
 
     # Put bold title in cell A1
     def add_report_title(self, sheet, title):
-        sheet.write(0, 0, title, self.formats.Bold())
+        sheet.write(0, 0, title, self.formats.bold())
     
     # Put report headers below the title, skip one row after title
     # Returns last used row
     def add_report_headers(self, sheet, headers, parameters, start_row=2):
         for i, header in enumerate(headers):
-            sheet.write(start_row + i, 0, header.format(parameters=parameters), self.formats.CommentText())
+            sheet.write(start_row + i, 0, header.format(parameters=parameters), self.formats.comment_text())
         return start_row + len(headers)
 
     # Put titles for columns of the report
@@ -117,10 +117,10 @@ class XLSX:
         sheet.set_row(start_row, 60)
         for i, column in enumerate(columns):
             title = column['name'].format(parameters=parameters)
-            sheet.write(start_row, i, title, self.formats.ColumnHeader())
+            sheet.write(start_row, i, title, self.formats.column_header())
             sheet.set_column(i, i, column['width'])
             if numbered:
-                sheet.write(start_row + 1, i,  f"({i + 1})", self.formats.ColumnHeader())
+                sheet.write(start_row + 1, i,  f"({i + 1})", self.formats.column_header())
         last_row = start_row+2 if numbered else start_row+1
         return last_row
 
@@ -137,7 +137,7 @@ class XLSX:
                     value, value_format = self.apply_format(value, template['formats'][row][col], even_odd, bold)
                 except KeyError:
                     logging.warning(self.tr("Format is missing for report field: ") + column_key)
-                    value_format = self.formats.Text(even_odd)
+                    value_format = self.formats.text(even_odd)
                 if template['formats'][row][col] == 'L' and values.get('link'):   # a link to another sheet
                     sheet.write_url(start_row+row, col, f"internal:'{values['link']}'!A1", value_format, string=value)
                 elif 'span' in template and template['span'][row][col] is not None:
@@ -149,12 +149,12 @@ class XLSX:
 
     def apply_format(self, value, format_string, even_odd=1, bold=False):
         if format_string is None:
-            return value, self.formats.Text(even_odd, bold)
+            return value, self.formats.text(even_odd, bold)
         if format_string[0] == 'T':
             if format_string[2:] == 'B':
-                return value, self.formats.Bold()
+                return value, self.formats.bold()
             else:
-                return value, self.formats.Text(even_odd, bold)
+                return value, self.formats.text(even_odd, bold)
         elif format_string[0] == 'D':
             # Deliberately not the date layout the user has chosen for the interface: the 'D' format is used by the
             # tax report templates alone, and the form a tax authority reads is a property of the jurisdiction the
@@ -162,32 +162,32 @@ class XLSX:
             # itself reaches here already read on that jurisdiction's clock - see TaxReport._moment().
             if value is not None:   # a group of deals of several days has none
                 value = datetime.fromtimestamp(value, tz=timezone.utc).strftime(TAX_REPORT_DATE_FORMAT)
-            return value, self.formats.Text(even_odd, bold)
+            return value, self.formats.text(even_odd, bold)
         elif format_string.startswith('Ne'):   # 'e' marks a base estimation
-            return value, self.formats.Number(tolerance=int(format_string[3:]), estimate=True)
+            return value, self.formats.number(tolerance=int(format_string[3:]), estimate=True)
         elif format_string[0] == 'N':
-            return value, self.formats.Number(even_odd, tolerance=int(format_string[2:]), bold=bold)
+            return value, self.formats.number(even_odd, tolerance=int(format_string[2:]), bold=bold)
         elif format_string == 'Fe':
-            return value, self.formats.ColumnFooter(estimate=True)
+            return value, self.formats.column_footer(estimate=True)
         elif format_string[0] == 'F':
-            return value, self.formats.ColumnFooter()
+            return value, self.formats.column_footer()
         elif format_string[0] == 'L':
-            return value, self.formats.Text(even_odd)
+            return value, self.formats.text(even_odd)
         elif format_string[0] == '-':
-            return value, self.formats.NoFormat()
+            return value, self.formats.no_format()
         else:
             logging.warning(self.tr("Unrecognized format string: ") + format_string)
-            return value, self.formats.Text(even_odd)
+            return value, self.formats.text(even_odd)
 
     # Put report footers from start_row and below
     # Returns last used row
     def add_report_footers(self, sheet, footers, start_row=2):
         for i, footer in enumerate(footers):
-            sheet.write(start_row + i, 0, footer, self.formats.CommentText())
+            sheet.write(start_row + i, 0, footer, self.formats.comment_text())
         return start_row + len(footers)
 
 #-----------------------------------------------------------------------------------------------------------------------
-class xslxFormat:
+class XlsxFormat:
     def __init__(self, workbook):
         self.wbk = workbook
         self.even_color_bg = '#C0C0C0'
@@ -202,11 +202,11 @@ class xslxFormat:
             self._formats[key] = self.wbk.add_format(properties)
         return self._formats[key]
 
-    def Bold(self):
+    def bold(self):
         return self._format({'font_size': self.text_font_size,
                              'bold': True})
 
-    def ColumnHeader(self):
+    def column_header(self):
         return self._format({'font_size': self.text_font_size,
                              'bold': True,
                              'text_wrap': True,
@@ -216,7 +216,7 @@ class xslxFormat:
                              'font_color': '#FFFFFF',
                              'border': 1})
 
-    def ColumnFooter(self, estimate=False):
+    def column_footer(self, estimate=False):
         return self._format({'font_size': self.text_font_size,
                              'bold': True,
                              'italic': estimate,
@@ -225,10 +225,10 @@ class xslxFormat:
                              'font_color': '#FFFFFF',
                              'border': 1})
 
-    def NoFormat(self):
+    def no_format(self):
         return self._format({'font_size': self.text_font_size})
 
-    def Text(self, even_odd_value=1, bold=False):
+    def text(self, even_odd_value=1, bold=False):
         if even_odd_value % 2:
             bg_color = self.odd_color_bg
         else:
@@ -240,11 +240,11 @@ class xslxFormat:
                              'bg_color': bg_color,
                              'text_wrap': True})
 
-    def CommentText(self):
+    def comment_text(self):
         return self._format({'font_size': self.text_font_size, 'valign': 'vcenter'})
 
     # 'estimate' marks a base estimation: italic on its own pale fill, whatever the row's stripe
-    def Number(self, even_odd_value=1, tolerance=2, center=False, estimate=False, bold=False):
+    def number(self, even_odd_value=1, tolerance=2, center=False, estimate=False, bold=False):
         if estimate:
             bg_color = self.estimate_color_bg
         elif even_odd_value % 2:

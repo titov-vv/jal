@@ -96,7 +96,7 @@ def test_dialog_saves_the_form_file(prepare_db_taxes, tmp_path, monkeypatch):
     widget.ui.XlsFileName.setText(str(tmp_path / "pt.xlsx"))
     widget.ui.FormGroup.setChecked(True)
     widget.ui.FormFileName.setText(str(tmp_path / "pt.xml"))
-    widget.SaveReport()
+    widget.saveReport()
     taxes = TaxesPortugal()
     form = IRS_Modelo3(2024)
     form.update_taxes(taxes.prepare_tax_report(2024, 1), taxes.sheet_parameters())
@@ -108,7 +108,7 @@ def test_dialog_saves_the_form_file(prepare_db_taxes, tmp_path, monkeypatch):
     widget.ui.FormGroup.setChecked(True)
     widget.ui.FormFileName.setText(str(tmp_path / "ru.de4"))
     widget._editors[('ru', FORM, 'broker_as_income')].setChecked(False)
-    widget.SaveReport()
+    widget.saveReport()
     taxes = TaxesRussia()
     form = Ru_NDFL3(2024, broker_as_income=False)   # unticked in the dialog, which ticks it at first
     form.update_taxes(taxes.prepare_tax_report(2024, 1), taxes.sheet_parameters())

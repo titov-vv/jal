@@ -70,7 +70,7 @@ def test_looking_at_a_list_does_not_rebuild_the_ledger(window, rebuilds, dialog_
 def test_a_change_rebuilds_the_ledger(window, rebuilds):
     def rename_and_commit(dialog):
         _rename(dialog)
-        dialog.OnCommit()
+        dialog.onCommit()
     _visit(window, CategoryListDialog, rename_and_commit)
     assert len(rebuilds) == 1
 

@@ -51,22 +51,22 @@ def _shown(selector) -> tuple:
 
 
 @pytest.mark.parametrize("today, preset, first, last", [
-    (TODAY, ManipulateDate.PreviousWeek, QDate(2026, 11, 16), TODAY),
-    (TODAY, ManipulateDate.PreviousMonth, QDate(2026, 10, 1), TODAY),
-    (TODAY, ManipulateDate.PreviousQuarter, QDate(2026, 7, 1), TODAY),
-    (TODAY, ManipulateDate.PreviousYear, QDate(2025, 1, 1), TODAY),
-    (TODAY, ManipulateDate.QuarterToDate, QDate(2026, 8, 1), TODAY),
-    (TODAY, ManipulateDate.YearToDate, QDate(2025, 11, 1), TODAY),
-    (TODAY, ManipulateDate.ThisYear, QDate(2026, 1, 1), TODAY),
-    (TODAY, ManipulateDate.LastYear, QDate(2025, 1, 1), QDate(2025, 12, 31)),
-    (TODAY, ManipulateDate.AllDates, None, TODAY),
-    (QDate(2026, 1, 15), ManipulateDate.PreviousWeek, QDate(2026, 1, 5), QDate(2026, 1, 15)),
-    (QDate(2026, 1, 15), ManipulateDate.PreviousMonth, QDate(2025, 12, 1), QDate(2026, 1, 15)),
-    (QDate(2026, 1, 15), ManipulateDate.PreviousQuarter, QDate(2025, 10, 1), QDate(2026, 1, 15)),
-    (QDate(2026, 1, 15), ManipulateDate.QuarterToDate, QDate(2025, 10, 1), QDate(2026, 1, 15)),
-    (QDate(2026, 3, 31), ManipulateDate.PreviousQuarter, QDate(2025, 10, 1), QDate(2026, 3, 31)),
-    (QDate(2026, 4, 1), ManipulateDate.PreviousQuarter, QDate(2026, 1, 1), QDate(2026, 4, 1)),
-    (QDate(2026, 11, 16), ManipulateDate.PreviousWeek, QDate(2026, 11, 9), QDate(2026, 11, 16)),
+    (TODAY, ManipulateDate.previous_week, QDate(2026, 11, 16), TODAY),
+    (TODAY, ManipulateDate.previous_month, QDate(2026, 10, 1), TODAY),
+    (TODAY, ManipulateDate.previous_quarter, QDate(2026, 7, 1), TODAY),
+    (TODAY, ManipulateDate.previous_year, QDate(2025, 1, 1), TODAY),
+    (TODAY, ManipulateDate.quarter_to_date, QDate(2026, 8, 1), TODAY),
+    (TODAY, ManipulateDate.year_to_date, QDate(2025, 11, 1), TODAY),
+    (TODAY, ManipulateDate.this_year, QDate(2026, 1, 1), TODAY),
+    (TODAY, ManipulateDate.last_year, QDate(2025, 1, 1), QDate(2025, 12, 31)),
+    (TODAY, ManipulateDate.all_dates, None, TODAY),
+    (QDate(2026, 1, 15), ManipulateDate.previous_week, QDate(2026, 1, 5), QDate(2026, 1, 15)),
+    (QDate(2026, 1, 15), ManipulateDate.previous_month, QDate(2025, 12, 1), QDate(2026, 1, 15)),
+    (QDate(2026, 1, 15), ManipulateDate.previous_quarter, QDate(2025, 10, 1), QDate(2026, 1, 15)),
+    (QDate(2026, 1, 15), ManipulateDate.quarter_to_date, QDate(2025, 10, 1), QDate(2026, 1, 15)),
+    (QDate(2026, 3, 31), ManipulateDate.previous_quarter, QDate(2025, 10, 1), QDate(2026, 3, 31)),
+    (QDate(2026, 4, 1), ManipulateDate.previous_quarter, QDate(2026, 1, 1), QDate(2026, 4, 1)),
+    (QDate(2026, 11, 16), ManipulateDate.previous_week, QDate(2026, 11, 9), QDate(2026, 11, 16)),
 ])
 def test_presets(today, preset, first, last):
     assert preset(today) == (first, last)

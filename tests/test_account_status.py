@@ -180,7 +180,7 @@ def test_the_accounts_list_hides_only_closed_accounts(prepare_db):
                     for row in range(dialog.model.rowCount()))
     assert listed == ['Daily', 'Sleeping']
 
-    dialog.OnToggleChange(2)   # Qt.Checked
+    dialog.onToggleChange(2)   # Qt.Checked
     dialog.model.select()
     listed = sorted(dialog.model.data(dialog.model.index(row, dialog.model.fieldIndex("name")), Qt.DisplayRole)
                     for row in range(dialog.model.rowCount()))

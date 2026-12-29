@@ -106,7 +106,7 @@ def test_picker_commit_does_not_decide_the_account_dialog(prepare_db):
     dialog.createNewRecord()
     picker = TagsListDialog(dialog)
     picker.model.addChildElement(picker.model.index(0, 0))
-    picker.OnCommit()
+    picker.onCommit()
     assert JalDB.in_transaction()
     dialog.reject()
     assert not JalDB.in_transaction()
@@ -123,7 +123,7 @@ def test_picker_revert_keeps_the_new_account(prepare_db):
     dialog.ui.NameEdit.setText("Brokerage")
     picker = TagsListDialog(dialog)
     picker.model.addChildElement(picker.model.index(0, 0))
-    picker.OnRevert()
+    picker.onRevert()
     assert _tags() == tags_before
     assert _accounts() == 1
     dialog.accept()

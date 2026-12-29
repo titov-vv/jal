@@ -47,8 +47,8 @@ class SymbolListDialog(ReferenceViewMixin, QDialog):
         self.ui.CurrencyCombo.currentIndexChanged.connect(self.subset_changed)
         self.ui.LocationCombo.currentIndexChanged.connect(self.subset_changed)
         self.ui.SearchString.textChanged.connect(self.search_changed)
-        self.ui.DataView.doubleClicked.connect(self.OnDoubleClicked)
-        self.ui.DataView.selectionModel().selectionChanged.connect(self.OnRowSelected)
+        self.ui.DataView.doubleClicked.connect(self.onDoubleClicked)
+        self.ui.DataView.selectionModel().selectionChanged.connect(self.onRowSelected)
         self.ui.DialogButtonBox.accepted.connect(self.onDialogAccept)
         self.ui.DialogButtonBox.rejected.connect(self.onDialogReject)
         self.ui.AddBtn.clicked.connect(self.onAdd)
@@ -170,7 +170,7 @@ class SymbolListDialog(ReferenceViewMixin, QDialog):
         self.setFilter()
 
     @Slot()
-    def OnDoubleClicked(self, index):
+    def onDoubleClicked(self, index):
         self.selected_id = self.model.getId(index)
         self.p_selected_name = self.model.getName(index)
         if self.selection_enabled:

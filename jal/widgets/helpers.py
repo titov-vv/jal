@@ -485,43 +485,43 @@ def week_list(begin: int, end: int) -> list:
 # None as the first day stands for "since the beginning".
 class ManipulateDate:
     @staticmethod
-    def PreviousWeek(today: QDate) -> tuple:
+    def previous_week(today: QDate) -> tuple:
         week_ago = today.addDays(-7)
         return week_ago.addDays(1 - week_ago.dayOfWeek()), today
 
     @staticmethod
-    def PreviousMonth(today: QDate) -> tuple:
+    def previous_month(today: QDate) -> tuple:
         return QDate(today.year(), today.month(), 1).addMonths(-1), today
 
     @staticmethod
-    def PreviousQuarter(today: QDate) -> tuple:
+    def previous_quarter(today: QDate) -> tuple:
         quarter_month = (today.month() - 1) // 3 * 3 + 1
         return QDate(today.year(), quarter_month, 1).addMonths(-3), today
 
     @staticmethod
-    def PreviousYear(today: QDate) -> tuple:
+    def previous_year(today: QDate) -> tuple:
         return QDate(today.year() - 1, 1, 1), today
 
     @staticmethod
-    def PreviousYears3(today: QDate) -> tuple:
+    def previous_years_3(today: QDate) -> tuple:
         return QDate(today.year() - 3, 1, 1), today
 
     @staticmethod
-    def QuarterToDate(today: QDate) -> tuple:
+    def quarter_to_date(today: QDate) -> tuple:
         return QDate(today.year(), today.month(), 1).addMonths(-3), today
 
     @staticmethod
-    def YearToDate(today: QDate) -> tuple:
+    def year_to_date(today: QDate) -> tuple:
         return QDate(today.year() - 1, today.month(), 1), today
 
     @staticmethod
-    def ThisYear(today: QDate) -> tuple:
+    def this_year(today: QDate) -> tuple:
         return QDate(today.year(), 1, 1), today
 
     @staticmethod
-    def LastYear(today: QDate) -> tuple:
+    def last_year(today: QDate) -> tuple:
         return QDate(today.year() - 1, 1, 1), QDate(today.year() - 1, 12, 31)
 
     @staticmethod
-    def AllDates(today: QDate) -> tuple:
+    def all_dates(today: QDate) -> tuple:
         return None, today

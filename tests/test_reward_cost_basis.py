@@ -126,5 +126,5 @@ def test_the_price_chart_draws_a_reward_on_its_quote(wallets):
     assert chart.income_series.markerShape() == QScatterSeries.MarkerShape.MarkerShapeTriangle
     assert chart.axisY.min() > 0                              # the axis no longer reaches down to zero
 
-    chart.MouseOverTrade(chart.income_series.at(0), True)
+    chart.mouseOverTrade(chart.income_series.at(0), True)
     assert chart.toolTip() == "02/02/2021: +100, cost 0, quote 0.3\nStaking reward\ntest"

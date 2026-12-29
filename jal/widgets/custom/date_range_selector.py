@@ -26,16 +26,16 @@ class DateRangeSelector(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent=parent)
         self.report_ranges = {
-            'week': (self.tr("Previous and this week"), ManipulateDate.PreviousWeek),
-            'month': (self.tr("Previous and this month"), ManipulateDate.PreviousMonth),
-            'quarter': (self.tr("Previous and this quarter"), ManipulateDate.PreviousQuarter),
-            'year': (self.tr("Previous and this year"), ManipulateDate.PreviousYear),
-            'years3': (self.tr("Previous 3 years and this"), ManipulateDate.PreviousYears3),
-            'QTD': (self.tr("3 months"), ManipulateDate.QuarterToDate),
-            'YTD': (self.tr("12 months"), ManipulateDate.YearToDate),
-            'this_year': (self.tr("This year"), ManipulateDate.ThisYear),
-            'last_year': (self.tr("Previous year"), ManipulateDate.LastYear),
-            'all': (self.tr("All dates"), ManipulateDate.AllDates),
+            'week': (self.tr("Previous and this week"), ManipulateDate.previous_week),
+            'month': (self.tr("Previous and this month"), ManipulateDate.previous_month),
+            'quarter': (self.tr("Previous and this quarter"), ManipulateDate.previous_quarter),
+            'year': (self.tr("Previous and this year"), ManipulateDate.previous_year),
+            'years3': (self.tr("Previous 3 years and this"), ManipulateDate.previous_years_3),
+            'QTD': (self.tr("3 months"), ManipulateDate.quarter_to_date),
+            'YTD': (self.tr("12 months"), ManipulateDate.year_to_date),
+            'this_year': (self.tr("This year"), ManipulateDate.this_year),
+            'last_year': (self.tr("Previous year"), ManipulateDate.last_year),
+            'all': (self.tr("All dates"), ManipulateDate.all_dates),
         }
 
         self._begin = 0
@@ -151,7 +151,7 @@ class DateRangeSelector(QWidget):
 
     # True if the range covers everything up to today
     def coversAllDates(self) -> bool:
-        begin, end = day_bounds(*ManipulateDate.AllDates(now_dt().date()))
+        begin, end = day_bounds(*ManipulateDate.all_dates(now_dt().date()))
         return self._begin <= begin and self._end >= end
 
     # Selects the "All dates" preset, which has to be in the list

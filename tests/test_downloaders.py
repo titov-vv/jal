@@ -102,13 +102,13 @@ def test_CBR_downloader(prepare_db):
     rates_usd = pd.DataFrame({'Close': [Decimal('77.5104'), Decimal('77.2535'), Decimal('75.6826')],
                           'Date': [d2dt(210413), d2dt(210414), d2dt(210415)]})
     rates_usd = rates_usd.set_index('Date')
-    rates_downloaded = downloader.CBR_DataReader(JalAsset(2), 1618272000, 1618358400)
+    rates_downloaded = downloader.cbr_rates(JalAsset(2), 1618272000, 1618358400)
     assert_frame_equal(rates_usd, rates_downloaded)
 
     rates_try = pd.DataFrame({'Close': [Decimal('9.45087'), Decimal('9.49270'), Decimal('9.37234')],
                               'Date': [d2dt(210413), d2dt(210414), d2dt(210415)]})
     rates_try = rates_try.set_index('Date')
-    rates_downloaded = downloader.CBR_DataReader(JalAsset(4), 1618272000, 1618358400)
+    rates_downloaded = downloader.cbr_rates(JalAsset(4), 1618272000, 1618358400)
     assert_frame_equal(rates_try, rates_downloaded)
 
 @pytest.mark.live
@@ -117,7 +117,7 @@ def test_ECB_downloader(prepare_db):
                               'Date': [d2dt(210413), d2dt(210414)]})
     rates_usd = rates_usd.set_index('Date')
     downloader = QuoteDownloader()
-    rates_downloaded = downloader.ECB_DataReader(JalAsset(2), d2t(210413), d2t(210414))
+    rates_downloaded = downloader.ecb_rates(JalAsset(2), d2t(210413), d2t(210414))
     assert_frame_equal(rates_usd, rates_downloaded)
 
 # Rates are downloaded against every currency JAL has a source for, not against the one the residence names: a tax
@@ -137,8 +137,8 @@ def test_rates_are_downloaded_against_every_base_with_a_source(prepare_db, monke
     def fake_download(base):
         return lambda asset, begin, end: requested.append((asset.id(), base)) or rates
     downloader = QuoteDownloader()
-    monkeypatch.setattr(downloader, 'CBR_DataReader', fake_download(rub))
-    monkeypatch.setattr(downloader, 'ECB_DataReader', fake_download(eur))
+    monkeypatch.setattr(downloader, 'cbr_rates', fake_download(rub))
+    monkeypatch.setattr(downloader, 'ecb_rates', fake_download(eur))
     downloader.download_currency_rates(d2t(210413), d2t(210413))
 
     # both sources were asked, and neither was asked for a base against itself - that rate is always 1
@@ -173,7 +173,7 @@ def test_MOEX_downloader(prepare_db_moex):
     metal_quotes = metal_quotes.set_index('Date')
 
     downloader = QuoteDownloader()
-    quotes_downloaded = downloader.MOEX_DataReader(JalSymbol(symbol_id_for(4, 1)), 1, d2t(210413), d2t(210414))
+    quotes_downloaded = downloader.moex_quotes(JalSymbol(symbol_id_for(4, 1)), 1, d2t(210413), d2t(210414))
     assert_frame_equal(stock_quotes, quotes_downloaded)
     sber = JalAsset(4)
     assert sber.type() == PredefinedAsset.Stock
@@ -182,7 +182,7 @@ def test_MOEX_downloader(prepare_db_moex):
     assert sber.name() == ''
     assert sber.symbol_id(SymbolId.REG_CODE)== '10301481B'
 
-    quotes_downloaded = downloader.MOEX_DataReader(JalSymbol(symbol_id_for(6, 1)), 1, d2t(210722), d2t(210723))
+    quotes_downloaded = downloader.moex_quotes(JalSymbol(symbol_id_for(6, 1)), 1, d2t(210722), d2t(210723))
     assert_frame_equal(bond_quotes, quotes_downloaded)
     bond = JalAsset(6)
     assert bond.type() == PredefinedAsset.Bond
@@ -193,7 +193,7 @@ def test_MOEX_downloader(prepare_db_moex):
     assert bond.expiry() == d2t(410515)
     assert bond.principal() == Decimal('1000')
 
-    quotes_downloaded = downloader.MOEX_DataReader(JalSymbol(symbol_id_for(7, 1)), 1, d2t(210722), d2t(210723))
+    quotes_downloaded = downloader.moex_quotes(JalSymbol(symbol_id_for(7, 1)), 1, d2t(210722), d2t(210723))
     assert_frame_equal(corp_quotes, quotes_downloaded)
     bond2 = JalAsset(7)
     assert bond2.type() == PredefinedAsset.Bond
@@ -204,16 +204,16 @@ def test_MOEX_downloader(prepare_db_moex):
     assert bond2.expiry() == d2t(211130)
     assert bond2.principal() == Decimal('1000')
     # Test of quotes download for PNK Rental Fund
-    quotes_downloaded = downloader.MOEX_DataReader(JalSymbol(symbol_id_for(9, 1)), 1, d2t(211213), d2t(211214), update_symbol=False)
+    quotes_downloaded = downloader.moex_quotes(JalSymbol(symbol_id_for(9, 1)), 1, d2t(211213), d2t(211214), update_symbol=False)
     assert_frame_equal(etf_quotes, quotes_downloaded)
     # Test of non-existing asset download
-    quotes_downloaded = downloader.MOEX_DataReader(JalSymbol(symbol_id_for(10, 1)), 1, d2t(211213), d2t(211214), update_symbol=False)
+    quotes_downloaded = downloader.moex_quotes(JalSymbol(symbol_id_for(10, 1)), 1, d2t(211213), d2t(211214), update_symbol=False)
     assert quotes_downloaded is None
     # Bond with high risk
-    quotes_downloaded = downloader.MOEX_DataReader(JalSymbol(symbol_id_for(11, 1)), 1, d2t(230913), d2t(230914), update_symbol=False)
+    quotes_downloaded = downloader.moex_quotes(JalSymbol(symbol_id_for(11, 1)), 1, d2t(230913), d2t(230914), update_symbol=False)
     assert_frame_equal(bond_quotes2, quotes_downloaded)
     # Metal
-    quotes_downloaded = downloader.MOEX_DataReader(JalSymbol(symbol_id_for(12, 1)), 1, d2t(240206), d2t(240207), update_symbol=False)
+    quotes_downloaded = downloader.moex_quotes(JalSymbol(symbol_id_for(12, 1)), 1, d2t(240206), d2t(240207), update_symbol=False)
     assert_frame_equal(metal_quotes, quotes_downloaded)
 
 
@@ -225,25 +225,25 @@ def test_MOEX_downloader_USD(prepare_db_moex):
     bond_usd_quotes = pd.DataFrame({'Close': [Decimal('846.509'), Decimal('844.998')],
                                     'Date': [d2dt(240213), d2dt(240214)]})
     bond_usd_quotes = bond_usd_quotes.set_index('Date')
-    bond_quotes = downloader.MOEX_DataReader(JalSymbol(symbol_id_for(9, 2)), 2, d2t(240213), d2t(240214))
+    bond_quotes = downloader.moex_quotes(JalSymbol(symbol_id_for(9, 2)), 2, d2t(240213), d2t(240214))
     assert_frame_equal(bond_quotes, bond_usd_quotes)
 
-# NYSE, LSE, Frankfurt, XETRA, Helsinki and Warsaw all go through the same Yahoo_Downloader-family code path
-# (YahooLSE_Downloader, YahooFRA_Downloader, YahooXETRA_Downloader, YahooHEL_Downloader and YahooWSE_Downloader are
-# thin suffix-adding wrappers around Yahoo_Downloader itself) - only the ticker, currency and the downloader method used differ.
+# NYSE, LSE, Frankfurt, XETRA, Helsinki and Warsaw all go through the same yahoo_quotes-family code path
+# (yahoo_lse_quotes, yahoo_fra_quotes, yahoo_xetra_quotes, yahoo_hel_quotes and yahoo_wse_quotes are
+# thin suffix-adding wrappers around yahoo_quotes itself) - only the ticker, currency and the downloader method used differ.
 @pytest.mark.live
 @pytest.mark.parametrize("ticker, currency_id, downloader_name, expected_closes, expected_dates", [
-    ('AAPL', 2, 'Yahoo_Downloader',
+    ('AAPL', 2, 'yahoo_quotes',
      [Decimal('134.43'), Decimal('132.03')], [dt2dt(2104131330), dt2dt(2104141330)]),
-    ('PSON', 3, 'YahooLSE_Downloader',
+    ('PSON', 3, 'yahoo_lse_quotes',
      [Decimal('792.6'), Decimal('800.8')], [dt2dt(2104130700), dt2dt(2104140700)]),
-    ('VOW3', 3, 'YahooFRA_Downloader',
+    ('VOW3', 3, 'yahoo_fra_quotes',
      [Decimal('233.4'), Decimal('234.25')], [dt2dt(2104130600), dt2dt(2104140600)]),
-    ('VOW3', 3, 'YahooXETRA_Downloader',
+    ('VOW3', 3, 'yahoo_xetra_quotes',
      [Decimal('232.45'), Decimal('234.1')], [dt2dt(2104130700), dt2dt(2104140700)]),
-    ('NOKIA', 3, 'YahooHEL_Downloader',
+    ('NOKIA', 3, 'yahoo_hel_quotes',
      [Decimal('3.4935'), Decimal('3.5025')], [dt2dt(2104130700), dt2dt(2104140700)]),
-    ('CDR', 3, 'YahooWSE_Downloader',
+    ('CDR', 3, 'yahoo_wse_quotes',
      [Decimal('186.5'), Decimal('185.76')], [dt2dt(2104130700), dt2dt(2104140700)])
 ])
 def test_Yahoo_family_downloaders(prepare_db, ticker, currency_id, downloader_name, expected_closes, expected_dates):
@@ -256,14 +256,14 @@ def test_Yahoo_family_downloaders(prepare_db, ticker, currency_id, downloader_na
     assert_frame_equal(quotes, quotes_downloaded)
 
 @pytest.mark.live
-def test_EuronextMilan_DataReader(prepare_db):
+def test_euronext_milan_quotes(prepare_db):
     create_assets([('MINT', 'Pimco Us Dollar Short Maturity Ucits Etf', 'IE00B67B7N93', 3, PredefinedAsset.ETF, 0)])   # ID = 4
     quotes = pd.DataFrame({'Close': [Decimal('95.20'), Decimal('95.02'), Decimal('94.80')],
                            'Date': [d2dt(241203), d2dt(241204), d2dt(241205)]})
     quotes = quotes.set_index('Date')
 
     downloader = QuoteDownloader()
-    quotes_downloaded = downloader.EuronextMilan_DataReader(JalSymbol(symbol_id_for(4, 3)), 3, d2t(241203), d2t(241205))
+    quotes_downloaded = downloader.euronext_milan_quotes(JalSymbol(symbol_id_for(4, 3)), 3, d2t(241203), d2t(241205))
     assert_frame_equal(quotes, quotes_downloaded)
 
 
@@ -275,7 +275,7 @@ def test_TMX_downloader(prepare_db):
     quotes = quotes.set_index('Date')
 
     downloader = QuoteDownloader()
-    quotes_downloaded = downloader.TMX_Downloader(JalSymbol(symbol_id_for(4, 3)), 3, 1618272000, 1618444800)
+    quotes_downloaded = downloader.tmx_quotes(JalSymbol(symbol_id_for(4, 3)), 3, 1618272000, 1618444800)
     assert_frame_equal(quotes, quotes_downloaded)
 
 
@@ -461,7 +461,7 @@ def test_llama_downloader_of_a_second_chain_deployment(prepare_db):
     _, symbol_id = create_crypto('Fluid Gho Token', 'fGHO', 2, AssetLocation.ARB_BLOCKCHAIN,
                                  '0x037dff1c12805707d7c29f163e0f09fc9102657a', SymbolId.ARB_ADDRESS)
     downloader = QuoteDownloader()
-    data = downloader.Llama_Downloader(JalSymbol(symbol_id), 2, d2t(260620), d2t(260622))
+    data = downloader.llama_quotes(JalSymbol(symbol_id), 2, d2t(260620), d2t(260622))
     assert list(data.index) == [d2dt(260620), d2dt(260621), d2dt(260622)]
     # A share of the Arbitrum GHO vault, which is worth distinctly less than a share of the Ethereum one (~1.11)
     assert all(Decimal('1.02') < quote < Decimal('1.04') for quote in data['Close'])
@@ -556,7 +556,7 @@ def test_moex_history_is_read_to_the_last_page(prepare_db_moex, monkeypatch):
     monkeypatch.setattr('jal.net.downloader.WebRequest', FakeAnswers)
     monkeypatch.setattr('jal.net.downloader.MOEX.asset_info',
                         lambda _self, **_kwargs: {'engine': 'stock', 'market': 'shares', 'board': 'TQBR'})
-    quotes = QuoteDownloader().MOEX_DataReader(JalSymbol(symbol_id_for(4, 1)), 1, d2t(230101), d2t(230105), update_symbol=False)
+    quotes = QuoteDownloader().moex_quotes(JalSymbol(symbol_id_for(4, 1)), 1, d2t(230101), d2t(230105), update_symbol=False)
     assert asked == [0, 2, 4]
     assert [f"{x:%Y-%m-%d}" for x in quotes.index] == days
     assert list(quotes['Close']) == [Decimal(x) for x in range(101, 106)]
@@ -577,13 +577,13 @@ def test_marked_assets_are_left_out_of_the_download(prepare_db_fifo, monkeypatch
     monkeypatch.setattr(JalSymbol, 'location', lambda _self: AssetLocation.NYSE_EXCHANGE)
     asked, icons = [], []
     downloader = QuoteDownloader()
-    monkeypatch.setattr(downloader, 'Yahoo_Downloader', lambda symbol, *_args: asked.append(symbol.asset().id()))
+    monkeypatch.setattr(downloader, 'yahoo_quotes', lambda symbol, *_args: asked.append(symbol.asset().id()))
     monkeypatch.setattr(downloader, 'download_icons', lambda symbols: icons.extend(x.asset().id() for x in symbols))
     downloader.download_asset_prices(d2t(210101), d2t(210201), [AssetLocation.NYSE_EXCHANGE])
     assert (asked, icons) == ([5], [4, 5])
 
     rates = []
-    for reader in ('CBR_DataReader', 'ECB_DataReader'):
+    for reader in ('cbr_rates', 'ecb_rates'):
         monkeypatch.setattr(downloader, reader, lambda currency, *_args: rates.append(currency.id()))
     downloader.download_currency_rates(d2t(210101), d2t(210201))
     assert usd in rates and eur not in rates
@@ -636,7 +636,7 @@ def test_crypto_quotes_are_stored_as_usd(prepare_db, monkeypatch):
         downloaded.append((symbol.id(), currency_id))
         return quotes
     downloader = QuoteDownloader()
-    monkeypatch.setattr(downloader, 'Llama_Downloader', fake_download)
+    monkeypatch.setattr(downloader, 'llama_quotes', fake_download)
     downloader.download_asset_prices(d2t(240701), d2t(240701),
                                      [AssetLocation.ARB_BLOCKCHAIN, AssetLocation.ETH_BLOCKCHAIN])
 
@@ -680,7 +680,7 @@ def test_Yahoo_unknown_ticker_is_skipped(prepare_db, monkeypatch):
                         classmethod(lambda cls, begin, end: [{"symbol": x, "currency": 2} for x in listings]))
     downloader = QuoteDownloader()
     monkeypatch.setattr(downloader, 'download_icons', lambda _listings: None)
-    assert downloader.Yahoo_Downloader(listings[0], 2, d2t(240401), d2t(240403)) is None
+    assert downloader.yahoo_quotes(listings[0], 2, d2t(240401), d2t(240403)) is None
     downloader.download_asset_prices(d2t(240401), d2t(240403), [AssetLocation.NYSE_EXCHANGE])
     assert listings[1].asset().quotes(d2t(240401), d2t(240403), 2) == [(1712064600, Decimal('163.85'))]
 
@@ -714,11 +714,11 @@ def test_Yahoo_restores_prices_as_traded(prepare_db, monkeypatch):
 
     monkeypatch.setattr(jal.net.downloader, "WebRequest", RecordedRequest)
     create_stocks([('GE', '')], currency_id=2)   # id = 4
-    quotes = QuoteDownloader().Yahoo_Downloader(JalSymbol(symbol_id_for(4, 2)), 2, d2t(190101), d2t(241231))
+    quotes = QuoteDownloader().yahoo_quotes(JalSymbol(symbol_id_for(4, 2)), 2, d2t(190101), d2t(241231))
     assert list(quotes['Close']) == [Decimal(x) for x in ('8.73', '9.49', '69.1', '105.41', '136.47', '163.85')]
     assert sent['events'] == 'split'   # Yahoo sends no split events unless asked
     # A period that ended before a split is asked for up to now, otherwise Yahoo doesn't name the split
-    quotes = QuoteDownloader().Yahoo_Downloader(JalSymbol(symbol_id_for(4, 2)), 2, d2t(190101), d2t(230101))
+    quotes = QuoteDownloader().yahoo_quotes(JalSymbol(symbol_id_for(4, 2)), 2, d2t(190101), d2t(230101))
     assert list(quotes['Close']) == [Decimal(x) for x in ('8.73', '9.49', '69.1')]
     assert sent['period2'] > d2t(260101)
 
@@ -740,4 +740,4 @@ def test_TMX_answer_without_quotes(prepare_db, monkeypatch, answer):
 
     create_stocks([('RY', '')], currency_id=3)   # id = 4
     monkeypatch.setattr(jal.net.downloader, "WebRequest", _Request)
-    assert QuoteDownloader().TMX_Downloader(JalSymbol(symbol_id_for(4, 3)), 3, 1618272000, 1618444800) is None
+    assert QuoteDownloader().tmx_quotes(JalSymbol(symbol_id_for(4, 3)), 3, 1618272000, 1618444800) is None

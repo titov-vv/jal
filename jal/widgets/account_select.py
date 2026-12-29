@@ -36,7 +36,7 @@ class CurrencyComboBox(QComboBox):
         super().__init__(parent=parent)
         self.p_selected_id = 0
         self.model = None
-        self.activated.connect(self.OnUserSelection)
+        self.activated.connect(self.onUserSelection)
 
         try:
             self.model = JalModel(self, "currencies")
@@ -75,7 +75,7 @@ class CurrencyComboBox(QComboBox):
             self.changed.emit(self.selected_id)
 
     @Slot()
-    def OnUserSelection(self, _selected_index):
+    def onUserSelection(self, _selected_index):
         self.selected_id = self.model.record(self.currentIndex()).value("id")
         self.changed.emit(self.selected_id)
 

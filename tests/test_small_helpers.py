@@ -55,13 +55,13 @@ def test_models_report_a_row_they_cant_add(prepare_db, monkeypatch):
 def test_a_workbook_keeps_one_format_of_a_kind(prepare_db, tmp_path):
     report = XLSX(str(tmp_path / "report.xlsx"))
     formats = report.formats
-    assert formats.Text(1) is formats.Text(3) and formats.Number(2, tolerance=4) is formats.Number(4, tolerance=4)
-    kinds = [formats.Text(1), formats.Text(2), formats.Text(1, bold=True), formats.Number(1), formats.Number(1, tolerance=4),
-             formats.Number(1, estimate=True), formats.ColumnFooter(), formats.ColumnFooter(estimate=True)]
+    assert formats.text(1) is formats.text(3) and formats.number(2, tolerance=4) is formats.number(4, tolerance=4)
+    kinds = [formats.text(1), formats.text(2), formats.text(1, bold=True), formats.number(1), formats.number(1, tolerance=4),
+             formats.number(1, estimate=True), formats.column_footer(), formats.column_footer(estimate=True)]
     assert len({id(x) for x in kinds}) == len(kinds)
     sheet = report.workbook.add_worksheet("A")
     for row in range(5):
-        sheet.write(row, 0, row, formats.Number(1))
+        sheet.write(row, 0, row, formats.number(1))
     assert report.save()
     with zipfile.ZipFile(tmp_path / "report.xlsx") as book:
         assert book.read("xl/worksheets/sheet1.xml").count(b"<v>") == 5

@@ -83,7 +83,7 @@ def test_dialog_period_follows_the_year(prepare_db_taxes, monkeypatch):
         periods.append((year, accounts, period))
         raise TaxReportCancelled()
     monkeypatch.setattr(TaxReport, "prepare_tax_report", prepare)
-    widget.SaveReport()
+    widget.saveReport()
     assert periods == [(2025, [1], (d2t(250515), d2t(250701)))]
 
     widget.ui.Year.setValue(2024)

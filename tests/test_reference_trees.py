@@ -58,7 +58,7 @@ def test_discarded_changes_are_not_stored(prepare_db, monkeypatch):
     monkeypatch.setattr(QMessageBox, 'warning', lambda *args, **kwargs: QMessageBox.Discard)
     parent = QWidget()
     dialog = CategoryListDialog(parent)
-    dialog.OnAdd()
+    dialog.onAdd()
     added_id = JalDB()._read("SELECT MAX(id) FROM categories")
     assert added_id > PredefinedCategory.Profit
     dialog.close()
@@ -157,7 +157,7 @@ def test_nothing_is_removed_without_selection(prepare_db, monkeypatch):
     tags_count = JalDB._read("SELECT COUNT(*) FROM tags")
     for dialog in (accounts, categories, tags):
         assert not dialog.ui.RemoveBtn.isEnabled()
-        dialog.OnRemove()
+        dialog.onRemove()
         assert not dialog.ui.CommitBtn.isEnabled()
     assert asked == []
     assert _account_names() == ['First']
@@ -193,12 +193,12 @@ def test_account_removal_names_the_account(prepare_db, monkeypatch):
     dialog = AccountListDialog(parent)
     dialog.ui.DataView.setCurrentIndex(dialog.model.locateItem(second))
     asked = _warnings(monkeypatch, QMessageBox.No)
-    dialog.OnRemove()
+    dialog.onRemove()
     assert "'Second'" in asked[0] and "(total: 2)" in asked[0]
     assert _account_names() == ['First', 'Second']
     before = JalDB._read("SELECT COUNT(*) FROM operations")
     _warnings(monkeypatch, QMessageBox.Yes)
-    dialog.OnRemove()
+    dialog.onRemove()
     assert _account_names() == ['First']
     assert before - JalDB._read("SELECT COUNT(*) FROM operations") == 2
 
@@ -222,9 +222,9 @@ def test_only_the_found_element_is_removed(prepare_db, dialog_class, table, name
     dialog = dialog_class(parent)
     dialog.ui.SearchString.setText('Zebra')
     dialog.ui.TreeView.setCurrentIndex(dialog.model.locateItem(added))
-    dialog.OnRemove()
+    dialog.onRemove()
     assert before - _ids(table) == {added}
-    dialog.OnRevert()
+    dialog.onRevert()
 
 
 @pytest.mark.parametrize("model_class, table", [

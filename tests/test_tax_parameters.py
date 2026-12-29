@@ -100,7 +100,7 @@ def test_dialog_saves_the_selected_jurisdiction(prepare_db_taxes, tmp_path, monk
     widget.ui.Year.setValue(2025)
     widget.ui.Country.setCurrentIndex(widget.ui.Country.findData(code))
     widget.ui.XlsFileName.setText(str(tmp_path / "report.xlsx"))
-    widget.SaveReport()
+    widget.saveReport()
     assert openpyxl.load_workbook(tmp_path / "report.xlsx").sheetnames[0] == first_sheet
 
 
@@ -116,7 +116,7 @@ def test_dialog_warns_of_parameters(prepare_db_taxes, tmp_path, monkeypatch, yea
     widget.ui.Year.setValue(year)
     widget.ui.Country.setCurrentIndex(widget.ui.Country.findData('ru'))
     widget.ui.XlsFileName.setText(str(tmp_path / "report.xlsx"))
-    widget.SaveReport()
+    widget.saveReport()
     parameter_warnings = [x for x in warnings if "parameters" in x]
     assert parameter_warnings == [] if expected is None else expected in parameter_warnings[0]
 

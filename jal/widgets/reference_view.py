@@ -61,7 +61,7 @@ class ReferenceViewMixin:
         if accept_button is not None:
             accept_button.setEnabled(self._view is not None and self._view.currentIndex().isValid())
 
-    def OnRowSelected(self, selected, _deselected):
+    def onRowSelected(self, selected, _deselected):
         idx = selected.indexes()
         if idx:
             self.selected_id = self.model.getId(idx[0])

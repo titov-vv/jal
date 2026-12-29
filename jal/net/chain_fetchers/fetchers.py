@@ -74,7 +74,7 @@ class ChainFetchers(QObject):
         self.items = []
         self._cancelled = False
         self._fetcher = None    # The fetcher that is running now, so that on_cancel() can reach into it
-        self.loadFetchersList()
+        self.load_fetchers_list()
 
     # Stops the run between wallets and holds back the checks that follow it
     @Slot()
@@ -83,7 +83,7 @@ class ChainFetchers(QObject):
         if self._fetcher is not None:
             self._fetcher.cancel()
 
-    def loadFetchersList(self):
+    def load_fetchers_list(self):
         for module, fetcher_class in provided_classes("jal.net.chain_fetchers", "JAL_FETCHER_CLASS"):
             fetcher = fetcher_class()
             self.items.append({'name': fetcher.name, 'module': module, 'loader_class': fetcher_class.__name__,

@@ -291,7 +291,7 @@ def test_tax_window_while_a_report_runs(prepare_db_taxes, tmp_path, monkeypatch)
     widget.show_progress.connect(shown.append)
     widget.update_progress_text.connect(texts.append)
     widget.update_progress.connect(lambda _x: during.append((widget.isEnabled(), widget.close())))
-    widget.SaveReport()
+    widget.saveReport()
     assert shown == [True, False]
     assert texts[0] == "Tax replay (RU): %p%" and texts[-1] == "Комиссии: %p%"
     assert set(during) == {(False, False)}
@@ -324,7 +324,7 @@ def test_tax_window_stop(prepare_db_taxes, tmp_path, monkeypatch):
     shown = []
     widget.show_progress.connect(shown.append)
     widget.update_progress.connect(lambda _x: widget.on_cancel())
-    widget.SaveReport()
+    widget.saveReport()
     assert shown == [True, False] and messages == []
     assert widget.isEnabled() and not (tmp_path / "report.xlsx").exists()
 
@@ -348,7 +348,7 @@ def test_main_window_stops_a_tax_report(prepare_db_taxes, tmp_path, monkeypatch)
             main_window.CancelButton.click()
 
         widget.update_progress.connect(press_stop)
-        widget.SaveReport()
+        widget.saveReport()
         assert seen == [(True, "Tax replay (RU): %p%")]
         assert main_window.ProgressBar.isHidden() and not (tmp_path / "report.xlsx").exists()
     finally:

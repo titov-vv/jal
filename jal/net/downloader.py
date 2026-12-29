@@ -312,10 +312,10 @@ class QuoteDownloader(QObject):
     def showQuoteDownloadDialog(self, parent):
         dialog = QuotesUpdateDialog(parent)
         if dialog.exec():
-            self.DownloadData(dialog.getStartDate(), dialog.getEndDate(), dialog.getSourceList())
+            self.download(dialog.getStartDate(), dialog.getEndDate(), dialog.getSourceList())
             self.download_completed.emit()
 
-    def DownloadData(self, start_timestamp, end_timestamp, sources_list):
+    def download(self, start_timestamp, end_timestamp, sources_list):
         self._cancelled = False
         self.show_progress.emit(True)
         try:
@@ -380,8 +380,8 @@ class QuoteDownloader(QObject):
 
     def download_currency_rates(self, start_timestamp, end_timestamp):
         data_loaders = {
-            "RUB": self.CBR_DataReader,
-            "EUR": self.ECB_DataReader
+            "RUB": self.cbr_rates,
+            "EUR": self.ecb_rates
         }
         currencies = [x for x in JalAsset.get_currencies() if x.location(x.id()) == AssetLocation.BANK_ACCOUNT]
         for base in [x for x in currencies if x.symbol() in data_loaders]:
@@ -402,19 +402,19 @@ class QuoteDownloader(QObject):
 
     def download_asset_prices(self, start_timestamp, end_timestamp, sources_list):
         data_loaders = {
-            AssetLocation.MOEX_EXCHANGE: self.MOEX_DataReader,
-            AssetLocation.HEL_EXCHANGE: self.YahooHEL_Downloader,
-            AssetLocation.NYSE_EXCHANGE: self.Yahoo_Downloader,
-            AssetLocation.NASDAQ_EXCHANGE: self.Yahoo_Downloader,
-            AssetLocation.TMX_EXCHANGE: self.TMX_Downloader,
-            AssetLocation.LSE_EXCHANGE: self.YahooLSE_Downloader,
-            AssetLocation.FRA_EXCHANGE: self.YahooFRA_Downloader,
-            AssetLocation.XETRA_EXCHANGE: self.YahooXETRA_Downloader,
-            AssetLocation.SMA_VICTORIA: self.Victoria_Downloader,
-            AssetLocation.MILAN_EXCHANGE: self.EuronextMilan_DataReader,
-            AssetLocation.WSE_EXCHANGE: self.YahooWSE_Downloader
+            AssetLocation.MOEX_EXCHANGE: self.moex_quotes,
+            AssetLocation.HEL_EXCHANGE: self.yahoo_hel_quotes,
+            AssetLocation.NYSE_EXCHANGE: self.yahoo_quotes,
+            AssetLocation.NASDAQ_EXCHANGE: self.yahoo_quotes,
+            AssetLocation.TMX_EXCHANGE: self.tmx_quotes,
+            AssetLocation.LSE_EXCHANGE: self.yahoo_lse_quotes,
+            AssetLocation.FRA_EXCHANGE: self.yahoo_fra_quotes,
+            AssetLocation.XETRA_EXCHANGE: self.yahoo_xetra_quotes,
+            AssetLocation.SMA_VICTORIA: self.victoria_quotes,
+            AssetLocation.MILAN_EXCHANGE: self.euronext_milan_quotes,
+            AssetLocation.WSE_EXCHANGE: self.yahoo_wse_quotes
         }
-        data_loaders.update({x: self.Llama_Downloader for x in LLAMA_LOCATIONS})
+        data_loaders.update({x: self.llama_quotes for x in LLAMA_LOCATIONS})
         symbols = JalSymbol.get_active_symbols(start_timestamp, end_timestamp)
         symbols = [(x['symbol'], x['currency']) for x in symbols if x['symbol'].location() in sources_list]
         listings = [symbol for symbol, _currency in symbols]   # Icons belong to a listing, quotes to a series
@@ -510,7 +510,7 @@ class QuoteDownloader(QObject):
             series.setdefault((symbol.asset().id(), currency), (symbol, currency))
         return list(series.values())
 
-    def PrepareRussianCBReader(self):
+    def load_cbr_codes(self):
         rows = []
         self._request = WebRequest(WebRequest.GET, "https://www.cbr.ru/scripts/XML_valFull.asp")
         self._wait_for_event()
@@ -524,9 +524,9 @@ class QuoteDownloader(QObject):
             pass
         self._cbr_codes = pd.DataFrame(rows, columns=["ISO_name", "CBR_code"])
 
-    def CBR_DataReader(self, currency, start_timestamp, end_timestamp):
+    def cbr_rates(self, currency, start_timestamp, end_timestamp):
         if self._cbr_codes is None:
-            self.PrepareRussianCBReader()
+            self.load_cbr_codes()
         try:
             code = str(self._cbr_codes.loc[self._cbr_codes["ISO_name"] == currency.symbol(), "CBR_code"].values[0]).strip()
         except IndexError:
@@ -557,7 +557,7 @@ class QuoteDownloader(QObject):
         rates = data.set_index("Date")
         return rates
 
-    def ECB_DataReader(self, currency, start_timestamp, end_timestamp):
+    def ecb_rates(self, currency, start_timestamp, end_timestamp):
         url = f"https://data-api.ecb.europa.eu/service/data/EXR/D.{currency.symbol()}.EUR.SP00.A"
         params = {
             'startPeriod': datetime.fromtimestamp(start_timestamp, tz=timezone.utc).strftime('%Y-%m-%d'),
@@ -580,7 +580,7 @@ class QuoteDownloader(QObject):
         return rates
 
     # noinspection PyMethodMayBeStatic
-    def MOEX_DataReader(self, symbol, currency_id, start_timestamp, end_timestamp, update_symbol=True):
+    def moex_quotes(self, symbol, currency_id, start_timestamp, end_timestamp, update_symbol=True):
         currency = JalAsset(currency_id).symbol()
         moex_info = MOEX().asset_info(symbol=symbol.symbol(), isin=symbol.identifier(SymbolId.ISIN), currency=currency, special=True)
         if not ('engine' in moex_info and 'market' in moex_info and 'board' in moex_info) or \
@@ -657,7 +657,7 @@ class QuoteDownloader(QObject):
         return remove_exponent(Decimal(f"{price * factor:.6g}"))
 
     # noinspection PyMethodMayBeStatic
-    def Yahoo_Downloader(self, symbol, currency_id, start_timestamp, end_timestamp, suffix=''):
+    def yahoo_quotes(self, symbol, currency_id, start_timestamp, end_timestamp, suffix=''):
         url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol.symbol()+suffix}"
         params = {
             'period1': start_timestamp,
@@ -686,28 +686,28 @@ class QuoteDownloader(QObject):
         close = data[[x <= end_timestamp for x in result['timestamp']]].set_index("Date")
         return close
 
-    # The same as Yahoo_Downloader but it adds ".L" suffix to asset_code and returns prices in GBP
-    def YahooLSE_Downloader(self, symbol, currency_id, start_timestamp, end_timestamp):
-        return self.Yahoo_Downloader(symbol, currency_id, start_timestamp, end_timestamp, suffix='.L')
+    # The same as yahoo_quotes but it adds ".L" suffix to asset_code and returns prices in GBP
+    def yahoo_lse_quotes(self, symbol, currency_id, start_timestamp, end_timestamp):
+        return self.yahoo_quotes(symbol, currency_id, start_timestamp, end_timestamp, suffix='.L')
 
-    # The same as Yahoo_Downloader but it adds ".F" suffix to asset_code and returns prices in EUR
-    def YahooFRA_Downloader(self, symbol, currency_id, start_timestamp, end_timestamp):
-        return self.Yahoo_Downloader(symbol, currency_id, start_timestamp, end_timestamp, suffix='.F')
+    # The same as yahoo_quotes but it adds ".F" suffix to asset_code and returns prices in EUR
+    def yahoo_fra_quotes(self, symbol, currency_id, start_timestamp, end_timestamp):
+        return self.yahoo_quotes(symbol, currency_id, start_timestamp, end_timestamp, suffix='.F')
 
-    # The same as Yahoo_Downloader but it adds ".DE" suffix to asset_code and returns prices in EUR
-    def YahooXETRA_Downloader(self, symbol, currency_id, start_timestamp, end_timestamp):
-        return self.Yahoo_Downloader(symbol, currency_id, start_timestamp, end_timestamp, suffix='.DE')
+    # The same as yahoo_quotes but it adds ".DE" suffix to asset_code and returns prices in EUR
+    def yahoo_xetra_quotes(self, symbol, currency_id, start_timestamp, end_timestamp):
+        return self.yahoo_quotes(symbol, currency_id, start_timestamp, end_timestamp, suffix='.DE')
 
-    # The same as Yahoo_Downloader but it adds ".HE" suffix to asset_code and returns prices in EUR
-    def YahooHEL_Downloader(self, symbol, currency_id, start_timestamp, end_timestamp):
-        return self.Yahoo_Downloader(symbol, currency_id, start_timestamp, end_timestamp, suffix='.HE')
+    # The same as yahoo_quotes but it adds ".HE" suffix to asset_code and returns prices in EUR
+    def yahoo_hel_quotes(self, symbol, currency_id, start_timestamp, end_timestamp):
+        return self.yahoo_quotes(symbol, currency_id, start_timestamp, end_timestamp, suffix='.HE')
 
-    # The same as Yahoo_Downloader but it adds ".WA" suffix to asset_code and returns prices in PLN
-    def YahooWSE_Downloader(self, symbol, currency_id, start_timestamp, end_timestamp):
-        return self.Yahoo_Downloader(symbol, currency_id, start_timestamp, end_timestamp, suffix='.WA')
+    # The same as yahoo_quotes but it adds ".WA" suffix to asset_code and returns prices in PLN
+    def yahoo_wse_quotes(self, symbol, currency_id, start_timestamp, end_timestamp):
+        return self.yahoo_quotes(symbol, currency_id, start_timestamp, end_timestamp, suffix='.WA')
 
     # noinspection PyMethodMayBeStatic
-    def EuronextMilan_DataReader(self, symbol, currency_id, start_timestamp, end_timestamp):
+    def euronext_milan_quotes(self, symbol, currency_id, start_timestamp, end_timestamp):
         suffix = "ETF" if symbol.asset().type() == PredefinedAsset.ETF else "MTA"
         url = "https://charts.borsaitaliana.it/charts/services/ChartWService.asmx/GetPricesWithVolume"
         params = {
@@ -739,7 +739,7 @@ class QuoteDownloader(QObject):
         return close
 
     # noinspection PyMethodMayBeStatic
-    def TMX_Downloader(self, symbol, _currency_id, start_timestamp, end_timestamp):
+    def tmx_quotes(self, symbol, _currency_id, start_timestamp, end_timestamp):
         url = 'https://app-money.tmx.com/graphql'
         params = {
             "operationName": "getCompanyPriceHistoryForDownload",
@@ -772,7 +772,7 @@ class QuoteDownloader(QObject):
         close.sort_index(inplace=True)
         return close
 
-    def Victoria_Downloader(self, symbol, _currency_id, _start_timestamp, _end_timestamp):
+    def victoria_quotes(self, symbol, _currency_id, _start_timestamp, _end_timestamp):
         quotes = self._get_victoria_quotes()
         if not quotes:
             return None
@@ -850,7 +850,7 @@ class QuoteDownloader(QObject):
     # Downloads daily crypto quotes from DeFiLlama. The source quotes in USD only, therefore 'currency_id' is
     # ignored here - the caller stores the result as a USD series (see download_asset_prices) and conversion into
     # any other currency is a matter of quote look-up, not of download.
-    def Llama_Downloader(self, symbol, currency_id, start_timestamp, end_timestamp):
+    def llama_quotes(self, symbol, currency_id, start_timestamp, end_timestamp):
         coins = self._asset_coin_keys(symbol)
         if not coins:
             logging.warning(self.tr("Can't identify crypto asset to download quotes: ") + f"{symbol.symbol()}")
@@ -905,9 +905,9 @@ class QuoteDownloader(QObject):
         data = pd.concat(chunks)
         return data[~data.index.duplicated(keep='first')].sort_index()
 
-    # Not used for quotes update since Llama_Downloader took over the blockchain locations - it makes one request
+    # Not used for quotes update since llama_quotes took over the blockchain locations - it makes one request
     # per asset per day and is keyed by ticker, which makes it unusable for a backfill. Kept as an alternative source.
-    def Coinbase_Downloader(self, symbol, currency_id, start_timestamp, end_timestamp):
+    def coinbase_quotes(self, symbol, currency_id, start_timestamp, end_timestamp):
         currency_symbol = JalAsset(currency_id).symbol()
         url = f"https://api.coinbase.com/v2/prices/{symbol.symbol()}-{currency_symbol}/spot"
         quotes = []

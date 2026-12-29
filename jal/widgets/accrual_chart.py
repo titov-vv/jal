@@ -68,7 +68,7 @@ class AccrualChartWidget(QWidget):
             self.accrued_series.append(float(ts2axis(point['timestamp']) * 1000), float(point['accrued']))
             self.points_series.append(float(ts2axis(point['timestamp']) * 1000), float(point['accrued']))
         self.points_series.setMarkerSize(7)
-        self.points_series.hovered.connect(self.MouseOverPoint)
+        self.points_series.hovered.connect(self.mouseOverPoint)
 
         self.axisX = QDateTimeAxis()
         self.axisX.setTickCount(11)
@@ -116,7 +116,7 @@ class AccrualChartWidget(QWidget):
 
     # Everything behind a point, because the plotted figure alone doesn't say what produced it - the same 0.07 means
     # something different against 6 staked coins than against 12.
-    def MouseOverPoint(self, point, state):
+    def mouseOverPoint(self, point, state):
         if not state:
             self.setToolTip("")
             return

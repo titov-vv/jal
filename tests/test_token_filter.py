@@ -339,7 +339,7 @@ def test_dialog_lists_and_removes(prepare_db):
     dialog.ui.DataView.selectRow(0)
     address = model.data(model.index(0, model.fieldIndex('address')))
     location = model.record(0).value('location_id')
-    dialog.OnRemove()
-    dialog.OnCommit()
+    dialog.onRemove()
+    dialog.onCommit()
     assert model.rowCount() == 1
     assert not JalTokenBlacklist.is_blacklisted(location, address)

@@ -69,17 +69,17 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
         self.ui.CommitBtn.setIcon(JalIcon[JalIcon.OK])
         self.ui.RevertBtn.setIcon(JalIcon[JalIcon.CANCEL])
 
-        self.ui.SearchString.textChanged.connect(self.OnSearchChange)
-        self.ui.GroupCombo.currentIndexChanged.connect(self.OnGroupChange)
-        self.ui.Toggle.stateChanged.connect(self.OnToggleChange)
-        self.ui.AddBtn.clicked.connect(self.OnAdd)
-        self.ui.AddChildBtn.clicked.connect(self.OnChildAdd)
-        self.ui.EditBtn.clicked.connect(self.OnEdit)
-        self.ui.RemoveBtn.clicked.connect(self.OnRemove)
-        self.ui.CommitBtn.clicked.connect(self.OnCommit)
-        self.ui.RevertBtn.clicked.connect(self.OnRevert)
-        self.ui.DataView.doubleClicked.connect(self.OnDoubleClicked)
-        self.ui.TreeView.doubleClicked.connect(self.OnDoubleClicked)
+        self.ui.SearchString.textChanged.connect(self.onSearchChange)
+        self.ui.GroupCombo.currentIndexChanged.connect(self.onGroupChange)
+        self.ui.Toggle.stateChanged.connect(self.onToggleChange)
+        self.ui.AddBtn.clicked.connect(self.onAdd)
+        self.ui.AddChildBtn.clicked.connect(self.onChildAdd)
+        self.ui.EditBtn.clicked.connect(self.onEdit)
+        self.ui.RemoveBtn.clicked.connect(self.onRemove)
+        self.ui.CommitBtn.clicked.connect(self.onCommit)
+        self.ui.RevertBtn.clicked.connect(self.onRevert)
+        self.ui.DataView.doubleClicked.connect(self.onDoubleClicked)
+        self.ui.TreeView.doubleClicked.connect(self.onDoubleClicked)
         self.ui.DialogButtonBox.accepted.connect(self.onDialogAccept)
         self.ui.DialogButtonBox.rejected.connect(self.onDialogReject)
 
@@ -92,7 +92,7 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
         else:
             self._view = self.ui.DataView
             self._view_header = self._view.horizontalHeader()
-        self._view.selectionModel().selectionChanged.connect(self.OnRowSelected)
+        self._view.selectionModel().selectionChanged.connect(self.onRowSelected)
         self._view.selectionModel().selectionChanged.connect(self._update_remove_button)
         self.model.modelReset.connect(self._update_remove_button)   # a reset clears the selection without a signal
         self._view.setContextMenuPolicy(Qt.CustomContextMenu)
@@ -101,7 +101,7 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
         self._view_header.customContextMenuRequested.connect(self.onHeaderContextMenu)
         self.configureColumns()
         self.configureDelegates()
-        self.model.dataChanged.connect(self.OnDataChanged)
+        self.model.dataChanged.connect(self.onDataChanged)
         self.setFilter()
         self._update_remove_button()
         self.setWindowTitle(self.dialog_window_name)
@@ -152,7 +152,7 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
                 event.ignore()
                 return
             if answer == QMessageBox.Save:
-                self.OnCommit()
+                self.onCommit()
                 if self.ui.CommitBtn.isEnabled():   # submitAll() refused - the edits are still pending
                     self.setResult(QDialog.Rejected)
                     event.ignore()
@@ -211,12 +211,12 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
     SelectedName = Property(str, getSelectedName, setSelectedName, notify=selected_name_changed)
 
     @Slot()
-    def OnDataChanged(self):
+    def onDataChanged(self):
         self.ui.CommitBtn.setEnabled(True)
         self.ui.RevertBtn.setEnabled(True)
 
     @Slot()
-    def OnAdd(self):
+    def onAdd(self):
         idx = self._view.selectionModel().selection().indexes()
         current_index = idx[0] if idx else self.model.index(0, 0)
         self.model.addElement(current_index, in_group=self.group_id)
@@ -224,7 +224,7 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
         self.ui.RevertBtn.setEnabled(True)
 
     @Slot()
-    def OnChildAdd(self):
+    def onChildAdd(self):
         if self.tree_view:
             idx = self.ui.TreeView.selectionModel().selection().indexes()
             current_index = idx[0] if idx else self.model.index(0, 0)
@@ -236,7 +236,7 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
     # 'EditBtn' is hidden by default; child classes that edit records via a modal dialog make it visible and
     # override this slot. The base grid edits cells in-line, so there is nothing to do here.
     @Slot()
-    def OnEdit(self):
+    def onEdit(self):
         pass
 
     @Slot()
@@ -244,7 +244,7 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
         self.ui.RemoveBtn.setEnabled(self._view.selectionModel().hasSelection())
 
     @Slot()
-    def OnRemove(self):
+    def onRemove(self):
         idx = self._view.selectionModel().selection().indexes()
         if not idx:
             return
@@ -253,7 +253,7 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
             self.ui.RevertBtn.setEnabled(True)
 
     @Slot()
-    def OnCommit(self):
+    def onCommit(self):
         if not self.model.submitAll():
             return
         self.model.invalidate_cache()
@@ -261,7 +261,7 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
         self.ui.RevertBtn.setEnabled(False)
 
     @Slot()
-    def OnRevert(self):
+    def onRevert(self):
         self.model.revertAll()
         self.ui.CommitBtn.setEnabled(False)
         self.ui.RevertBtn.setEnabled(False)
@@ -299,12 +299,12 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
         return []
 
     @Slot()
-    def OnSearchChange(self):
+    def onSearchChange(self):
         self.search_text = self.ui.SearchString.text()
         self.setFilter()
 
     @Slot()
-    def OnDoubleClicked(self, index):
+    def onDoubleClicked(self, index):
         self.selected_id = self.model.getId(index)
         self.p_selected_name = self.model.getName(index)
         if self.selection_enabled:
@@ -312,13 +312,13 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
             self.close()
 
     @Slot()
-    def OnGroupChange(self, list_id):
-        self.OnRevert()  # Discard all possible changes
+    def onGroupChange(self, list_id):
+        self.onRevert()  # Discard all possible changes
         self.group_id = self.ui.GroupCombo.itemData(list_id)
         self.setFilter()
 
     @Slot()
-    def OnToggleChange(self, state):
+    def onToggleChange(self, state):
         if state == 0:
             self.toggle_state = False
         else:

@@ -31,12 +31,12 @@ class Reports(QObject):
         self._cancelled = False
 
         self.items = []
-        self.loadReportsList()
+        self.load_reports_list()
 
     def mdi_area(self):
         return self._mdi
 
-    def loadReportsList(self):
+    def load_reports_list(self):
         for module, report_class in provided_classes("jal.reports", "JAL_REPORT_CLASS"):
             report = report_class()
             group = report.group if hasattr(report, "group") else ''

@@ -84,7 +84,7 @@ class ChartWidget(QWidget):
         series = QScatterSeries()
         series.setMarkerShape(shape)
         series.setMarkerSize(size)
-        series.hovered.connect(self.MouseOverTrade)
+        series.hovered.connect(self.mouseOverTrade)
         series.clicked.connect(self.onMarkerClicked)
         return series
 
@@ -144,7 +144,7 @@ class ChartWidget(QWidget):
         if trades:
             self.lotClicked.emit(trades[0]['lot'])
 
-    def MouseOverTrade(self, point, state):
+    def mouseOverTrade(self, point, state):
         trade = self._trades_at(point) if state else []
         if not trade:
             self.setToolTip("")

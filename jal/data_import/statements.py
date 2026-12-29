@@ -21,9 +21,9 @@ class Statements(QObject):
         self._questions = questions or ImportQuestions()   # who answers the questions of an import
 
         self.items = []
-        self.loadStatementsList()
+        self.load_statements_list()
 
-    def loadStatementsList(self):
+    def load_statements_list(self):
         for module, statement_class in provided_classes("jal.data_import.broker_statements", "JAL_STATEMENT_CLASS"):
             statement = statement_class()
             self.items.append({

@@ -181,7 +181,7 @@ def test_merge_waits_for_unsaved_changes(dialog, peers, monkeypatch):
     _select(dialog, peers['Odeon'])
     dialog.mergeIntoGroups()
     assert len(asked) == 1 and JalPeer(peers['Odeon']).name() == 'Odeon'
-    dialog.OnRevert()
+    dialog.onRevert()
 
 
 # The list stays open after a replacement, with the same groups open
@@ -240,7 +240,7 @@ def test_a_filtered_list_follows_changes(dialog, peers):
     assert _shown(dialog) == ['Alone', 'None', 'Odeon', 'Roxy']
     dialog.model.setData(dialog.model.locateItem(peers['Alone']), 'Zoo')
     assert _shown(dialog) == ['None', 'Odeon', 'Roxy', 'Zoo']
-    dialog.OnRevert()
+    dialog.onRevert()
     assert _shown(dialog) == ['Alone', 'None', 'Odeon', 'Roxy']
     JalPeer(peers['Odeon']).replace_with(peers['Rex'])
     assert _shown(dialog) == ['Alone', 'None', 'Roxy']

@@ -82,7 +82,7 @@ def save_report(parent, declaration: str):
     print("saved", os.path.relpath(os.path.join(IMG_DIR, "report_params.png"), REPO_DIR))
     widget.ui.XlsFileName.setText(WORKBOOK)
     widget.ui.FormFileName.setText(declaration)
-    widget.SaveReport()
+    widget.saveReport()
     widget.close()
     print("saved", os.path.relpath(WORKBOOK, REPO_DIR))
 

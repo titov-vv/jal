@@ -58,16 +58,16 @@ class TaxWidget(MdiWidget):
         for code, jurisdiction in TaxReport.jurisdictions.items():
             self.ui.Country.addItem(JalIcon.country_flag(code), jurisdiction['name'], code)
             self._build_options(code)
-        self.ui.Country.currentIndexChanged.connect(self.OnCountryChange)
-        self.ui.Year.valueChanged.connect(self.OnYearChange)
-        self.ui.PeriodFrom.dateChanged.connect(self.OnPeriodChange)
-        self.ui.PeriodTo.dateChanged.connect(self.OnPeriodChange)
+        self.ui.Country.currentIndexChanged.connect(self.onCountryChange)
+        self.ui.Year.valueChanged.connect(self.onYearChange)
+        self.ui.PeriodFrom.dateChanged.connect(self.onPeriodChange)
+        self.ui.PeriodTo.dateChanged.connect(self.onPeriodChange)
         self.ui.Year.setValue(datetime.now().year - 1)   # Set previous year by default
-        self.ui.XlsSelectBtn.pressed.connect(partial(self.OnFileBtn, FileType.XLS))
-        self.ui.FormSelectBtn.pressed.connect(partial(self.OnFileBtn, FileType.FORM))
-        self.ui.SaveButton.pressed.connect(self.SaveReport)
+        self.ui.XlsSelectBtn.pressed.connect(partial(self.onFileBtn, FileType.XLS))
+        self.ui.FormSelectBtn.pressed.connect(partial(self.onFileBtn, FileType.FORM))
+        self.ui.SaveButton.pressed.connect(self.saveReport)
         self.ui.Country.setCurrentIndex(self.ui.Country.findData('ru'))
-        self.OnYearChange(self.ui.Year.value())
+        self.onYearChange(self.ui.Year.value())
         self._close_shortcut = QShortcut(QKeySequence(Qt.Key_Escape), self)
         self._close_shortcut.setContext(Qt.WidgetWithChildrenShortcut)
         self._close_shortcut.activated.connect(self.close)
@@ -110,7 +110,7 @@ class TaxWidget(MdiWidget):
                 for (code, kind, key), editor in self._editors.items() if code == self.country and kind == group}
 
     # Shows the options of the selected jurisdiction and its form file, unticked; one without either shows no box
-    def OnCountryChange(self, _index):
+    def onCountryChange(self, _index):
         form = TaxReport.form_class(self.country)
         for code, widgets in self._rows.items():
             for widget in widgets:
@@ -136,7 +136,7 @@ class TaxWidget(MdiWidget):
     def _shown_editors(self, group: str) -> list:
         return [editor for (code, kind, _), editor in self._editors.items() if code == self.country and kind == group]
 
-    def OnYearChange(self, _year):
+    def onYearChange(self, _year):
         self._propose_period()
 
     # The period is held inside the year and reset to the first period the jurisdiction derives from the residence
@@ -153,7 +153,7 @@ class TaxWidget(MdiWidget):
             edit.setDateRange(first, last)
             edit.setDate(self._day(moment))
             edit.blockSignals(False)
-        self.OnPeriodChange()
+        self.onPeriodChange()
 
     # Names the periods the jurisdiction derives, then those of any other jurisdiction that overlap the chosen period
     def _show_residence(self):
@@ -171,7 +171,7 @@ class TaxWidget(MdiWidget):
 
     # Keeps From <= To, names the residences and lists the accounts with a tax event in the period, all ticked but those
     # the user unticked
-    def OnPeriodChange(self, _date=None):
+    def onPeriodChange(self, _date=None):
         self.ui.PeriodTo.setMinimumDate(self.ui.PeriodFrom.date())
         self.ui.PeriodFrom.setMaximumDate(self.ui.PeriodTo.date())
         self._show_residence()
@@ -200,7 +200,7 @@ class TaxWidget(MdiWidget):
         parent_area.addWindow(widget, floating=True)
 
     @Slot()
-    def OnFileBtn(self, type):
+    def onFileBtn(self, type):
         if type == FileType.XLS:
             selector = (self.tr("Save tax reports to:"), self.tr("Excel files (*.xlsx)"), '.xlsx', self.ui.XlsFileName)
         elif type == FileType.FORM:
@@ -312,7 +312,7 @@ class TaxWidget(MdiWidget):
                 JalTaxOverride.delete(item['jurisdiction'], operation.id(), item['kind'])
 
     @Slot()
-    def SaveReport(self):
+    def saveReport(self):
         if not self.accounts:
             QMessageBox().warning(self, self.tr("Data are incomplete"),
                                   self.tr("You haven't selected an account for tax report"), QMessageBox.Ok)
@@ -396,8 +396,8 @@ class MoneyFlowWidget(MdiWidget):
         self.ui.setupUi(self)
 
         self.ui.Year.setValue(datetime.now().year - 1)  # Set previous year by default
-        self.ui.XlsSelectBtn.pressed.connect(self.OnFileBtn)
-        self.ui.SaveButton.pressed.connect(self.SaveReport)
+        self.ui.XlsSelectBtn.pressed.connect(self.onFileBtn)
+        self.ui.SaveButton.pressed.connect(self.saveReport)
 
     # Displays money flow widget in a given window area.
     # It is implemented as a separate static method in order to prevent unexpected object deletion
@@ -406,7 +406,7 @@ class MoneyFlowWidget(MdiWidget):
         parent_area.addWindow(MoneyFlowWidget(parent_area), floating=True)
 
     @Slot()
-    def OnFileBtn(self):
+    def onFileBtn(self):
         selector = (self.tr("Save money flow report to:"), self.tr("Excel files (*.xlsx)"), '.xlsx', self.ui.XlsFileName)
         folder = JalSettings().getRecentFolder(FolderFor.Report, '.')
         filename = QFileDialog.getSaveFileName(self, selector[0], folder, selector[1])
@@ -427,7 +427,7 @@ class MoneyFlowWidget(MdiWidget):
     xls_filename = Property(str, fget=getXlsFilename)
 
     @Slot()
-    def SaveReport(self):
+    def saveReport(self):
         taxes_flow = TaxReport.create_flow_report('ru')
         flow_report = taxes_flow.prepare_flow_report(self.year)
 
@@ -451,13 +451,13 @@ class TaxMergeDialog(QDialog):
         self.ui.AddBtn.setIcon(JalIcon[JalIcon.ADD])
         self.ui.RemoveBtn.setIcon(JalIcon[JalIcon.REMOVE])
 
-        self.ui.AddBtn.clicked.connect(self.OnAdd)
-        self.ui.RemoveBtn.clicked.connect(self.OnRemove)
-        self.ui.OutputSelectBtn.clicked.connect(self.OnOutputSelect)
+        self.ui.AddBtn.clicked.connect(self.onAdd)
+        self.ui.RemoveBtn.clicked.connect(self.onRemove)
+        self.ui.OutputSelectBtn.clicked.connect(self.onOutputSelect)
 
     # Add file name into the list of merged files
     @Slot()
-    def OnAdd(self):
+    def onAdd(self):
         filename = QFileDialog.getOpenFileName(self, self.tr("Select tax file to merge"),
                                                       '', self.tr("Declaration files (*.de5)"))
         if filename[0]:
@@ -465,14 +465,14 @@ class TaxMergeDialog(QDialog):
 
     # Removes currently selected filename from the list of merged files
     @Slot()
-    def OnRemove(self):
+    def onRemove(self):
         item = self.ui.InputFilesList.currentItem()
         if item is not None:
             self.ui.InputFilesList.takeItem(self.ui.InputFilesList.row(item))
 
     # Select a file to store a merged data
     @Slot()
-    def OnOutputSelect(self):
+    def onOutputSelect(self):
         filename = QFileDialog.getSaveFileName(self, self.tr("Select file to save merged result"),
                                                      '', self.tr("Declaration files (*.de5)"))
         if filename[0]:
