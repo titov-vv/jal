@@ -64,13 +64,9 @@ class JalReceivable(JalDB):
     # This is what lets a reader keep its table honest: a claim that has vanished from the source it came from has to
     # be written down as zero, and to do that the reader has to be told what it used to know about.
     def known_claims(self, account_id: int) -> list:
-        claims = []
-        query = self._exec("SELECT DISTINCT asset_id, source FROM receivables WHERE account_id=:account_id",
-                           [(":account_id", account_id)])
-        while query.next():
-            asset_id, source = self._read_record(query, cast=[int, str])
-            claims.append((asset_id, source))
-        return claims
+        rows = self._read_to_list("SELECT DISTINCT asset_id, source FROM receivables WHERE account_id=:account_id",
+                                  [(":account_id", account_id)], cast=[int, str])
+        return [tuple(x) for x in rows]
 
     # What is owed to an account at 'timestamp', as [{'asset_id', 'source', 'amount', 'pending', 'timestamp'}].
     #

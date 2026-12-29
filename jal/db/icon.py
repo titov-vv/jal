@@ -313,14 +313,10 @@ class JalIcons(JalDB):
     # element. Distinct by the image itself, so five accounts sharing one logo are offered once.
     @classmethod
     def distinct_images(cls, entity: int) -> list:
-        images = []
-        query = cls._exec("SELECT MIN(item_id) AS item_id, image FROM icons "
-                          "WHERE entity=:entity AND length(image)>0 GROUP BY image ORDER BY item_id",
-                          [(":entity", entity)])
-        while query.next():
-            item_id, image = cls._read_record(query)
-            images.append((int(item_id), bytes(image)))
-        return images
+        rows = cls._read_to_list("SELECT MIN(item_id) AS item_id, image FROM icons "
+                                 "WHERE entity=:entity AND length(image)>0 GROUP BY image ORDER BY item_id",
+                                 [(":entity", entity)])
+        return [(int(item_id), bytes(image)) for item_id, image in rows]
 
     # The place an icon would take, for a row that has none to show: an invisible pixmap while rows are indented,
     # and nothing when they are not.

@@ -14,7 +14,7 @@ from jal.widgets.custom.db_lookup_combobox import DbLookupComboBox
 from jal.widgets.delegates import AttributeDelegate, set_grids_metrics
 from jal.widgets.icons import JalIcon
 from jal.db.display_format import DateFormat
-from jal.widgets.helpers import restore_dialog_layout, save_dialog_layout
+from jal.widgets.helpers import restore_dialog_layout, save_dialog_layout, prepend_record
 from jal.widgets.reference_dialogs import ReferenceDataDialog, PeerListDialog, TagsListDialog
 from jal.widgets.account_close_dialog import AccountCloseDialog
 
@@ -193,10 +193,9 @@ class AccountDialog(QDialog):
         new_record.setValue("reconciled_on", 0)
         new_record.setValue("organization_id", PredefinedAgents.Empty)
         new_record.setValue("account_type", PredefinedAccountType.Cash)
-        assert self._model.insertRows(0, 1)
-        self._model.setRecord(0, new_record)
+        prepend_record(self._model, new_record)
         if not self._model.submitAll():
-            logging.fatal(self.tr("Failed to create new account: ") + self._model.lastError().text())
+            logging.error(self.tr("Failed to create new account: ") + self._model.lastError().text())
             JalDB().rollback_transaction()
             return
         self._account_id = self._model.last_insert_id()
@@ -292,10 +291,10 @@ class AccountDialog(QDialog):
         # dialog stays open with the transaction alive, so the user may correct the data or cancel (rolls back).
         for name, model in self._grid_models:
             if not model.submitAll():
-                logging.fatal(name + self.tr(" submit failed: ") + model.lastError().text())
+                logging.error(name + self.tr(" submit failed: ") + model.lastError().text())
                 return
         if not self._model.submitAll():
-            logging.fatal(self.tr("Account submit failed: ") + self._model.lastError().text())
+            logging.error(self.tr("Account submit failed: ") + self._model.lastError().text())
             return
         JalDB().commit_transaction()
         self._model.invalidate_cache()

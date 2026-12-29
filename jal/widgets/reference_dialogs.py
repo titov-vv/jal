@@ -281,7 +281,7 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
                 conditions.append(JalDB.contains_condition(search[0], search[1], search[2], search[3],
                                                            self.search_text))
             else:
-                assert False, f"Unsupported format of search field: {self.search_field}"
+                raise RuntimeError(f"Unsupported format of search field: {self.search_field}")
 
         if self.group_id:
             conditions.append(f"{self.group_field}={self.group_id}")

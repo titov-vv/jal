@@ -14,7 +14,7 @@ from jal.db.view_model import JalViewModel
 from jal.widgets.account_select import AccountCurrencyLabel
 from jal.widgets.assets_dialogs import SymbolListDialog
 from jal.widgets.delegates import WidgetMapperDelegateBase, FloatDelegate
-from jal.widgets.helpers import layout_step
+from jal.widgets.helpers import layout_step, prepend_record
 from jal.widgets.icons import JalIcon
 from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.custom.amount_edit import AmountEdit
@@ -208,8 +208,7 @@ class FeeWidget(QWidget):
         for record in reversed(records):
             record.setNull("id")
             record.setNull("operation_id")
-            assert self._model.insertRows(0, 1)
-            self._model.setRecord(0, record)
+            prepend_record(self._model, record)
         self._show_current_fee()
 
     @Slot()
@@ -225,7 +224,8 @@ class FeeWidget(QWidget):
             record.setValue("symbol_id", 0)
         else:
             record.setNull("symbol_id")
-        assert self._model.insertRecord(-1, record)
+        if not self._model.insertRecord(-1, record):
+            raise RuntimeError(f"Failed to add a fee: {self._model.lastError().text()}")
         self._show_current_fee()
         self.changed.emit()
 

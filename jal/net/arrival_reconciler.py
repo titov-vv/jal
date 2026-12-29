@@ -189,12 +189,10 @@ class ArrivalReconciler(QObject):
         last_oid = from_oid
         # The whole list is read before anything is asked over the network: the checks below run queries of their own,
         # which would invalidate a query still being stepped through.
-        query = JalDB._exec("SELECT oid, tx_hash, account_id, in_account_id, in_symbol_id, in_qty, out_symbol_id, "
-                            "out_qty FROM swaps WHERE oid>:oid AND tx_hash<>'' ORDER BY oid",
-                            [(":oid", from_oid)])
-        rows = []
-        while query.next():
-            rows.append(JalDB._read_record(query, named=True))
+        rows = JalDB._read_to_list(
+            "SELECT oid, tx_hash, account_id, in_account_id, in_symbol_id, in_qty, out_symbol_id, "
+            "out_qty FROM swaps WHERE oid>:oid AND tx_hash<>'' ORDER BY oid",
+            [(":oid", from_oid)], named=True)
         for i, row in enumerate(rows):
             if interrupted is not None and interrupted():
                 break

@@ -8,7 +8,7 @@ from PySide6.QtGui import QBrush, QFont
 from jal.ui.widgets.ui_income_spending_operation import Ui_IncomeSpendingOperation
 from jal.widgets.abstract_operation_details import AbstractOperationDetails
 from jal.constants import Setup
-from jal.widgets.helpers import restore_columns
+from jal.widgets.helpers import restore_columns, prepend_record
 from jal.widgets.icons import JalIcon
 from jal.widgets.theme import Theme, Meaning
 from jal.db.category import JalCategory
@@ -106,7 +106,7 @@ class IncomeSpendingWidget(AbstractOperationDetails):
         new_record.setValue("amount", '0')
         new_record.setValue("amount_alt", '0')
         if not self.details_model.insertRecord(-1, new_record):
-            logging.fatal(self.tr("Failed to add new record: ") + self.details_model.lastError().text())
+            logging.error(self.tr("Failed to add new record: ") + self.details_model.lastError().text())
             return
 
     # A change of one cell shows in others: a category colors its amount, an amount names the total
@@ -135,7 +135,7 @@ class IncomeSpendingWidget(AbstractOperationDetails):
         new_record.setValue("amount_alt", src_record.value("amount_alt"))
         new_record.setValue("note", src_record.value("note"))
         if not self.details_model.insertRecord(-1, new_record):
-            logging.fatal(self.tr("Failed to add new record: ") + self.details_model.lastError().text())
+            logging.error(self.tr("Failed to add new record: ") + self.details_model.lastError().text())
             return
 
     @Slot()
@@ -213,8 +213,7 @@ class IncomeSpendingWidget(AbstractOperationDetails):
             record.setNull("pid")
             if not record.value("tag_id"):
                 record.setNull("tag_id")
-            assert self.details_model.insertRows(0, 1)
-            self.details_model.setRecord(0, record)
+            prepend_record(self.details_model, record)
 
     def copyToNew(self, row):
         new_record = self.model.record(row)

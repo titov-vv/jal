@@ -143,15 +143,12 @@ class JalAccount(JalDB):
     # The accounts not closed, deposit boxes included, that are marked with 'identity' (ImportIdentity) as ImportId
     @classmethod
     def find_by_import_id(cls, identity: int) -> list:
-        accounts = []
-        query = cls._exec("SELECT a.id FROM accounts a "
-                          "JOIN account_data d ON d.account_id=a.id AND d.datatype=:import_type "
-                          "WHERE d.value=:identity AND a.status>=:min_status ORDER BY a.id",
-                          [(":import_type", AccountData.ImportId), (":identity", str(identity)),
-                           (":min_status", AccountStatus.Background)])
-        while query.next():
-            accounts.append(cls(cls._read_record(query, cast=[int])))
-        return accounts
+        rows = cls._read_to_list("SELECT a.id FROM accounts a "
+                                 "JOIN account_data d ON d.account_id=a.id AND d.datatype=:import_type "
+                                 "WHERE d.value=:identity AND a.status>=:min_status ORDER BY a.id",
+                                 [(":import_type", AccountData.ImportId), (":identity", str(identity)),
+                                  (":min_status", AccountStatus.Background)], cast=[int])
+        return [cls(x) for x in rows]
 
     # Method returns a list of JalAccount objects with given filters (combined with AND):
     # investing_only - return only investing accounts (false by default)
@@ -217,8 +214,7 @@ class JalAccount(JalDB):
         no_event_incomes = ','.join(str(x) for x in (operations.AssetIncome.DustAttack,
                                                      operations.AssetIncome.RebaseAdjustment))
         lost_positions = ','.join(str(x) for x in operations.CorporateAction.NoResults)
-        accounts = []
-        query = cls._exec(
+        rows = cls._read_to_list(
             "SELECT id FROM accounts WHERE investing=1 AND id IN ("
             "SELECT account_id FROM asset_payments WHERE timestamp>=:y_b AND timestamp<=:y_e "
             "UNION "
@@ -237,78 +233,46 @@ class JalAccount(JalDB):
             "WHERE a.timestamp>=:y_b AND a.timestamp<=:y_e AND d.category_id IN (:interest, :fees)"
             ") ORDER BY id",
             [(":y_b", begin), (":y_e", end), (":trade", operations.LedgerTransaction.Trade),
-             (":interest", PredefinedCategory.Interest), (":fees", PredefinedCategory.Fees)])
-        while query.next():
-            account_id = cls._read_record(query, cast=[int])
-            accounts.append(JalAccount(account_id))
-        return accounts
+             (":interest", PredefinedCategory.Interest), (":fees", PredefinedCategory.Fees)], cast=[int])
+        return [JalAccount(account_id) for account_id in rows]
 
     def dump(self):
         return self._record.row
 
     def dump_actions(self):
-        actions = []
-        query = self._exec("SELECT * FROM actions WHERE account_id=:id", [(":id", self._id)])
-        while query.next():
-            actions.append(self._read_record(query))
+        actions = self._read_to_list("SELECT * FROM actions WHERE account_id=:id", [(":id", self._id)])
         for action in actions:
-            query = self._exec("SELECT * FROM action_details WHERE pid=:oid", [(":oid", action[0])])
-            while query.next():
-                action.append(self._read_record(query))
+            action += self._read_to_list("SELECT * FROM action_details WHERE pid=:oid", [(":oid", action[0])])
         return actions
 
     # Returns everything from 'asset_payments' table associated with current account - used in test cases only
     def dump_asset_payments(self):
-        payments = []
-        query = self._exec("SELECT * FROM asset_payments WHERE account_id=:id", [(":id", self._id)])
-        while query.next():
-            payments.append(self._read_record(query))
-        return payments
+        return self._read_to_list("SELECT * FROM asset_payments WHERE account_id=:id", [(":id", self._id)])
 
     # Returns everything from 'asset_incomes' table associated with current account - used in test cases only
     def dump_asset_incomes(self):
-        incomes = []
-        query = self._exec("SELECT * FROM asset_incomes WHERE account_id=:id", [(":id", self._id)])
-        while query.next():
-            incomes.append(self._read_record(query))
-        return incomes
+        return self._read_to_list("SELECT * FROM asset_incomes WHERE account_id=:id", [(":id", self._id)])
 
     # Returns everything from 'trades' table associated with current account - used in test cases only
     def dump_trades(self):
-        trades = []
-        query = self._exec("SELECT * FROM trades WHERE account_id=:id", [(":id", self._id)])
-        while query.next():
-            trades.append(self._read_record(query))
-        return trades
+        return self._read_to_list("SELECT * FROM trades WHERE account_id=:id", [(":id", self._id)])
 
     # Returns every fee borne by this account - used in test cases only
     def dump_fees(self):
-        fees = []
-        query = self._exec("SELECT * FROM fees WHERE account_id=:id ORDER BY operation_id, idx", [(":id", self._id)])
-        while query.next():
-            fees.append(self._read_record(query))
-        return fees
+        return self._read_to_list("SELECT * FROM fees WHERE account_id=:id ORDER BY operation_id, idx",
+                                  [(":id", self._id)])
 
     # Returns everything from 'transfers' table associated with current account - used in test cases only
     def dump_transfers(self):
-        transfers = []
-        query = self._exec(
+        return self._read_to_list(
             "SELECT * FROM transfers WHERE withdrawal_account=:id OR deposit_account=:id "
             "OR oid IN (SELECT operation_id FROM fees WHERE account_id=:id)",
             [(":id", self._id)])
-        while query.next():
-            transfers.append(self._read_record(query))
-        return transfers
 
     def dump_corporate_actions(self):
-        actions = []
-        query = self._exec("SELECT * FROM asset_actions WHERE account_id=:id", [(":id", self._id)])
-        while query.next():
-            actions.append(self._read_record(query))
+        actions = self._read_to_list("SELECT * FROM asset_actions WHERE account_id=:id", [(":id", self._id)])
         for action in actions:
-            query = self._exec("SELECT * FROM asset_action_results WHERE action_id=:id", [(":id", action[0])])
-            while query.next():
-                action.append(self._read_record(query))
+            action += self._read_to_list("SELECT * FROM asset_action_results WHERE action_id=:id", [(":id", action[0])])
         return actions
 
     # Returns database id of the account

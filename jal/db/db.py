@@ -284,7 +284,7 @@ class JalDB:
         if not db.isValid():
             raise RuntimeError(f"DB connection '{Setup.DB_CONNECTION}' is invalid")
         if not db.isOpen():
-            logging.fatal(f"DB connection '{Setup.DB_CONNECTION}' is not open")
+            logging.critical(f"DB connection '{Setup.DB_CONNECTION}' is not open")
         return db
 
     # -------------------------------------------------------------------------------------------------------------------
@@ -433,13 +433,14 @@ class JalDB:
         else:
             return None
 
-    # Executes query and return result as a list of lists or dictionaries if named=True
+    # Executes query and return result as a list of lists or dictionaries if named=True, values are converted by 'cast'
+    # as in _read_record()
     @classmethod
-    def _read_to_list(cls, sql_text, params=None, named=False) -> list:
+    def _read_to_list(cls, sql_text, params=None, named=False, cast=None) -> list:
         result = []
         query = cls._exec(sql_text, params, reuse=True)
         while query.next():
-            result.append(cls._read_record(query, named=named))
+            result.append(cls._read_record(query, named=named, cast=cast))
         query.finish()
         return result
 

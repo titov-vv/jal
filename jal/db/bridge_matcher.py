@@ -40,17 +40,14 @@ class BridgeMatcher(JalDB):
     # The transaction it was sent in comes along because a pair that names ONE transaction is judged differently -
     # see _one_transaction().
     def _pending_halves(self) -> list:
-        halves = []
-        query = self._exec(
+        rows = self._read_to_list(
             "SELECT b.oid, b.out_account_id AS account_id, s.asset_id AS asset_id, b.out_qty AS qty, "
             "b.out_timestamp AS timestamp, b.out_tx_hash AS tx_hash "
-            "FROM bridges b JOIN asset_symbol s ON s.id=b.out_symbol_id WHERE b.in_account_id IS NULL")
-        while query.next():
-            oid, account_id, asset_id, qty, timestamp, tx_hash = self._read_record(
-                query, cast=[int, int, int, Decimal, int, str])
-            halves.append({'oid': oid, 'account_id': account_id, 'asset_id': asset_id,
-                           'qty': qty, 'timestamp': timestamp, 'tx_hash': tx_hash})
-        return halves
+            "FROM bridges b JOIN asset_symbol s ON s.id=b.out_symbol_id WHERE b.in_account_id IS NULL",
+            cast=[int, int, int, Decimal, int, str])
+        return [{'oid': oid, 'account_id': account_id, 'asset_id': asset_id,
+                 'qty': qty, 'timestamp': timestamp, 'tx_hash': tx_hash}
+                for oid, account_id, asset_id, qty, timestamp, tx_hash in rows]
 
     @staticmethod
     def _find(halves, oid):

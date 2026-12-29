@@ -9,7 +9,7 @@ from jal.db.tax_override import JalTaxOverride
 from jal.widgets.icons import JalIcon
 from jal.widgets.delegates import WidgetMapperDelegateBase, set_grids_metrics
 from jal.widgets.field_marks import mark_invalid
-from jal.widgets.helpers import set_date_formats, assign_shortcut
+from jal.widgets.helpers import set_date_formats, assign_shortcut, prepend_record
 
 
 class AbstractOperationDetails(QWidget):
@@ -218,7 +218,7 @@ class AbstractOperationDetails(QWidget):
                     raise RuntimeError(self.tr("Operation submit failed: ") + self.model.lastError().text())
                 self._save_children(self._saved_oid())
         except Exception as e:
-            logging.fatal(e)
+            logging.error(e)
             return False
         self.modified = False
         self.ui.commit_button.setEnabled(False)
@@ -265,8 +265,7 @@ class AbstractOperationDetails(QWidget):
             self.fee_widget.set_operation(0)
             self.fee_widget.set_default_account(account_id)
         new_record = self.prepareNew(account_id)
-        assert self.model.insertRows(0, 1)
-        self.model.setRecord(0, new_record)
+        prepend_record(self.model, new_record)
         self.mapper.toLast()
         self._show_tax_decisions(0)
 
@@ -283,8 +282,7 @@ class AbstractOperationDetails(QWidget):
         self.model.setFilter(f"{self.table_name}.oid = 0")
         if self.fee_widget is not None:
             self.fee_widget.copy_to_new()
-        assert self.model.insertRows(0, 1)
-        self.model.setRecord(0, new_record)
+        prepend_record(self.model, new_record)
         self.mapper.toLast()
         self._show_tax_decisions(0)
 

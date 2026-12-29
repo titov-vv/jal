@@ -37,18 +37,16 @@ class LedgerLotStore(JalDB):
     # The latest state of every non-empty slice of a position at 'timestamp', unordered:
     # (otype, oid, price, qty, c_price, c_qty, c_fx, slice_id, acquired)
     def lots(self, account_id: int, asset_id: int, timestamp: int) -> list:
-        lots = []
-        query = self._exec("WITH open_trades_numbered AS "
-                           "(SELECT timestamp, otype, oid, price, remaining_qty, c_price, c_qty, c_fx, slice_id, acquired, "
-                           "ROW_NUMBER() OVER (PARTITION BY slice_id ORDER BY timestamp DESC, id DESC) AS row_no "
-                           f"FROM {self._opened} WHERE account_id=:account AND asset_id=:asset AND timestamp<=:timestamp) "
-                           "SELECT otype, oid, price, remaining_qty, c_price, c_qty, c_fx, slice_id, acquired "
-                           "FROM open_trades_numbered WHERE row_no=1 AND remaining_qty!=:zero ",
-                           [(":account", account_id), (":asset", asset_id),
-                            (":timestamp", timestamp), (":zero", format_decimal(Decimal('0')))])
-        while query.next():
-            lots.append(self._read_record(query, cast=[int, int, Decimal, Decimal, Decimal, Decimal, Decimal, int, int]))
-        return lots
+        return self._read_to_list(
+            "WITH open_trades_numbered AS "
+            "(SELECT timestamp, otype, oid, price, remaining_qty, c_price, c_qty, c_fx, slice_id, acquired, "
+            "ROW_NUMBER() OVER (PARTITION BY slice_id ORDER BY timestamp DESC, id DESC) AS row_no "
+            f"FROM {self._opened} WHERE account_id=:account AND asset_id=:asset AND timestamp<=:timestamp) "
+            "SELECT otype, oid, price, remaining_qty, c_price, c_qty, c_fx, slice_id, acquired "
+            "FROM open_trades_numbered WHERE row_no=1 AND remaining_qty!=:zero ",
+            [(":account", account_id), (":asset", asset_id),
+             (":timestamp", timestamp), (":zero", format_decimal(Decimal('0')))],
+            cast=[int, int, Decimal, Decimal, Decimal, Decimal, Decimal, int, int])
 
     # Latest state of every slice with its quantity signed: a lot keeps an unsigned quantity and is short when the trade
     # that opened it sold. 'where' narrows the slices by o.account_id / o.asset_id.
@@ -61,13 +59,10 @@ class LedgerLotStore(JalDB):
 
     # (account_id, asset_id, signed qty) of the latest state of every slice of every position
     def slices(self) -> list:
-        query = self._exec(self._SIGNED_SLICES.format(opened=self._opened, where=""),
-                           [(":trade", jal.db.operations.LedgerTransaction.Trade)])
-        slices = []
-        while query.next():
-            account_id, asset_id, qty, side = self._read_record(query, cast=[int, int, Decimal, int])
-            slices.append((account_id, asset_id, qty * side))
-        return slices
+        rows = self._read_to_list(
+            self._SIGNED_SLICES.format(opened=self._opened, where=""),
+            [(":trade", jal.db.operations.LedgerTransaction.Trade)], cast=[int, int, Decimal, int])
+        return [(account_id, asset_id, qty * side) for account_id, asset_id, qty, side in rows]
 
     # What the lots of a position hold now, negative for a short one
     def position(self, account_id: int, asset_id: int) -> Decimal:
@@ -143,26 +138,19 @@ class LedgerLotStore(JalDB):
 
     # (otype, oid) of the operations other than trades that stored a state of the lots opened by (otype, oid)
     def modifiers(self, otype: int, oid: int) -> list:
-        query = self._exec(f"SELECT DISTINCT m_otype, m_oid FROM {self._opened} "
-                           "WHERE otype=:otype AND oid=:oid AND m_otype!=:trade",
-                           [(":otype", otype), (":oid", oid), (":trade", jal.db.operations.LedgerTransaction.Trade)])
-        modifiers = []
-        while query.next():
-            modifiers.append(self._read_record(query))
-        return modifiers
+        return self._read_to_list(
+            f"SELECT DISTINCT m_otype, m_oid FROM {self._opened} "
+            "WHERE otype=:otype AND oid=:oid AND m_otype!=:trade",
+            [(":otype", otype), (":oid", oid), (":trade", jal.db.operations.LedgerTransaction.Trade)])
 
     # (otype, oid) of the operations other than trades and (otype, oid) itself that stored a state of its lots in
     # 'asset_id', oldest first
     def lot_modifiers(self, otype: int, oid: int, asset_id: int) -> list:
-        query = self._exec(f"SELECT DISTINCT m_otype, m_oid FROM {self._opened} WHERE otype=:otype AND oid=:oid "
-                           "AND asset_id=:asset AND m_otype!=:trade AND NOT (m_otype=otype AND m_oid=oid) "
-                           "ORDER BY timestamp",
-                           [(":otype", otype), (":oid", oid), (":asset", asset_id),
-                            (":trade", jal.db.operations.LedgerTransaction.Trade)])
-        modifiers = []
-        while query.next():
-            modifiers.append(self._read_record(query))
-        return modifiers
+        return self._read_to_list(f"SELECT DISTINCT m_otype, m_oid FROM {self._opened} WHERE otype=:otype AND oid=:oid "
+                                  "AND asset_id=:asset AND m_otype!=:trade AND NOT (m_otype=otype AND m_oid=oid) "
+                                  "ORDER BY timestamp",
+                                  [(":otype", otype), (":oid", oid), (":asset", asset_id),
+                                   (":trade", jal.db.operations.LedgerTransaction.Trade)])
 
     # Time of the latest state of lot (otype, oid) in 'asset_id' that one of 'm_otypes' stored at or before 'timestamp',
     # 0 if none did

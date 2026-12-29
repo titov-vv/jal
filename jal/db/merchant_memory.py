@@ -25,14 +25,10 @@ class JalMerchantMemory(JalDB):
 
     # Incomes and spendings with their category, 0 if the lines have several
     def _operations(self, condition: str, params: list) -> list:
-        query = self._exec("SELECT a.oid, a.note, a.peer_id, CASE WHEN MIN(d.category_id)=MAX(d.category_id) "
-                           "THEN d.category_id ELSE 0 END AS category_id "
-                           "FROM actions AS a JOIN action_details AS d ON d.pid=a.oid "
-                           f"WHERE {condition} GROUP BY a.oid ORDER BY a.timestamp, a.oid", params)
-        operations = []
-        while query.next():
-            operations.append(self._read_record(query, named=True))
-        return operations
+        return self._read_to_list("SELECT a.oid, a.note, a.peer_id, CASE WHEN MIN(d.category_id)=MAX(d.category_id) "
+                                  "THEN d.category_id ELSE 0 END AS category_id "
+                                  "FROM actions AS a JOIN action_details AS d ON d.pid=a.oid "
+                                  f"WHERE {condition} GROUP BY a.oid ORDER BY a.timestamp, a.oid", params, named=True)
 
     def _learn(self, merchant: str, operation: dict, source: str):
         key = merchant_key(merchant)

@@ -103,7 +103,7 @@ def test_a_cancelled_rebuild_can_be_finished_later(failing_trade, shown, caplog)
     assert not JalDB.in_transaction()
     for table in ("ledger", "ledger_totals"):
         assert JalDB._read(f"SELECT MAX(timestamp) FROM {table}") == FIRST
-    assert "Interrupted by user" in caplog.text and "Ledger is incomplete" in caplog.text
+    assert "rebuild was cancelled at 01/01/2022" in caplog.text and "Exception" not in caplog.text
     Ledger().rebuild()
     assert [len(x) for x in _dump()] == [len(x) for x in before]
     assert JalDB._read("SELECT MAX(timestamp) FROM ledger") == SECOND

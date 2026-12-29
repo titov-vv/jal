@@ -864,13 +864,9 @@ class JalAsset(JalDB):
     # so the caller only offers these as candidates for a user-confirmed merge.
     @classmethod
     def get_crypto_assets_by_symbol(cls, symbol: str) -> list:
-        asset_ids = []
-        query = cls._exec("SELECT DISTINCT s.asset_id FROM asset_symbol s LEFT JOIN assets a ON a.id=s.asset_id "
-                          "WHERE s.symbol=:symbol COLLATE NOCASE AND a.type_id=:crypto AND s.active=1",
-                          [(":symbol", symbol), (":crypto", PredefinedAsset.Crypto)])
-        while query.next():
-            asset_ids.append(cls._read_record(query, cast=[int]))
-        return asset_ids
+        return cls._read_to_list("SELECT DISTINCT s.asset_id FROM asset_symbol s LEFT JOIN assets a ON a.id=s.asset_id "
+                                 "WHERE s.symbol=:symbol COLLATE NOCASE AND a.type_id=:crypto AND s.active=1",
+                                 [(":symbol", symbol), (":crypto", PredefinedAsset.Crypto)], cast=[int])
 
     # Every crypto asset there is, together with the ticker of an active listing and its name, ordered by name.
     #
@@ -879,35 +875,24 @@ class JalAsset(JalDB):
     # left the user with nothing to merge into and no way to say so. This is what the chooser searches instead.
     @classmethod
     def get_crypto_assets(cls) -> list:
-        assets = []
-        query = cls._exec("SELECT a.id, a.full_name, "
-                          "(SELECT s.symbol FROM asset_symbol s WHERE s.asset_id=a.id AND s.active=1 "
-                          "ORDER BY s.id LIMIT 1) AS symbol "
-                          "FROM assets a WHERE a.type_id=:crypto ORDER BY a.full_name COLLATE NOCASE",
-                          [(":crypto", PredefinedAsset.Crypto)])
-        while query.next():
-            record = cls._read_record(query, named=True)
-            assets.append({'id': int(record['id']), 'name': record['full_name'], 'symbol': record['symbol']})
-        return assets
+        rows = cls._read_to_list("SELECT a.id, a.full_name, "
+                                 "(SELECT s.symbol FROM asset_symbol s WHERE s.asset_id=a.id AND s.active=1 "
+                                 "ORDER BY s.id LIMIT 1) AS symbol "
+                                 "FROM assets a WHERE a.type_id=:crypto ORDER BY a.full_name COLLATE NOCASE",
+                                 [(":crypto", PredefinedAsset.Crypto)], named=True)
+        return [{'id': int(record['id']), 'name': record['full_name'], 'symbol': record['symbol']} for record in rows]
 
     # Method returns a list of JalAsset objects that describe all assets defined in ledger
     @classmethod
     def get_assets(cls) -> list:
-        assets = []
-        query = cls._exec("SELECT id FROM assets")
-        while query.next():
-            asset_id = cls._read_record(query, cast=[int])
-            assets.append(JalAsset(asset_id))
-        return assets
+        rows = cls._read_to_list("SELECT id FROM assets", cast=[int])
+        return [JalAsset(asset_id) for asset_id in rows]
 
     # Method returns a list of JalAsset objects that describe currencies defined in ledger
     @classmethod
     def get_currencies(cls) -> list:
-        currencies = []
-        query = cls._exec("SELECT id FROM currencies")
-        while query.next():
-            currencies.append(JalAsset(super(JalAsset, JalAsset)._read_record(query, cast=[int])))
-        return currencies
+        rows = cls._read_to_list("SELECT id FROM currencies", cast=[int])
+        return [JalAsset(x) for x in rows]
 
     # Returns id of the base currency that was in effect for given timestamp or current base currency (for now) if
     # timestamp isn't given. The currency reports are made in is one of the facts a residence states, so the answer

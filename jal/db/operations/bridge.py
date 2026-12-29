@@ -221,7 +221,7 @@ class Bridge(FeeCarrier, LedgerTransaction):
         elif self._opart == Bridge.InKindFee:
             return [-(self._out_qty - self._in_qty)]
         else:
-            assert False, "Unknown bridge part"
+            raise RuntimeError("Unknown bridge part")
 
     def value_currency(self) -> str:
         if self._opart == Bridge.Fee:
@@ -269,7 +269,7 @@ class Bridge(FeeCarrier, LedgerTransaction):
         elif self._opart == Bridge.Incoming:
             self.processIncoming(ledger)
         else:
-            assert False, "Unknown bridge part"
+            raise RuntimeError("Unknown bridge part")
 
     # Withdraw the sent asset at its cost basis and park the value in the Transfers book (a pending half stops here -
     # the value simply stays in transit until the arriving leg is matched in and drains it)

@@ -194,47 +194,54 @@ class xslxFormat:
         self.odd_color_bg = '#FFFFFF'
         self.estimate_color_bg = '#FFF2CC'
         self.text_font_size = 9
+        self._formats = {}   # {properties: format}, a workbook needs only one format of a kind
+
+    def _format(self, properties: dict):
+        key = tuple(properties.items())
+        if key not in self._formats:
+            self._formats[key] = self.wbk.add_format(properties)
+        return self._formats[key]
 
     def Bold(self):
-        return self.wbk.add_format({'font_size': self.text_font_size,
-                                    'bold': True})
+        return self._format({'font_size': self.text_font_size,
+                             'bold': True})
 
     def ColumnHeader(self):
-        return self.wbk.add_format({'font_size': self.text_font_size,
-                                    'bold': True,
-                                    'text_wrap': True,
-                                    'align': 'center',
-                                    'valign': 'vcenter',
-                                    'bg_color': '#808080',
-                                    'font_color': '#FFFFFF',
-                                    'border': 1})
+        return self._format({'font_size': self.text_font_size,
+                             'bold': True,
+                             'text_wrap': True,
+                             'align': 'center',
+                             'valign': 'vcenter',
+                             'bg_color': '#808080',
+                             'font_color': '#FFFFFF',
+                             'border': 1})
 
     def ColumnFooter(self, estimate=False):
-        return self.wbk.add_format({'font_size': self.text_font_size,
-                                    'bold': True,
-                                    'italic': estimate,
-                                    'num_format': '#,###,##0.00',
-                                    'bg_color': '#808080',
-                                    'font_color': '#FFFFFF',
-                                    'border': 1})
+        return self._format({'font_size': self.text_font_size,
+                             'bold': True,
+                             'italic': estimate,
+                             'num_format': '#,###,##0.00',
+                             'bg_color': '#808080',
+                             'font_color': '#FFFFFF',
+                             'border': 1})
 
     def NoFormat(self):
-        return self.wbk.add_format({'font_size': self.text_font_size})
+        return self._format({'font_size': self.text_font_size})
 
     def Text(self, even_odd_value=1, bold=False):
         if even_odd_value % 2:
             bg_color = self.odd_color_bg
         else:
             bg_color = self.even_color_bg
-        return self.wbk.add_format({'font_size': self.text_font_size,
-                                    'bold': bold,
-                                    'border': 1,
-                                    'valign': 'vcenter',
-                                    'bg_color': bg_color,
-                                    'text_wrap': True})
+        return self._format({'font_size': self.text_font_size,
+                             'bold': bold,
+                             'border': 1,
+                             'valign': 'vcenter',
+                             'bg_color': bg_color,
+                             'text_wrap': True})
 
     def CommentText(self):
-        return self.wbk.add_format({'font_size': self.text_font_size, 'valign': 'vcenter'})
+        return self._format({'font_size': self.text_font_size, 'valign': 'vcenter'})
 
     # 'estimate' marks a base estimation: italic on its own pale fill, whatever the row's stripe
     def Number(self, even_odd_value=1, tolerance=2, center=False, estimate=False, bold=False):
@@ -253,11 +260,11 @@ class xslxFormat:
             align = 'center'
         else:
             align = 'right'
-        return self.wbk.add_format({'font_size': self.text_font_size,
-                                    'bold': bold,
-                                    'italic': estimate,
-                                    'num_format': num_format,
-                                    'border': 1,
-                                    'align': align,
-                                    'valign': 'vcenter',
-                                    'bg_color': bg_color})
+        return self._format({'font_size': self.text_font_size,
+                             'bold': bold,
+                             'italic': estimate,
+                             'num_format': num_format,
+                             'border': 1,
+                             'align': align,
+                             'valign': 'vcenter',
+                             'bg_color': bg_color})

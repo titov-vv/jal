@@ -15,7 +15,7 @@ from jal.db.common_models import TagTreeModel
 from jal.widgets.delegates import AttributeDelegate, BoolDelegate, ConstantLookupDelegate, KbSafeRelationalDelegate, set_grids_metrics
 from jal.widgets.icons import JalIcon
 from jal.widgets.reference_dialogs import TagsListDialog
-from jal.widgets.helpers import restore_dialog_layout, save_dialog_layout
+from jal.widgets.helpers import restore_dialog_layout, save_dialog_layout, prepend_record
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -170,10 +170,9 @@ class SymbolDialog(QDialog):
         new_record.setValue("type_id", PredefinedAsset.Stock)
         new_record.setValue("full_name", '')
         new_record.setValue("country_id", 0)
-        assert self._model.insertRows(0, 1)
-        self._model.setRecord(0, new_record)
+        prepend_record(self._model, new_record)
         if not self._model.submitAll():
-            logging.fatal(self.tr("Failed to create new asset: ") + self._model.lastError().text())
+            logging.error(self.tr("Failed to create new asset: ") + self._model.lastError().text())
             JalDB().rollback_transaction()
             return
         self._asset_id = self._model.last_insert_id()
@@ -211,7 +210,7 @@ class SymbolDialog(QDialog):
         current_index = idx[0] if idx else self._symbols_model.index(0, 0)
         self._symbols_model.addElement(current_index)
         if not self._symbols_model.submitAll():
-            logging.fatal(self.tr("Failed to add symbol: ") + self._symbols_model.lastError().text())
+            logging.error(self.tr("Failed to add symbol: ") + self._symbols_model.lastError().text())
             return
         self._symbols_model.select()  # re-fetch so the new row gets its real (server-assigned) id
         new_symbol_id = self._symbols_model.id_of_last_added()
@@ -322,10 +321,10 @@ class SymbolDialog(QDialog):
         # data or cancel (which rolls everything back).
         for name, model in self._grid_models:
             if not model.submitAll():
-                logging.fatal(name + self.tr(" submit failed: ") + model.lastError().text())
+                logging.error(name + self.tr(" submit failed: ") + model.lastError().text())
                 return
         if not self._model.submitAll():
-            logging.fatal(self.tr("Asset submit failed: ") + self._model.lastError().text())
+            logging.error(self.tr("Asset submit failed: ") + self._model.lastError().text())
             return
         JalDB().commit_transaction()
         self._offer_interest_split()

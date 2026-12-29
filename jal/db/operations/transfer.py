@@ -155,7 +155,7 @@ class Transfer(FeeCarrier, LedgerTransaction):
         elif self._opart == Transfer.Incoming:
             return self._deposit_account_name + " <- " + self._withdrawal_account_name
         else:
-            assert False, "Unknown transfer type"
+            raise RuntimeError("Unknown transfer type")
 
     # 0 when the part has no account of its own - such a part is never processed, but the operation may still be
     # asked about it (a pending leg is a legitimate object to display or to update a fee on)
@@ -167,7 +167,7 @@ class Transfer(FeeCarrier, LedgerTransaction):
         elif self._opart == Transfer.Incoming:
             return self._deposit_account.id() if self._has_in else 0
         else:
-            assert False, "Unknown transfer type"
+            raise RuntimeError("Unknown transfer type")
 
     def description(self, part_only=False) -> str:
         if self._opart == Transfer.Fee:
@@ -255,19 +255,17 @@ class Transfer(FeeCarrier, LedgerTransaction):
     # [{oid, incoming, timestamp, amount}]
     @classmethod
     def money_movements(cls, account_id: int, begin: int, end: int) -> list:
-        movements = []
-        query = cls._exec("SELECT oid, 1, deposit_timestamp, deposit FROM transfers WHERE deposit_account=:account_id "
-                          "AND symbol_id IS NULL AND deposit_timestamp>=:begin AND deposit_timestamp<=:end "
-                          "UNION ALL "
-                          "SELECT oid, 0, withdrawal_timestamp, withdrawal FROM transfers "
-                          "WHERE withdrawal_account=:account_id AND symbol_id IS NULL "
-                          "AND withdrawal_timestamp>=:begin AND withdrawal_timestamp<=:end",
-                          [(":account_id", account_id), (":begin", begin), (":end", end)])
-        while query.next():
-            oid, incoming, timestamp, amount = cls._read_record(query)
-            movements.append({'oid': int(oid), 'incoming': bool(incoming), 'timestamp': int(timestamp),
-                              'amount': Decimal(amount)})
-        return movements
+        rows = cls._read_to_list(
+            "SELECT oid, 1, deposit_timestamp, deposit FROM transfers WHERE deposit_account=:account_id "
+            "AND symbol_id IS NULL AND deposit_timestamp>=:begin AND deposit_timestamp<=:end "
+            "UNION ALL "
+            "SELECT oid, 0, withdrawal_timestamp, withdrawal FROM transfers "
+            "WHERE withdrawal_account=:account_id AND symbol_id IS NULL "
+            "AND withdrawal_timestamp>=:begin AND withdrawal_timestamp<=:end",
+            [(":account_id", account_id), (":begin", begin), (":end", end)])
+        return [{'oid': int(oid), 'incoming': bool(incoming), 'timestamp': int(timestamp),
+                 'amount': Decimal(amount)}
+                for oid, incoming, timestamp, amount in rows]
 
     # oid of the money transfer that records the movement the one-ended 'data' describes, or 0 if there is none.
     # The far end may have been filled in since (by hand or by settlement), so only the known side is compared;
@@ -510,7 +508,7 @@ class Transfer(FeeCarrier, LedgerTransaction):
         elif self._opart == Transfer.Fee:
             return [-self._part_fee().amount()]
         else:
-            assert False, "Unknown transfer type"
+            raise RuntimeError("Unknown transfer type")
 
     def value_currency(self) -> str:
         if self._opart == Transfer.Outgoing:
@@ -527,7 +525,7 @@ class Transfer(FeeCarrier, LedgerTransaction):
             fee = self._part_fee()
             return fee.symbol().symbol() if fee.is_asset_fee() else self._fee_currency
         else:
-            assert False, "Unknown transfer type"
+            raise RuntimeError("Unknown transfer type")
 
     # One line, so one listing: the asset moved, or the currency of the account the leg belongs to. A leg with no
     # account yet (a pending transfer) names no currency either, and gets nothing.
@@ -546,7 +544,7 @@ class Transfer(FeeCarrier, LedgerTransaction):
             # A leg with no account of its own names no currency either - and an absent line takes no icon
             return [JalAsset(self._fee_account.currency()).listing_id()] if self._fee_currency else []
         else:
-            assert False, "Unknown transfer type"
+            raise RuntimeError("Unknown transfer type")
 
     def value_total(self) -> list:
         assert self._opart in (Transfer.Outgoing, Transfer.Incoming, Transfer.Fee), "Unknown transfer type"
@@ -581,7 +579,7 @@ class Transfer(FeeCarrier, LedgerTransaction):
                     ledger.appendTransaction(self, BookAccount.Money, self._deposit - credit_returned)
                 ledger.appendTransaction(self, BookAccount.Transfers, -self._deposit)
         else:
-            assert False, "Unknown transfer type"
+            raise RuntimeError("Unknown transfer type")
 
     def processAssetTransfer(self, ledger):
         transfer_amount = self._withdrawal
@@ -614,7 +612,7 @@ class Transfer(FeeCarrier, LedgerTransaction):
             ledger.appendTransaction(self, BookAccount.Transfers, -transfer_amount, asset_id=self._asset.id(), value=-transfer_value)
             ledger.appendTransaction(self, BookAccount.Assets, transfer_amount, asset_id=self._asset.id(), value=transfer_value)
         else:
-            assert False, "Unknown transfer type for asset transfer"
+            raise RuntimeError("Unknown transfer type for asset transfer")
 
     # The sending leg closes the lots at basis: (qty, basis). The arriving leg re-opens them and returns their value;
     # an arrival from an unknown source opens a lot at zero.

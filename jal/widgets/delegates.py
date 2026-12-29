@@ -204,7 +204,7 @@ class AttributeDelegate(KbSafeItemDelegate):
             editor = ReferenceSelectorWidget(aParent, validate=False)
             editor.setup_selector(self._tag_model_class, self._tag_dialog_class, aParent)
             return editor
-        assert False, f"Unknown attribute type '{datatype_of}'"
+        raise RuntimeError(f"Unknown attribute type '{datatype_of}'")
 
     def setEditorData(self, editor, index):
         if index.column() == self._key:
@@ -243,7 +243,7 @@ class AttributeDelegate(KbSafeItemDelegate):
             except (TypeError, ValueError):
                 editor.selected_id = 0
         else:
-            assert False, f"Unknown attribute type '{datatype_of}'"
+            raise RuntimeError(f"Unknown attribute type '{datatype_of}'")
 
     def setModelData(self, editor, model, index):
         if index.column() == self._key:
@@ -275,7 +275,7 @@ class AttributeDelegate(KbSafeItemDelegate):
         elif datatype_of == "tag":
             model.setData(index, str(editor.selected_id))
         else:
-            assert False, f"Unknown attribute type '{datatype_of}'"
+            raise RuntimeError(f"Unknown attribute type '{datatype_of}'")
 
 
 class KbSafeRelationalDelegate(KbSafeEditorMixin, QSqlRelationalDelegate):

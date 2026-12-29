@@ -157,7 +157,8 @@ class AbstractReferenceListModel(BaseReferenceModelMixin, QSqlRelationalTableMod
 
     def addElement(self, index, in_group=0):
         row = index.row() if index.isValid() else 0
-        assert self.insertRows(row, 1)
+        if not self.insertRows(row, 1):
+            raise RuntimeError(f"Failed to insert a row into '{self._table}': {self.lastError().text()}")
         new_record = self.record()
         if in_group != 0:
             new_record.setValue(self.fieldIndex(self._group_by), in_group)   # by index as it is lookup field
@@ -173,7 +174,8 @@ class AbstractReferenceListModel(BaseReferenceModelMixin, QSqlRelationalTableMod
             row = index.row()
         else:
             return False
-        assert self.removeRow(row)
+        if not self.removeRow(row):
+            return False
         self._deleted_rows.append(row)
         return True
 
@@ -194,7 +196,7 @@ class AbstractReferenceListModel(BaseReferenceModelMixin, QSqlRelationalTableMod
                 if error.custom():
                     error.show()
                 else:
-                    logging.fatal(self.tr("Submit failed: ") + error.message())
+                    logging.error(self.tr("Submit failed: ") + error.message())
         return result
 
     def revertAll(self):
@@ -560,10 +562,14 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
 
     def addElement(self, index, in_group=0):  # in_group is used for plain model only, not tree
         row = index.row()
-        assert self.insertRows(row, 1, index.parent())
+        self._insert_row(row, index.parent())
 
     def addChildElement(self, index):
-        assert self.insertRows(0, 1, index)
+        self._insert_row(0, index)
+
+    def _insert_row(self, row: int, parent: QModelIndex) -> None:
+        if not self.insertRows(row, 1, parent):
+            raise RuntimeError(f"Failed to insert a row into '{self._table}'")
 
     # Returns True if deletion was executed successfully, otherwise - False
     def removeElement(self, index) -> bool:

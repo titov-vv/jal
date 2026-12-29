@@ -103,7 +103,7 @@ class ReportOperationsModel(QAbstractTableModel):
         elif column == 7:
             return operation.value_currency()
         else:
-            assert False, "Unexpected column number"
+            raise RuntimeError("Unexpected column number")
 
     # Is used by view to display footer Title, Total amount and Total currency with right font and alignment in columns 5-7
     def footerData(self, section: int, role=Qt.DisplayRole):

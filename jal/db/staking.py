@@ -75,12 +75,9 @@ class JalStakingBox(JalDB):
     # to one. Unlike get_boxes() an empty box is included: a box is emptied by unstaking and re-used by staking
     # again, and the second stake has to find the box the first one created.
     def all_boxes(cls) -> list:
-        boxes = []
-        query = cls._exec("SELECT id FROM accounts WHERE account_type=:type ORDER BY id",
-                          [(":type", PredefinedAccountType.Staking)])
-        while query.next():
-            boxes.append(cls(cls._read_record(query, cast=[int])))
-        return boxes
+        rows = cls._read_to_list("SELECT id FROM accounts WHERE account_type=:type ORDER BY id",
+                                 [(":type", PredefinedAccountType.Staking)], cast=[int])
+        return [cls(x) for x in rows]
 
     def id(self) -> int:
         return self._id

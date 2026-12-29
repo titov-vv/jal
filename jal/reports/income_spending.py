@@ -49,7 +49,7 @@ class ReportTreeItem(QObject):
                 self._p_s = 53
             self._p_e = str2int(local_time(end).strftime('%W'))
         else:
-            assert False, "Wrong period for Income/Spending report"
+            raise RuntimeError("Wrong period for Income/Spending report")
         # amounts is 2D-array of per month amounts:
         # amounts[year][period_id] - amount for particular month (period_id from 1 to 12) or week (from 1 to 53)
         # amounts[year][0] - total per year
@@ -109,7 +109,7 @@ class ReportTreeItem(QObject):
             prefix = self.tr("wk")   # On separate line as it won't be extracted for translation otherwise
             return f"{prefix}{period_id}"
         else:
-            assert False, "Wrong period for Income/Spending report"
+            raise RuntimeError("Wrong period for Income/Spending report")
 
     def setParent(self, parent):
         self._parent = parent
@@ -156,7 +156,7 @@ class ReportTreeItem(QObject):
             begin_ts = week_start_ts(year, p_begin) if week_start_ts(year, p_begin) > self._begin else self._begin
             end_ts = week_end_ts(year, p_end) if week_end_ts(year, p_end) < self._end else self._end
         else:
-            assert False, "Wrong period for Income/Spending report"
+            raise RuntimeError("Wrong period for Income/Spending report")
         item_summary = {
             'category_id': self._id,
             'begin_ts': begin_ts,
@@ -356,7 +356,7 @@ class IncomeSpendingReportModel(QAbstractItemModel):
         elif self._periodicity == WEEKLY:
             self._period_list = week_list(self._begin, self._end)
         else:
-            assert False, "Wrong period for Income/Spending report"
+            raise RuntimeError("Wrong period for Income/Spending report")
         self._root = ReportTreeItem(self._begin, self._end, -1, "ROOT", periods=self._periodicity)  # invisible root
         self._root.appendChild(ReportTreeItem(self._begin, self._end, 0, self.tr("TOTAL"), periods=self._periodicity))  # visible root
         self._load_child_amounts(root_category)

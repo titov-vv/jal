@@ -270,7 +270,7 @@ class WebRequest(QThread):
         elif operation == WebRequest.POST_JSON:
             return self._session.post(url, json=params, headers=headers, timeout=timeout)
         else:
-            assert False
+            raise RuntimeError(f"Unknown type of web request: {operation}")
 
     def _request(self, operation, url, params=None, headers=None, binary=False, expected_errors=()):
         try:

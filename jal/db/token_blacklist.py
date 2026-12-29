@@ -367,9 +367,6 @@ class JalTokenBlacklist(JalDB):
     # Returns all blacklisted tokens as a list of JalTokenBlacklist
     @classmethod
     def get_all(cls) -> list:
-        entries = []
-        query = cls._exec("SELECT location_id, address FROM token_blacklist ORDER BY added_ts DESC")
-        while query.next():
-            location_id, address = cls._read_record(query, cast=[int, str])
-            entries.append(cls(location_id, address))
-        return entries
+        rows = cls._read_to_list(
+            "SELECT location_id, address FROM token_blacklist ORDER BY added_ts DESC", cast=[int, str])
+        return [cls(location_id, address) for location_id, address in rows]

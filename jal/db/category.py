@@ -59,11 +59,10 @@ class JalCategory(JalDB):
 
     # Returns a list of JalCategory objects that represent child categories of the current category
     def get_child_categories(self) -> list:
-        children = []   # Not equal 0 because it is ID of root category
-        query = self._exec("SELECT id FROM categories WHERE pid=:category_id AND id<>0", [(":category_id", self._id)])
-        while query.next():
-            children.append(JalCategory(self._read_record(query)))
-        return children
+        # Not equal 0 because it is ID of root category
+        rows = self._read_to_list("SELECT id FROM categories WHERE pid=:category_id AND id<>0",
+                                  [(":category_id", self._id)])
+        return [JalCategory(x) for x in rows]
 
     # Calculates overall turnover in ledger for the category between begin and end timestamps in given currency
     # (conversion rate is used for the day of operation)
@@ -86,13 +85,10 @@ class JalCategory(JalDB):
 
     # Returns a list of operations that include this category
     def get_operations(self, begin: int, end: int) -> list:
-        operations = []
-        query = self._exec("SELECT DISTINCT a.oid FROM actions a LEFT JOIN action_details d ON a.oid=d.pid "
-                           "WHERE d.category_id=:category AND a.timestamp>=:begin AND a.timestamp<:end",
-                           [(":category", self._id), (":begin", begin), (":end", end)])
-        while query.next():
-            operations.append(IncomeSpending(self._read_record(query, cast=[int])))
-        return operations
+        rows = self._read_to_list("SELECT DISTINCT a.oid FROM actions a LEFT JOIN action_details d ON a.oid=d.pid "
+                                  "WHERE d.category_id=:category AND a.timestamp>=:begin AND a.timestamp<:end",
+                                  [(":category", self._id), (":begin", begin), (":end", end)], cast=[int])
+        return [IncomeSpending(x) for x in rows]
 
     def replace_with(self, new_id):
         if new_id == self._id or self.is_predefined():   # the replaced one is deleted

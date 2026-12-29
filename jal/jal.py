@@ -18,7 +18,7 @@ from jal.db.settings import JalSettings
 #-----------------------------------------------------------------------------------------------------------------------
 def exception_logger(exctype, value, tb):
     info = traceback.format_exception(exctype, value, tb)
-    logging.fatal(f"EXCEPTION: {info}")
+    logging.critical(f"EXCEPTION: {info}")
     sys.__excepthook__(exctype, value, tb)
 
 

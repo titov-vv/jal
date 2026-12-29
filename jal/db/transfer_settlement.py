@@ -129,17 +129,13 @@ class TransferSettlement(JalDB):
 
     # Pending legs that state the address of the end they are missing, earliest first
     def _legs_naming_their_counterparty(self) -> list:
-        legs = []
-        query = self._exec(
+        return self._read_to_list(
             "SELECT t.oid, t.withdrawal_timestamp, t.withdrawal_account, t.withdrawal, t.deposit_timestamp, "
             "t.deposit_account, t.deposit, f.account_id AS fee_account, f.amount AS fee, "
             "f.symbol_id AS fee_symbol_id, t.number, t.counterparty_address, t.symbol_id, t.note "
             "FROM transfers AS t " + FIRST_FEE +
             "WHERE (t.withdrawal_account IS NULL OR t.deposit_account IS NULL) "
-            "AND NOT t.counterparty_address IS NULL AND t.counterparty_address!='' ORDER BY t.oid")
-        while query.next():
-            legs.append(self._read_record(query, named=True))
-        return legs
+            "AND NOT t.counterparty_address IS NULL AND t.counterparty_address!='' ORDER BY t.oid", named=True)
 
     # Settles one leg from the address it recorded, and reports whether it did.
     def _settle_from_address(self, leg: dict) -> bool:
@@ -200,14 +196,11 @@ class TransferSettlement(JalDB):
             return []   # a movement that names no transaction or no asset has nothing to be recognized by
         sides = "t.withdrawal_account IS NULL AND t.deposit_account=:account" if sending \
             else "t.deposit_account IS NULL AND t.withdrawal_account=:account"
-        query = self._exec("SELECT t.oid FROM transfers AS t JOIN asset_symbol AS s ON s.id=t.symbol_id "
-                           f"WHERE {sides} AND t.number=:hash AND s.asset_id=:asset ORDER BY t.oid",
-                           [(":account", account_id), (":hash", leg['number']),
-                            (":asset", JalSymbol(leg['symbol_id']).asset().id())])
-        oids = []
-        while query.next():
-            oids.append(int(self._read_record(query, cast=[int])))
-        return oids
+        return self._read_to_list(
+            "SELECT t.oid FROM transfers AS t JOIN asset_symbol AS s ON s.id=t.symbol_id "
+            f"WHERE {sides} AND t.number=:hash AND s.asset_id=:asset ORDER BY t.oid",
+            [(":account", account_id), (":hash", leg['number']),
+             (":asset", JalSymbol(leg['symbol_id']).asset().id())], cast=[int])
 
     # Writes the account the address resolved to into the end that had none. Unlike a merge there is no second record
     # to take anything else from: what the movement is - when, how much, in what - is what the leg that exists says.
@@ -474,18 +467,16 @@ class TransferSettlement(JalDB):
     # matter what any source answers about it. Unlike the swap audit there is no cursor to remember instead - a leg
     # that was hopeless last time becomes settleable the moment its other end is fetched.
     def pending_sending_legs(self) -> list:
-        legs = []
-        query = self._exec("SELECT t.oid, t.number, s.asset_id, t.withdrawal_account, "
-                           "COALESCE(t.counterparty_address, '') FROM transfers AS t "
-                           "JOIN asset_symbol AS s ON s.id=t.symbol_id "
-                           "WHERE t.deposit_account IS NULL AND t.number!='' AND EXISTS "
-                           "(SELECT 1 FROM transfers AS p JOIN asset_symbol AS ps ON ps.id=p.symbol_id "
-                           "WHERE p.withdrawal_account IS NULL AND ps.asset_id=s.asset_id) ORDER BY t.oid")
-        while query.next():
-            oid, number, asset_id, account_id, counterparty = self._read_record(query, cast=[int, str, int, int, str])
-            legs.append({'oid': oid, 'number': number, 'asset_id': asset_id, 'account_id': account_id,
-                         'counterparty': counterparty})
-        return legs
+        rows = self._read_to_list("SELECT t.oid, t.number, s.asset_id, t.withdrawal_account, "
+                                  "COALESCE(t.counterparty_address, '') FROM transfers AS t "
+                                  "JOIN asset_symbol AS s ON s.id=t.symbol_id "
+                                  "WHERE t.deposit_account IS NULL AND t.number!='' AND EXISTS "
+                                  "(SELECT 1 FROM transfers AS p JOIN asset_symbol AS ps ON ps.id=p.symbol_id "
+                                  "WHERE p.withdrawal_account IS NULL AND ps.asset_id=s.asset_id) ORDER BY t.oid",
+                                  cast=[int, str, int, int, str])
+        return [{'oid': oid, 'number': number, 'asset_id': asset_id, 'account_id': account_id,
+                 'counterparty': counterparty}
+                for oid, number, asset_id, account_id, counterparty in rows]
 
     # The oid of the pending ARRIVING leg of the given transaction and asset, or None when there is no single one.
     # The asset - not the symbol - is what is matched: the two ends of a cross-chain move are two listings of one

@@ -259,6 +259,13 @@ def restore_dialog_layout(dialog: QDialog, name: str):
             restore_columns(view, Setup.COLUMNS_STATE_PREFIX)
 
 
+# Puts 'record' as the first row of the model, not yet submitted to the database
+def prepend_record(model, record) -> None:
+    if not model.insertRows(0, 1):
+        raise RuntimeError(f"Failed to insert a row: {model.lastError().text()}")
+    model.setRecord(0, record)
+
+
 def save_dialog_layout(dialog: QDialog, name: str):
     JalSettings().setValue(Setup.DIALOG_GEOMETRY_PREFIX + name,
                            base64.encodebytes(dialog.saveGeometry().data()).decode('utf-8'))

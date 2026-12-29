@@ -174,7 +174,7 @@ class OperationsModel(QAbstractTableModel):
         elif column == 5:
             return operation.value_currency()
         else:
-            assert False, "Unexpected column number"
+            raise RuntimeError("Unexpected column number")
 
     def configureView(self):
         self._view.setColumnWidth(0, date_column_width(self._view, icon=True))

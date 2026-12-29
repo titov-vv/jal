@@ -22,11 +22,9 @@ class JalResidence(JalDB):
     # True while the timeline is the one of a new database, i.e. the user has said nothing yet
     @classmethod
     def is_initial(cls) -> bool:
-        query = cls._exec("SELECT since_timestamp, currency_id, country_id, timezone FROM residence")
-        rows = []
-        while query.next():
-            rows.append(tuple(cls._read_record(query, cast=[int, int, int, str])))
-        return rows == [cls._INITIAL]
+        records = cls._read_to_list("SELECT since_timestamp, currency_id, country_id, timezone FROM residence",
+                                    cast=[int, int, int, str])
+        return [tuple(x) for x in records] == [cls._INITIAL]
 
     # Puts the facts into the row of a new database. False if it isn't a new one or the row can't be written.
     @classmethod

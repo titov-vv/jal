@@ -178,16 +178,15 @@ class CorporateAction(LedgerTransaction):
     # in given account currency
     @classmethod
     def get_payments(cls, account) -> list:
-        payments = []
-        query = cls._exec("SELECT a.oid, a.timestamp, a.timestamp_day_only, r.qty, a.note FROM asset_actions AS a "
-                          "LEFT JOIN asset_action_results AS r ON r.action_id=a.oid "
-                          "LEFT JOIN asset_symbol AS s ON r.symbol_id=s.id "
-                          "WHERE a.account_id=:account_id AND s.asset_id=:account_currency",
-                          [(":account_id", account.id()), (":account_currency", account.currency())])
-        while query.next():
-            oid, timestamp, day_only, amount, note = cls._read_record(query, cast=[int, int, bool, Decimal, str])
-            payments.append({"oid": oid, "timestamp": timestamp, "day_only": day_only, "amount": amount, "note": note})
-        return payments
+        rows = cls._read_to_list(
+            "SELECT a.oid, a.timestamp, a.timestamp_day_only, r.qty, a.note FROM asset_actions AS a "
+            "LEFT JOIN asset_action_results AS r ON r.action_id=a.oid "
+            "LEFT JOIN asset_symbol AS s ON r.symbol_id=s.id "
+            "WHERE a.account_id=:account_id AND s.asset_id=:account_currency",
+            [(":account_id", account.id()), (":account_currency", account.currency())],
+            cast=[int, int, bool, Decimal, str])
+        return [{"oid": oid, "timestamp": timestamp, "day_only": day_only, "amount": amount, "note": note}
+                for oid, timestamp, day_only, amount, note in rows]
 
     # A short position is carried over by a split and by a symbol change only, and it has to stay short
     def _verify_short_position_action(self) -> None:

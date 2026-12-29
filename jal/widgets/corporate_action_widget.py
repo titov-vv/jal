@@ -8,7 +8,7 @@ from PySide6.QtGui import QFont
 from jal.ui.widgets.ui_corporate_action_operation import Ui_CorporateActionOperation
 from jal.widgets.abstract_operation_details import AbstractOperationDetails
 from jal.constants import Setup
-from jal.widgets.helpers import restore_columns
+from jal.widgets.helpers import restore_columns, prepend_record
 from jal.widgets.icons import JalIcon
 from jal.widgets.delegates import WidgetMapperDelegateBase, LookupSelectorDelegate, FloatDelegate, BoolDelegate
 from jal.db.view_model import JalViewModel
@@ -100,7 +100,7 @@ class CorporateActionWidget(AbstractOperationDetails):
         new_record.setValue("value_share", 0)
         new_record.setValue("keep_date", 0)
         if not self.results_model.insertRecord(-1, new_record):
-            logging.fatal(self.tr("Failed to add new record: ") + self.results_model.lastError().text())
+            logging.error(self.tr("Failed to add new record: ") + self.results_model.lastError().text())
             return
 
     # The default of the 'Keeps date' flag for a result on the given symbol, by the action as it is edited now
@@ -181,8 +181,7 @@ class CorporateActionWidget(AbstractOperationDetails):
         for record in reversed(child_records):
             record.setGenerated("id", False)
             record.setNull("action_id")
-            assert self.results_model.insertRows(0, 1)
-            self.results_model.setRecord(0, record)
+            prepend_record(self.results_model, record)
 
     def copyToNew(self, row):
         new_record = self.model.record(row)

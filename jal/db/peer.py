@@ -53,11 +53,8 @@ class JalPeer(JalDB):
 
     # Returns a list of JalPeers objects that represent child peers of the current peer
     def get_child_peers(self) -> list:
-        children = []
-        query = self._exec("SELECT id FROM agents WHERE pid=:peer_id", [(":peer_id", self._id)])
-        while query.next():
-            children.append(JalPeer(self._read_record(query)))
-        return children
+        rows = self._read_to_list("SELECT id FROM agents WHERE pid=:peer_id", [(":peer_id", self._id)])
+        return [JalPeer(x) for x in rows]
 
     # Returns possible peer_id by a given name
     @classmethod

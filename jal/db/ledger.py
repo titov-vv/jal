@@ -128,7 +128,6 @@ class Ledger(QObject, JalDB):
 
     @classmethod
     def get_operations_sequence(cls, begin: int, end: int, account_id: int = 0) -> list:
-        sequence = []
         query_text = "SELECT o.otype, s.operation_id AS oid, s.opart, s.timestamp, s.account_id " \
                      "FROM ledger_sequence AS s JOIN operations AS o ON o.id=s.operation_id " \
                      "WHERE s.timestamp>=:begin AND s.timestamp<=:end"
@@ -136,22 +135,15 @@ class Ledger(QObject, JalDB):
         if account_id:
             query_text += " AND s.account_id=:account"
             params += [(":account", account_id)]
-        query = cls._exec(query_text + " ORDER BY s.seq_no", params, forward_only=True)
-        while query.next():
-            sequence.append(cls._read_record(query, named=True))
-        return sequence
+        return cls._read_to_list(query_text + " ORDER BY s.seq_no", params, named=True)
 
     @classmethod
     # Returns a list of [otype, oid, opart, timestamp, account_id, amount] ordered by timestamp
     # collected from 'ledger' table with given WHERE statement set as condition and parameters
     def _get_operations_by_filter(cls, condition, parameters) -> list:
-        operations = []
-        query = cls._exec(
+        return cls._read_to_list(
             f"SELECT otype, oid, opart, timestamp, account_id, amount, category_id, tag_id, peer_id FROM ledger "
-            f"{condition} ORDER BY timestamp", parameters, forward_only=True)
-        while query.next():
-            operations.append(cls._read_record(query, named=True))
-        return operations
+            f"{condition} ORDER BY timestamp", parameters, named=True)
 
     @classmethod
     # Return a list of [otype, oid, subtype, timestamp, account_id] of operations that have peer_id involved
@@ -341,7 +333,6 @@ class Ledger(QObject, JalDB):
                 self.update_progress.emit(100.0 * query.at() / operations_count)
                 QApplication.processEvents()
                 if self._cancelled:
-                    logging.warning(self.tr("Interrupted by user"))
                     return _Outcome.CANCELLED, last_timestamp
             return _Outcome.COMPLETED, last_timestamp
         except LedgerError as e:
@@ -378,7 +369,7 @@ class Ledger(QObject, JalDB):
             logging.error(self.tr("Exception happened. Ledger was left as it was before the rebuild. "
                                   "Please correct errors listed in log"))
         elif outcome == _Outcome.CANCELLED:
-            logging.error(self.tr("Exception happened. Ledger is incomplete. Please correct errors listed in log"))
+            logging.warning(self.tr("Ledger is incomplete, the rebuild was cancelled at ") + f"{ts2dt(last_timestamp)}")
         elif outcome == _Outcome.STOPPED:
             # A warning and not an error - the ledger is incomplete but nothing went wrong and the user has a way
             # to finish it, so it is reported in the gentler colour of the log viewer and status bar
