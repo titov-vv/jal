@@ -1,5 +1,6 @@
 import base64
 import json
+from types import SimpleNamespace
 from decimal import Decimal
 
 import pytest
@@ -17,8 +18,11 @@ from jal.db.settings import JalSettings
 from jal.db.db import JalDB
 from jal.db.staking import JalStakingBox
 from jal.db.symbol import JalSymbol
-from jal.net import chain_balances
+from jal.net import aave, stakelink
 from jal.net.chain_balances import ChainBalanceReader
+from jal.net.chain_readers.evm import EvmReader
+from jal.net.chain_readers.reader import ChainReader
+from jal.net.chain_readers.solana import SolanaReader, _SOL_REWARD_SOURCE
 
 HYPE = 4                       # the asset created by the fixture below
 WALLET = 1
@@ -65,7 +69,7 @@ def _fake_venue(monkeypatch, answer):
     def fake_post(self, url, request):
         asked.append(request)
         return answer
-    monkeypatch.setattr(ChainBalanceReader, "_post", fake_post)
+    monkeypatch.setattr(ChainReader, "_post", fake_post)
     return asked
 
 
@@ -283,7 +287,7 @@ def _fake_rpc(monkeypatch, by_address):
         address = request['params'][0]
         asked.append(address)
         return by_address.get(address, {'jsonrpc': '2.0', 'id': 1, 'result': {'value': None}})
-    monkeypatch.setattr(ChainBalanceReader, "_post", fake_post)
+    monkeypatch.setattr(ChainReader, "_post", fake_post)
     return asked
 
 
@@ -431,7 +435,7 @@ def _fake_vault(monkeypatch, account, tokens):
         assert request['method'] == 'getTokenAccountsByOwner'
         assert request['params'][:2] == [STAKE_A, {'mint': VAULT_MINT}]
         return dict(tokens, jsonrpc='2.0', id=1)
-    monkeypatch.setattr(ChainBalanceReader, "_post", fake_post)
+    monkeypatch.setattr(ChainReader, "_post", fake_post)
 
 
 # Without a key nothing can be asked, and that is a configuration problem to be reported rather than a balance of
@@ -664,7 +668,7 @@ def _fake_evm(monkeypatch, decimals='0x' + '0' * 62 + '06', balance='7810337020'
         if params['action'] == 'eth_call':
             return {'result': decimals} if decimals is not None else {}
         return {'status': status, 'result': balance}
-    monkeypatch.setattr(ChainBalanceReader, "_get", fake_get)
+    monkeypatch.setattr(ChainReader, "_get", fake_get)
     return asked
 
 
@@ -753,9 +757,9 @@ def test_a_failed_balance_call_stores_nothing(evm_wallet, monkeypatch, caplog):
     ({'jsonrpc': '2.0', 'id': 1, 'error': {'code': 3, 'message': 'execution reverted'}}, False),
 ])
 def test_a_refused_eth_call_logs_the_reason(prepare_db, monkeypatch, caplog, answer, logged):
-    monkeypatch.setattr(ChainBalanceReader, "_get", lambda self, url, params: answer)
-    chain = ChainBalanceReader._evm_chains()[AssetLocation.ETH_BLOCKCHAIN]
-    assert ChainBalanceReader()._eth_call(chain, '0x' + '1' * 40, '0x99248ea7', 'key') == ''
+    monkeypatch.setattr(ChainReader, "_get", lambda self, url, params: answer)
+    chain = EvmReader.evm_chains()[AssetLocation.ETH_BLOCKCHAIN]
+    assert EvmReader()._eth_call(chain, '0x' + '1' * 40, '0x99248ea7', 'key') == ''
     assert ("rate limit reached (3/sec)" in caplog.text) == logged
 
 
@@ -940,7 +944,7 @@ def _fake_stakelink(monkeypatch, token=LINK_CONTRACT, digest=_IPFS_DIGEST, root=
         asked.append(params['data'][:10])
         answer = answers.get(params['data'][:10])
         return {'result': answer} if answer else {'error': {'code': -32000, 'message': 'execution reverted'}}
-    monkeypatch.setattr(ChainBalanceReader, "_get", fake_get)
+    monkeypatch.setattr(ChainReader, "_get", fake_get)
     return asked
 
 
@@ -1143,7 +1147,7 @@ def _fake_aave_v4(monkeypatch, asset_id=8, reserve_id=11, supplied=78569082):
         answer = answers.get(params['data'][:10])
         return {'result': _word(answer)} if answer is not None else \
             {'error': {'code': -32000, 'message': 'execution reverted'}}
-    monkeypatch.setattr(ChainBalanceReader, "_get", fake_get)
+    monkeypatch.setattr(ChainReader, "_get", fake_get)
     return asked
 
 
@@ -1205,7 +1209,7 @@ def _shared_box(monkeypatch, state, accounts):
         if request['method'] == 'getMultipleAccounts':
             return {'result': {'value': [accounts.get(x) for x in request['params'][0]]}}
         return {'result': {'value': accounts.get(request['params'][0])}}
-    monkeypatch.setattr(ChainBalanceReader, "_post", fake_post)
+    monkeypatch.setattr(ChainReader, "_post", fake_post)
     return box, asked
 
 
@@ -1233,7 +1237,7 @@ def test_a_shared_box_is_not_read_in_part(sol_wallet, monkeypatch, state, accoun
 
 # ----------------------------------------------------------------------------------------------------------------------
 # MEV rewards of Jito lie idle in the stake account: they are a claim of the wallet and not a part of the position
-JITO = chain_balances._SOL_REWARD_SOURCE
+JITO = _SOL_REWARD_SOURCE
 
 
 def _read_all(timestamp=NOW):
@@ -1244,7 +1248,7 @@ def _read_all(timestamp=NOW):
 
 @pytest.fixture
 def no_jupiter(monkeypatch):
-    monkeypatch.setattr(ChainBalanceReader, "_jupiter_rewards", lambda *args: 0)
+    monkeypatch.setattr(SolanaReader, "_jupiter_rewards", lambda *args: 0)
 
 
 def _claim(timestamp=NOW):
@@ -1314,3 +1318,22 @@ def test_claims_read_without_boxes_keep_the_figure(sol_wallet, no_jupiter):
     JalReceivable().store(NOW - 60, SOL_WALLET, SOL, JITO, Decimal('0.005'))
     ChainBalanceReader().read_receivables(NOW, locations=[AssetLocation.SOL_BLOCKCHAIN])
     assert _claim()['amount'] == Decimal('0.005')
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# A box is read by one reader at most: the chain chooses it, and on an EVM chain the contract the box stands at
+@pytest.mark.parametrize("chain, address, expected", [
+    (AssetLocation.HL_BLOCKCHAIN, '', 'HyperliquidReader'),
+    (AssetLocation.SOL_BLOCKCHAIN, STAKE_A, 'SolanaReader'),
+    (AssetLocation.NEAR_BLOCKCHAIN, 'pool.poolv1.near', 'NearReader'),
+    (AssetLocation.DOT_BLOCKCHAIN, '', 'PolkadotReader'),
+    (AssetLocation.ETH_BLOCKCHAIN, stakelink.PRIORITY_POOL, 'StakelinkReader'),
+    (AssetLocation.ETH_BLOCKCHAIN, list(aave.V4_SPOKES)[0], 'AaveReader'),
+    (AssetLocation.ETH_BLOCKCHAIN, '0x' + '1' * 40, None),
+    (AssetLocation.ETH_BLOCKCHAIN, '', None),
+    (AssetLocation.ARB_BLOCKCHAIN, stakelink.PRIORITY_POOL, None),
+    (AssetLocation.ADA_BLOCKCHAIN, '', None)])
+def test_a_box_has_one_reader(prepare_db, chain, address, expected):
+    box = SimpleNamespace(chain=lambda: chain, address=lambda: address)
+    readers = [type(x).__name__ for x in ChainBalanceReader()._readers if x.reads(box)]
+    assert readers == ([expected] if expected else [])

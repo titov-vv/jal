@@ -20,6 +20,7 @@ from jal.db.staking import JalStakingBox
 from jal.db.symbol import JalSymbol
 from jal.net import jupiter
 from jal.net.chain_balances import ChainBalanceReader
+from jal.net.chain_readers.reader import ChainReader
 from jal.net.chain_fetchers.fetcher import TransferMark
 from jal.net.chain_fetchers.solana import SolanaFetcher
 
@@ -235,7 +236,7 @@ def _fake_rpc(monkeypatch, escrow_owner=WALLET, balance='60.5'):
             return {'result': {'value': {'owner': jupiter.LOCKED_VOTER, 'lamports': 3132000,
                                          'data': [_escrow_data(owner=escrow_owner), 'base64']}}}
         return {'result': {'value': {'amount': '60500000', 'decimals': 6, 'uiAmountString': balance}}}
-    monkeypatch.setattr(ChainBalanceReader, "_post", fake_post)
+    monkeypatch.setattr(ChainReader, "_post", fake_post)
     return asked
 
 
@@ -269,7 +270,7 @@ def _fake_rewards(monkeypatch, unclaimed=Decimal('46.953209'), stats=None):
             return CAMPAIGNS
         return stats if stats is not None else {'type': 'authed', 'rewardType': 'retroactive', 'assetId': JUP_MINT,
                                                 'unclaimedAmount': unclaimed, 'claimedAmount': 0}
-    monkeypatch.setattr(ChainBalanceReader, "_get", fake_get)
+    monkeypatch.setattr(ChainReader, "_get", fake_get)
     return asked
 
 

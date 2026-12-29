@@ -15,6 +15,8 @@ from jal.db.settings import JalSettings
 from jal.db.symbol import JalSymbol
 from jal.net import aave, merkl
 from jal.net.chain_balances import ChainBalanceReader
+from jal.net.chain_readers.evm import EvmReader
+from jal.net.chain_readers.reader import ChainReader
 
 # ----------------------------------------------------------------------------------------------------------------------
 # What a distributor OWES a wallet: value denominated in an asset the ledger holds none of, which is why it needs a
@@ -124,8 +126,8 @@ def _fake_chain(monkeypatch, rewards=None, claimed=None, root=ROOT, answer=None,
         paid = claimed.get(token.lower(), 0)
         return '0x' + format(paid, '064x') + format(0, '064x') + '00' * 32
 
-    monkeypatch.setattr(ChainBalanceReader, "_get", fake_get)
-    monkeypatch.setattr(ChainBalanceReader, "_eth_call", fake_eth_call)
+    monkeypatch.setattr(ChainReader, "_get", fake_get)
+    monkeypatch.setattr(EvmReader, "_eth_call", fake_eth_call)
     monkeypatch.setattr(merkl, "verified_amount", lambda account, token, amount, proofs, expected: amount)
     return asked
 

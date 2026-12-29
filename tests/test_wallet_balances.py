@@ -18,6 +18,7 @@ from jal.db.settings import JalSettings
 from jal.db.staking import JalStakingBox
 from jal.net import wallet_balances
 from jal.net.chain_balances import ChainBalanceReader
+from jal.net.chain_readers.reader import ChainReader
 from jal.net.chain_fetchers.fetchers import ChainFetchers
 from jal.net.wallet_balances import NATIVE, BalanceMismatch, WalletBalanceCheck, WalletBalanceReader, \
     encode_multicall, decode_multicall
@@ -161,7 +162,7 @@ def test_a_staking_box_may_hold_more_than_the_books_but_not_less(eth_wallet, mon
         'symbol_id': symbol_id_for(eth_wallet.token)})
     Ledger().rebuild(from_timestamp=0)
     _fake_chain(monkeypatch, {NATIVE: '1.5', TOKEN: '60'})
-    monkeypatch.setattr(ChainBalanceReader, '_evm_box_balance',
+    monkeypatch.setattr(ChainBalanceReader, 'box_balance',
                         lambda self, b, timestamp: (eth_wallet.token, Decimal(amount)))
     assert [x.account for x in _run(eth_wallet.wallet)] == ([] if agrees else ['Box'])
     assert bool(_reconciled(box)) is agrees
@@ -237,7 +238,7 @@ def test_evm_balances_are_read_in_batches_and_repeated_after_a_refusal(eth_walle
     answers = [{'status': '0', 'result': 'Max calls per sec rate limit reached (3/sec)'},
                {'result': _multicall_answer([(True, 15 * 10 ** 17)] + [(True, 7000000)] * 6)},
                {'result': _multicall_answer([(True, 1), (False, None), (True, 0)])}]
-    monkeypatch.setattr(ChainBalanceReader, '_get', lambda self, url, params: answers.pop(0))
+    monkeypatch.setattr(ChainReader, '_get', lambda self, url, params: answers.pop(0))
     assets = _evm_assets(10)
     balances = WalletBalanceReader().read(eth_wallet.wallet, assets)
     assert not answers
@@ -250,7 +251,7 @@ def test_evm_balances_are_read_in_batches_and_repeated_after_a_refusal(eth_walle
 
 
 def test_a_refused_evm_reading_reports_nothing(eth_wallet, monkeypatch):
-    monkeypatch.setattr(ChainBalanceReader, '_get', lambda self, url, params: {'status': '0', 'result': 'refused'})
+    monkeypatch.setattr(ChainReader, '_get', lambda self, url, params: {'status': '0', 'result': 'refused'})
     assert WalletBalanceReader().read(eth_wallet.wallet, _evm_assets(2)) == {}
 
 
@@ -259,7 +260,7 @@ def _account(chain, address, cursor=None):
 
 
 def _fake_post(monkeypatch, answer):
-    monkeypatch.setattr(ChainBalanceReader, '_post', lambda self, url, request: answer(request))
+    monkeypatch.setattr(ChainReader, '_post', lambda self, url, request: answer(request))
 
 
 def test_solana_tokens_of_both_programs_are_summed(prepare_db, monkeypatch):
@@ -282,7 +283,7 @@ def test_only_the_used_bitcoin_addresses_are_asked_for(prepare_db, monkeypatch):
         asked.append(url)
         return {'chain_stats': {'funded_txo_sum': 5000, 'spent_txo_sum': 1000},
                 'mempool_stats': {'funded_txo_sum': 777, 'spent_txo_sum': 0}}      # not confirmed, so not imported
-    monkeypatch.setattr(ChainBalanceReader, '_get', fake_get)
+    monkeypatch.setattr(ChainReader, '_get', fake_get)
     cursor = json.dumps({'script': 'p2wpkh', 'addresses': {BTC_1: 'a', BTC_2: 'b'}})
     wallet = _account(AssetLocation.BTC_BLOCKCHAIN, 'zpub-key', cursor)
     assert WalletBalanceReader().read(wallet, {NATIVE: None}) == {NATIVE: Decimal('0.00008')}

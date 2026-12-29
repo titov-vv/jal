@@ -25,7 +25,7 @@ from jal.constants import AssetLocation
 # since the last distribution is still in the queue, and everything distributed is in the second half only.
 
 # Contract of the LINK PriorityPool on Ethereum mainnet, normalized. It is the address a stake.link staking box
-# carries, which is what the balance reader dispatches on - see ChainBalanceReader._evm_box_readers().
+# carries, which is what chooses the balance reader - see EvmReader.reads().
 PRIORITY_POOL = '0xddc796a66e8b83d0bccd97df33a6ccfba8fd60ea'
 
 PROTOCOL = 'stake.link'    # AssetData.Protocol of stLINK

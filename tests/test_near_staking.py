@@ -13,6 +13,7 @@ from jal.db.chain_balance import JalChainBalance
 from jal.db.ledger import Ledger
 from jal.db.staking import JalStakingBox
 from jal.net.chain_balances import ChainBalanceReader
+from jal.net.chain_readers.reader import ChainReader
 
 POOL = "example.poolv1.near"
 FEE = 531_065_291_953_700_000_000
@@ -159,7 +160,7 @@ def test_box_is_read_from_the_pool(near_wallet, monkeypatch):
         view = {"account_id": WALLET, "unstaked_balance": "1", "staked_balance": str(28 * NEAR + 7 * 10 ** 20 - 1),
                 "can_withdraw": True}
         return {"jsonrpc": "2.0", "id": "jal", "result": {"result": list(json.dumps(view).encode())}}
-    monkeypatch.setattr(ChainBalanceReader, "_post", rpc)
+    monkeypatch.setattr(ChainReader, "_post", rpc)
     now = 1_700_001_000
     assert ChainBalanceReader().read_staking_boxes(now) == 1
     assert asked == [(POOL, {"account_id": WALLET})]

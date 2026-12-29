@@ -11,15 +11,16 @@ from jal.db.chain_balance import JalChainBalance
 from jal.db.ledger import Ledger
 from jal.db.receivable import JalReceivable
 from jal.db.staking import JalStakingBox
-from jal.net import chain_balances
 from jal.net.chain_balances import ChainBalanceReader
+from jal.net.chain_readers.polkadot import _DOT_REWARD_SOURCE
+from jal.net.chain_readers.reader import ChainReader
 from jal.net.chain_fetchers.polkadot import PolkadotFetcher
 
 # The box holds the pool bond and is valued by the node's member_total_balance; what the pool owes and hasn't paid is
 # a receivable. The node is replaced by answers of the shape it gave for the real wallet on 17 Nov 2026.
 
 NOW = 1_800_000_000
-SOURCE = chain_balances._DOT_REWARD_SOURCE
+SOURCE = _DOT_REWARD_SOURCE
 
 
 def u128(value: int) -> str:
@@ -41,7 +42,7 @@ def node(monkeypatch, membership=None, calls=None) -> list:
         if request['method'] == "state_call" and request['params'][0] in (calls or {}):
             return {"jsonrpc": "2.0", "id": 1, "result": calls[request['params'][0]]}
         return {"jsonrpc": "2.0", "id": 1, "error": {"code": -32000, "message": "unknown"}}
-    monkeypatch.setattr(ChainBalanceReader, "_post", post)
+    monkeypatch.setattr(ChainReader, "_post", post)
     return asked
 
 

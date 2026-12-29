@@ -2,6 +2,29 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en_US" sourcelanguage="en_US">
 <context>
+    <name>AaveReader</name>
+    <message>
+        <location filename="../net/chain_readers/aave.py" line="41"/>
+        <source>Could not read the Aave v4 position of </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/aave.py" line="83"/>
+        <source>Claimable rewards not read - the API key isn&apos;t set: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/aave.py" line="89"/>
+        <source>Could not read the reward token of </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/aave.py" line="95"/>
+        <source>Could not read the claimable rewards of </source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AbstractOperationDetails</name>
     <message>
         <location filename="../widgets/abstract_operation_details.py" line="122"/>
@@ -2076,6 +2099,24 @@
     </message>
 </context>
 <context>
+    <name>CardanoReader</name>
+    <message>
+        <location filename="../net/chain_readers/cardano.py" line="27"/>
+        <source>Claimable rewards not read: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/cardano.py" line="34"/>
+        <source>Could not read the claimable rewards of </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/cardano.py" line="39"/>
+        <source>Claimable rewards not read - the wallet holds no ADA: </source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CategoryHistory</name>
     <message>
         <location filename="../reports/category_history.py" line="213"/>
@@ -2326,275 +2367,6 @@ To move them, open the list of categories from the &apos;Data&apos; menu, right-
     </message>
 </context>
 <context>
-    <name>ChainBalanceReader</name>
-    <message>
-        <location filename="../net/chain_balances.py" line="175"/>
-        <source>On-chain balance not read - the wallet has several staking boxes: </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="210"/>
-        <source>On-chain balance not read - unexpected asset in a Hyperliquid staking box: </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="215"/>
-        <source>Unexpected answer from Hyperliquid for account </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="222"/>
-        <source>Hyperliquid staking balance is missing a field: </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="227"/>
-        <source>Unreadable Hyperliquid staking balance in field: </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="260"/>
-        <source>On-chain balance not read - the Helius API key isn&apos;t set</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="269"/>
-        <source>Unexpected answer from Helius for stake account </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="280"/>
-        <source>Stake account no longer exists on chain: </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="286"/>
-        <source>On-chain balance not read - the address is not a stake account: </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="291"/>
-        <source>Unreadable balance of stake account </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="340"/>
-        <source>On-chain balance not read - the known stakes don&apos;t add up to the balance of </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="351"/>
-        <source>Unreadable balance of the stake accounts of </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="364"/>
-        <source>Unreadable token balance of </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="376"/>
-        <source>Unreadable Jupiter staking escrow </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="379"/>
-        <source>On-chain balance not read - the escrow is not the wallet&apos;s own: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="386"/>
-        <source>Unreadable balance of Jupiter staking escrow </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="395"/>
-        <location filename="../net/chain_balances.py" line="420"/>
-        <source>On-chain balance not read - the box is not one wallet&apos;s stake in a pool: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="410"/>
-        <location filename="../net/chain_balances.py" line="439"/>
-        <source>Unreadable staking balance in pool </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="434"/>
-        <source>On-chain balance not read - the wallet is not a member of the pool: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="483"/>
-        <source>Blockchain API refused the request: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="512"/>
-        <source>Could not read the decimals of token </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="517"/>
-        <source>Unreadable decimals of token </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="520"/>
-        <location filename="../net/chain_balances.py" line="1246"/>
-        <source>Implausible decimals of token </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="583"/>
-        <location filename="../net/chain_balances.py" line="674"/>
-        <location filename="../net/chain_balances.py" line="725"/>
-        <source>On-chain balance not read - the API key isn&apos;t set: </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="591"/>
-        <source>On-chain balance not read - the pool does not stake this asset: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="610"/>
-        <source>Could not read the stake.link position of </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="615"/>
-        <source>Unreadable stake.link position of </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="629"/>
-        <source>Could not read the stake.link distribution of </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="634"/>
-        <location filename="../net/chain_balances.py" line="642"/>
-        <source>Unreadable stake.link distribution of </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="650"/>
-        <source>stake.link distribution didn&apos;t match the published root, or couldn&apos;t be read: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="682"/>
-        <source>Could not read the Aave v4 position of </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="735"/>
-        <source>Could not read the balance of </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="740"/>
-        <source>Unreadable balance of </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="924"/>
-        <location filename="../net/chain_balances.py" line="1120"/>
-        <source>Claimable rewards not read - the API key isn&apos;t set: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="930"/>
-        <source>Could not read the reward token of </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="936"/>
-        <location filename="../net/chain_balances.py" line="970"/>
-        <location filename="../net/chain_balances.py" line="1001"/>
-        <location filename="../net/chain_balances.py" line="1045"/>
-        <location filename="../net/chain_balances.py" line="1099"/>
-        <source>Could not read the claimable rewards of </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="963"/>
-        <source>Claimable rewards not read: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="975"/>
-        <source>Claimable rewards not read - the wallet holds no ADA: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="1007"/>
-        <source>Claimable rewards not read - the wallet holds no DOT: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="1053"/>
-        <source>Claimable rewards not read - unknown token </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="1107"/>
-        <source>Unexpected answer from Merkl for account </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="1130"/>
-        <source>Could not read the Merkl distribution root on </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="1136"/>
-        <source>Unreadable claimable reward for account </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="1181"/>
-        <source>Could not read the token a claimable reward pays out: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="1191"/>
-        <source>Claimable reward didn&apos;t match the published root: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="1197"/>
-        <source>Could not read what has already been claimed of </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="1218"/>
-        <source>A claimable reward pays out a token of other decimals: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="1265"/>
-        <source>Couldn&apos;t read the ticker of a claimable reward token: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="1271"/>
-        <source>New asset created for a claimable reward: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="1274"/>
-        <source>The ledger has no currency this venue is quoted in: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_balances.py" line="1278"/>
-        <source>Couldn&apos;t create an asset for a claimable reward: </source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>ChainFetcher</name>
     <message>
         <location filename="../net/chain_fetchers/fetcher.py" line="92"/>
@@ -2795,6 +2567,14 @@ To move them, open the list of categories from the &apos;Data&apos; menu, right-
         <location filename="../net/chain_fetchers/fetchers.py" line="367"/>
         <source>These transactions were recognized but not imported:</source>
         <translation></translation>
+    </message>
+</context>
+<context>
+    <name>ChainReader</name>
+    <message>
+        <location filename="../net/chain_readers/reader.py" line="108"/>
+        <source>On-chain balance not read - the wallet has several staking boxes: </source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -4003,6 +3783,65 @@ one for ParentCo and second for Subsidiary</source>
     </message>
 </context>
 <context>
+    <name>EvmReader</name>
+    <message>
+        <location filename="../net/chain_readers/evm.py" line="60"/>
+        <source>On-chain balance not read - the API key isn&apos;t set: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/evm.py" line="81"/>
+        <source>Blockchain API refused the request: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/evm.py" line="110"/>
+        <source>Could not read the decimals of token </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/evm.py" line="115"/>
+        <source>Unreadable decimals of token </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/evm.py" line="118"/>
+        <location filename="../net/chain_readers/evm.py" line="199"/>
+        <source>Implausible decimals of token </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/evm.py" line="168"/>
+        <source>Could not read the balance of </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/evm.py" line="173"/>
+        <source>Unreadable balance of </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/evm.py" line="218"/>
+        <source>Couldn&apos;t read the ticker of a claimable reward token: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/evm.py" line="224"/>
+        <source>New asset created for a claimable reward: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/evm.py" line="227"/>
+        <source>The ledger has no currency this venue is quoted in: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/evm.py" line="231"/>
+        <source>Couldn&apos;t create an asset for a claimable reward: </source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>FeeWidget</name>
     <message>
         <location filename="../widgets/fee_widget.py" line="71"/>
@@ -4664,6 +4503,29 @@ one for ParentCo and second for Subsidiary</source>
         <location filename="../net/chain_fetchers/hyperliquid.py" line="532"/>
         <source>record with an unreadable </source>
         <translation></translation>
+    </message>
+</context>
+<context>
+    <name>HyperliquidReader</name>
+    <message>
+        <location filename="../net/chain_readers/hyperliquid.py" line="42"/>
+        <source>On-chain balance not read - unexpected asset in a Hyperliquid staking box: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/hyperliquid.py" line="47"/>
+        <source>Unexpected answer from Hyperliquid for account </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/hyperliquid.py" line="54"/>
+        <source>Hyperliquid staking balance is missing a field: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/hyperliquid.py" line="59"/>
+        <source>Unreadable Hyperliquid staking balance in field: </source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -7214,6 +7076,54 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
     </message>
 </context>
 <context>
+    <name>MerklReader</name>
+    <message>
+        <location filename="../net/chain_readers/merkl.py" line="27"/>
+        <source>Could not read the claimable rewards of </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/merkl.py" line="35"/>
+        <source>Unexpected answer from Merkl for account </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/merkl.py" line="48"/>
+        <source>Claimable rewards not read - the API key isn&apos;t set: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/merkl.py" line="58"/>
+        <source>Could not read the Merkl distribution root on </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/merkl.py" line="64"/>
+        <source>Unreadable claimable reward for account </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/merkl.py" line="109"/>
+        <source>Could not read the token a claimable reward pays out: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/merkl.py" line="119"/>
+        <source>Claimable reward didn&apos;t match the published root: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/merkl.py" line="125"/>
+        <source>Could not read what has already been claimed of </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/merkl.py" line="146"/>
+        <source>A claimable reward pays out a token of other decimals: </source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ModuleLoader</name>
     <message>
         <location filename="../module_loader.py" line="16"/>
@@ -7479,6 +7389,19 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
     <message>
         <location filename="../net/chain_fetchers/near.py" line="358"/>
         <source>Several senders: </source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NearReader</name>
+    <message>
+        <location filename="../net/chain_readers/near.py" line="21"/>
+        <source>On-chain balance not read - the box is not one wallet&apos;s stake in a pool: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/near.py" line="36"/>
+        <source>Unreadable staking balance in pool </source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8972,6 +8895,34 @@ Its other record is found by the transaction, but the two accounts are kept in d
     <message>
         <location filename="../net/chain_fetchers/polkadot.py" line="421"/>
         <source>several transfers to the wallet in one extrinsic</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PolkadotReader</name>
+    <message>
+        <location filename="../net/chain_readers/polkadot.py" line="28"/>
+        <source>On-chain balance not read - the box is not one wallet&apos;s stake in a pool: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/polkadot.py" line="42"/>
+        <source>On-chain balance not read - the wallet is not a member of the pool: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/polkadot.py" line="47"/>
+        <source>Unreadable staking balance in pool </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/polkadot.py" line="59"/>
+        <source>Could not read the claimable rewards of </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/polkadot.py" line="65"/>
+        <source>Claimable rewards not read - the wallet holds no DOT: </source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -11409,6 +11360,74 @@ Choose another asset, create a new one or discard the token.</source>
     </message>
 </context>
 <context>
+    <name>SolanaReader</name>
+    <message>
+        <location filename="../net/chain_readers/solana.py" line="82"/>
+        <source>On-chain balance not read - the Helius API key isn&apos;t set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/solana.py" line="91"/>
+        <source>Unexpected answer from Helius for stake account </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/solana.py" line="102"/>
+        <source>Stake account no longer exists on chain: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/solana.py" line="108"/>
+        <source>On-chain balance not read - the address is not a stake account: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/solana.py" line="113"/>
+        <source>Unreadable balance of stake account </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/solana.py" line="163"/>
+        <source>On-chain balance not read - the known stakes don&apos;t add up to the balance of </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/solana.py" line="174"/>
+        <source>Unreadable balance of the stake accounts of </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/solana.py" line="187"/>
+        <source>Unreadable token balance of </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/solana.py" line="199"/>
+        <source>Unreadable Jupiter staking escrow </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/solana.py" line="202"/>
+        <source>On-chain balance not read - the escrow is not the wallet&apos;s own: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/solana.py" line="209"/>
+        <source>Unreadable balance of Jupiter staking escrow </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/solana.py" line="243"/>
+        <source>Could not read the claimable rewards of </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/solana.py" line="251"/>
+        <source>Claimable rewards not read - unknown token </source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SqlTreeModel</name>
     <message>
         <location filename="../db/common_models_abstract.py" line="434"/>
@@ -11434,6 +11453,40 @@ Choose another asset, create a new one or discard the token.</source>
         <location filename="../db/common_models_abstract.py" line="511"/>
         <source>New</source>
         <translation></translation>
+    </message>
+</context>
+<context>
+    <name>StakelinkReader</name>
+    <message>
+        <location filename="../net/chain_readers/stakelink.py" line="41"/>
+        <source>On-chain balance not read - the pool does not stake this asset: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/stakelink.py" line="60"/>
+        <source>Could not read the stake.link position of </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/stakelink.py" line="65"/>
+        <source>Unreadable stake.link position of </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/stakelink.py" line="79"/>
+        <source>Could not read the stake.link distribution of </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/stakelink.py" line="84"/>
+        <location filename="../net/chain_readers/stakelink.py" line="92"/>
+        <source>Unreadable stake.link distribution of </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../net/chain_readers/stakelink.py" line="100"/>
+        <source>stake.link distribution didn&apos;t match the published root, or couldn&apos;t be read: </source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -16306,27 +16359,27 @@ The asset stays in the account it arrived on, at a cost basis of zero, and the l
 <context>
     <name>WalletBalanceCheck</name>
     <message>
-        <location filename="../net/wallet_balances.py" line="261"/>
+        <location filename="../net/wallet_balances.py" line="260"/>
         <source>Balance isn&apos;t compared with the blockchain, the ledger isn&apos;t complete: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/wallet_balances.py" line="274"/>
+        <location filename="../net/wallet_balances.py" line="273"/>
         <source>Balance agrees with the blockchain: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/wallet_balances.py" line="307"/>
+        <location filename="../net/wallet_balances.py" line="306"/>
         <source>Balance on the blockchain couldn&apos;t be read: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/wallet_balances.py" line="345"/>
+        <location filename="../net/wallet_balances.py" line="343"/>
         <source>in JAL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/wallet_balances.py" line="346"/>
+        <location filename="../net/wallet_balances.py" line="344"/>
         <source>on the blockchain</source>
         <translation type="unfinished"></translation>
     </message>

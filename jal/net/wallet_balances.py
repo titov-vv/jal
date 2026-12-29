@@ -18,6 +18,7 @@ from jal.net.chain_balances import ChainBalanceReader
 from jal.net.chain_fetchers.cardano_keys import stake_address
 from jal.net.chain_fetchers.near import RPC_URL as NEAR_RPC_URL
 from jal.net.chain_fetchers.polkadot import PolkadotFetcher, RPC_URL as DOT_RPC_URL, SYSTEM_ACCOUNT
+from jal.net.chain_readers.evm import EvmReader
 from jal.net.web_request import WebRequest
 
 NATIVE = ''     # stands for the address of a native coin, which has none
@@ -77,14 +78,12 @@ def decode_multicall(answer: str) -> list:
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Reads what a wallet holds on its blockchain at this moment
-class WalletBalanceReader(ChainBalanceReader):
-    # No text is translated here: tr() of the base class looks it up in the base class' own context
-
+class WalletBalanceReader(EvmReader):
     # Balances of a wallet as {address of the token: amount}, for the given {address of the token: JalAsset}.
     # A balance that couldn't be read is absent - it is never reported as zero.
     def read(self, account: JalAccount, assets: dict) -> dict:
         chain = account.chain()
-        if chain in self._evm_chains():
+        if chain in self.evm_chains():
             return self._evm(account, assets)
         reader = {AssetLocation.SOL_BLOCKCHAIN: self._solana, AssetLocation.TRX_BLOCKCHAIN: self._tron,
                   AssetLocation.BTC_BLOCKCHAIN: self._bitcoin, AssetLocation.ADA_BLOCKCHAIN: self._cardano,
@@ -100,7 +99,7 @@ class WalletBalanceReader(ChainBalanceReader):
         return {x: balances[x] for x in assets if x in balances}
 
     def _evm(self, account: JalAccount, assets: dict) -> dict:
-        chain = self._evm_chains()[account.chain()]
+        chain = self.evm_chains()[account.chain()]
         key = JalSettings().getStr(chain.api_key_setting).strip()
         owner = _word(int(account.address(), 16))
         scales = {x: 18 if x == NATIVE else self._token_decimals(asset, chain, x, key) for x, asset in assets.items()}
@@ -234,7 +233,7 @@ class WalletBalanceCheck(JalDB):
     def __init__(self, cancelled=None):
         super().__init__()
         self._reader = WalletBalanceReader(cancelled)
-        self._reader._idle_rewards = {}     # filled by the readers of staking boxes
+        self._boxes = ChainBalanceReader(cancelled)
 
     def tr(self, text):
         return QApplication.translate("WalletBalanceCheck", text)
@@ -249,7 +248,7 @@ class WalletBalanceCheck(JalDB):
             wallet = JalAccount(wallet.id())
             mismatches += self._check(wallet, lambda now: self._compare_wallet(wallet, dust, now))
             for box in JalStakingBox.get_boxes(now_ts()):
-                source = self._reader._wallet_of_box(box)
+                source = self._reader.wallet_of_box(box)
                 if source is not None and source.id() == wallet.id():
                     mismatches += self._check(box.account(), lambda now: self._compare_box(box, now))
         return mismatches
@@ -309,8 +308,7 @@ class WalletBalanceCheck(JalDB):
         return mismatches if mismatches or not unknown else None
 
     def _compare_box(self, box: JalStakingBox, now: int):
-        reader = self._reader._box_readers().get(box.chain())
-        measurement = reader(box, now) if reader is not None else None
+        measurement = self._boxes.box_balance(box, now)
         if measurement is None:
             return None
         asset_id, amount = measurement
@@ -322,7 +320,7 @@ class WalletBalanceCheck(JalDB):
 
     # Address of an asset on the chain of the wallet, NATIVE for the native coin, None if JAL doesn't know it
     def _address_of(self, wallet: JalAccount, asset: JalAsset):
-        address = self._reader._contract_of(asset.id(), wallet.chain())
+        address = self._reader.contract_of(asset.id(), wallet.chain())
         if address:
             return address
         listing = JalSymbol(asset.listing_id(currency=wallet.currency(), location=wallet.chain()))
