@@ -8,9 +8,12 @@ from jal.db.asset import JalAsset
 from jal.ui.reports.ui_income_spending_report import Ui_IncomeSpendingReportWidget
 from jal.db.clock import local_time
 from jal.db.category import JalCategory
+from jal.db.settings import JalSettings
 from jal.constants import Setup
+from jal.reports.category_history import CategoryHistory
 from jal.widgets.helpers import is_signal_connected, month_list, month_start_ts, month_end_ts, \
     week_list, week_start_ts, week_end_ts, str2int, restore_columns
+from jal.widgets.custom.legend_filter import color_mark
 from jal.widgets.icons import JalIcon
 from jal.widgets.delegates import GridLinesDelegate, FloatDelegate, set_grids_metrics
 from jal.widgets.mdi import MdiWidget
@@ -164,6 +167,10 @@ class ReportTreeItem(QObject):
         return item_summary
 
     @property
+    def id(self):
+        return self._id
+
+    @property
     def year_begin(self):
         return self._y_s
 
@@ -195,6 +202,7 @@ class IncomeSpendingReportModel(QAbstractItemModel):
         self._period_list = []
         self._view = parent_view
         self._root = None
+        self._marks = {}      # {category_id: color} of the rows that the chart shows
         self._grid_delegate = None
         self._float_delegate = None
 
@@ -280,6 +288,8 @@ class IncomeSpendingReportModel(QAbstractItemModel):
                     return QBrush(Theme.text(Meaning.NEGATIVE))
                 else:
                     return QBrush(Theme.text(Meaning.MUTED))
+        if role == Qt.DecorationRole and index.column() == 0 and item.id in self._marks:
+            return color_mark(self._marks[item.id])
         if role == Qt.TextAlignmentRole:
             if index.column() == 0:
                 return int(Qt.AlignLeft | Qt.AlignVCenter)
@@ -355,6 +365,28 @@ class IncomeSpendingReportModel(QAbstractItemModel):
         self.endResetModel()
         self._view.expandAll()
 
+    # The tree of amounts, its periods and the currency they are in
+    def report(self) -> tuple:
+        return self._root, self._period_list, self._currency
+
+    def periodicity(self) -> int:
+        return self._periodicity
+
+    def setMarks(self, marks: dict):
+        self._marks = marks
+        self._view.viewport().update()
+
+    # Index of the row of the category, an invalid one if there is no such row
+    def category_index(self, category_id, column: int = 0, parent: QModelIndex = QModelIndex()) -> QModelIndex:
+        for row in range(self.rowCount(parent)):
+            index = self.index(row, 0, parent)
+            if index.internalPointer().id == category_id:
+                return self.index(row, column, parent)
+            found = self.category_index(category_id, column, index)
+            if found.isValid():
+                return found
+        return QModelIndex()
+
     def _load_child_amounts(self, parent_category: JalCategory):
         for category in parent_category.get_child_categories():
             leaf = self._root.getLeafById(category.id())
@@ -396,6 +428,14 @@ class IncomeSpendingReportWindow(MdiWidget):
         self.actionDetails = QAction(JalIcon[JalIcon.LIST], self.tr("Show operations"), self)
         self.contextMenu.addAction(self.actionDetails)
 
+        self.history = CategoryHistory(self)
+        self.ui.ChartView.setModel(self.history)
+        self.ui.ChartCombo.addItem(self.tr("By month"), CategoryHistory.ByPeriod)
+        self.ui.ChartCombo.addItem(self.tr("Year against year"), CategoryHistory.Years)
+        self.ui.ChartCombo.addItem(self.tr("None"), CategoryHistory.Nothing)
+        self.ui.ChartCombo.setCurrentIndex(JalSettings().getInt("SpendingChart", CategoryHistory.ByPeriod))
+        self._show_chart()
+
         self.connect_signals_and_slots()
 
         if settings is None:
@@ -410,12 +450,45 @@ class IncomeSpendingReportWindow(MdiWidget):
         self.ui.PeriodComboBox.currentIndexChanged.connect(self.ui.ReportTreeView.model().setPeriod)
         self.ui.ReportRange.changed.connect(self.ui.ReportTreeView.model().setDatesRange)
         self.ui.CurrencyCombo.changed.connect(self.ui.ReportTreeView.model().setCurrency)
+        self.income_spending_model.modelReset.connect(self.onReportChange)
+        self.history.modelReset.connect(self.onHistoryChange)
+        self.ui.ReportTreeView.selectionModel().currentChanged.connect(self.onRowChange)
+        self.ui.ChartCombo.currentIndexChanged.connect(self.onChartChange)
         self.ui.ReportTreeView.customContextMenuRequested.connect(self.onCellContextMenu)
         self.actionDetails.triggered.connect(self.showDetailsReport)
         self.ui.SaveButton.pressed.connect(partial(self._parent.save_report, self.name, self.ui.ReportTreeView.model()))
 
     def refresh(self):
         self.refresh_when_shown(self.ui.ReportTreeView.model().prepareData)
+
+    # A new report has no current row, so the one that the chart shows becomes it
+    @Slot()
+    def onReportChange(self):
+        weekly = self.income_spending_model.periodicity() == WEEKLY
+        self.ui.ChartCombo.setItemText(CategoryHistory.ByPeriod, self.tr("By week") if weekly else self.tr("By month"))
+        self.history.setReport(*self.income_spending_model.report())
+        self.ui.ReportTreeView.setCurrentIndex(self.income_spending_model.category_index(self.history.category()))
+
+    @Slot()
+    def onHistoryChange(self):
+        self.ui.ChartTitleLbl.setText(self.history.title())
+        self.income_spending_model.setMarks(self.history.colors())
+
+    @Slot()
+    def onRowChange(self, current, _previous):
+        if current.isValid():
+            self.history.setCategory(current.internalPointer().id)
+
+    @Slot()
+    def onChartChange(self):
+        JalSettings().setValue("SpendingChart", self.ui.ChartCombo.currentData())
+        self._show_chart()
+
+    def _show_chart(self):
+        mode = self.ui.ChartCombo.currentData()
+        self.ui.ChartTitleLbl.setVisible(mode != CategoryHistory.Nothing)
+        self.ui.ChartView.setVisible(mode != CategoryHistory.Nothing)
+        self.history.setMode(mode)
 
     @Slot()
     def onCellContextMenu(self, position):

@@ -2051,6 +2051,24 @@
     </message>
 </context>
 <context>
+    <name>CategoryHistory</name>
+    <message>
+        <location filename="../reports/category_history.py" line="212"/>
+        <source>average {}</source>
+        <translation>в среднем {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/category_history.py" line="225"/>
+        <source>{}: {} against {}</source>
+        <translation>{}: {} против {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/category_history.py" line="238"/>
+        <source>Other categories</source>
+        <translation>Прочие категории</translation>
+    </message>
+</context>
+<context>
     <name>CategoryListDialog</name>
     <message>
         <location filename="../widgets/reference_dialogs.py" line="508"/>
@@ -5142,7 +5160,7 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>IncomeSpendingReport</name>
     <message>
-        <location filename="../reports/income_spending.py" line="375"/>
+        <location filename="../reports/income_spending.py" line="407"/>
         <source>&amp;Income &amp;&amp; spending</source>
         <translation>&amp;Доходы и расходы</translation>
     </message>
@@ -5150,8 +5168,8 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>IncomeSpendingReportModel</name>
     <message>
-        <location filename="../reports/income_spending.py" line="230"/>
-        <location filename="../reports/income_spending.py" line="352"/>
+        <location filename="../reports/income_spending.py" line="238"/>
+        <location filename="../reports/income_spending.py" line="362"/>
         <source>TOTAL</source>
         <translation>ИТОГО</translation>
     </message>
@@ -5184,7 +5202,17 @@ one for ParentCo and second for Subsidiary</source>
         <translation>&amp;Валюта:</translation>
     </message>
     <message>
-        <location filename="../ui/reports/income_spending_report.ui" line="115"/>
+        <location filename="../ui/reports/income_spending_report.ui" line="118"/>
+        <source>Ch&amp;art:</source>
+        <translation>&amp;График:</translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/income_spending_report.ui" line="128"/>
+        <source>The chart shows the row that is selected in the table</source>
+        <translation>График показывает строку, выбранную в таблице</translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/income_spending_report.ui" line="148"/>
         <source>Save...</source>
         <translation>Сохранить...</translation>
     </message>
@@ -5192,14 +5220,35 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>IncomeSpendingReportWindow</name>
     <message>
-        <location filename="../reports/income_spending.py" line="387"/>
+        <location filename="../reports/income_spending.py" line="419"/>
         <source>Income &amp; spending</source>
         <translation>Доходы и расходы</translation>
     </message>
     <message>
-        <location filename="../reports/income_spending.py" line="396"/>
+        <location filename="../reports/income_spending.py" line="428"/>
         <source>Show operations</source>
         <translation>Показать операции</translation>
+    </message>
+    <message>
+        <location filename="../reports/income_spending.py" line="433"/>
+        <location filename="../reports/income_spending.py" line="468"/>
+        <source>By month</source>
+        <translation>По месяцам</translation>
+    </message>
+    <message>
+        <location filename="../reports/income_spending.py" line="434"/>
+        <source>Year against year</source>
+        <translation>Год к году</translation>
+    </message>
+    <message>
+        <location filename="../reports/income_spending.py" line="435"/>
+        <source>None</source>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <location filename="../reports/income_spending.py" line="468"/>
+        <source>By week</source>
+        <translation>По неделям</translation>
     </message>
 </context>
 <context>
@@ -10387,67 +10436,67 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>ReportTreeItem</name>
     <message>
-        <location filename="../reports/income_spending.py" line="101"/>
+        <location filename="../reports/income_spending.py" line="104"/>
         <source>Jan</source>
         <translation>Янв</translation>
     </message>
     <message>
-        <location filename="../reports/income_spending.py" line="101"/>
+        <location filename="../reports/income_spending.py" line="104"/>
         <source>Feb</source>
         <translation>Фев</translation>
     </message>
     <message>
-        <location filename="../reports/income_spending.py" line="101"/>
+        <location filename="../reports/income_spending.py" line="104"/>
         <source>Mar</source>
         <translation>Мар</translation>
     </message>
     <message>
-        <location filename="../reports/income_spending.py" line="101"/>
+        <location filename="../reports/income_spending.py" line="104"/>
         <source>Apr</source>
         <translation>Апр</translation>
     </message>
     <message>
-        <location filename="../reports/income_spending.py" line="101"/>
+        <location filename="../reports/income_spending.py" line="104"/>
         <source>May</source>
         <translation>Май</translation>
     </message>
     <message>
-        <location filename="../reports/income_spending.py" line="101"/>
+        <location filename="../reports/income_spending.py" line="104"/>
         <source>Jun</source>
         <translation>Июн</translation>
     </message>
     <message>
-        <location filename="../reports/income_spending.py" line="102"/>
+        <location filename="../reports/income_spending.py" line="105"/>
         <source>Jul</source>
         <translation>Июл</translation>
     </message>
     <message>
-        <location filename="../reports/income_spending.py" line="102"/>
+        <location filename="../reports/income_spending.py" line="105"/>
         <source>Aug</source>
         <translation>Авг</translation>
     </message>
     <message>
-        <location filename="../reports/income_spending.py" line="102"/>
+        <location filename="../reports/income_spending.py" line="105"/>
         <source>Sep</source>
         <translation>Сен</translation>
     </message>
     <message>
-        <location filename="../reports/income_spending.py" line="102"/>
+        <location filename="../reports/income_spending.py" line="105"/>
         <source>Oct</source>
         <translation>Окт</translation>
     </message>
     <message>
-        <location filename="../reports/income_spending.py" line="102"/>
+        <location filename="../reports/income_spending.py" line="105"/>
         <source>Nov</source>
         <translation>Ноя</translation>
     </message>
     <message>
-        <location filename="../reports/income_spending.py" line="102"/>
+        <location filename="../reports/income_spending.py" line="105"/>
         <source>Dec</source>
         <translation>Дек</translation>
     </message>
     <message>
-        <location filename="../reports/income_spending.py" line="107"/>
+        <location filename="../reports/income_spending.py" line="110"/>
         <source>wk</source>
         <translation>нед</translation>
     </message>

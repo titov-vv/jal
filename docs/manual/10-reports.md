@@ -32,6 +32,21 @@ Most reports share the same two controls:
 * Shares received as a stock dividend or vesting count at the value you stated for them: under
   *Dividends* and *Income* respectively (see [Asset Income](06-investments.md#asset-income--the-asset-itself)).
 
+The chart above the table shows the **row you select**; *Spending* to begin with. **Chart** chooses what it draws:
+
+* **By month** (or **By week**, as in **Periodicity**) — a bar for every period, split into the categories under the
+  selected one. The coloured squares in the table tell which is which: the eight largest have a colour, all the others
+  are grey. The dotted line is the **average**, written above the chart too. The current period isn't over yet, so it
+  is left out of the average. Select a category to see it alone, with an average of its own.
+* **Year against year** — every month of the last year of the report beside the same month of the year before, which
+  doesn't have to be in the period you chose. Above the chart the two years are compared over the months that are over.
+* **None** — the table only.
+
+Spending is drawn upwards. For *TOTAL* the income goes up, the spending goes down, and the solid line is what is left.
+Point at a bar to see its figures. In a long history the bars stay monthly, only the dates under them get rarer.
+
+![One year against another](img/report_spending_years.png)
+
 Right-click any figure and choose **Show operations** to see the payments behind it: every operation of that
 category and of all categories under it, for the period of the column and in the currency of the report, so
 the total of the list is the figure you clicked.

@@ -285,7 +285,7 @@ def capture_reference_dialogs(window):
 
 def capture_reports(window):
     reports = [("PortfolioReportWindow", "report_portfolio", None, (1120, 420)),
-               ("IncomeSpendingReportWindow", "report_income_spending", None, (1340, 480)),
+               ("IncomeSpendingReportWindow", "report_income_spending", None, (1340, 740)),
                ("DealsReportWindow", "report_deals", 4, (1240, 250)),
                ("DepositsReportWindow", "report_deposits", None, (1120, 330)),
                ("NetWorthReportWindow", "report_net_worth", None, (1180, 680)),
@@ -336,6 +336,11 @@ def capture_reports(window):
                 view.selectRow(0)
                 QApplication.processEvents()
         save(report, name)
+        if window_class == "IncomeSpendingReportWindow":
+            report.ui.ChartCombo.setCurrentIndex(1)
+            QApplication.processEvents()
+            save(report, "report_spending_years")
+            report.ui.ChartCombo.setCurrentIndex(0)
         if window_class == "ReturnsReportWindow":
             report.ui.DepositSpin.setValue(3)
             QApplication.processEvents()
