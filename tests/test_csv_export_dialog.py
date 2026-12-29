@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
@@ -152,7 +153,7 @@ def test_export_writes_files_and_remembers_folder(dialog, folder, messages):
     _ok(dialog).click()
     assert dialog.result() == QDialog.Accepted and messages[0] == []
     assert sorted(os.listdir(folder)) == sorted(CsvExport.COLUMNS)
-    assert JalSettings().getRecentFolder(FolderFor.Export) == str(folder)
+    assert Path(JalSettings().getRecentFolder(FolderFor.Export)) == folder
 
 
 # The dialog hands over what it shows
@@ -180,7 +181,7 @@ def test_existing_files_are_replaced_on_consent_only(dialog, folder, messages):
     assert CsvExport.ASSETS in messages[0][0] and CsvExport.BALANCES not in messages[0][0]
     messages[1][0] = QMessageBox.Yes
     dialog.accept()
-    assert dialog.result() == QDialog.Accepted and (folder / CsvExport.ASSETS).read_text() != "mine"
+    assert dialog.result() == QDialog.Accepted and (folder / CsvExport.ASSETS).read_text(encoding="utf-8") != "mine"
 
 
 def test_incomplete_ledger_is_reported(dialog, folder, messages):
