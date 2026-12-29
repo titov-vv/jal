@@ -1,4 +1,6 @@
+from bisect import bisect_right
 from decimal import Decimal
+from jal.constants import PredefinedAgents
 from jal.db.db import JalDB
 import jal.db.operations
 import jal.db.basis_policy
@@ -109,6 +111,12 @@ class PortfolioLots:
             raise
         cls._store, cls._assigned = store, assigned
 
+    # The store with the lots as the portfolios hold them
+    @classmethod
+    def store(cls):
+        cls.prepare()
+        return jal.db.lots.LedgerLotStore() if cls._store is None else cls._store
+
     # [(portfolio, lot)] of the position at 'timestamp'
     @classmethod
     def lots(cls, account, asset, timestamp: int) -> list:
@@ -169,6 +177,126 @@ class PortfolioLots:
                 continue
             return True
         return False
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Which part of everything belongs to each portfolio, for many moments and operations: all the lots of the accounts are
+# read once. A part is given as {portfolio: share}, the shares add up to 1 and what belongs to no lot is Unassigned.
+class PortfolioShares(JalDB):
+    def __init__(self, account_ids: list):
+        super().__init__()
+        self._assigned = JalPortfolio.assignments()
+        self._shorts = set(self._read_to_list("SELECT oid FROM trades WHERE CAST(qty AS REAL)<0"))
+        self._held = {}      # {(account_id, asset_id): ([timestamp], [{portfolio: qty}])}, what is held since then
+        self._received = {}  # {(operation_id, account_id): {portfolio: qty}}
+        self._opened = {}    # {(operation_id, account_id): [(timestamp, asset_id, qty, price)]}, brand new lots
+        self._closed = {}    # {(operation_id, account_id): {portfolio: qty}}
+        self._closed_assets = {}
+        self._organizations = {x: jal.db.account.JalAccount(x).organization() for x in account_ids}
+        self._payments = {}  # {operation_id: (account_id, asset_id, moment of holding, timestamp)}
+        if account_ids:
+            self._load(account_ids)
+
+    def _load(self, account_ids: list) -> None:
+        store = PortfolioLots.store()
+        slices = {}
+        for timestamp, otype, oid, m_oid, account_id, asset_id, price, qty, slice_id in store.states(account_ids):
+            portfolio, qty = self._portfolio(otype, oid), Decimal(qty)
+            change = qty - slices.get(slice_id, Decimal('0'))
+            if slice_id not in slices:
+                self._count(self._received, (m_oid, account_id), portfolio, qty)
+                if oid == m_oid:
+                    self._opened.setdefault((oid, account_id), []).append((timestamp, asset_id, qty, Decimal(price)))
+            slices[slice_id] = qty
+            moments, states = self._held.setdefault((account_id, asset_id), ([], []))
+            held = dict(states[-1]) if states else {}
+            held[portfolio] = held.get(portfolio, Decimal('0')) + change
+            moments.append(timestamp)
+            states.append({x: amount for x, amount in held.items() if amount})
+        for m_oid, account_id, asset_id, otype, oid, qty in store.closings(account_ids):
+            self._count(self._closed, (m_oid, account_id), self._portfolio(otype, oid), abs(Decimal(qty)))
+            self._closed_assets.setdefault((m_oid, account_id), set()).add(asset_id)
+        for oid, account_id, asset_id, ex_date, timestamp in self._read_to_list(
+                "SELECT p.oid, p.account_id, s.asset_id, p.ex_date, p.timestamp FROM asset_payments AS p "
+                "JOIN asset_symbol AS s ON s.id=p.symbol_id"):
+            self._payments[oid] = (account_id, asset_id, ex_date - 1 if ex_date else timestamp, timestamp)
+
+    def _portfolio(self, otype: int, oid: int) -> int:
+        is_short = otype == jal.db.operations.LedgerTransaction.Trade and oid in self._shorts
+        return JalPortfolio.Unassigned if is_short else self._assigned.get(oid, JalPortfolio.Unassigned)
+
+    @staticmethod
+    def _count(quantities: dict, key: tuple, portfolio: int, qty: Decimal) -> None:
+        parts = quantities.setdefault(key, {})
+        parts[portfolio] = parts.get(portfolio, Decimal('0')) + qty
+
+    # Every portfolio that has ever had a lot, Unassigned included
+    def portfolios(self) -> set:
+        return {JalPortfolio.Unassigned} | {x for _, states in self._held.values() for held in states for x in held}
+
+    # Shares of the portfolios in what the account holds of the asset at 'timestamp'
+    def held(self, account_id: int, asset_id: int, timestamp: int) -> dict:
+        return self._shares(self._quantities(account_id, asset_id, timestamp))
+
+    # {portfolio: qty} of what the account holds of the asset at 'timestamp'
+    def _quantities(self, account_id: int, asset_id: int, timestamp: int) -> dict:
+        moments, states = self._held.get((account_id, asset_id), ([], []))
+        i = bisect_right(moments, timestamp)
+        return dict(states[i - 1]) if i else {}
+
+    # Shares of the portfolios in the money or assets that an operation moved on the account
+    def of_operation(self, operation_id: int, account_id: int) -> dict:
+        key = (operation_id, account_id)
+        if operation_id in self._payments:
+            return self._of_payment(*self._payments[operation_id])
+        if key not in self._closed:
+            return self._shares(self._received.get(key, {}))
+        parts = dict(self._closed[key])
+        # A trade that closes a position may open the opposite one with the rest of its quantity
+        for _, asset_id, qty, _ in self._opened.get(key, []):
+            if asset_id in self._closed_assets[key]:
+                owner = self._portfolio(jal.db.operations.LedgerTransaction.Trade, operation_id)
+                parts[owner] = parts.get(owner, Decimal('0')) + qty
+        return self._shares(parts)
+
+    # Those who held the asset at the moment that gives the right to the payment: on the account or, as a broker may pay
+    # to another account than it holds the asset on, on the other accounts of the broker. If nobody did, as with the
+    # interest received in a sale of all bonds, those who were the last to hold it on the account.
+    def _of_payment(self, account_id: int, asset_id: int, held_on: int, timestamp: int) -> dict:
+        held = self._quantities(account_id, asset_id, held_on)
+        if not held:
+            for linked_id in self._linked(account_id):
+                for portfolio, qty in self._quantities(linked_id, asset_id, held_on).items():
+                    held[portfolio] = held.get(portfolio, Decimal('0')) + qty
+        if not held:
+            moments, states = self._held.get((account_id, asset_id), ([], []))
+            held = next((x for x in reversed(states[:bisect_right(moments, timestamp)]) if x), {})
+        return self._shares(held)
+
+    # The other accounts of the same broker
+    def _linked(self, account_id: int) -> list:
+        organization = self._organizations.get(account_id, PredefinedAgents.Empty)
+        if organization == PredefinedAgents.Empty:
+            return []
+        return [x for x, other in self._organizations.items() if other == organization and x != account_id]
+
+    # Lots swapped for a lot of another portfolio, as the new lot belongs to the portfolio of the operation:
+    # [(timestamp, operation_id, account_id, portfolio that gave, portfolio that received, asset_id, qty, price)]
+    def exchanges(self) -> list:
+        exchanges = []
+        for key, opened in self._opened.items():
+            for timestamp, asset_id, qty, price in opened:
+                if key not in self._closed or asset_id in self._closed_assets[key]:
+                    continue
+                receiver = self._assigned.get(key[0], JalPortfolio.Unassigned)
+                for giver, share in self._shares(self._closed[key]).items():
+                    if giver != receiver:
+                        exchanges.append((timestamp, *key, giver, receiver, asset_id, qty * share, price))
+        return exchanges
+
+    @staticmethod
+    def _shares(quantities: dict) -> dict:
+        return PortfolioLots.share_out(Decimal('1'), {x: qty for x, qty in quantities.items() if qty})
 
 
 # ----------------------------------------------------------------------------------------------------------------------

@@ -32,7 +32,7 @@ class Step:
 
 
 class GroupBy:
-    AssetType, AccountType, Currency, Tag, Account = range(5)
+    AssetType, AccountType, Currency, Tag, Account, Portfolio = range(6)
 
 
 # The last day of the step that 'day' belongs to
@@ -76,7 +76,8 @@ def account_group_title(group_by: int) -> str:
         GroupBy.AccountType: QCoreApplication.translate("NetWorthReportWindow", "Account type"),
         GroupBy.Currency: QCoreApplication.translate("NetWorthReportWindow", "Currency"),
         GroupBy.Tag: QCoreApplication.translate("NetWorthReportWindow", "Account tag"),
-        GroupBy.Account: QCoreApplication.translate("NetWorthReportWindow", "Account")
+        GroupBy.Account: QCoreApplication.translate("NetWorthReportWindow", "Account"),
+        GroupBy.Portfolio: QCoreApplication.translate("NetWorthReportWindow", "Portfolio")
     }[group_by]
 
 

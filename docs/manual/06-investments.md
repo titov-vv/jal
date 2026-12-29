@@ -381,6 +381,8 @@ stay *Unassigned* until you assign them.
 * **Deals by account** and **Assets' payments** have a **Portfolio** box. A dividend or a coupon is shared out
   by how many units each portfolio held just before the ex-date (at the payment date if no ex-date is
   recorded).
+* **Returns** — group by *Portfolio* to see what each portfolio earned and its yearly return
+  ([chapter 10](10-reports.md#returns-by-portfolio)).
 * **Portfolio review** lists what needs a look: spills, and unassigned lots in positions that also hold
   assigned ones ([chapter 10](10-reports.md#portfolio-review)).
 

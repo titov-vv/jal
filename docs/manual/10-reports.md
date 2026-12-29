@@ -118,7 +118,7 @@ the money that was put in; what is between them was earned, or lost when the das
 
 | Control | What it does |
 |---|---|
-| **Group by** | Rows of the table: single accounts, account types, account tags or currencies of accounts |
+| **Group by** | Rows of the table: single accounts, account types, account tags, currencies of accounts or [portfolios](#returns-by-portfolio) |
 | **Count** | *Whole accounts* or *Securities only*, see below |
 | **Before taxes** | Leaves taxes out, as if you paid them from another pocket. Otherwise they lower the return, as fees always do |
 
@@ -143,6 +143,19 @@ Money exchanged between your accounts counts at the rate you really paid, not at
 *Put in* and *Taken out* name the difference, if there is any.
 
 Term deposits aren't included. A note below the table names the assets that had no price: their return can't be trusted.
+
+### Returns by portfolio
+
+A portfolio holds lots of securities and no money, so grouped by *Portfolio* the report counts securities only. A row has
+everything its lots cost and brought, whatever account they are in:
+
+* a sale brings money to the portfolios of the lots it took, in proportion to their quantities;
+* a dividend goes to the lots held before the ex-date, also when the broker paid it to another of your accounts there;
+* when a lot of one portfolio is swapped, as a sale, for a lot of another one, the first gives it away at the market
+  price and the second pays that price.
+
+*Unassigned* always has the last row, for lots without a portfolio and for payments of assets you didn't hold. So the rows
+add up to the same total as *Securities only* does for accounts, however many lots are assigned.
 
 ## Asset portfolio
 

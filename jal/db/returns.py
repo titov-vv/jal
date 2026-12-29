@@ -10,6 +10,7 @@ from jal.db.category import JalCategory
 from jal.db.clock import day_finish, local_datetime
 from jal.db.net_worth import NetWorthHistory, Reason
 from jal.db.operations import LedgerTransaction
+from jal.db.portfolio import PortfolioShares
 
 DAY = 86400
 YEAR = 365 * DAY
@@ -101,8 +102,10 @@ class Return:
 # Whole accounts are measured by what comes to them from outside: transfers, opening balances, income and spending.
 # With 'securities_only' money of the accounts is outside too, so a purchase puts money in and a sale or a dividend takes
 # it out. With 'before_taxes' a tax is taken out like any spending, otherwise it lowers what was earned.
+# With 'by_portfolio' the securities are shared out by the portfolios of their lots, whatever account they are in: then
+# the methods take ids of portfolios (tags) in place of accounts.
 class InvestmentReturns(NetWorthHistory):
-    Flow = namedtuple('Flow', ['timestamp', 'day', 'account_id', 'operation_id', 'amount', 'moved'])
+    Flow = namedtuple('Flow', ['timestamp', 'day', 'owner_id', 'operation_id', 'amount', 'side'])
     # Operations that turn money into securities and back
     _SECURITIES = (LedgerTransaction.AssetPayment, LedgerTransaction.Trade, LedgerTransaction.CorporateAction,
                    LedgerTransaction.Conversion, LedgerTransaction.Swap, LedgerTransaction.AssetIncome)
@@ -119,11 +122,16 @@ class InvestmentReturns(NetWorthHistory):
         self.measure(securities_only, before_taxes)
 
     # Changes what is measured, the values of the points stay calculated
-    def measure(self, securities_only: bool, before_taxes: bool) -> None:
-        self._securities_only = securities_only
+    def measure(self, securities_only: bool, before_taxes: bool, by_portfolio: bool = False) -> None:
+        self._securities_only = securities_only or by_portfolio
         self._before_taxes = before_taxes
-        self._values = None     # {account_id: value} at every point
+        self._shares = PortfolioShares(list(self._currencies)) if by_portfolio else None
+        self._values = None     # {account or portfolio id: value} at every point
         self._moves = None
+
+    # Ids of the portfolios that may be asked for
+    def portfolios(self) -> list:
+        return sorted(self._shares.portfolios())
 
     # Values one point after another, for the caller to show how it goes. It is optional, results do it themselves.
     def calculate(self) -> Iterator:
@@ -132,51 +140,57 @@ class InvestmentReturns(NetWorthHistory):
             self._cells.append(cells)
             yield cells
 
-    # The return of 'account_ids' taken together, between the points number 'first' and 'last'
-    def result(self, account_ids: list, first: int = 0, last: int = -1) -> Return:
+    # The return of 'owner_ids' taken together, between the points number 'first' and 'last'
+    def result(self, owner_ids: list, first: int = 0, last: int = -1) -> Return:
         begin, end = self._points[first], self._points[last]
-        flows, corrections = self._flows_of(set(account_ids), begin, end)
-        return Return(begin, end, self.value(account_ids, first), self.value(account_ids, last), flows, corrections)
+        flows, corrections = self._flows_of(set(owner_ids), begin, end)
+        return Return(begin, end, self.value(owner_ids, first), self.value(owner_ids, last), flows, corrections)
 
-    def value(self, account_ids: list, point: int) -> Decimal:
+    def value(self, owner_ids: list, point: int) -> Decimal:
         if self._values is None:
             if len(self._cells) < len(self._points):
                 deque(self.calculate(), maxlen=0)
-            self._values = [self._account_values(x) for x in self._cells]
-        return sum((self._values[point].get(x, Decimal('0')) for x in set(account_ids)), Decimal('0'))
+            self._values = [self._owned_values(x, point) for x, point in zip(self._cells, self._points)]
+        return sum((self._values[point].get(x, Decimal('0')) for x in set(owner_ids)), Decimal('0'))
 
     # Value at every point and the money that was in by then: what was there at the first point and was added since
-    def history(self, account_ids: list) -> list:
-        flows, corrections = self._flows_of(set(account_ids), self._points[0], self._points[-1])
+    def history(self, owner_ids: list) -> list:
+        flows, corrections = self._flows_of(set(owner_ids), self._points[0], self._points[-1])
         added = [Decimal('0')] * len(self._points)
         for timestamp, amount in flows + corrections:
             added[bisect_right(self._points, timestamp - 1)] += amount
-        money, history = self.value(account_ids, 0), []
+        money, history = self.value(owner_ids, 0), []
         for i, amount in enumerate(added):
             money += amount
-            history.append((self.value(account_ids, i), money))
+            history.append((self.value(owner_ids, i), money))
         return history
 
-    # (flows, corrections) of the accounts as Return takes them. A transfer between two of them isn't a flow. Only an
+    # (flows, corrections) of the owners as Return takes them. A transfer between two of them isn't a flow. Only an
     # exchange of currencies leaves a difference, as the real rate isn't the one its two sides are valued at.
-    def _flows_of(self, account_ids: set, begin: int, end: int) -> tuple:
+    def _flows_of(self, owner_ids: set, begin: int, end: int) -> tuple:
         if self._moves is None:
             self._moves = self._load_moves()
-        moves = [x for x in self._moves if begin < x.timestamp <= end and x.account_id in account_ids]
+        moves = [x for x in self._moves if begin < x.timestamp <= end and x.owner_id in owner_ids]
         sides = {}
         for move in moves:
-            if move.moved:
-                sides.setdefault(move.operation_id, set()).add(move.account_id)
+            if move.side:
+                sides.setdefault(move.operation_id, set()).add(move.side)
         flows, corrections = [], []
         for move in moves:
-            inside = move.moved and len(sides[move.operation_id]) > 1
+            inside = move.side and len(sides[move.operation_id]) > 1
             (corrections if inside else flows).append((min(move.day, end), move.amount))
         return flows, corrections
 
-    def _account_values(self, values: dict) -> dict:
+    def _owned_values(self, values: dict, timestamp: int) -> dict:
         if self._securities_only:
             values = {key: x for key, x in values.items() if key[1] != self._currencies[key[0]]}
-        return self._by_account(values)
+        if self._shares is None:
+            return self._by_account(values)
+        owned = {}
+        for (account_id, asset_id), value in values.items():
+            for portfolio, share in self._shares.held(account_id, asset_id, timestamp).items():
+                owned[portfolio] = owned.get(portfolio, Decimal('0')) + value * share
+        return owned
 
     # Everything that crosses the border of what is measured between the first and the last point
     def _load_moves(self) -> list:
@@ -203,7 +217,22 @@ class InvestmentReturns(NetWorthHistory):
                 day = day_finish(local_datetime(timestamp).date())
                 worth = amount if is_money else self._worth(account_id, asset_id, amount, cost, day)
                 worth *= self._rate(self._currencies[account_id], self._currency_id, day)
-                moves.append(self.Flow(timestamp, day, account_id, oid, worth, book == BookAccount.Transfers))
+                side = account_id if book == BookAccount.Transfers else 0    # a transfer has two of them
+                owners = {account_id: Decimal('1')} if self._shares is None else self._shares.of_operation(oid, account_id)
+                moves += [self.Flow(timestamp, day, x, oid, worth * share, side) for x, share in owners.items()]
+        return moves if self._shares is None else sorted(moves + self._load_exchanges(), key=lambda x: x.timestamp)
+
+    # Assets that went from one portfolio to another, as the lot sold and the one received for it belong to different ones
+    def _load_exchanges(self) -> list:
+        moves = []
+        for timestamp, oid, account_id, giver, receiver, asset_id, qty, price in self._shares.exchanges():
+            if not self._points[0] < timestamp <= self._points[-1]:
+                continue
+            day = day_finish(local_datetime(timestamp).date())
+            worth = self._worth(account_id, asset_id, qty, qty * price, day)
+            worth *= self._rate(self._currencies[account_id], self._currency_id, day)
+            for owner, amount, side in ((giver, -worth, 1), (receiver, worth, 2)):
+                moves.append(self.Flow(timestamp, day, owner, (oid, giver), amount, side))
         return moves
 
     # An asset that has no price of the day is taken at its cost

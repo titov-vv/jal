@@ -179,6 +179,22 @@ class LedgerLotStore(JalDB):
         return self._ids(self._exec(f"SELECT DISTINCT asset_id FROM {self._opened} WHERE account_id=:account",
                                     [(":account", account_id)]))
 
+    # Every state of the lots of 'account_ids' in the order they were made:
+    # [timestamp, otype, oid, m_oid, account_id, asset_id, price, qty, slice_id]
+    def states(self, account_ids: list) -> list:
+        listed = ','.join(str(int(x)) for x in account_ids)
+        return self._read_to_list(
+            f"SELECT timestamp, otype, oid, m_oid, account_id, asset_id, price, remaining_qty, slice_id FROM {self._opened} "
+            f"WHERE account_id IN ({listed}) ORDER BY timestamp, id")
+
+    # The quantity each operation took from a lot, the realized deals left out:
+    # [close_oid, account_id, asset_id, open_otype, open_oid, qty]
+    def closings(self, account_ids: list) -> list:
+        listed = ','.join(str(int(x)) for x in account_ids)
+        return self._read_to_list(
+            f"SELECT close_oid, account_id, asset_id, open_otype, open_oid, close_qty FROM {self._closed} "
+            f"WHERE account_id IN ({listed}){self._realized_filter(False)}")
+
     # Removes the deals closed and the lot states stored at or after 'frontier'
     def wipe_from(self, frontier: int):
         _ = self._exec(f"DELETE FROM {self._closed} WHERE close_timestamp >= :frontier", [(":frontier", frontier)])

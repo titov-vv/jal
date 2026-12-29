@@ -14,9 +14,11 @@ from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.clock import day_finish, day_start
 from jal.db.db import JalDB
 from jal.db.ledger import Ledger
+from jal.db.portfolio import JalPortfolio
 from jal.reports.net_worth import GroupBy, Step
 from jal.reports.reports import Reports
 from jal.reports.returns import ReturnsModel, ReturnsReportWindow, chart_step
+from jal.widgets.net_worth_chart import ReportChart
 
 D = Decimal
 WHOLE, SECURITIES = 0, 1
@@ -190,3 +192,34 @@ def test_closed_account(wallet, sold, price, taken, earned, percent, yearly):
     row = next(x for x in _rows(model) if x[0] == 'Closed broker')
     assert row[1:7] == [0, 1000, taken, 0, earned, percent]
     assert row[7] is None if yearly is None else row[7] == pytest.approx(yearly, abs=D('0.001'))
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+def test_portfolios(investments):
+    tag = JalDB._exec("INSERT INTO tags (pid, tag) VALUES (0, 'Mine')", commit=True).lastInsertId()
+    create_trades(WALLET, [(d2t(210215), d2t(210215), LINK, D(100), D(15), D(0))])
+    Ledger().rebuild(from_timestamp=0)
+    window = _window()
+    window.ui.GroupCombo.setCurrentIndex(window.ui.GroupCombo.findData(GroupBy.Portfolio))
+    assert window.ui.CountCombo.currentIndex() == SECURITIES and not window.ui.CountCombo.isEnabled()
+    assert [x[0] for x in _rows(window.model)] == ['Total', 'Unassigned']
+    total = _rows(window.model)[0][1:]
+    JalPortfolio.assign(JalDB._read("SELECT oid FROM trades WHERE timestamp=:ts", [(":ts", d2t(210215))]), tag)
+    window.updateReport()
+    # Both halves cost 18 in the end; the dividend is shared by them. The second one was bought at 15
+    assert [x[:6] for x in _rows(window.model)] == [
+        ['Total', 1200, 1500, 17, 3600, 917], ['Mine', 0, 1500, D('8.5'), 1800, D('308.5')],
+        ['Unassigned', 1200, 0, D('8.5'), 1800, D('608.5')]]
+    assert _rows(window.model)[0][1:] == total
+    assert 'payments for what was in no lot' in window.model.data(window.model.index(2, 0), Qt.ToolTipRole)
+    window.ui.ReportTableView.selectRow(1)
+    assert window.ui.HeadlineLbl.text().startswith('Mine: earned 309 USD')
+    window.ui.GroupCombo.setCurrentIndex(0)       # the choice made for accounts is back
+    assert window.ui.CountCombo.currentIndex() == WHOLE and window.ui.CountCombo.isEnabled()
+    assert _rows(window.model)[0][4] > 3600 - 1500
+
+
+# Labels that have less room than their height are cut to dots
+@pytest.mark.parametrize('span', [1, 3, 7.4, 1979.9, 2000, 9999, 12623])
+def test_ticks_leave_room_for_labels(span):
+    assert 3 <= span / ReportChart._tick_interval(span) <= 7.6

@@ -15,9 +15,12 @@ from jal.db.asset import JalAsset
 from jal.db.clock import local_datetime, today_finish
 from jal.db.helpers import localize_decimal
 from jal.db.net_worth import NetWorthHistory
+from jal.db.portfolio import JalPortfolio
 from jal.db.returns import InvestmentReturns
+from jal.db.tag import JalTag
 from jal.db.valuation import ValuationGaps
 from jal.widgets.custom.legend_filter import color_mark
+from jal.widgets.custom.portfolio_combo import PortfolioCombo
 from jal.widgets.delegates import FloatDelegate, set_grids_metrics
 from jal.widgets.helpers import ts2d
 from jal.widgets.mdi import MdiWidget
@@ -37,7 +40,7 @@ def chart_step(begin: int, end: int) -> int:
 # summary are about one of the rows.
 class ReturnsModel(QAbstractTableModel):
     historyChanged = Signal()   # the chart has to show another row
-    Row = namedtuple('Row', ['key', 'name', 'account_ids', 'result', 'percent', 'yearly'])
+    Row = namedtuple('Row', ['key', 'name', 'owner_ids', 'result', 'percent', 'yearly'])
     TOTAL = 'total'
     NAME, START, PUT_IN, TAKEN_OUT, END, EARNED, PERCENT, YEARLY = range(8)
     MEASURED_ROWS = 50          # rows that set the width of the columns
@@ -71,25 +74,38 @@ class ReturnsModel(QAbstractTableModel):
         self._group_by, self._securities_only = group_by, securities_only
         self._rows, self._chosen = [], 0
         if self._points:
-            self._returns.measure(securities_only, before_taxes)
-            groups = {}
-            for account in self._accounts:
-                groups.setdefault(account_group(account, group_by), []).append(account.id())
-            rows = [self._row(key, account_group_name(key, group_by) or self.tr("No tag"), ids)
-                    for key, ids in groups.items()]
-            rows = sorted([x for x in rows if not x.result.is_empty()],
-                          key=lambda x: (-x.result.end_value, -x.result.put_in, x.name))
-            if rows:
-                self._rows = [self._row(self.TOTAL, self.tr("Total"), [x.id() for x in self._accounts])] + rows
+            self._returns.measure(securities_only, before_taxes, by_portfolio=group_by == GroupBy.Portfolio)
+            self._rows = self._portfolio_rows() if group_by == GroupBy.Portfolio else self._account_rows()
+            if self._rows:
+                everything = [x for row in self._rows for x in row.owner_ids]
+                self._rows.insert(0, self._row(self.TOTAL, self.tr("Total"), everything))
         self._chosen = next((i for i, x in enumerate(self._rows) if x.key == chosen), 0)
         self._load_history()
         self.endResetModel()
         self.configureView()
 
+    def _account_rows(self) -> list:
+        groups = {}
+        for account in self._accounts:
+            groups.setdefault(account_group(account, self._group_by), []).append(account.id())
+        rows = [self._row(key, account_group_name(key, self._group_by) or self.tr("No tag"), ids)
+                for key, ids in groups.items()]
+        return self._sorted([x for x in rows if not x.result.is_empty()])
+
+    # Lots without a portfolio always have a row, the last one
+    def _portfolio_rows(self) -> list:
+        rows = [self._row(x, JalTag(x).name(), [x]) for x in self._returns.portfolios() if x != JalPortfolio.Unassigned]
+        rows = self._sorted([x for x in rows if not x.result.is_empty()])
+        return rows + [self._row(JalPortfolio.Unassigned, self.tr("Unassigned"), [JalPortfolio.Unassigned])]
+
+    @staticmethod
+    def _sorted(rows: list) -> list:
+        return sorted(rows, key=lambda x: (-x.result.end_value, -x.result.put_in, x.name))
+
     # The rates take a while to find, so they are kept
-    def _row(self, key, name: str, account_ids: list) -> Row:
-        result = self._returns.result(account_ids)
-        return self.Row(key, name, account_ids, result, result.percent(), result.yearly())
+    def _row(self, key, name: str, owner_ids: list) -> Row:
+        result = self._returns.result(owner_ids)
+        return self.Row(key, name, owner_ids, result, result.percent(), result.yearly())
 
     # ------------------------------------------------------------------------------------------------------------------
     def chosen(self) -> int:
@@ -102,7 +118,7 @@ class ReturnsModel(QAbstractTableModel):
             self.historyChanged.emit()
 
     def _load_history(self) -> None:
-        self._history = self._returns.history(self._rows[self._chosen].account_ids) if self._rows else []
+        self._history = self._returns.history(self._rows[self._chosen].owner_ids) if self._rows else []
 
     # What the chart draws: (value, money put in) of every point, what was there at the start is money put in
     def history(self) -> list:
@@ -148,7 +164,9 @@ class ReturnsModel(QAbstractTableModel):
         row = self._rows[self._chosen]
         if row.key == self.TOTAL:
             return self.tr("All securities") if self._securities_only else self.tr("All investing accounts")
-        return self.tr("{}, securities only").format(row.name) if self._securities_only else row.name
+        if self._group_by == GroupBy.Portfolio or not self._securities_only:
+            return row.name
+        return self.tr("{}, securities only").format(row.name)
 
     # ------------------------------------------------------------------------------------------------------------------
     def rowCount(self, parent=None):
@@ -202,6 +220,8 @@ class ReturnsModel(QAbstractTableModel):
 
     def _cell_tooltip(self, row: Row, column: int):
         result = row.result
+        if column == self.NAME and self._group_by == GroupBy.Portfolio and row.key == JalPortfolio.Unassigned:
+            return self.tr("Lots that have no portfolio, and payments for what was in no lot")
         if column in (self.PUT_IN, self.TAKEN_OUT) and round(result.correction, 2):
             return self.tr("Currencies exchanged between the accounts count at the rate really paid, not at the "
                            "official one: {} {}").format(localize_decimal(result.correction, 2, sign=True), self._currency_name)
@@ -243,7 +263,9 @@ class ReturnsReportWindow(MdiWidget):
         self._parent = parent
         self.name = self.tr("Returns")
         self._shown = None       # the period and the currency that are displayed
-        for group_by in (GroupBy.Account, GroupBy.AccountType, GroupBy.Tag, GroupBy.Currency):
+        self._count = 0          # the item of CountCombo that was chosen for accounts
+        for group_by in (GroupBy.Account, GroupBy.AccountType, GroupBy.Tag, GroupBy.Currency,
+                         GroupBy.Portfolio):
             self.ui.GroupCombo.addItem(account_group_title(group_by), group_by)
         self.ui.CountCombo.addItem(self.tr("Whole accounts"), False)
         self.ui.CountCombo.addItem(self.tr("Securities only"), True)
@@ -257,7 +279,7 @@ class ReturnsReportWindow(MdiWidget):
     def connect_signals_and_slots(self):
         self.ui.ReportRange.changed.connect(self.updateReport)
         self.ui.CurrencyCombo.changed.connect(self.updateReport)
-        self.ui.GroupCombo.currentIndexChanged.connect(self.updateView)
+        self.ui.GroupCombo.currentIndexChanged.connect(self.onGroupChange)
         self.ui.CountCombo.currentIndexChanged.connect(self.updateView)
         self.ui.BeforeTaxesCheck.toggled.connect(self.updateView)
         self.ui.ReportTableView.selectionModel().currentRowChanged.connect(self.onRowChange)
@@ -285,11 +307,25 @@ class ReturnsReportWindow(MdiWidget):
         self.updateView()
         self.ui.ValuationNoteLbl.showGaps(gaps)
 
+    # Idle money is in no portfolio, so portfolios count securities only. The choice made for accounts comes back after.
+    @Slot()
+    def onGroupChange(self):
+        by_portfolio = self.ui.GroupCombo.currentData() == GroupBy.Portfolio
+        if by_portfolio and self.ui.CountCombo.isEnabled():
+            self._count = self.ui.CountCombo.currentIndex()
+        self.ui.CountCombo.blockSignals(True)
+        self.ui.CountCombo.setCurrentIndex(self.ui.CountCombo.findData(True) if by_portfolio else self._count)
+        self.ui.CountCombo.blockSignals(False)
+        self.ui.CountCombo.setEnabled(not by_portfolio)
+        self.updateView()
+
     # Displays what is calculated in another way
     @Slot()
     def updateView(self):
         if self._shown is None:
             return
+        if self.ui.GroupCombo.currentData() == GroupBy.Portfolio:
+            PortfolioCombo.prepare_lots(self)
         self.model.show(self.ui.GroupCombo.currentData(), self.ui.CountCombo.currentData(),
                         self.ui.BeforeTaxesCheck.isChecked())
         self.ui.ReportTableView.selectRow(self.model.chosen())

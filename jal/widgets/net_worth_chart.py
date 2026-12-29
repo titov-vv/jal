@@ -47,13 +47,13 @@ class ReportChart(QChartView):
         self._amounts.setTickInterval(self._tick_interval(highest - lowest))
         self._amounts.setRange(lowest - margin if lowest else 0, highest + margin if highest or not lowest else 0)
 
-    # 1, 2 or 5 with zeros, for 4 to 10 ticks in the given span
+    # 1, 2 or 5 with zeros, for 3 to 7 ticks in the given span: labels closer to each other than their height are cut
     @staticmethod
     def _tick_interval(span: float) -> float:
         if not span:
             return 1
-        power = 10 ** floor(log10(span / 4))
-        return max(x * power for x in (1, 2, 5) if x * power <= span / 4)
+        power = 10 ** floor(log10(span / 3))
+        return max(x * power for x in (1, 2, 5) if x * power <= span / 3)
 
     def viewportEvent(self, event):
         if event.type() == QEvent.ToolTip:
