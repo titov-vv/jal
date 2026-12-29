@@ -55,7 +55,7 @@ def localize_decimal(value: Decimal, precision: int = None, percent: bool = Fals
     if type(value) != Decimal:
         try:
             value = Decimal(value)
-        except:
+        except (TypeError, ValueError, InvalidOperation):
             return f"* {value} *"  # Indicate failure
     if value.is_nan():
         return Setup.NULL_VALUE

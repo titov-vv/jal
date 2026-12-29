@@ -381,7 +381,7 @@ class DateFormat:
     EU = 0            # 31/12/2026
     EU_SHORT = 1      # 31/12/26
     US = 2            # 12/31/2026
-    US_SHORT = 3      # 12/31/26
+    US_SHORT = 3      # 12/31
     ISO = 4           # 2026-12-31
     DEFAULT = EU
     SETTINGS_KEY = "DateFormat"

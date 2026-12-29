@@ -3,10 +3,10 @@ import importlib
 import os
 from functools import partial
 
-from PySide6.QtCore import QObject, Signal, Slot, Qt, QT_TRANSLATE_NOOP
+from PySide6.QtCore import QObject, Signal, Slot, QT_TRANSLATE_NOOP
 from PySide6.QtWidgets import QMessageBox, QDialog, QVBoxLayout, QLabel, QDialogButtonBox
 
-from jal.constants import Setup, AssetLocation
+from jal.constants import AssetLocation
 from jal.net.token_lists import TokenListProvider
 from jal.db.helpers import remove_exponent
 from jal.db.ledger import Ledger

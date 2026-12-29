@@ -344,7 +344,7 @@ class StatementTrading212(Statement):
         account_id = self._account_by_import_id(ImportIdentity.Trading212, self._currency)
         self.set_mapped_id(JSF.ACCOUNTS, self._account_id, account_id)
 
-    # The broker as it is recorded on the operations of this account. _import_imcomes_and_spendings() falls back to
+    # The broker as it is recorded on the operations of this account. _import_incomes_and_spendings() falls back to
     # the organization of the account, which is only right when the account names one - and an account created
     # before that field was filled in doesn't.
     def _resolve_peer(self) -> None:

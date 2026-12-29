@@ -365,7 +365,7 @@ class StatementRevolut(Statement):
             account_id = self._account_by_import_id(identities[product], self._currency, box=product == self.DEPOSIT)
             self.set_mapped_id(JSF.ACCOUNTS, statement_id, account_id)
 
-    # The bank as it is recorded on the operations of these accounts. _import_imcomes_and_spendings() falls back to
+    # The bank as it is recorded on the operations of these accounts. _import_incomes_and_spendings() falls back to
     # the organization of the account, which is only right when the account names one - and a savings account
     # created by hand usually doesn't.
     def _resolve_peer(self) -> None:

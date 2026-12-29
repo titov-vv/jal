@@ -36,7 +36,6 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
         self.model = None
         self._view = None
         self._view_header = None
-        self._previous_row = -1
         self.selected_id = 0
         self.dialog_window_name = window_title
         self.p_selected_name = ''

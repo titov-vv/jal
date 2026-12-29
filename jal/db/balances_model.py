@@ -1,10 +1,11 @@
 from __future__ import annotations
+import logging
 from decimal import Decimal
 
 from PySide6.QtCore import Qt, Slot
 from PySide6.QtGui import QBrush, QFont
 from PySide6.QtWidgets import QHeaderView
-from jal.constants import IconOwner, AccountStatus
+from jal.constants import AccountStatus
 from jal.db.helpers import localize_decimal
 from jal.db.tree_model import AbstractTreeItem, ReportTreeModel
 from jal.db.settings import JalSettings
@@ -13,7 +14,6 @@ from jal.db.asset import JalAsset
 from jal.db.account import JalAccount
 from jal.db.common_models import account_row_icon, account_tag_icon
 from jal.db.staking import JalStakingBox
-from jal.db.icon import JalIcons
 from jal.db.valuation import ValuationGaps
 from jal.widgets.delegates import GridLinesDelegate, FloatDelegate, TaggedIconDelegate, TAG_ICON_ROLE
 from jal.widgets.helpers import ts2dt
@@ -132,8 +132,9 @@ class BalancesModel(ReportTreeModel):
             if role == self.ACCOUNT_ROLE:
                 return item.details().get('account', 0)
             return None
-        except Exception as e:
-            print(e)
+        except Exception:   # nothing may leave a method that Qt calls
+            logging.error("Balances list can't show a cell", exc_info=True)
+            return None
 
     def _chain_tooltip(self, check: dict) -> str:
         lines = [self.tr("Differed from the blockchain at the last fetch, ") + ts2dt(check['timestamp'])]

@@ -5,7 +5,6 @@ from datetime import datetime
 from jal.constants import PredefinedCategory
 from jal.data_import.statement import JSF, Statement_ImportError
 from jal.data_import.statement_xls import StatementXLS
-from jal.db.asset import JalAsset
 
 JAL_STATEMENT_CLASS = "StatementJ2T"
 
@@ -123,8 +122,8 @@ class StatementJ2T(StatementXLS):
             elif self._statement[headers['B/S']][row].startswith('Продажа'):
                 qty = -self._statement[headers['qty']][row]
             else:
+                logging.warning(self.tr("Unknown trade type: ") + f"{self._statement[headers['B/S']][row]}")
                 row += 1
-                logging.warning(self.tr("Unknown trade type: ") + self._statement[headers['B/S']][row])
                 continue
             # Collect fees
             fee = self._statement[headers['fee']][row] if self._statement[headers['fee']][row] else Decimal('0')
@@ -180,8 +179,8 @@ class StatementJ2T(StatementXLS):
             elif self._statement[headers['B/S']][row].startswith('Продажа'):
                 qty = -self._statement[headers['qty']][row]
             else:
+                logging.warning(self.tr("Unknown trade type: ") + f"{self._statement[headers['B/S']][row]}")
                 row += 1
-                logging.warning(self.tr("Unknown trade type: ") + self._statement[headers['B/S']][row])
                 continue
             # Collect fees
             fee = self._statement[headers['fee']][row] if self._statement[headers['fee']][row] else Decimal('0')

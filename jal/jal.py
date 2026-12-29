@@ -2,7 +2,7 @@ import sys
 import os
 import logging
 import traceback
-from PySide6.QtCore import Qt, QLibraryInfo, QTranslator, qInstallMessageHandler, QtMsgType, qDebug
+from PySide6.QtCore import Qt, QLibraryInfo, QTranslator, qInstallMessageHandler, QtMsgType
 from PySide6.QtWidgets import QApplication, QMessageBox
 from jal import __version__
 from jal.widgets.main_window import MainWindow

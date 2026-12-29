@@ -152,12 +152,6 @@ class JalAsset(JalDB):
     def _get_id(self, id_type: int) -> list:
         return [value for (key, value) in self._data['ID'].items() if key[1] == id_type]
 
-    # Creates a JalAsset object from a symbol id by resolving the owning asset (see also JalSymbol.asset())
-    @classmethod
-    def from_symbol(cls, symbol_id: int) -> "JalAsset":
-        asset_id = cls._read("SELECT asset_id FROM asset_symbol WHERE id=:id", [(":id", symbol_id)])
-        return cls(asset_id)
-
     def dump(self) -> dict:
         return self._data
 
@@ -571,7 +565,7 @@ class JalAsset(JalDB):
             db = JalDB()
             db.start_transaction()
             try:
-                for quote in quotations:
+                for quote in data:
                     _ = self._exec("INSERT OR REPLACE INTO quotes (asset_id, currency_id, timestamp, quote) "
                                    "VALUES(:asset_id, :currency_id, :timestamp, :quote)",
                                    [(":asset_id", self._id), (":currency_id", currency_id),

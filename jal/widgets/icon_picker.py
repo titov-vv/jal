@@ -1,6 +1,6 @@
 import logging
 from PySide6.QtCore import Qt, QBuffer, QByteArray, QIODevice, QObject, QSize, Signal, Slot
-from PySide6.QtGui import QImage, QImageReader, QPixmap
+from PySide6.QtGui import QImage, QImageReader
 from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFileDialog, QListWidgetItem, QMessageBox,
                                QToolButton)
 from jal.constants import IconOwner, IconSource, Setup

@@ -156,3 +156,12 @@ def test_failed_token_list_update_keeps_the_old_list(prepare_db):
         provider._store(1, TokenListKind.Allow, chain, [{'address': "0x" + "2" * 40}, {}])
     assert not JalDB.in_transaction()
     assert JalDB._read_to_list("SELECT address FROM token_list_cache") == [address]
+
+
+# A quote without a value or a time is left out, the others are stored
+def test_empty_quotes_are_skipped(prepare_db):
+    before = JalDB._read("SELECT COUNT(*) FROM quotes")
+    JalAsset(2).set_quotes([{'timestamp': 1000, 'quote': None}, {'timestamp': None, 'quote': Decimal('2')},
+                            {'timestamp': 2000, 'quote': Decimal('1.5')}], 1)
+    assert not JalDB.in_transaction()
+    assert JalDB._read("SELECT COUNT(*) FROM quotes") == before + 1

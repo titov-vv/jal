@@ -115,7 +115,7 @@ class StatementTvoyBroker(StatementXLS):
                 deal_number = int(self._statement[self.HeaderCol][row])
             except ValueError:
                 match = re.match(r"^(.*\S) {2}(\S.*\S)  ?(.*)?$", self._statement[self.HeaderCol][row])
-                if not match is None:
+                if match is not None:
                     issuer, asset_name, reg_number = match.groups()
                     assets = [x for x in self._data[JSF.ASSETS] if x.get('broker_name') == asset_name and x.get('issuer') == issuer]
                     if len(assets) != 1:
@@ -130,8 +130,8 @@ class StatementTvoyBroker(StatementXLS):
                 qty = -self._statement[headers['qty']][row]
                 bond_interest = self._statement[headers['accrued_int']][row]
             else:
+                logging.warning(self.tr("Unknown trade type: ") + f"{self._statement[headers['B/S']][row]}")
                 row += 1
-                logging.warning(self.tr("Unknown trade type: ") + self._statement[headers['B/S']][row])
                 continue
 
             price = self._statement[headers['price']][row]
@@ -203,8 +203,8 @@ class StatementTvoyBroker(StatementXLS):
             elif self._statement[headers['B/S']][row] == 'Продажа':
                 qty = -self._statement[headers['qty']][row]
             else:
+                logging.warning(self.tr("Unknown trade type: ") + f"{self._statement[headers['B/S']][row]}")
                 row += 1
-                logging.warning(self.tr("Unknown trade type: ") + self._statement[headers['B/S']][row])
                 continue
 
             price = self._statement[headers['price']][row]

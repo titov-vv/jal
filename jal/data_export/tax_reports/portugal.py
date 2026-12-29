@@ -195,7 +195,6 @@ class TaxesPortugal(TaxReport):
 
     def __init__(self):
         super().__init__()
-        self._processed_trade_qty = {}  # It will handle {trade_id: qty} records to keep track of already processed qty
         self.reports = {
             "Shares": (self.prepare_stocks_and_etf, "tax_prt_shares.json"),
             "Bonds": (self.prepare_bonds, "tax_prt_bonds.json"),
@@ -396,7 +395,6 @@ class TaxesPortugal(TaxReport):
         self.insert_totals(deals_report, ["income_eur", "spending_eur", "profit_eur", "profit"])
         return deals_report
 
-    # Disposals of crypto for money, with the holding period that decides the 365-day exclusion
     # Disposals of crypto for money held under 365 days: category G
     def prepare_crypto_short(self):
         self._crypto_headers()

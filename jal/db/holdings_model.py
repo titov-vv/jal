@@ -196,8 +196,9 @@ class HoldingsModel(ReportTreeModel):
             if role == TAG_ICON_ROLE and index.column() == self.fieldIndex('header'):
                 return self.row_tag_icon(item)
             return None
-        except Exception as e:
-            print(e)
+        except Exception:   # nothing may leave a method that Qt calls
+            logging.error("Holdings list can't show a cell", exc_info=True)
+            return None
 
     # What the first column of a row is a picture of. A leaf row is a holding of an asset and wears the logo of the
     # listing its ticker came from; a group row is whatever it groups by - an account, an asset or a currency - and

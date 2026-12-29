@@ -1,4 +1,3 @@
-from decimal import Decimal, InvalidOperation
 
 from PySide6.QtCore import Slot, QByteArray
 from jal.ui.widgets.ui_transfer_operation import Ui_TransferOperation
@@ -10,10 +9,9 @@ from jal.widgets.assets_dialogs import SymbolListDialog
 from jal.db.operations import LedgerTransaction, FeeKind
 from jal.db.helpers import db_row2dict, now_ts
 from jal.db.account import JalAccount
-from jal.db.symbol import JalSymbol
 from jal.db.common_models import AccountListModel
 from jal.db.asset_models import SymbolsListModel
-from jal.constants import PredefinedAsset, TransferMark
+from jal.constants import TransferMark
 
 
 # ----------------------------------------------------------------------------------------------------------------------

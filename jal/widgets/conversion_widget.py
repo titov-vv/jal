@@ -1,5 +1,5 @@
 
-from PySide6.QtCore import Qt, Slot, QByteArray
+from PySide6.QtCore import Slot
 from jal.ui.widgets.ui_conversion_operation import Ui_ConversionOperation
 from jal.widgets.abstract_operation_details import AbstractOperationDetails
 from jal.widgets.delegates import WidgetMapperDelegateBase

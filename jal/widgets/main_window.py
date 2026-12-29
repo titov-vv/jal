@@ -146,22 +146,22 @@ class MainWindow(QMainWindow):
         self.CancelButton.clicked.connect(self.chain_fetchers.on_cancel)
         self.CancelButton.clicked.connect(self.reports.on_cancel)
         self.token_lists.show_progress.connect(self.onToggleProgressDisplay)
-        self.token_lists.update_progress.connect(self.onUpdatePorgressDisplay)
+        self.token_lists.update_progress.connect(self.onUpdateProgressDisplay)
         self.downloader.download_completed.connect(self.updateWidgets)
         self.downloader.show_progress.connect(self.onToggleProgressDisplay)
-        self.downloader.update_progress.connect(self.onUpdatePorgressDisplay)
+        self.downloader.update_progress.connect(self.onUpdateProgressDisplay)
         self.ledger.updated.connect(self.updateWidgets)
         self.reports.dbUpdated.connect(self.ledger.rebuild)
         self.reports.show_progress.connect(self.onToggleProgressDisplay)
-        self.reports.update_progress.connect(self.onUpdatePorgressDisplay)
+        self.reports.update_progress.connect(self.onUpdateProgressDisplay)
         self.ledger.updated.connect(self.offerLedgerRepair, Qt.ConnectionType.QueuedConnection)
         self.ledger.show_progress.connect(self.onToggleProgressDisplay)
-        self.ledger.update_progress.connect(self.onUpdatePorgressDisplay)
+        self.ledger.update_progress.connect(self.onUpdateProgressDisplay)
         self.statements.load_completed.connect(self.onStatementImport)
         self.chain_fetchers.load_completed.connect(self.onStatementImport)
         self.chain_fetchers.balances_checked.connect(self.updateWidgets)
         self.chain_fetchers.show_progress.connect(self.onToggleProgressDisplay)
-        self.chain_fetchers.update_progress.connect(self.onUpdatePorgressDisplay)
+        self.chain_fetchers.update_progress.connect(self.onUpdateProgressDisplay)
         self.chain_fetchers.update_progress_text.connect(self.onUpdateProgressText)
 
     @Slot()
@@ -563,7 +563,7 @@ class MainWindow(QMainWindow):
             # than called here because this runs inside the call stack of the operation, which still has to unwind.
             QMetaObject().invokeMethod(self, "close", Qt.ConnectionType.QueuedConnection)
 
-    def onUpdatePorgressDisplay(self, progress_percent: float):
+    def onUpdateProgressDisplay(self, progress_percent: float):
         self.ProgressBar.setValue(int(progress_percent))
 
     def onUpdateProgressText(self, text: str):

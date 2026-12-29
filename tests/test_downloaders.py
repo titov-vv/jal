@@ -718,3 +718,22 @@ def test_Yahoo_restores_prices_as_traded(prepare_db, monkeypatch):
     quotes = QuoteDownloader().Yahoo_Downloader(JalSymbol(symbol_id_for(4, 2)), 2, d2t(190101), d2t(230101))
     assert list(quotes['Close']) == [Decimal(x) for x in ('8.73', '9.49', '69.1')]
     assert sent['period2'] > d2t(260101)
+
+
+# A server that reports an error answers with no data at all
+@pytest.mark.parametrize("answer", [{}, {'data': None, 'errors': ["bad symbol"]},
+                                    {'data': {'getCompanyPriceHistoryForDownload': None}}])
+def test_TMX_answer_without_quotes(prepare_db, monkeypatch, answer):
+    class _Request:
+        POST_JSON = 0
+        wait_for = staticmethod(lambda request, cancelled=None: None)
+
+        def __init__(self, *_args, **_kwargs):
+            pass
+
+        def data(self):
+            return json.dumps(answer)
+
+    create_stocks([('RY', '')], currency_id=3)   # id = 4
+    monkeypatch.setattr(jal.net.downloader, "WebRequest", _Request)
+    assert QuoteDownloader().TMX_Downloader(JalSymbol(symbol_id_for(4, 3)), 3, 1618272000, 1618444800) is None

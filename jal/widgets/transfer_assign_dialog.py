@@ -1,5 +1,5 @@
 from decimal import Decimal
-from PySide6.QtCore import Qt, QEvent
+from PySide6.QtCore import QEvent
 from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import (QApplication, QDialog, QVBoxLayout, QGridLayout, QLabel, QDateTimeEdit,
                                QGroupBox, QDialogButtonBox, QMessageBox, QPushButton)

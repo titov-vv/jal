@@ -8,7 +8,7 @@ from decimal import Decimal
 from datetime import datetime, timezone, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from demo_env import prepare_environment, assert_demo_database, DEMO_DIR
+from demo_env import prepare_environment, assert_demo_database
 
 prepare_environment()
 
@@ -17,11 +17,8 @@ app = QApplication.instance() or QApplication([])
 
 from jal.db.db import JalDB, JalDBError
 from jal.db.asset import JalAsset, JalAssetCreator
-from jal.db.symbol import JalSymbol
 from jal.db.account import JalAccount, JalAccountCreator
-from jal.db.category import JalCategory
 from jal.db.peer import JalPeer
-from jal.db.tag import JalTag
 from jal.db.portfolio import JalPortfolio
 from jal.db.deposit import JalDepositBox
 from jal.db.operations import LedgerTransaction, AssetPayment, AssetIncome, ChainAction, OpeningBalance

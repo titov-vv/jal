@@ -303,3 +303,20 @@ def test_total_names_its_direction(prepare_db_ledger, amounts, label):
     _fill_line(widget, 0, amounts[0])
     _add_line(widget, amounts[1])
     assert widget.details_model.footerData(6) == label
+
+
+# A save inside a transaction of its caller is a part of it, and goes away with it
+def test_save_nests_in_an_open_transaction(prepare_db_ledger):
+    before = _count()
+    widget = _widget()
+    widget.createNew(account_id=1)
+    widget.model.setData(widget.model.index(0, widget.model.fieldIndex("peer_id")), 1)
+    _fill_line(widget, 0, '-5.00')
+    JalDB().start_transaction()
+    widget.saveChanges()
+    assert JalDB.in_transaction()
+    assert _count() == before + 1
+    widget.model.clear()   # an open query would hold the transaction
+    widget.details_model.clear()
+    JalDB().rollback_transaction()
+    assert _count() == before

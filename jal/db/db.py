@@ -561,8 +561,8 @@ class JalDB:
         version = self._read("SELECT value FROM settings WHERE name='SchemaVersion'")
         try:
             schema_version = int(version)
-        except ValueError:
-            return JalDBError(JalDBError.DbInitFailure, details=f"(db schema: {version}")
+        except (TypeError, ValueError):
+            return JalDBError(JalDBError.DbInitFailure, details=f"(db schema: {version})")
         # One copy per version: a repeated attempt can't push out the copy of the version it started from
         if not self.copy_before_change("v", str(schema_version)):
             return JalDBError(JalDBError.OutdatedDbSchema)
@@ -777,8 +777,7 @@ class JalDB:
 
     # Registers a new operation of type 'otype' in the root table and returns the id it was given.
     # It does NOT commit: the allocation belongs to whatever transaction its caller has open, and an operation and
-    # its root row have to be written together or not at all. Committing here would also end a transaction opened
-    # through Qt directly - IncomeSpendingWidget._save() holds one across the parent insert and its child rows.
+    # its root row have to be written together or not at all.
     def allocate_operation_id(self, otype: int) -> int:
         query = self._exec("INSERT INTO operations (otype) VALUES (:otype)", [(":otype", otype)])
         return query.lastInsertId()

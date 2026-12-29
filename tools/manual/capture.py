@@ -10,7 +10,7 @@ from demo_env import prepare_environment, assert_demo_database, MANUAL_DIR, DOCS
 # NB: the environment is prepared in main() and not here, so that importing this module (capture_first_run.py
 # does) can't silently re-point the configuration at another database.
 
-from PySide6.QtCore import Qt, QDate, QPoint
+from PySide6.QtCore import Qt, QPoint
 from PySide6.QtWidgets import QApplication
 
 IMG_DIR = os.path.join(MANUAL_DIR, "img")        # pictures the manual uses
@@ -166,7 +166,7 @@ def save_editor(widget, name: str) -> None:
 
 
 def capture_operation_editors(window, operations):
-    from jal.db.operations import LedgerTransaction, AssetPayment, IncomeSpending
+    from jal.db.operations import LedgerTransaction, IncomeSpending
 
     def split_spending(otype, oid) -> bool:
         return otype == LedgerTransaction.IncomeSpending and len(IncomeSpending(oid)._details) > 1

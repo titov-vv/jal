@@ -114,7 +114,7 @@ class ReferenceSelectorWidget(QWidget):
     selected_id_str = Property(str, get_str_id, set_str_id, notify=changed)  # workaround for QTBUG-115144
 
     def set_labels_text(self, item_id):
-        assert not self._model is None, f"Model is not set for {self.__class__.__name__}"
+        assert self._model is not None, f"Model is not set for {self.__class__.__name__}"
         self.name.setText(self._model.getValue(item_id))
         self._update_icon()
         details_text = self._model.getValueDetails(item_id)

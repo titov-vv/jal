@@ -159,7 +159,7 @@ class IncomeSpendingWidget(AbstractOperationDetails):
         return True
 
     def _save(self):
-        self.model.database().transaction()
+        JalDB().start_transaction()
         try:
             if not self.model.submitAll():
                 raise RuntimeError(self.tr("Operation submit failed: ") + self.model.lastError().text())
@@ -171,11 +171,10 @@ class IncomeSpendingWidget(AbstractOperationDetails):
             if not self.details_model.submitAll():
                 raise RuntimeError(self.tr("Operation details submit failed: ") + self.details_model.lastError().text())
         except Exception as e:
-            self.model.database().rollback()
-            JalDB.invalidate_cache()   # a cache may hold rows that were rolled back
+            JalDB().rollback_transaction()   # also empties the caches
             logging.fatal(e)
             return
-        self.model.database().commit()
+        JalDB().commit_transaction()
         self.modified = False
         self.ui.commit_button.setEnabled(False)
         self.ui.revert_button.setEnabled(False)
@@ -194,7 +193,7 @@ class IncomeSpendingWidget(AbstractOperationDetails):
 
     def createNew(self, account_id=0):
         super().createNew(account_id)
-        self.details_model.setFilter(f"action_details.pid = 0")
+        self.details_model.setFilter("action_details.pid = 0")
         self.add_child()
 
     # A peer chosen for a new operation leads to its first line. The connection is queued, as the list of names still
@@ -227,7 +226,7 @@ class IncomeSpendingWidget(AbstractOperationDetails):
         child_records = []
         for row in range(self.details_model.rowCount()):
             child_records.append(self.details_model.record(row))
-        self.details_model.setFilter(f"action_details.pid = 0")
+        self.details_model.setFilter("action_details.pid = 0")
         for record in reversed(child_records):
             record.setNull("id")
             record.setNull("pid")

@@ -1,7 +1,6 @@
-import logging
 from decimal import Decimal, DecimalException
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import Signal
 
 from jal.constants import AssetLocation, AccountData, PredefinedAccountType, TransferMark
 from jal.data_import.statement import Statement, JSF, Statement_ImportError

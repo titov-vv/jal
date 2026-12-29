@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from PySide6.QtCore import Qt, Slot, QByteArray
+from PySide6.QtCore import Slot, QByteArray
 from jal.ui.widgets.ui_bridge_operation import Ui_BridgeOperation
 from jal.widgets.abstract_operation_details import AbstractOperationDetails
 from jal.widgets.delegates import WidgetMapperDelegateBase

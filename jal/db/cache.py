@@ -2,7 +2,6 @@
 # 1. A copy of source data kept for the life of the process lives in a DbCache, owned by the class that owns the table.
 # 2. A writer reloads its own key with update_data(); a write that crosses classes calls JalDB.invalidate_cache().
 # 3. A memo that dies with its owner (a rebuild, a model, a fetch) is a plain dict or a UniversalCache on that owner.
-import inspect
 from typing import Any, Callable, Hashable, Tuple
 
 class UniversalCache:
@@ -20,8 +19,8 @@ class UniversalCache:
         self._cache = {}
 
     def get_data(
-        self, 
-        func: Callable, 
+        self,
+        func: Callable,
         args: Tuple[Hashable, ...] = ()
     ) -> Any:
         """
@@ -67,7 +66,7 @@ class UniversalCache:
         self._validate_args_hashable(args)
         return (
             func.__module__,
-            func.__name__,
+            func.__qualname__,
             args
         )
 

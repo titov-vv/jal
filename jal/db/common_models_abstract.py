@@ -224,12 +224,6 @@ class AbstractReferenceListModel(BaseReferenceModelMixin, QSqlRelationalTableMod
         self._filter_text = filter_text
         super().setFilter(filter_text)
 
-    # returns group id for given item
-    def getGroupId(self, item_id: int) -> int:
-        group_id = self._read(f"SELECT {self._group_by} FROM {self._table} WHERE id=:id", [(":id", item_id)])
-        group_id = 0 if not group_id or group_id is None else group_id
-        return group_id
-
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Base for models of the tables that keep a flexible set of typed attributes of a single owner - an account or an
@@ -520,8 +514,7 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
                                 [(":default_value", new_name)])
             if exists is None:
                 return new_name
-        assert True, "Number of valid new name exhausted"
-        return ''
+        raise RuntimeError("No free name is left for a new element")
 
     def insertRows(self, row, count, parent=None):
         if parent is None:

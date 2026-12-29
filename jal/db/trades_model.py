@@ -107,7 +107,6 @@ class ClosedTradesModel(ReportTreeModel):
             {'name': self.tr("P/L, %"), 'field': 'p/l%'},
             {'name': self.tr("Note"), 'field': 'note'}
         ]
-        self._configured = False
 
     def data(self, index, role=Qt.DisplayRole):
         if not index.isValid():

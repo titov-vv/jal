@@ -269,7 +269,7 @@ class Statement(QObject):   # derived from QObject to have proper string transla
             JSF.PERIOD: self._check_period,
             JSF.ASSETS: self._import_assets,
             JSF.ACCOUNTS: self._import_accounts,
-            JSF.INCOME_SPENDING: self._import_imcomes_and_spendings,
+            JSF.INCOME_SPENDING: self._import_incomes_and_spendings,
             JSF.TRANSFERS: self._import_transfers,
             JSF.TRADES: self._import_trades,
             JSF.SWAPS: self._import_swaps,
@@ -1085,7 +1085,7 @@ class Statement(QObject):   # derived from QObject to have proper string transla
             else:
                 raise Statement_ImportError(self.tr("Can't create account: ") + f"{account}")
 
-    def _import_imcomes_and_spendings(self, actions):
+    def _import_incomes_and_spendings(self, actions):
         for action in actions:
             operation = deepcopy(action)
             operation['account_id'] = self.mapped_id(JSF.ACCOUNTS, operation.pop('account'))
@@ -1510,7 +1510,7 @@ class Statement(QObject):   # derived from QObject to have proper string transla
     def _asset(self, asset_id) -> dict:
         asset = self._find_in_list(self._data[JSF.ASSETS], 'id', asset_id)
         if asset is None:
-            raise Statement_ImportError(self.tr("Asset id not found") + f"{asset_id}")
+            raise Statement_ImportError(self.tr("Asset id not found") + f": {asset_id}")
         return asset
 
     # Returns symbol dictionary by symbol id (symbols are nested inside asset records)
@@ -1625,7 +1625,7 @@ class Statement(QObject):   # derived from QObject to have proper string transla
                     SymbolId.ISIN)
                 if listing_isin:
                     symbol['isin'] = listing_isin
-                self._uppend_keys_from(symbol, asset_info, ['reg_number', 'cusip'])
+                self._append_keys_from(symbol, asset_info, ['reg_number', 'cusip'])
                 asset = {'id': self._next_id(JSF.ASSETS), 'type': JSF.convert_predefined_asset_type(db_asset.type()),
                          'name': db_asset.name(), JSF.SYMBOLS: [symbol]}
                 self._data[JSF.ASSETS].append(asset)
@@ -1634,7 +1634,7 @@ class Statement(QObject):   # derived from QObject to have proper string transla
         if asset is None and 'search_online' in asset_info:
             if asset_info['search_online'] == "MOEX":
                 search_data = {}
-                self._uppend_keys_from(search_data, asset_info, ['isin', 'reg_number'])
+                self._append_keys_from(search_data, asset_info, ['isin', 'reg_number'])
                 if 'symbol' in asset_info:
                     search_data['name'] = asset_info['symbol']   # Search as by name as it is more flexible
                 symbol = MOEX().find_asset(**search_data)
@@ -1657,14 +1657,14 @@ class Statement(QObject):   # derived from QObject to have proper string transla
             if asset_info.get('should_exist', False):
                 raise Statement_ImportError(self.tr("Can't locate asset in statement data: ") + f"'{asset_info}'")
             asset = {"id": self._next_id(JSF.ASSETS)}
-            self._uppend_keys_from(asset, asset_info, ['type', 'name', 'country', 'expiry', 'principal'])
+            self._append_keys_from(asset, asset_info, ['type', 'name', 'country', 'expiry', 'principal'])
             asset[JSF.SYMBOLS] = []
             self._data[JSF.ASSETS].append(asset)
             if 'symbol' in asset_info:
                 symbol = {"id": self._next_symbol_id()}
                 # 'location' names the venue outright, as a chain fetcher and an exchange statement both can; 'note'
                 # names a trading venue that _import_assets looks up in its table of known sources instead.
-                self._uppend_keys_from(symbol, asset_info, ['symbol', 'currency', 'note', 'location'] + self.ID_KEYS)
+                self._append_keys_from(symbol, asset_info, ['symbol', 'currency', 'note', 'location'] + self.ID_KEYS)
                 asset[JSF.SYMBOLS].append(symbol)
         else:
             if 'type' in asset and asset['type'] != JSF.ASSET_MONEY:
@@ -1688,17 +1688,17 @@ class Statement(QObject):   # derived from QObject to have proper string transla
         return symbols[0]['id']
 
     # takes key from keys one by one and copies it from src to dst if it exists in src
-    def _uppend_keys_from(self, dst, src, keys):
+    def _append_keys_from(self, dst, src, keys):
         for key in keys:
             if key in src:
                 dst[key] = src[key]
 
     def update_asset_data(self, asset_id, asset_info):
         asset = self._find_in_list(self._data[JSF.ASSETS], "id", asset_id)
-        self._uppend_keys_from(asset, asset_info, ['name', 'country', 'expiry', 'principal'])
+        self._append_keys_from(asset, asset_info, ['name', 'country', 'expiry', 'principal'])
         if 'symbol' not in asset_info:   # no listing named - the identifiers go to every symbol of the asset
             for symbol in asset[JSF.SYMBOLS]:
-                self._uppend_keys_from(symbol, asset_info, self.ID_KEYS)
+                self._append_keys_from(symbol, asset_info, self.ID_KEYS)
             return
         own = [x for x in asset[JSF.SYMBOLS] if x['symbol'] == asset_info['symbol'] and (
             'currency' not in asset_info or x.get('currency') == asset_info['currency'])]
@@ -1706,14 +1706,14 @@ class Statement(QObject):   # derived from QObject to have proper string transla
             own = own[0]
         else:
             own = {"id": self._next_symbol_id()}
-            self._uppend_keys_from(own, asset_info, ['symbol', 'currency', 'note', 'alt_symbol', 'location'])
+            self._append_keys_from(own, asset_info, ['symbol', 'currency', 'note', 'alt_symbol', 'location'])
             asset[JSF.SYMBOLS].append(own)
         # A record's identifiers belong to its own listing (existing values are never overwritten); a FIGI also to
         # the listings of the same ISIN, as they are one period of the security
-        self._uppend_keys_from(own, asset_info, self.ID_KEYS)
+        self._append_keys_from(own, asset_info, self.ID_KEYS)
         for symbol in asset[JSF.SYMBOLS]:
             if symbol is not own and own.get('isin') and symbol.get('isin') == own['isin']:
-                self._uppend_keys_from(symbol, asset_info, ['figi'])
+                self._append_keys_from(symbol, asset_info, ['figi'])
 
     # Removes asset and all links to it from self._data (operations link assets via symbol records)
     def remove_asset(self, asset_id):

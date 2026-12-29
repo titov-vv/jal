@@ -6,7 +6,6 @@ from typing import Iterator
 
 from jal.constants import BookAccount, PredefinedCategory
 from jal.db.db import JalDB
-from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.category import JalCategory
 from jal.db.chain_balance import JalChainBalance

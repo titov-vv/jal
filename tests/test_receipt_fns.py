@@ -7,6 +7,7 @@ import pytest
 from tests.fixtures import project_root, data_path, prepare_db
 from tests.helpers import pinned_tz
 from jal.db.settings import JalSettings
+from jal.data_import.receipt_api import ru_fns
 from jal.data_import.receipt_api.ru_fns import LoginFNS, ReceiptRuFNS
 
 FNS_URL = "https://irkkt-mobile.nalog.ru:8888/v2/"
@@ -120,3 +121,26 @@ def test_loaded_receipt_is_not_logged(fns_receipt, caplog):
     assert fns_receipt.activate_session()
     fns_receipt.query_slip()
     assert "Receipt was loaded" in caplog.text and "Аванс" not in caplog.text
+
+
+# The company is asked for by its INN; an answer that names none leaves the INN itself
+@pytest.mark.parametrize("answer, name", [
+    ({'rows': [{'c': "SHORT", 'n': "LONG"}]}, "SHORT"),
+    ({'rows': [{'n': "LONG"}]}, "LONG"),
+    ({'rows': []}, "7740000076"),
+    ({'status': "wait"}, "7740000076")
+])
+def test_company_name_by_inn(fns_receipt, monkeypatch, answer, name):
+    class _Request:
+        GET = POST = 0
+        wait_for = staticmethod(lambda request: None)
+
+        def __init__(self, _operation, url, params=None):
+            self._answer = {'t': "token"} if params else answer
+
+        def data(self):
+            return json.dumps(self._answer)
+
+    monkeypatch.setattr(ru_fns, "WebRequest", _Request)
+    fns_receipt.slip_json = {'userInn': "7740000076  "}
+    assert fns_receipt.shop_name() == name

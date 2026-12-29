@@ -59,15 +59,6 @@ class JalPeer(JalDB):
             children.append(JalPeer(self._read_record(query)))
         return children
 
-    # Returns a list of all available peers
-    @classmethod
-    def get_all_peers(cls):
-        peers = []
-        query = cls._exec("SELECT id FROM agents")
-        while query.next():
-            peers.append(JalPeer(cls._read_record(query, cast=[int])))
-        return peers
-
     # Returns possible peer_id by a given name
     @classmethod
     def get_id_by_mapped_name(cls, name: str) -> int:

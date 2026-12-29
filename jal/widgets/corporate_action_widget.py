@@ -1,5 +1,5 @@
 import logging
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from PySide6.QtCore import Qt, Slot, QStringListModel, QByteArray, QPersistentModelIndex
 from PySide6.QtWidgets import QHeaderView
@@ -177,7 +177,7 @@ class CorporateActionWidget(AbstractOperationDetails):
 
     def createNew(self, account_id=0):
         super().createNew(account_id)
-        self.results_model.setFilter(f"asset_action_results.action_id = 0")
+        self.results_model.setFilter("asset_action_results.action_id = 0")
 
     def prepareNew(self, account_id):
         new_record = super().prepareNew(account_id)
@@ -196,7 +196,7 @@ class CorporateActionWidget(AbstractOperationDetails):
         child_records = []
         for row in range(self.results_model.rowCount()):
             child_records.append(self.results_model.record(row))
-        self.results_model.setFilter(f"asset_action_results.action_id = 0")
+        self.results_model.setFilter("asset_action_results.action_id = 0")
         for record in reversed(child_records):
             record.setGenerated("id", False)
             record.setNull("action_id")
@@ -255,7 +255,7 @@ class ResultsModel(JalViewModel):
                 for row in range(self.rowCount()):
                     try:
                         value = Decimal(self.index(row, section).data())
-                    except:
+                    except (TypeError, ValueError, InvalidOperation):
                         value = Decimal('0')
                     total += value
                 return localize_decimal(total, precision=2, percent=True)

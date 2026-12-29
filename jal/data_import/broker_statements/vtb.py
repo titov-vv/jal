@@ -1,6 +1,5 @@
 import logging
 from decimal import Decimal, DecimalException
-from datetime import datetime
 from jal.constants import PredefinedCategory
 from jal.data_import.statement_xls import StatementXLS
 from jal.data_import.statement import JSF, Statement_ImportError
@@ -149,8 +148,8 @@ class StatementVTB(StatementXLS):
                 qty = -str2num(self._statement[headers['qty']][row])
                 bond_interest = str2num(self._statement[headers['accrued_int']][row])
             else:
+                logging.warning(self.tr("Unknown trade type: ") + f"{self._statement[headers['B/S']][row]}")
                 row += 1
-                logging.warning(self.tr("Unknown trade type: ") + self._statement[headers['B/S']][row])
                 continue
             deal_number = self._statement[headers['number']][row]
             price = str2num(self._statement[headers['price']][row])
@@ -199,8 +198,8 @@ class StatementVTB(StatementXLS):
             elif self._statement[headers['B/S']][row] == 'Продажа':
                 qty = -self._statement[headers['qty']][row]
             else:
+                logging.warning(self.tr("Unknown trade type: ") + f"{self._statement[headers['B/S']][row]}")
                 row += 1
-                logging.warning(self.tr("Unknown trade type: ") + self._statement[headers['B/S']][row])
                 continue
             deal_number = self._statement[headers['number']][row]
             price = self._statement[headers['price']][row]
@@ -242,8 +241,8 @@ class StatementVTB(StatementXLS):
             elif self._statement[headers['B/S']][row] == 'Продажа':
                 pass
             else:
+                logging.warning(self.tr("Unknown currency trade type: ") + f"{self._statement[headers['B/S']][row]}")
                 row += 1
-                logging.warning(self.tr("Unknown currency trade type: ") + self._statement[headers['B/S']][row])
                 continue
             timestamp = self._moment(self._statement[headers['datetime']][row])
             number = self._statement[headers['number']][row]

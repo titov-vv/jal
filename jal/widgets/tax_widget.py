@@ -194,7 +194,7 @@ class TaxWidget(MdiWidget):
         widget = TaxWidget()
         if main_window is not None:
             widget.show_progress.connect(main_window.onToggleProgressDisplay)
-            widget.update_progress.connect(main_window.onUpdatePorgressDisplay)
+            widget.update_progress.connect(main_window.onUpdateProgressDisplay)
             widget.update_progress_text.connect(main_window.onUpdateProgressText)
             main_window.CancelButton.clicked.connect(widget.on_cancel)
         parent_area.addWindow(widget, floating=True)
@@ -383,7 +383,7 @@ class TaxWidget(MdiWidget):
             try:
                 tax_forms.save(filename)
                 logging.info(self.tr("Tax report saved to file ") + f"'{filename}'")
-            except:
+            except Exception:
                 logging.error(self.tr("Can't write tax form into file ") + f"'{filename}'" +
                               f"\n{traceback.format_exc()}")
 

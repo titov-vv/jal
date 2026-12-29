@@ -5,7 +5,7 @@ import requests
 import time
 from urllib import parse
 from decimal import Decimal
-from PySide6.QtCore import Qt, Signal, Slot, QUrl, QDateTime
+from PySide6.QtCore import Signal, Slot, QUrl, QDateTime
 from PySide6.QtWidgets import QDialog, QDialogButtonBox
 from PySide6.QtWebEngineCore import QWebEngineUrlRequestInterceptor, QWebEngineProfile, QWebEnginePage
 from jal.data_import.receipt_api.receipt_api import ReceiptAPI
@@ -183,13 +183,10 @@ class ReceiptRuFNS(ReceiptAPI):
         WebRequest.wait_for(request)
         result = json.loads(request.data())
         try:
-            return result['rows'][0]['c']   # Return short name if exists
-        except:
-            pass
-        try:
-            return result['rows'][0]['n']   # Return long name if exists
-        except:
-            logging.warning(ReceiptAPI.tr("Can't get company name from: ") + result)
+            company = result['rows'][0]
+            return company['c'] if 'c' in company else company['n']   # Short name if it exists or long one otherwise
+        except (KeyError, IndexError, TypeError):
+            logging.warning(ReceiptAPI.tr("Can't get company name from: ") + f"{result}")
             return inn
 
     def datetime(self) -> QDateTime:
@@ -205,8 +202,7 @@ class ReceiptRuFNS(ReceiptAPI):
         return f"{self.fn}:{self.fd}:{self.fp}"
 
     def slip_lines(self) -> list:
-        PURCHASE = 1
-        RETURN = 2
+        PURCHASE = 1   # 2 is a return
 
         if 'operationType' in self.slip_json:
             operation = int(self.slip_json['operationType'])

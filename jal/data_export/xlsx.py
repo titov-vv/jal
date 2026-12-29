@@ -13,23 +13,6 @@ TAX_REPORT_DATE_FORMAT = '%d/%m/%Y'
 #-----------------------------------------------------------------------------------------------------------------------
 # Class to encapsulate all xlsxwriter-related activities - like formatting, formulas, etc
 class XLSX:
-    ROW_DATA = 0
-    ROW_FORMAT = 1
-    ROW_WIDTH = 2
-    ROW_SPAN_H = 3
-    ROW_SPAN_V = 4
-
-    RPT_METHOD = 0
-    RPT_TITLE = 1
-    RPT_COLUMNS = 2
-    RPT_DATA_ROWS = 3
-
-    COL_TITLE = 0
-    COL_WIDTH = 1
-    COL_FIELD = 2
-    COL_DESCR = -1
-    START_ROW = 9
-
     def __init__(self, xlsx_filename):
         self.filename = xlsx_filename
         self.workbook = xlsxwriter.Workbook(filename=xlsx_filename)
@@ -42,8 +25,8 @@ class XLSX:
         try:
             self.workbook.close()
             return True
-        except:
-            logging.error(self.tr("Can't save Excel report into file ") + f"'{self.filename}'")
+        except (OSError, xlsxwriter.exceptions.XlsxWriterException) as e:
+            logging.error(self.tr("Can't save Excel report into file ") + f"'{self.filename}': {e}")
             return False
 
     def load_template(self, file):
@@ -157,7 +140,7 @@ class XLSX:
                     value_format = self.formats.Text(even_odd)
                 if template['formats'][row][col] == 'L' and values.get('link'):   # a link to another sheet
                     sheet.write_url(start_row+row, col, f"internal:'{values['link']}'!A1", value_format, string=value)
-                elif 'span' in template and not template['span'][row][col] is None:
+                elif 'span' in template and template['span'][row][col] is not None:
                     span = template['span'][row][col]
                     sheet.merge_range(start_row+row, col, start_row+row+span['v'], col+span['h'], value, value_format)
                 else:

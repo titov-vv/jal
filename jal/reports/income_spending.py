@@ -1,5 +1,4 @@
 from functools import partial
-from datetime import datetime
 from PySide6.QtCore import Qt, Slot, QObject, QAbstractItemModel, QModelIndex
 from PySide6.QtGui import QAction, QBrush
 from PySide6.QtWidgets import QMenu

@@ -516,10 +516,6 @@ class QuoteDownloader(QObject):
             pass
         self._cbr_codes = pd.DataFrame(rows, columns=["ISO_name", "CBR_code"])
 
-    # Empty method to make a unified call for any asset
-    def Dummy_DataReader(self, _asset, _currency_id, _start_timestamp, _end_timestamp):
-        return None
-
     def CBR_DataReader(self, currency, start_timestamp, end_timestamp):
         if self._cbr_codes is None:
             self.PrepareRussianCBReader()
@@ -758,11 +754,10 @@ class QuoteDownloader(QObject):
         self._request = WebRequest(WebRequest.POST_JSON, url, params=params)
         self._wait_for_event()
         json_content = json.loads(self._request.data())
-        result_data = json_content['data'] if 'data' in json_content else None
-        if 'getCompanyPriceHistoryForDownload' in result_data:
-            price_array = result_data['getCompanyPriceHistoryForDownload']
-        else:
-            logging.warning(self.tr("Can't parse data for TSX quotes: ") + json_content)
+        result_data = json_content.get('data') or {}   # it is null if the server reports an error
+        price_array = result_data.get('getCompanyPriceHistoryForDownload')
+        if price_array is None:
+            logging.warning(self.tr("Can't parse data for TSX quotes: ") + f"{json_content}")
             return None
         data = pd.DataFrame(price_array)
         data.rename(columns={'datetime': 'Date', 'closePrice': 'Close'}, inplace=True)

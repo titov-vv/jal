@@ -1,5 +1,5 @@
 import logging
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QIcon
 from jal.constants import Setup, BookAccount, PredefinedCategory, PredefinedAsset, PredefinedAccountType, \
@@ -1391,7 +1391,7 @@ class Trade(FeeCarrier, LedgerTransaction):
                                 [(":otype", self._otype), (":oid", self._oid), (":opart", self._opart), (":book", BookAccount.Incomes)])
             try:
                 self._profit = -Decimal(profit)
-            except:
+            except (TypeError, InvalidOperation):   # there is no such ledger record yet
                 self._profit = Decimal('NaN')
         else:
             self._profit = Decimal('NaN')
@@ -2757,10 +2757,6 @@ class CorporateAction(LedgerTransaction):
     # Price is undefined for corporate action but method is required in FIFO processing
     def price(self):
         return None
-
-    # Returns a list of all results of corporate action. Elements are {"asset_id, qty, value_share}
-    def get_results(self) -> list:
-        return self._results
 
     # Sets value_share for the result of corporate action that corresponds to given asset (used by tests only)
     def set_result_share(self, asset, share: Decimal) -> None:

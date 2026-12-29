@@ -418,13 +418,6 @@ class JalAccount(JalDB):
     def country(self) -> JalCountry:
         return JalCountry(self._record.country_id)
 
-    def set_organization(self, peer_id: int) -> None:
-        if not peer_id:
-            peer_id = PredefinedAgents.Empty   # 'organization_id' is NOT NULL DEFAULT (1)
-        _ = self._exec("UPDATE accounts SET organization_id=:peer_id WHERE id=:id",
-                       [(":id", self._id), (":peer_id", peer_id)])
-        self._record = self.db_cache.update_data(self._load_account_data, (self._id,))
-
     def reconciled_at(self) -> int:
         return self._record.reconciled
 

@@ -177,20 +177,9 @@ class TaxesRussia(TaxReport):
         (LedgerTransaction.AssetIncome, AssetIncome.TokenRentReturn): "Возврат ренты токен-аккаунта"
     }
 
-    CorpActionText = {
-        CorporateAction.SymbolChange: "Смена символа {before} {old} -> {after} {new}",
-        CorporateAction.Split: "Сплит {old} {before} в {after} {new}",
-        CorporateAction.SpinOff: "Выделение компании {new} из {old}; доля выделяемого актива {share:.2f}%",
-        CorporateAction.Merger: "Реорганизация компании, конвертация {share:.2f}% стоимости {before} {old} в {after} {new}",
-        CorporateAction.Delisting: "Делистинг",
-        CorporateAction.WriteOff: "Списание"
-    }
-
     def __init__(self):
         super().__init__()
         self.broker_name = ''
-        self.broker_iso_cc = "000"
-        self._processed_trade_qty = {}  # It will handle {trade_id: qty} records to keep track of already processed qty
         self.reports = {
             "Акции": (self.prepare_stocks_and_etf, "tax_rus_trades.json"),
             "Облигации": (self.prepare_bonds, "tax_rus_bonds.json"),
@@ -302,7 +291,7 @@ class TaxesRussia(TaxReport):
                 for dividend in div_list:
                     short_dividend -= dividend.amount()
                     short_dividend_rub -= dividend.amount() * self.rate(self.account_currency.id(), dividend.timestamp())  # amount is negative
-                dividends_withdrawn = [x for x in dividends_withdrawn if not x in div_list]
+                dividends_withdrawn = [x for x in dividends_withdrawn if x not in div_list]
                 for dividend in div_list:
                     self.mark_printed(dividend)
                 if short_dividend_rub > Decimal('0'):

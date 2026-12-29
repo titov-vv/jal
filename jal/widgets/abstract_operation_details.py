@@ -1,5 +1,5 @@
 import logging
-from PySide6.QtCore import Qt, Slot, Signal, QEvent
+from PySide6.QtCore import Slot, Signal, QEvent
 from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import QWidget, QDataWidgetMapper, QMessageBox
 from PySide6.QtSql import QSqlTableModel
@@ -29,7 +29,7 @@ class AbstractOperationDetails(QWidget):
         self.table_name = ''
         self.mapper = None
         self.modified = False
-        self.name = self.name = self.ui.main_label.text()
+        self.name = self.ui.main_label.text()
         self.operation_type = None
         self.fee_widget = None
         self._marked = []          # fields the last refused save marked invalid
@@ -219,7 +219,7 @@ class AbstractOperationDetails(QWidget):
             return False
         if self.fee_widget is not None and not self.fee_widget.submit(self._saved_oid()):
             JalDB().rollback_transaction()
-            logging.fatal(self.tr("Operation fee submit failed: "))
+            logging.fatal(self.tr("Operation fee submit failed: ") + self.name)
             return False
         JalDB().commit_transaction()
         self.modified = False

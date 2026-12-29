@@ -91,3 +91,20 @@ def test_asset_rename_refreshes_the_record(prepare_db_taxes):
     asset.rename('Renamed')
     assert asset.name() == 'Renamed'
     assert JalAsset(2).name() == 'Renamed'
+
+
+# Loaders of the same name that belong to different classes don't share an entry
+def test_same_named_loaders_are_told_apart():
+    class First:
+        @staticmethod
+        def load(key):
+            return f"first {key}"
+
+    class Second:
+        @staticmethod
+        def load(key):
+            return f"second {key}"
+
+    cache = UniversalCache()
+    assert cache.get_data(First.load, (1,)) == "first 1"
+    assert cache.get_data(Second.load, (1,)) == "second 1"

@@ -1,6 +1,5 @@
 from decimal import Decimal, InvalidOperation
 
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFormLayout, QLineEdit, QDateTimeEdit, QMessageBox)
 
 from jal.constants import PredefinedAgents, PredefinedCategory

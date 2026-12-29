@@ -503,7 +503,7 @@ class StatementIBKR(StatementXML):
     # IB report may be in form U***XXXX where XXXX are last account number digits.
     # In this case account number is fetched from database or error is thrown if account not found
     def unmask_account(self, masked_account: str) -> str:
-        if not '*' in masked_account:
+        if '*' not in masked_account:
             return masked_account
         account_numbers = [x.number() for x in JalAccount.get_all_accounts() if is_account(masked_account, x.number())]
         if account_numbers:

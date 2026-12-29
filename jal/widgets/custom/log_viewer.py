@@ -148,10 +148,6 @@ class LogViewer(QPlainTextEdit):
         self.notification.setAutoFillBackground(True)
         self.clear_color = self._neutral_ink(self.notification)
 
-    def removeStatusBar(self):
-        self.cleanNotification()
-        self.notification = None
-
     def cleanNotification(self):
         if self.notification:
             palette = self.notification.palette()

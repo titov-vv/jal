@@ -20,7 +20,6 @@ class JalTag(JalDB):
     def id(self) -> int:
         return self._id
 
-    # Returns country name in given language or in current interface language if no argument is given
     def name(self) -> str:
         return self._name
 
