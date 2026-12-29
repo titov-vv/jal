@@ -316,6 +316,8 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
         self._drag_and_drop = False  # This is required to prevent deletion of initial element after drag&drop movement
         self._filter_text = ''
         self._editing = False        # True while this model's own transaction level is open
+        self._flat_key = None        # what _flat_list was read for
+        self._flat_list = []
 
     # Opens one transaction level for the whole editing session; submitAll()/revertAll() decide it
     def _start_editing(self):
@@ -325,6 +327,14 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
 
     def _order_by(self) -> str:
         return f"ORDER BY {self._sort_by}" if self._sort_by is not None else ''
+
+    # Ids of the elements a filter shows. They are kept until something is written, as views ask for every cell of the list
+    def _filtered_ids(self) -> list:
+        key = (self._filter_text, self._order_by(), self.total_changes())
+        if key != self._flat_key:
+            self._flat_list = self._read_to_list(f"SELECT id FROM {self._table} WHERE {self._filter_text} {self._order_by()}")
+            self._flat_key = key
+        return self._flat_list
 
     def index(self, row, column, parent=None):
         if parent is None:
@@ -338,8 +348,8 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
             child_id = self._read(f"SELECT id FROM {self._table} WHERE pid=:pid {order_by} LIMIT 1 OFFSET :row_n",
                                   [(":pid", parent_id), (":row_n", row)])
         else:  # display a plain list in a filter mode
-            child_id = self._read(f"SELECT id FROM {self._table} WHERE {self._filter_text} {order_by} "
-                                  "LIMIT 1 OFFSET :row_n", [(":row_n", row)])
+            ids = self._filtered_ids()
+            child_id = ids[row] if 0 <= row < len(ids) else None
         if child_id:
             return self.createIndex(row, column, id=child_id)
         return QModelIndex()
@@ -368,7 +378,7 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
         else:
             if parent_id:  # no children if we are in filter mode and display a plain list
                 return 0
-            count = self._read(f"SELECT COUNT(id) FROM {self._table} WHERE {self._filter_text}")
+            count = len(self._filtered_ids())
         if count:
             return int(count)
         else:
@@ -567,6 +577,7 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
         if self._editing:
             self._editing = False
             self.rollback_transaction()
+            self._flat_key = None   # a rollback isn't counted as a write
         self.layoutChanged.emit()
 
     # find item by ID and return its index (caller is responsible for view operations, e.g. expanding parents)

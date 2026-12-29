@@ -260,7 +260,7 @@ def test_a_cancelled_account_leaves_the_panel(main_window, monkeypatch):
 
 # A rebuild of a ledger without operations doesn't tell that it is over
 def test_the_panel_notices_an_account_made_from_the_menu(main_window):
-    class Dialog:
+    class Dialog(QDialog):
         data_changed = True
 
         def exec(self):

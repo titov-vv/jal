@@ -16,10 +16,10 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QAbstractButton, QAbstractItemView, QApplication, QCheckBox,
-    QComboBox, QDialog, QDialogButtonBox, QHBoxLayout,
-    QHeaderView, QLabel, QLineEdit, QPushButton,
-    QSizePolicy, QSpacerItem, QTableView, QTreeView,
-    QVBoxLayout, QWidget)
+    QComboBox, QDateEdit, QDialog, QDialogButtonBox,
+    QHBoxLayout, QHeaderView, QLabel, QLineEdit,
+    QPushButton, QSizePolicy, QSpacerItem, QSpinBox,
+    QTableView, QTreeView, QVBoxLayout, QWidget)
 
 class Ui_ReferenceDataDialog(object):
     def setupUi(self, ReferenceDataDialog):
@@ -111,6 +111,41 @@ class Ui_ReferenceDataDialog(object):
 
         self.verticalLayout.addWidget(self.SearchFrame)
 
+        self.RareFrame = QWidget(ReferenceDataDialog)
+        self.RareFrame.setObjectName(u"RareFrame")
+        self.rare_layout = QHBoxLayout(self.RareFrame)
+        self.rare_layout.setObjectName(u"rare_layout")
+        self.rare_layout.setContentsMargins(0, 0, 0, 0)
+        self.RareCheck = QCheckBox(self.RareFrame)
+        self.RareCheck.setObjectName(u"RareCheck")
+
+        self.rare_layout.addWidget(self.RareCheck)
+
+        self.RareCount = QSpinBox(self.RareFrame)
+        self.RareCount.setObjectName(u"RareCount")
+        self.RareCount.setMaximum(999)
+        self.RareCount.setValue(3)
+
+        self.rare_layout.addWidget(self.RareCount)
+
+        self.RareSinceLbl = QLabel(self.RareFrame)
+        self.RareSinceLbl.setObjectName(u"RareSinceLbl")
+
+        self.rare_layout.addWidget(self.RareSinceLbl)
+
+        self.RareSince = QDateEdit(self.RareFrame)
+        self.RareSince.setObjectName(u"RareSince")
+        self.RareSince.setCalendarPopup(True)
+
+        self.rare_layout.addWidget(self.RareSince)
+
+        self.RareSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.rare_layout.addItem(self.RareSpacer)
+
+
+        self.verticalLayout.addWidget(self.RareFrame)
+
         self.DataView = QTableView(ReferenceDataDialog)
         self.DataView.setObjectName(u"DataView")
         self.DataView.setEditTriggers(QAbstractItemView.EditTrigger.AnyKeyPressed|QAbstractItemView.EditTrigger.EditKeyPressed|QAbstractItemView.EditTrigger.SelectedClicked)
@@ -151,7 +186,10 @@ class Ui_ReferenceDataDialog(object):
         QWidget.setTabOrder(self.RemoveBtn, self.CommitBtn)
         QWidget.setTabOrder(self.CommitBtn, self.RevertBtn)
         QWidget.setTabOrder(self.RevertBtn, self.SearchString)
-        QWidget.setTabOrder(self.SearchString, self.DataView)
+        QWidget.setTabOrder(self.SearchString, self.RareCheck)
+        QWidget.setTabOrder(self.RareCheck, self.RareCount)
+        QWidget.setTabOrder(self.RareCount, self.RareSince)
+        QWidget.setTabOrder(self.RareSince, self.DataView)
         QWidget.setTabOrder(self.DataView, self.TreeView)
         QWidget.setTabOrder(self.TreeView, self.DialogButtonBox)
 
@@ -189,5 +227,10 @@ class Ui_ReferenceDataDialog(object):
 #endif // QT_CONFIG(tooltip)
         self.RevertBtn.setText("")
         self.SearchLbl.setText(QCoreApplication.translate("ReferenceDataDialog", u"&Search:", None))
+#if QT_CONFIG(tooltip)
+        self.RareCheck.setToolTip(QCoreApplication.translate("ReferenceDataDialog", u"Show only peers with few and old operations. Groups and banks of accounts aren't listed.", None))
+#endif // QT_CONFIG(tooltip)
+        self.RareCheck.setText(QCoreApplication.translate("ReferenceDataDialog", u"&Rarely used: at most", None))
+        self.RareSinceLbl.setText(QCoreApplication.translate("ReferenceDataDialog", u"operations and none since", None))
     # retranslateUi
 

@@ -196,20 +196,57 @@ class PeerTreeModel(SqlTreeModel):
         columns = [
             CmColumn("name", self.tr("Name"), sort=True, width=CmWidth.WIDTH_STRETCH, delegate_type=CmDelegate.GRID),
             CmColumn("location", self.tr("Location"), delegate_type=CmDelegate.GRID),
-            CmColumn("actions_count", self.tr("Docs count"), delegate_type=CmDelegate.FLOAT, delegate_details=0)
+            CmColumn("actions_count", self.tr("Docs count"), delegate_type=CmDelegate.FLOAT, delegate_details=0),
+            CmColumn("last_used", self.tr("Last used"), width=CmWidth.WIDTH_DATE, delegate_type=CmDelegate.DATE),
+            CmColumn("group", self.tr("Group"), width=200, delegate_type=CmDelegate.GRID)
         ]
         super().__init__("agents", columns, parent)
         self.set_default_values({"name": self.tr("New peer")})
+        self._usage = None            # see JalPeer.usage(), loaded when it is needed first
+        self._sort_by_group = False
+
+    def _order_by(self) -> str:
+        if self._sort_by_group and self._filter_text:
+            return f"ORDER BY (SELECT g.name FROM agents g WHERE g.id=agents.pid), {self._sort_by}"
+        return super()._order_by()
+
+    # Orders the flat list of a filter by group
+    def set_sort_by_group(self, by_group: bool):
+        self._sort_by_group = by_group
+
+    def forget_usage(self):
+        self._usage = None
+
+    # Adds the operations of a replaced peer to the new one. The ledger can't tell it until it is rebuilt.
+    def move_usage(self, old_id: int, new_id: int):
+        usage = self.usage()
+        count, last = usage.pop(old_id, (0, 0))
+        new_count, new_last = usage.get(new_id, (0, 0))
+        if count:
+            usage[new_id] = (count + new_count, max(last, new_last))
+
+    def usage(self) -> dict:
+        if self._usage is None:
+            self._usage = JalPeer.usage()
+        return self._usage
+
+    def flags(self, index):
+        flags = super().flags(index)
+        if index.isValid() and self._columns[index.column()].name in ("actions_count", "last_used", "group"):
+            flags &= ~Qt.ItemFlag.ItemIsEditable   # calculated values
+        return flags
 
     def data(self, index, role=Qt.DisplayRole):
         if not index.isValid():
             return None
         item_id = index.internalId()
         if role == Qt.DisplayRole or role == Qt.EditRole:
-            if index.column() == self.fieldIndex("actions_count"):
-                return JalPeer(item_id).number_of_documents()
-            else:
-                return super().data(index, role)
+            if index.column() in (self.fieldIndex("actions_count"), self.fieldIndex("last_used")):
+                return self.usage().get(item_id, (0, 0))[index.column() - self.fieldIndex("actions_count")]
+            if index.column() == self.fieldIndex("group"):
+                return self._read("SELECT g.name FROM agents a JOIN agents g ON g.id=a.pid WHERE a.id=:id",
+                                  [(":id", item_id)]) or ''
+            return super().data(index, role)
         return super().data(index, role)   # every other role is the base model's business, icons among them
 
     def removeElement(self, index) -> bool:

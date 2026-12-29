@@ -98,6 +98,7 @@ class Setup:
 class CmWidth:
     WIDTH_STRETCH = -1  # special value for column width to indicate stretching to fill available space
     WIDTH_DATETIME = -2  # special value for datetime column width
+    WIDTH_DATE = -3      # special value for date column width
 
 
 class CmReference:

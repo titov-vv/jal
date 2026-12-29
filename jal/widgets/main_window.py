@@ -468,8 +468,9 @@ class MainWindow(QMainWindow):
 
     @Slot()
     def onDataDialog(self, dialog_class):
-        dialog = dialog_class()
+        dialog = dialog_class(self)   # the lists of peers, categories and tags need it to offer their context menus
         dialog.exec()
+        dialog.deleteLater()
         if dialog.data_changed:
             self.ledger.rebuild()
             self.updateFirstSteps()

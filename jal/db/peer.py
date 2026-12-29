@@ -93,20 +93,55 @@ class JalPeer(JalDB):
         else:
             return peer_id
 
-    # returns number of operations that uses this Peer
-    def number_of_documents(self) -> int:
-        return self._read("SELECT COUNT(*) FROM (SELECT DISTINCT otype, oid FROM ledger WHERE peer_id=:id)",
-                          [(":id", self._id)])
+    # Returns {peer_id: (number of operations, timestamp of the last one)} for the peers that have operations
+    @classmethod
+    def usage(cls) -> dict:
+        rows = cls._read_to_list("SELECT peer_id, COUNT(*), MAX(timestamp) FROM "
+                                 "(SELECT peer_id, MAX(timestamp) AS timestamp FROM ledger GROUP BY peer_id, otype, oid) "
+                                 "WHERE peer_id>0 GROUP BY peer_id")
+        return {peer_id: (int(count), int(last)) for peer_id, count, last in rows}
 
-    # if old_name isn't empty then it is put in non-empty notes of action
+    # Returns ids of the peers that have at most the given number of operations and none of them since the timestamp.
+    # Groups, banks of accounts and predefined peers aren't among them.
+    @classmethod
+    def rarely_used(cls, max_operations: int, since: int) -> list:
+        rows = cls._read_to_list("SELECT a.id FROM agents a LEFT JOIN actions x ON x.peer_id=a.id "
+                                 "WHERE a.id NOT IN (SELECT pid FROM agents) "
+                                 "AND a.id NOT IN (SELECT organization_id FROM accounts) GROUP BY a.id "
+                                 "HAVING COUNT(x.oid)<=:count AND COALESCE(MAX(x.timestamp), 0)<:since",
+                                 [(":count", max_operations), (":since", since)])
+        return [peer_id for peer_id in rows if peer_id not in PredefinedAgents()]
+
+    # Returns id of the group the peer may be merged into or 0. A group itself and a bank of an account stay as they are.
+    def group_to_merge_into(self) -> int:
+        if self.is_predefined() or self.get_child_peers() or self.accounts_count():
+            return 0
+        return self._read("SELECT pid FROM agents WHERE id=:id", [(":id", self._id)]) or 0
+
+    # Replaces every given peer with its group {peer_id: group_id}, the old names are kept in the notes of operations
+    @classmethod
+    def merge_into_groups(cls, groups: dict) -> None:
+        db = JalDB()
+        db.start_transaction()
+        try:
+            for peer_id, group_id in groups.items():
+                peer = JalPeer(peer_id)
+                peer.replace_with(group_id, old_name=peer.name())
+        except Exception:
+            db.rollback_transaction()
+            raise
+        db.commit_transaction()
+
+    # if old_name isn't empty then it is put in the notes of operations, after the text that is there already
     def replace_with(self, new_id, old_name=''):
         if new_id == self._id or self.is_predefined():   # the replaced one is deleted
             return
         self._exec("UPDATE accounts SET organization_id=:new_id WHERE organization_id=:old_id",
                    [(":new_id", new_id), (":old_id", self._id)])
         if old_name:
-            self._exec("UPDATE actions SET note=:old_name WHERE peer_id=:old_id AND coalesce(note, '')=''",
-                       [(":old_id", self._id), (":old_name", old_name)])
+            self._exec("UPDATE actions SET note=CASE WHEN COALESCE(note, '')='' THEN :old_name "
+                       "ELSE note || ' (' || :old_name || ')' END WHERE peer_id=:old_id",
+                       [(":old_name", old_name), (":old_id", self._id)])
         self._exec("UPDATE actions SET peer_id=:new_id WHERE peer_id=:old_id",
                    [(":new_id", new_id), (":old_id", self._id)])
         self._exec("UPDATE map_peer SET mapped_to=:new_id WHERE mapped_to=:old_id",

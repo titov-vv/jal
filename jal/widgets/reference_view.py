@@ -33,6 +33,8 @@ class ReferenceViewMixin:
                     self._view_header.setSectionResizeMode(col, QHeaderView.Stretch)
                 elif spec.width == CmWidth.WIDTH_DATETIME:
                     self._view.setColumnWidth(col, date_column_width(self._view))
+                elif spec.width == CmWidth.WIDTH_DATE:
+                    self._view.setColumnWidth(col, date_column_width(self._view, time=False))
                 else:
                     self._view.setColumnWidth(col, spec.width)
 

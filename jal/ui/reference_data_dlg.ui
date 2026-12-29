@@ -172,6 +172,71 @@
     </widget>
    </item>
    <item>
+    <widget class="QWidget" name="RareFrame">
+     <layout class="QHBoxLayout" name="rare_layout">
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
+      <item>
+       <widget class="QCheckBox" name="RareCheck">
+        <property name="toolTip">
+         <string>Show only peers with few and old operations. Groups and banks of accounts aren't listed.</string>
+        </property>
+        <property name="text">
+         <string>&amp;Rarely used: at most</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QSpinBox" name="RareCount">
+        <property name="maximum">
+         <number>999</number>
+        </property>
+        <property name="value">
+         <number>3</number>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="RareSinceLbl">
+        <property name="text">
+         <string>operations and none since</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QDateEdit" name="RareSince">
+        <property name="calendarPopup">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="RareSpacer">
+        <property name="orientation">
+         <enum>Qt::Orientation::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>40</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
     <widget class="QTableView" name="DataView">
      <property name="editTriggers">
       <set>QAbstractItemView::EditTrigger::AnyKeyPressed|QAbstractItemView::EditTrigger::EditKeyPressed|QAbstractItemView::EditTrigger::SelectedClicked</set>
@@ -234,6 +299,9 @@
   <tabstop>CommitBtn</tabstop>
   <tabstop>RevertBtn</tabstop>
   <tabstop>SearchString</tabstop>
+  <tabstop>RareCheck</tabstop>
+  <tabstop>RareCount</tabstop>
+  <tabstop>RareSince</tabstop>
   <tabstop>DataView</tabstop>
   <tabstop>TreeView</tabstop>
   <tabstop>DialogButtonBox</tabstop>

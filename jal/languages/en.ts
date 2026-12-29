@@ -123,82 +123,82 @@
 <context>
     <name>AccountData</name>
     <message>
-        <location filename="../constants.py" line="524"/>
+        <location filename="../constants.py" line="525"/>
         <source>Account #</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="525"/>
+        <location filename="../constants.py" line="526"/>
         <source>Credit limit</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="526"/>
+        <location filename="../constants.py" line="527"/>
         <source>Country</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="527"/>
+        <location filename="../constants.py" line="528"/>
         <source>Precision</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="528"/>
+        <location filename="../constants.py" line="529"/>
         <source>Address</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="529"/>
+        <location filename="../constants.py" line="530"/>
         <source>Blockchain</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="530"/>
+        <location filename="../constants.py" line="531"/>
         <source>Sync cursor</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="531"/>
+        <location filename="../constants.py" line="532"/>
         <source>Deposit end date</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="532"/>
+        <location filename="../constants.py" line="533"/>
         <source>Interest rate, %</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="533"/>
+        <location filename="../constants.py" line="534"/>
         <source>Staking state</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="534"/>
+        <location filename="../constants.py" line="535"/>
         <source>Staking protocol</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="535"/>
+        <location filename="../constants.py" line="536"/>
         <source>Tag</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="536"/>
+        <location filename="../constants.py" line="537"/>
         <source>Opened on</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="537"/>
+        <location filename="../constants.py" line="538"/>
         <source>Closed on</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="538"/>
+        <location filename="../constants.py" line="539"/>
         <source>Card (last 4 digits)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="539"/>
+        <location filename="../constants.py" line="540"/>
         <source>Import ID</source>
         <translation type="unfinished"></translation>
     </message>
@@ -499,32 +499,32 @@
 <context>
     <name>AccountStatus</name>
     <message>
-        <location filename="../constants.py" line="319"/>
+        <location filename="../constants.py" line="320"/>
         <source>Closed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="320"/>
+        <location filename="../constants.py" line="321"/>
         <source>Background</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="321"/>
+        <location filename="../constants.py" line="322"/>
         <source>Active</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="325"/>
+        <location filename="../constants.py" line="326"/>
         <source>Active accounts only</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="326"/>
+        <location filename="../constants.py" line="327"/>
         <source>With background accounts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="327"/>
+        <location filename="../constants.py" line="328"/>
         <source>With closed accounts</source>
         <translation type="unfinished"></translation>
     </message>
@@ -679,42 +679,42 @@
 <context>
     <name>AssetData</name>
     <message>
-        <location filename="../constants.py" line="464"/>
+        <location filename="../constants.py" line="465"/>
         <source>expiry</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="465"/>
+        <location filename="../constants.py" line="466"/>
         <source>principal</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="466"/>
+        <location filename="../constants.py" line="467"/>
         <source>CoinGecko id</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="467"/>
+        <location filename="../constants.py" line="468"/>
         <source>rebasing</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="468"/>
+        <location filename="../constants.py" line="469"/>
         <source>decimals</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="469"/>
+        <location filename="../constants.py" line="470"/>
         <source>protocol</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="470"/>
+        <location filename="../constants.py" line="471"/>
         <source>pegged to</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="471"/>
+        <location filename="../constants.py" line="472"/>
         <source>don&apos;t load quotes</source>
         <translation type="unfinished"></translation>
     </message>
@@ -825,17 +825,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_income_operation.ui" line="300"/>
+        <location filename="../ui/widgets/asset_income_operation.ui" line="296"/>
         <source>dd/MM/yyyy hh:mm:ss</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_income_operation.ui" line="313"/>
+        <location filename="../ui/widgets/asset_income_operation.ui" line="309"/>
         <source>&amp;Price</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_income_operation.ui" line="395"/>
+        <location filename="../ui/widgets/asset_income_operation.ui" line="387"/>
         <source>CUR</source>
         <translation type="unfinished"></translation>
     </message>
@@ -886,147 +886,147 @@
 <context>
     <name>AssetLocation</name>
     <message>
-        <location filename="../constants.py" line="730"/>
+        <location filename="../constants.py" line="731"/>
         <source>Unknown</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="731"/>
+        <location filename="../constants.py" line="732"/>
         <source>Cash</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="732"/>
+        <location filename="../constants.py" line="733"/>
         <source>Bank account</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="733"/>
+        <location filename="../constants.py" line="734"/>
         <source>NYSE</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="734"/>
+        <location filename="../constants.py" line="735"/>
         <source>Nasdaq</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="735"/>
+        <location filename="../constants.py" line="736"/>
         <source>LSE</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="736"/>
+        <location filename="../constants.py" line="737"/>
         <source>Euronext</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="737"/>
+        <location filename="../constants.py" line="738"/>
         <source>Frankfurt Borse</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="738"/>
+        <location filename="../constants.py" line="739"/>
         <source>Borsa Italiana</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="739"/>
+        <location filename="../constants.py" line="740"/>
         <source>Warsaw Stock Exchange</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="740"/>
+        <location filename="../constants.py" line="741"/>
         <source>TMX TSX</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="741"/>
+        <location filename="../constants.py" line="742"/>
         <source>MOEX</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="742"/>
+        <location filename="../constants.py" line="743"/>
         <source>Crypto exchange</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="743"/>
+        <location filename="../constants.py" line="744"/>
         <source>Nasdaq Helsinki</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="744"/>
+        <location filename="../constants.py" line="745"/>
         <source>XETRA</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="745"/>
+        <location filename="../constants.py" line="746"/>
         <source>Ethereum</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="746"/>
+        <location filename="../constants.py" line="747"/>
         <source>Arbitrum</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="747"/>
+        <location filename="../constants.py" line="748"/>
         <source>Bitcoin</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="748"/>
+        <location filename="../constants.py" line="749"/>
         <source>Solana</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="749"/>
+        <location filename="../constants.py" line="750"/>
         <source>Tron</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="750"/>
+        <location filename="../constants.py" line="751"/>
         <source>Hyperliquid</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="751"/>
+        <location filename="../constants.py" line="752"/>
         <source>Avalanche</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="752"/>
+        <location filename="../constants.py" line="753"/>
         <source>NEAR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="753"/>
+        <location filename="../constants.py" line="754"/>
         <source>Cardano</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="754"/>
+        <location filename="../constants.py" line="755"/>
         <source>Polkadot</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="755"/>
+        <location filename="../constants.py" line="756"/>
         <source>Binance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="756"/>
+        <location filename="../constants.py" line="757"/>
         <source>KuCoin</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="757"/>
+        <location filename="../constants.py" line="758"/>
         <source>Bitget</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="758"/>
+        <location filename="../constants.py" line="759"/>
         <source>Victoria Seguros</source>
         <translation></translation>
     </message>
@@ -1069,7 +1069,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_payment_operation.ui" line="388"/>
+        <location filename="../ui/widgets/asset_payment_operation.ui" line="380"/>
         <source>CUR</source>
         <translation></translation>
     </message>
@@ -1129,7 +1129,7 @@
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_payment_operation.ui" line="303"/>
+        <location filename="../ui/widgets/asset_payment_operation.ui" line="299"/>
         <source>dd/MM/yyyy hh:mm:ss</source>
         <translation></translation>
     </message>
@@ -1323,12 +1323,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/reports/assets_payments_report.ui" line="91"/>
+        <location filename="../ui/reports/assets_payments_report.ui" line="104"/>
         <source>&amp;Portfolio:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/reports/assets_payments_report.ui" line="104"/>
+        <location filename="../ui/reports/assets_payments_report.ui" line="117"/>
         <source>Save...</source>
         <translation></translation>
     </message>
@@ -1349,12 +1349,12 @@
 <context>
     <name>AttributeDelegate</name>
     <message>
-        <location filename="../widgets/delegates.py" line="250"/>
+        <location filename="../widgets/delegates.py" line="253"/>
         <source>Attribute not changed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/delegates.py" line="251"/>
+        <location filename="../widgets/delegates.py" line="254"/>
         <source>This attribute is already present: </source>
         <translation type="unfinished"></translation>
     </message>
@@ -1681,17 +1681,17 @@
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="262"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="254"/>
         <source>Tax treatment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="284"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="276"/>
         <source>Commit changes</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="234"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="226"/>
         <source>Cancel changes</source>
         <translation></translation>
     </message>
@@ -1701,24 +1701,24 @@
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="163"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="155"/>
         <source>Fr&amp;om</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../ui/widgets/bridge_operation.ui" line="71"/>
-        <location filename="../ui/widgets/bridge_operation.ui" line="215"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="207"/>
         <source>Copy value</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../ui/widgets/bridge_operation.ui" line="74"/>
-        <location filename="../ui/widgets/bridge_operation.ui" line="218"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="210"/>
         <source>↓</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="195"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="187"/>
         <source>&amp;Fee</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1728,12 +1728,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="134"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="126"/>
         <source>Account</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="294"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="286"/>
         <source>Amount</source>
         <translation></translation>
     </message>
@@ -1743,18 +1743,18 @@
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="208"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="200"/>
         <source>Tx hash</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../ui/widgets/bridge_operation.ui" line="55"/>
-        <location filename="../ui/widgets/bridge_operation.ui" line="101"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="97"/>
         <source>dd/MM/yyyy hh:mm:ss</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="150"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="142"/>
         <source>To</source>
         <translation></translation>
     </message>
@@ -2053,42 +2053,42 @@
 <context>
     <name>CategoryListDialog</name>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="390"/>
+        <location filename="../widgets/reference_dialogs.py" line="508"/>
         <source>Show operations with Category</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="391"/>
+        <location filename="../widgets/reference_dialogs.py" line="509"/>
         <source>Replace with...</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="384"/>
+        <location filename="../widgets/reference_dialogs.py" line="502"/>
         <source>Categories</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="420"/>
+        <location filename="../widgets/reference_dialogs.py" line="540"/>
         <source>Please select category</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="421"/>
+        <location filename="../widgets/reference_dialogs.py" line="541"/>
         <source>Replace category &apos;</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="421"/>
+        <location filename="../widgets/reference_dialogs.py" line="541"/>
         <source>&apos; with: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="426"/>
+        <location filename="../widgets/reference_dialogs.py" line="547"/>
         <source>Category &apos;</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="426"/>
+        <location filename="../widgets/reference_dialogs.py" line="547"/>
         <source>&apos; was successfully replaced</source>
         <translation></translation>
     </message>
@@ -2127,27 +2127,27 @@
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/reports/category_report.ui" line="42"/>
+        <location filename="../ui/reports/category_report.ui" line="55"/>
         <source>Also list operations of all categories under the selected one</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/reports/category_report.ui" line="45"/>
+        <location filename="../ui/reports/category_report.ui" line="58"/>
         <source>Include subcategories</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/reports/category_report.ui" line="52"/>
+        <location filename="../ui/reports/category_report.ui" line="65"/>
         <source>&amp;Category:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/reports/category_report.ui" line="69"/>
+        <location filename="../ui/reports/category_report.ui" line="82"/>
         <source>C&amp;ommon currency:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/reports/category_report.ui" line="114"/>
+        <location filename="../ui/reports/category_report.ui" line="127"/>
         <source>Save...</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2163,34 +2163,34 @@
 <context>
     <name>CategoryTreeModel</name>
     <message>
-        <location filename="../db/common_models.py" line="240"/>
+        <location filename="../db/common_models.py" line="277"/>
         <source>Name</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="243"/>
+        <location filename="../db/common_models.py" line="280"/>
         <source>New category</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="248"/>
-        <location filename="../db/common_models.py" line="252"/>
-        <location filename="../db/common_models.py" line="261"/>
+        <location filename="../db/common_models.py" line="285"/>
+        <location filename="../db/common_models.py" line="289"/>
+        <location filename="../db/common_models.py" line="298"/>
         <source>Warning</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="248"/>
+        <location filename="../db/common_models.py" line="285"/>
         <source>You can&apos;t delete a predefined category.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="253"/>
+        <location filename="../db/common_models.py" line="290"/>
         <source>&apos;{}&apos; contains the built-in category &apos;{}&apos;. Move it out first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="258"/>
+        <location filename="../db/common_models.py" line="295"/>
         <source>Category &apos;{}&apos; can&apos;t be deleted: it or its subcategories are used in operations (total: {}).
 To move them, open the list of categories from the &apos;Data&apos; menu, right-click the category and choose &apos;Replace with...&apos;. Subcategories are kept.</source>
         <translation type="unfinished"></translation>
@@ -2885,17 +2885,17 @@ To move them, open the list of categories from the &apos;Data&apos; menu, right-
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/conversion_operation.ui" line="198"/>
+        <location filename="../ui/widgets/conversion_operation.ui" line="194"/>
         <source>R&amp;eceived</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/conversion_operation.ui" line="250"/>
+        <location filename="../ui/widgets/conversion_operation.ui" line="242"/>
         <source>&amp;Fee</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/conversion_operation.ui" line="263"/>
+        <location filename="../ui/widgets/conversion_operation.ui" line="255"/>
         <source>&amp;Note</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2910,7 +2910,7 @@ To move them, open the list of categories from the &apos;Data&apos; menu, right-
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/conversion_operation.ui" line="240"/>
+        <location filename="../ui/widgets/conversion_operation.ui" line="232"/>
         <source>Cost basis is carried over - no profit or loss is realized</source>
         <translation></translation>
     </message>
@@ -3135,22 +3135,22 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>CostBasisBox</name>
     <message>
-        <location filename="../widgets/cost_basis_box.py" line="17"/>
+        <location filename="../widgets/cost_basis_box.py" line="18"/>
         <source>Cost basis</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/cost_basis_box.py" line="25"/>
+        <location filename="../widgets/cost_basis_box.py" line="26"/>
         <source>Cost basis to record:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/cost_basis_box.py" line="66"/>
+        <location filename="../widgets/cost_basis_box.py" line="67"/>
         <source>The ledger hasn&apos;t reached this send yet, so what it cost isn&apos;t known.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/cost_basis_box.py" line="71"/>
+        <location filename="../widgets/cost_basis_box.py" line="72"/>
         <source>{} paid {} for it, over {} lot(s).</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3383,12 +3383,12 @@ one for ParentCo and second for Subsidiary</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/reports/deals_report.ui" line="107"/>
+        <location filename="../ui/reports/deals_report.ui" line="120"/>
         <source>&amp;Portfolio:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/reports/deals_report.ui" line="133"/>
+        <location filename="../ui/reports/deals_report.ui" line="146"/>
         <source>Save...</source>
         <translation></translation>
     </message>
@@ -3462,37 +3462,37 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>DepositInterestDialog</name>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="143"/>
+        <location filename="../widgets/deposit_dialogs.py" line="144"/>
         <source>Interest credited to the deposit</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="151"/>
+        <location filename="../widgets/deposit_dialogs.py" line="152"/>
         <source>Date/Time</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="153"/>
+        <location filename="../widgets/deposit_dialogs.py" line="154"/>
         <source>Interest</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="155"/>
+        <location filename="../widgets/deposit_dialogs.py" line="156"/>
         <source>Tax withheld</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="165"/>
+        <location filename="../widgets/deposit_dialogs.py" line="166"/>
         <source>The interest should be positive</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="168"/>
+        <location filename="../widgets/deposit_dialogs.py" line="169"/>
         <source>The tax withheld can&apos;t be negative</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="170"/>
+        <location filename="../widgets/deposit_dialogs.py" line="171"/>
         <source>The bank isn&apos;t set for this deposit</source>
         <translation></translation>
     </message>
@@ -3500,37 +3500,37 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>DepositTransferDialog</name>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="97"/>
+        <location filename="../widgets/deposit_dialogs.py" line="98"/>
         <source>From account</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="97"/>
+        <location filename="../widgets/deposit_dialogs.py" line="98"/>
         <source>To account</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="103"/>
+        <location filename="../widgets/deposit_dialogs.py" line="104"/>
         <source>Date/Time</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="109"/>
+        <location filename="../widgets/deposit_dialogs.py" line="110"/>
         <source>Amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="119"/>
+        <location filename="../widgets/deposit_dialogs.py" line="120"/>
         <source>An account isn&apos;t chosen</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="121"/>
+        <location filename="../widgets/deposit_dialogs.py" line="122"/>
         <source>The account is kept in another currency than the deposit</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="124"/>
+        <location filename="../widgets/deposit_dialogs.py" line="125"/>
         <source>The amount should be positive</source>
         <translation></translation>
     </message>
@@ -3957,47 +3957,47 @@ one for ParentCo and second for Subsidiary</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/fee_widget.py" line="168"/>
+        <location filename="../widgets/fee_widget.py" line="167"/>
         <source>A fee amount should be a number</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/fee_widget.py" line="172"/>
+        <location filename="../widgets/fee_widget.py" line="171"/>
         <source>A fee is attached to the operation, but its amount is empty</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/fee_widget.py" line="176"/>
+        <location filename="../widgets/fee_widget.py" line="175"/>
         <source>A fee may be paid in a crypto asset only</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/fee_widget.py" line="178"/>
+        <location filename="../widgets/fee_widget.py" line="177"/>
         <source>An asset isn&apos;t chosen to pay the gas in</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/fee_widget.py" line="180"/>
+        <location filename="../widgets/fee_widget.py" line="179"/>
         <source>An account isn&apos;t chosen for fee collection from</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/fee_widget.py" line="182"/>
+        <location filename="../widgets/fee_widget.py" line="181"/>
         <source>Can&apos;t collect fee from an account without organization assigned</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/fee_widget.py" line="256"/>
+        <location filename="../widgets/fee_widget.py" line="255"/>
         <source>Fee</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/fee_widget.py" line="256"/>
+        <location filename="../widgets/fee_widget.py" line="255"/>
         <source>Gas</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/fee_widget.py" line="257"/>
+        <location filename="../widgets/fee_widget.py" line="256"/>
         <source>Rent</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4668,17 +4668,17 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>ImportIdentity</name>
     <message>
-        <location filename="../constants.py" line="595"/>
+        <location filename="../constants.py" line="596"/>
         <source>Revolut current account</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="596"/>
+        <location filename="../constants.py" line="597"/>
         <source>Revolut savings pocket</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="597"/>
+        <location filename="../constants.py" line="598"/>
         <source>Trading 212</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5644,42 +5644,42 @@ Application will be terminated now</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="674"/>
+        <location filename="../db/account.py" line="683"/>
         <source>The account is closed already</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="677"/>
+        <location filename="../db/account.py" line="686"/>
         <source>The account has operations at or after the closure date</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="679"/>
+        <location filename="../db/account.py" line="688"/>
         <source>The ledger isn&apos;t up to date, rebuild it first</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="682"/>
+        <location filename="../db/account.py" line="691"/>
         <source>The account has a debt: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="686"/>
+        <location filename="../db/account.py" line="695"/>
         <source>The account holds money in another currency: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="688"/>
+        <location filename="../db/account.py" line="697"/>
         <source>The account has a negative balance: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="696"/>
+        <location filename="../db/account.py" line="705"/>
         <source>The account has a short position: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/account.py" line="703"/>
+        <location filename="../db/account.py" line="712"/>
         <source>The account is still owed: </source>
         <translation type="unfinished"></translation>
     </message>
@@ -6999,19 +6999,19 @@ Application will be terminated now.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="513"/>
+        <location filename="../widgets/main_window.py" line="514"/>
         <source>Ledger stopped at {} on account &apos;{}&apos;: {} {} is missing.
 
 This looks like the quantity a rebasing position gained without reporting it, which JAL can book to complete the ledger. Book it and continue?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="518"/>
+        <location filename="../widgets/main_window.py" line="519"/>
         <source>Ledger is incomplete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="549"/>
+        <location filename="../widgets/main_window.py" line="550"/>
         <source>Statement ending balance doesn&apos;t match: </source>
         <translation></translation>
     </message>
@@ -7502,62 +7502,62 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
 <context>
     <name>NewDepositDialog</name>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="27"/>
+        <location filename="../widgets/deposit_dialogs.py" line="28"/>
         <source>Open a deposit</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="32"/>
+        <location filename="../widgets/deposit_dialogs.py" line="33"/>
         <source>Name</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="35"/>
+        <location filename="../widgets/deposit_dialogs.py" line="36"/>
         <source>Funded from</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="38"/>
+        <location filename="../widgets/deposit_dialogs.py" line="39"/>
         <source>Bank</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="40"/>
+        <location filename="../widgets/deposit_dialogs.py" line="41"/>
         <source>Amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="46"/>
+        <location filename="../widgets/deposit_dialogs.py" line="47"/>
         <source>Opened</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="52"/>
+        <location filename="../widgets/deposit_dialogs.py" line="53"/>
         <source>Ends</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="54"/>
+        <location filename="../widgets/deposit_dialogs.py" line="55"/>
         <source>Interest rate, %</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="65"/>
+        <location filename="../widgets/deposit_dialogs.py" line="66"/>
         <source>A deposit needs a name</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="67"/>
+        <location filename="../widgets/deposit_dialogs.py" line="68"/>
         <source>An account isn&apos;t chosen to fund the deposit</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="70"/>
+        <location filename="../widgets/deposit_dialogs.py" line="71"/>
         <source>The amount put into a deposit should be positive</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="74"/>
+        <location filename="../widgets/deposit_dialogs.py" line="75"/>
         <source>An account or a deposit with this name already exists</source>
         <translation></translation>
     </message>
@@ -7683,23 +7683,23 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/opening_balance_operation.ui" line="223"/>
-        <location filename="../ui/widgets/opening_balance_operation.ui" line="298"/>
+        <location filename="../ui/widgets/opening_balance_operation.ui" line="219"/>
+        <location filename="../ui/widgets/opening_balance_operation.ui" line="290"/>
         <source>CUR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/opening_balance_operation.ui" line="245"/>
+        <location filename="../ui/widgets/opening_balance_operation.ui" line="241"/>
         <source>Ass&amp;et</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/opening_balance_operation.ui" line="261"/>
+        <location filename="../ui/widgets/opening_balance_operation.ui" line="257"/>
         <source>Cost per &amp;unit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/opening_balance_operation.ui" line="307"/>
+        <location filename="../ui/widgets/opening_balance_operation.ui" line="299"/>
         <source>&amp;Note</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8101,47 +8101,78 @@ Do you want to move this date back to {}?</source>
 <context>
     <name>PeerListDialog</name>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="337"/>
+        <location filename="../widgets/reference_dialogs.py" line="381"/>
         <source>Show operations with Peer</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="338"/>
+        <location filename="../widgets/reference_dialogs.py" line="382"/>
         <source>Replace with...</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="331"/>
+        <location filename="../widgets/reference_dialogs.py" line="375"/>
         <source>Peers</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="367"/>
+        <location filename="../widgets/reference_dialogs.py" line="385"/>
+        <source>Merge into group...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/reference_dialogs.py" line="453"/>
+        <source>Peers to merge into their groups: {}, their operations: {}.
+The old names are kept in the notes of the operations. The merged peers are deleted together with their locations, and this can&apos;t be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/reference_dialogs.py" line="458"/>
+        <source>Peers that stay as they are: {} (groups, banks of accounts and peers without a group).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/reference_dialogs.py" line="460"/>
+        <source>Continue?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/reference_dialogs.py" line="461"/>
+        <source>Confirmation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/reference_dialogs.py" line="468"/>
+        <source>Peers merged into their groups: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/reference_dialogs.py" line="481"/>
         <source>Please select peer</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="368"/>
+        <location filename="../widgets/reference_dialogs.py" line="482"/>
         <source>Replace peer &apos;</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="368"/>
+        <location filename="../widgets/reference_dialogs.py" line="482"/>
         <source>&apos; with: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="372"/>
+        <location filename="../widgets/reference_dialogs.py" line="488"/>
         <source>Keep old name in notes?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="377"/>
+        <location filename="../widgets/reference_dialogs.py" line="495"/>
         <source>Peer &apos;</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="377"/>
+        <location filename="../widgets/reference_dialogs.py" line="495"/>
         <source>&apos; was successfully replaced</source>
         <translation></translation>
     </message>
@@ -8175,17 +8206,17 @@ Do you want to move this date back to {}?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/reports/peer_report.ui" line="55"/>
+        <location filename="../ui/reports/peer_report.ui" line="68"/>
         <source>&amp;Peer:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/reports/peer_report.ui" line="65"/>
+        <location filename="../ui/reports/peer_report.ui" line="78"/>
         <source>&amp;Common currency:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/reports/peer_report.ui" line="110"/>
+        <location filename="../ui/reports/peer_report.ui" line="123"/>
         <source>Save...</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8216,29 +8247,39 @@ Do you want to move this date back to {}?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="202"/>
+        <location filename="../db/common_models.py" line="200"/>
+        <source>Last used</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/common_models.py" line="201"/>
+        <source>Group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/common_models.py" line="204"/>
         <source>New peer</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="218"/>
-        <location filename="../db/common_models.py" line="222"/>
-        <location filename="../db/common_models.py" line="231"/>
+        <location filename="../db/common_models.py" line="255"/>
+        <location filename="../db/common_models.py" line="259"/>
+        <location filename="../db/common_models.py" line="268"/>
         <source>Warning</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="218"/>
+        <location filename="../db/common_models.py" line="255"/>
         <source>You can&apos;t delete a predefined peer.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="223"/>
+        <location filename="../db/common_models.py" line="260"/>
         <source>&apos;{}&apos; contains the built-in peer &apos;{}&apos;. Move it out first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="228"/>
+        <location filename="../db/common_models.py" line="265"/>
         <source>Peer &apos;{}&apos; can&apos;t be deleted: it or its child peers are used (operations: {}, accounts: {}).
 To move them, open the list of peers from the &apos;Data&apos; menu, right-click the peer and choose &apos;Replace with...&apos;. Child peers are kept.</source>
         <translation type="unfinished"></translation>
@@ -8947,7 +8988,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>PortfolioReviewReport</name>
     <message>
-        <location filename="../reports/portfolio_review.py" line="111"/>
+        <location filename="../reports/portfolio_review.py" line="110"/>
         <source>Portfolio re&amp;view</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8955,32 +8996,32 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>PortfolioReviewReportWindow</name>
     <message>
-        <location filename="../reports/portfolio_review.py" line="124"/>
+        <location filename="../reports/portfolio_review.py" line="123"/>
         <source>Portfolio assignments to review</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/portfolio_review.py" line="143"/>
+        <location filename="../reports/portfolio_review.py" line="142"/>
         <source>{count} to review</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/portfolio_review.py" line="154"/>
+        <location filename="../reports/portfolio_review.py" line="153"/>
         <source>Set portfolio…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/portfolio_review.py" line="157"/>
+        <location filename="../reports/portfolio_review.py" line="156"/>
         <source>Remove from portfolio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/portfolio_review.py" line="163"/>
+        <location filename="../reports/portfolio_review.py" line="162"/>
         <source>Please select portfolio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/portfolio_review.py" line="164"/>
+        <location filename="../reports/portfolio_review.py" line="163"/>
         <source>Portfolio for {count} operation(s):</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9155,42 +9196,42 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>PredefinedAccountType</name>
     <message>
-        <location filename="../constants.py" line="277"/>
+        <location filename="../constants.py" line="278"/>
         <source>Cash</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="278"/>
+        <location filename="../constants.py" line="279"/>
         <source>Bank account</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="279"/>
+        <location filename="../constants.py" line="280"/>
         <source>Card</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="280"/>
+        <location filename="../constants.py" line="281"/>
         <source>Broker account</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="281"/>
+        <location filename="../constants.py" line="282"/>
         <source>Wallet</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="282"/>
+        <location filename="../constants.py" line="283"/>
         <source>Term deposit</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="283"/>
+        <location filename="../constants.py" line="284"/>
         <source>Crypto exchange</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="284"/>
+        <location filename="../constants.py" line="285"/>
         <source>Staking</source>
         <translation></translation>
     </message>
@@ -9198,7 +9239,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>PredefinedAgents</name>
     <message>
-        <location filename="../constants.py" line="204"/>
+        <location filename="../constants.py" line="205"/>
         <source>None</source>
         <translation></translation>
     </message>
@@ -9206,47 +9247,47 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>PredefinedAsset</name>
     <message>
-        <location filename="../constants.py" line="364"/>
+        <location filename="../constants.py" line="365"/>
         <source>Money</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="365"/>
+        <location filename="../constants.py" line="366"/>
         <source>Shares</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="366"/>
+        <location filename="../constants.py" line="367"/>
         <source>Bonds</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="367"/>
+        <location filename="../constants.py" line="368"/>
         <source>ETFs</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="368"/>
+        <location filename="../constants.py" line="369"/>
         <source>Commodities</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="369"/>
+        <location filename="../constants.py" line="370"/>
         <source>Derivatives</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="370"/>
+        <location filename="../constants.py" line="371"/>
         <source>Forex</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="371"/>
+        <location filename="../constants.py" line="372"/>
         <source>Funds</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="372"/>
+        <location filename="../constants.py" line="373"/>
         <source>Crypto-currency</source>
         <translation></translation>
     </message>
@@ -9254,52 +9295,52 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>PredefinedCategory</name>
     <message>
-        <location filename="../constants.py" line="224"/>
+        <location filename="../constants.py" line="225"/>
         <source>Income</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="225"/>
+        <location filename="../constants.py" line="226"/>
         <source>Spending</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="226"/>
+        <location filename="../constants.py" line="227"/>
         <source>Profits</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="227"/>
+        <location filename="../constants.py" line="228"/>
         <source>Fees</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="228"/>
+        <location filename="../constants.py" line="229"/>
         <source>Taxes</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="229"/>
+        <location filename="../constants.py" line="230"/>
         <source>Dividends</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="230"/>
+        <location filename="../constants.py" line="231"/>
         <source>Interest</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="231"/>
+        <location filename="../constants.py" line="232"/>
         <source>Results of investments</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="232"/>
+        <location filename="../constants.py" line="233"/>
         <source>Discounts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="233"/>
+        <location filename="../constants.py" line="234"/>
         <source>Losses</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9307,27 +9348,27 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>PredefinedTags</name>
     <message>
-        <location filename="../constants.py" line="247"/>
+        <location filename="../constants.py" line="248"/>
         <source>Account type</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="248"/>
+        <location filename="../constants.py" line="249"/>
         <source>Cash</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="249"/>
+        <location filename="../constants.py" line="250"/>
         <source>Bank account</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="250"/>
+        <location filename="../constants.py" line="251"/>
         <source>Card</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="251"/>
+        <location filename="../constants.py" line="252"/>
         <source>Broker account</source>
         <translation></translation>
     </message>
@@ -9790,22 +9831,22 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>QuotesListModel</name>
     <message>
-        <location filename="../db/common_models.py" line="296"/>
+        <location filename="../db/common_models.py" line="333"/>
         <source>Date</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="297"/>
+        <location filename="../db/common_models.py" line="334"/>
         <source>Asset</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="298"/>
+        <location filename="../db/common_models.py" line="335"/>
         <source>Currency</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="299"/>
+        <location filename="../db/common_models.py" line="336"/>
         <source>Quote</source>
         <translation></translation>
     </message>
@@ -10105,28 +10146,38 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>ReferenceDataDialog</name>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="201"/>
+        <location filename="../widgets/reference_dialogs.py" line="203"/>
         <source>ANY</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="145"/>
+        <location filename="../widgets/reference_dialogs.py" line="147"/>
         <source>Confirmation</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="127"/>
+        <location filename="../widgets/reference_dialogs.py" line="129"/>
         <source>Icon...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="133"/>
+        <location filename="../widgets/reference_dialogs.py" line="135"/>
         <source>Reset columns</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="146"/>
+        <location filename="../widgets/reference_dialogs.py" line="148"/>
         <source>You have unsaved changes. Do you want to save them?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/reference_dialogs.py" line="333"/>
+        <source>Unsaved changes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/reference_dialogs.py" line="333"/>
+        <source>Save or revert the changes in the list first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10177,6 +10228,21 @@ Its other record is found by the transaction, but the two accounts are kept in d
     <message>
         <location filename="../ui/reference_data_dlg.ui" line="161"/>
         <source>&amp;Search:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/reference_data_dlg.ui" line="192"/>
+        <source>Show only peers with few and old operations. Groups and banks of accounts aren&apos;t listed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/reference_data_dlg.ui" line="195"/>
+        <source>&amp;Rarely used: at most</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/reference_data_dlg.ui" line="212"/>
+        <source>operations and none since</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10404,7 +10470,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>ResidenceDialog</name>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="480"/>
+        <location filename="../widgets/reference_dialogs.py" line="605"/>
         <source>Residence</source>
         <translation></translation>
     </message>
@@ -10412,22 +10478,22 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>ResidenceListModel</name>
     <message>
-        <location filename="../db/common_models.py" line="313"/>
+        <location filename="../db/common_models.py" line="350"/>
         <source>Date</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="314"/>
+        <location filename="../db/common_models.py" line="351"/>
         <source>Currency</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="315"/>
+        <location filename="../db/common_models.py" line="352"/>
         <source>Country</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="316"/>
+        <location filename="../db/common_models.py" line="353"/>
         <source>Timezone</source>
         <translation></translation>
     </message>
@@ -11195,27 +11261,27 @@ Choose another asset, create a new one or discard the token.</source>
 <context>
     <name>SqlTreeModel</name>
     <message>
-        <location filename="../db/common_models_abstract.py" line="426"/>
+        <location filename="../db/common_models_abstract.py" line="436"/>
         <source>Name is empty</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="426"/>
+        <location filename="../db/common_models_abstract.py" line="436"/>
         <source>An item can&apos;t be left without a name.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="428"/>
+        <location filename="../db/common_models_abstract.py" line="438"/>
         <source>Name is not unique</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="429"/>
+        <location filename="../db/common_models_abstract.py" line="439"/>
         <source>This name is already given to: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="503"/>
+        <location filename="../db/common_models_abstract.py" line="513"/>
         <source>New</source>
         <translation></translation>
     </message>
@@ -13449,53 +13515,53 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/swap_operation.ui" line="278"/>
+        <location filename="../ui/widgets/swap_operation.ui" line="274"/>
         <source>One asset exchanged for another</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/swap_operation.ui" line="324"/>
+        <location filename="../ui/widgets/swap_operation.ui" line="316"/>
         <source>&amp;Fee</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/swap_operation.ui" line="352"/>
+        <location filename="../ui/widgets/swap_operation.ui" line="344"/>
         <source>Tax treatment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/swap_operation.ui" line="281"/>
+        <location filename="../ui/widgets/swap_operation.ui" line="277"/>
         <source>S&amp;wap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/swap_operation.ui" line="291"/>
+        <location filename="../ui/widgets/swap_operation.ui" line="287"/>
         <source>Fro&amp;m</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/swap_operation.ui" line="263"/>
+        <location filename="../ui/widgets/swap_operation.ui" line="259"/>
         <source>Asset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/swap_operation.ui" line="314"/>
+        <location filename="../ui/widgets/swap_operation.ui" line="306"/>
         <source>Commit changes</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/swap_operation.ui" line="105"/>
+        <location filename="../ui/widgets/swap_operation.ui" line="101"/>
         <source>Cancel changes</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/swap_operation.ui" line="115"/>
+        <location filename="../ui/widgets/swap_operation.ui" line="111"/>
         <source>Date/Time</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/swap_operation.ui" line="86"/>
-        <location filename="../ui/widgets/swap_operation.ui" line="170"/>
+        <location filename="../ui/widgets/swap_operation.ui" line="82"/>
+        <location filename="../ui/widgets/swap_operation.ui" line="166"/>
         <source>dd/MM/yyyy hh:mm:ss</source>
         <translation></translation>
     </message>
@@ -13505,17 +13571,17 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/swap_operation.ui" line="125"/>
+        <location filename="../ui/widgets/swap_operation.ui" line="121"/>
         <source>Account</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/swap_operation.ui" line="138"/>
+        <location filename="../ui/widgets/swap_operation.ui" line="134"/>
         <source>T&amp;o</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/swap_operation.ui" line="234"/>
+        <location filename="../ui/widgets/swap_operation.ui" line="230"/>
         <source>Tx hash</source>
         <translation></translation>
     </message>
@@ -13546,17 +13612,17 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>SwapTreatment</name>
     <message>
-        <location filename="../constants.py" line="344"/>
+        <location filename="../constants.py" line="345"/>
         <source>Auto</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="345"/>
+        <location filename="../constants.py" line="346"/>
         <source>Sale</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="346"/>
+        <location filename="../constants.py" line="347"/>
         <source>Conversion</source>
         <translation type="unfinished"></translation>
     </message>
@@ -13773,77 +13839,77 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>SymbolId</name>
     <message>
-        <location filename="../constants.py" line="400"/>
+        <location filename="../constants.py" line="401"/>
         <source>UUID</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="401"/>
+        <location filename="../constants.py" line="402"/>
         <source>FIGI</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="402"/>
+        <location filename="../constants.py" line="403"/>
         <source>ISIN</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="403"/>
+        <location filename="../constants.py" line="404"/>
         <source>ITIN</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="404"/>
+        <location filename="../constants.py" line="405"/>
         <source>CUSIP</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="405"/>
+        <location filename="../constants.py" line="406"/>
         <source>Reg.code</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="406"/>
+        <location filename="../constants.py" line="407"/>
         <source>ISO4217 currency code</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="407"/>
+        <location filename="../constants.py" line="408"/>
         <source>ETH address</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="408"/>
+        <location filename="../constants.py" line="409"/>
         <source>ARB address</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="409"/>
+        <location filename="../constants.py" line="410"/>
         <source>SOL address</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="410"/>
+        <location filename="../constants.py" line="411"/>
         <source>TRX address</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="411"/>
+        <location filename="../constants.py" line="412"/>
         <source>HL token id</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="412"/>
+        <location filename="../constants.py" line="413"/>
         <source>HyperEVM address</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="413"/>
+        <location filename="../constants.py" line="414"/>
         <source>AVAX address</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="414"/>
+        <location filename="../constants.py" line="415"/>
         <source>IBKR conid</source>
         <translation type="unfinished"></translation>
     </message>
@@ -13974,17 +14040,17 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/reports/tag_report.ui" line="58"/>
+        <location filename="../ui/reports/tag_report.ui" line="71"/>
         <source>T&amp;ag:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/reports/tag_report.ui" line="68"/>
+        <location filename="../ui/reports/tag_report.ui" line="81"/>
         <source>&amp;Common currency:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/reports/tag_report.ui" line="110"/>
+        <location filename="../ui/reports/tag_report.ui" line="123"/>
         <source>Save...</source>
         <translation type="unfinished"></translation>
     </message>
@@ -14000,22 +14066,22 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>TagTreeModel</name>
     <message>
-        <location filename="../db/common_models.py" line="270"/>
+        <location filename="../db/common_models.py" line="307"/>
         <source>Tag</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="273"/>
+        <location filename="../db/common_models.py" line="310"/>
         <source>New tag</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="285"/>
+        <location filename="../db/common_models.py" line="322"/>
         <source>Warning</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="279"/>
+        <location filename="../db/common_models.py" line="316"/>
         <source>Tag &apos;{}&apos; or one of its child tags is in use.
 It will be removed from: lines of operations - {}, accounts - {}, portfolio assignments - {}, remembered receipt items - {}.
 To set another tag instead, open the list of tags from the &apos;Data&apos; menu, right-click the tag and choose &apos;Replace with...&apos;.
@@ -14027,42 +14093,42 @@ Do you want to delete the tag anyway?</source>
 <context>
     <name>TagsListDialog</name>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="438"/>
+        <location filename="../widgets/reference_dialogs.py" line="560"/>
         <source>Show operations with Tag</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="439"/>
+        <location filename="../widgets/reference_dialogs.py" line="561"/>
         <source>Replace with...</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="432"/>
+        <location filename="../widgets/reference_dialogs.py" line="554"/>
         <source>Tags</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="467"/>
+        <location filename="../widgets/reference_dialogs.py" line="591"/>
         <source>Please select tag</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="468"/>
+        <location filename="../widgets/reference_dialogs.py" line="592"/>
         <source>Replace tag &apos;</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="468"/>
+        <location filename="../widgets/reference_dialogs.py" line="592"/>
         <source>&apos; with: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="473"/>
+        <location filename="../widgets/reference_dialogs.py" line="598"/>
         <source>Tag &apos;</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="473"/>
+        <location filename="../widgets/reference_dialogs.py" line="598"/>
         <source>&apos; was successfully replaced</source>
         <translation></translation>
     </message>
@@ -14132,32 +14198,32 @@ Do you want to delete the tag anyway?</source>
 <context>
     <name>TaxOverrideDialog</name>
     <message>
-        <location filename="../widgets/tax_override_dialog.py" line="47"/>
+        <location filename="../widgets/tax_override_dialog.py" line="48"/>
         <source>Tax treatment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/tax_override_dialog.py" line="52"/>
+        <location filename="../widgets/tax_override_dialog.py" line="53"/>
         <source>Jurisdiction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/tax_override_dialog.py" line="53"/>
+        <location filename="../widgets/tax_override_dialog.py" line="54"/>
         <source>Decision</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/tax_override_dialog.py" line="54"/>
+        <location filename="../widgets/tax_override_dialog.py" line="55"/>
         <source>Price</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/tax_override_dialog.py" line="55"/>
+        <location filename="../widgets/tax_override_dialog.py" line="56"/>
         <source>Note, printed in the report</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/tax_override_dialog.py" line="62"/>
+        <location filename="../widgets/tax_override_dialog.py" line="63"/>
         <source>As the report decides</source>
         <translation type="unfinished"></translation>
     </message>
@@ -14620,7 +14686,7 @@ Do you want to delete the tag anyway?</source>
 <context>
     <name>TimestampDelegate</name>
     <message>
-        <location filename="../widgets/delegates.py" line="329"/>
+        <location filename="../widgets/delegates.py" line="332"/>
         <source>&lt;invalid&gt;</source>
         <translation></translation>
     </message>
@@ -14628,7 +14694,7 @@ Do you want to delete the tag anyway?</source>
 <context>
     <name>TokenBlacklistDialog</name>
     <message>
-        <location filename="../widgets/reference_dialogs.py" line="496"/>
+        <location filename="../widgets/reference_dialogs.py" line="621"/>
         <source>Token blacklist</source>
         <translation></translation>
     </message>
@@ -14636,27 +14702,27 @@ Do you want to delete the tag anyway?</source>
 <context>
     <name>TokenBlacklistModel</name>
     <message>
-        <location filename="../db/common_models.py" line="340"/>
+        <location filename="../db/common_models.py" line="377"/>
         <source>Chain</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="341"/>
+        <location filename="../db/common_models.py" line="378"/>
         <source>Address</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="342"/>
+        <location filename="../db/common_models.py" line="379"/>
         <source>Token</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="343"/>
+        <location filename="../db/common_models.py" line="380"/>
         <source>Added @</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="344"/>
+        <location filename="../db/common_models.py" line="381"/>
         <source>Auto</source>
         <translation></translation>
     </message>
@@ -14664,37 +14730,37 @@ Do you want to delete the tag anyway?</source>
 <context>
     <name>TokenList</name>
     <message>
-        <location filename="../constants.py" line="789"/>
+        <location filename="../constants.py" line="790"/>
         <source>Jupiter verified tokens</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="790"/>
+        <location filename="../constants.py" line="791"/>
         <source>Uniswap default list</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="791"/>
+        <location filename="../constants.py" line="792"/>
         <source>CoinGecko token list</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="792"/>
+        <location filename="../constants.py" line="793"/>
         <source>DappRadar tokens blacklist</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="793"/>
+        <location filename="../constants.py" line="794"/>
         <source>MyEtherWallet token list</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="794"/>
+        <location filename="../constants.py" line="795"/>
         <source>CoinGecko Tron token list</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="795"/>
+        <location filename="../constants.py" line="796"/>
         <source>CoinGecko Avalanche token list</source>
         <translation></translation>
     </message>
@@ -14702,12 +14768,12 @@ Do you want to delete the tag anyway?</source>
 <context>
     <name>TokenListKind</name>
     <message>
-        <location filename="../constants.py" line="771"/>
+        <location filename="../constants.py" line="772"/>
         <source>Allow-list</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="772"/>
+        <location filename="../constants.py" line="773"/>
         <source>Block-list</source>
         <translation></translation>
     </message>
@@ -14813,34 +14879,34 @@ Do you want to delete the tag anyway?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="351"/>
-        <location filename="../ui/widgets/trade_operation.ui" line="400"/>
-        <location filename="../ui/widgets/trade_operation.ui" line="452"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="347"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="393"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="442"/>
         <source>CUR</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="360"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="356"/>
         <source>T&amp;otal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="390"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="386"/>
         <source>Quantity multiplied by price, without the fee. Type it to have the price calculated</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="409"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="402"/>
         <source>With fee</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="439"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="432"/>
         <source>What the account pays for a purchase or receives for a sale</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="477"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="463"/>
         <source>#</source>
         <translation></translation>
     </message>
@@ -14858,22 +14924,22 @@ Do you want to delete the tag anyway?</source>
 <context>
     <name>TradeWidget</name>
     <message>
-        <location filename="../widgets/trade_widget.py" line="247"/>
+        <location filename="../widgets/trade_widget.py" line="241"/>
         <source>An account isn&apos;t chosen for the trade</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/trade_widget.py" line="249"/>
+        <location filename="../widgets/trade_widget.py" line="243"/>
         <source>A symbol isn&apos;t chosen for the trade</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/trade_widget.py" line="255"/>
+        <location filename="../widgets/trade_widget.py" line="249"/>
         <source>Trade quantity can&apos;t be zero</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/trade_widget.py" line="257"/>
+        <location filename="../widgets/trade_widget.py" line="251"/>
         <source>The marked field should hold a number</source>
         <translation type="unfinished"></translation>
     </message>
@@ -14881,159 +14947,159 @@ Do you want to delete the tag anyway?</source>
 <context>
     <name>TransferAssignDialog</name>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="61"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="62"/>
         <source>Assign a staked position</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="61"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="62"/>
         <source>Assign an account</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="70"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="71"/>
         <source>Arrived at:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="70"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="71"/>
         <source>Sent from:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="80"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="81"/>
         <source>New...</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="81"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="82"/>
         <source>Create the staked position this leg goes into</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="84"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="85"/>
         <source>on:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="93"/>
-        <location filename="../widgets/transfer_assign_dialog.py" line="291"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="94"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="292"/>
         <source>Cost basis</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="100"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="101"/>
         <source>Value to record:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="114"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="115"/>
         <source>Assign</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="138"/>
-        <location filename="../widgets/transfer_assign_dialog.py" line="213"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="139"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="214"/>
         <source>This transfer is not waiting for an account any more.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="143"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="144"/>
         <source>{} left {} on {} and where it arrived isn&apos;t known.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="145"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="146"/>
         <source>{} arrived at {} on {} and where it was sent from isn&apos;t known.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="147"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="148"/>
         <source>Reference: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="148"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="149"/>
         <source>Counterparty address: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="222"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="223"/>
         <source>Choose the account at the end that is missing.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="224"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="225"/>
         <source>This account can&apos;t be that end: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="226"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="227"/>
         <source>Assigning makes this one transfer: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="279"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="280"/>
         <source>Amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="280"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="281"/>
         <source>Amount at this end:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="283"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="284"/>
         <source>The other end of this transfer states </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="292"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="293"/>
         <source>Cost basis to record:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="300"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="301"/>
         <source>The ledger hasn&apos;t reached this send yet, so what it cost isn&apos;t known.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="310"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="311"/>
         <source>{} holds only {} of this asset - it can&apos;t have sent {}.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="313"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="314"/>
         <source>{} paid {} for it, over {} lot(s).</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="359"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="360"/>
         <source>No {} rate is stored for that date, so the value has to be entered by hand (rates are loaded from the Data menu).</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="363"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="364"/>
         <source>Rate {}: {}, as of {}</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="366"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="367"/>
         <source> - the newest one stored, and it is not of that date</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="332"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="333"/>
         <source>No value is stated</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="333"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="334"/>
         <source>The asset will open at a cost basis of zero, and everything it is sold for later will count as gain. Assign it anyway?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/transfer_assign_dialog.py" line="339"/>
+        <location filename="../widgets/transfer_assign_dialog.py" line="340"/>
         <source>The account is not assigned</source>
         <translation></translation>
     </message>
@@ -15100,22 +15166,22 @@ Do you want to delete the tag anyway?</source>
     </message>
     <message>
         <location filename="../ui/widgets/transfer_operation.ui" line="218"/>
-        <location filename="../ui/widgets/transfer_operation.ui" line="307"/>
+        <location filename="../ui/widgets/transfer_operation.ui" line="299"/>
         <source>Amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/transfer_operation.ui" line="381"/>
+        <location filename="../ui/widgets/transfer_operation.ui" line="373"/>
         <source>Money or assets moving between two of your own accounts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/transfer_operation.ui" line="410"/>
+        <location filename="../ui/widgets/transfer_operation.ui" line="402"/>
         <source>F&amp;ee</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/transfer_operation.ui" line="394"/>
+        <location filename="../ui/widgets/transfer_operation.ui" line="386"/>
         <source>&amp;From</source>
         <translation type="unfinished"></translation>
     </message>
@@ -15125,14 +15191,14 @@ Do you want to delete the tag anyway?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/transfer_operation.ui" line="232"/>
-        <location filename="../ui/widgets/transfer_operation.ui" line="363"/>
+        <location filename="../ui/widgets/transfer_operation.ui" line="228"/>
+        <location filename="../ui/widgets/transfer_operation.ui" line="355"/>
         <source>Copy value</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/transfer_operation.ui" line="235"/>
-        <location filename="../ui/widgets/transfer_operation.ui" line="366"/>
+        <location filename="../ui/widgets/transfer_operation.ui" line="231"/>
+        <location filename="../ui/widgets/transfer_operation.ui" line="358"/>
         <source>↓</source>
         <translation></translation>
     </message>
@@ -15142,18 +15208,18 @@ Do you want to delete the tag anyway?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/transfer_operation.ui" line="274"/>
+        <location filename="../ui/widgets/transfer_operation.ui" line="266"/>
         <source>&amp;Cost basis</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/transfer_operation.ui" line="287"/>
+        <location filename="../ui/widgets/transfer_operation.ui" line="279"/>
         <source>&amp;Asset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/transfer_operation.ui" line="321"/>
-        <location filename="../ui/widgets/transfer_operation.ui" line="350"/>
+        <location filename="../ui/widgets/transfer_operation.ui" line="313"/>
+        <location filename="../ui/widgets/transfer_operation.ui" line="342"/>
         <source>dd/MM/yyyy hh:mm:ss</source>
         <translation></translation>
     </message>
@@ -15170,7 +15236,7 @@ Do you want to delete the tag anyway?</source>
     <message>
         <location filename="../ui/widgets/transfer_operation.ui" line="204"/>
         <location filename="../ui/widgets/transfer_operation.ui" line="211"/>
-        <location filename="../ui/widgets/transfer_operation.ui" line="297"/>
+        <location filename="../ui/widgets/transfer_operation.ui" line="289"/>
         <source>CUR</source>
         <translation></translation>
     </message>
@@ -15180,7 +15246,7 @@ Do you want to delete the tag anyway?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/transfer_operation.ui" line="340"/>
+        <location filename="../ui/widgets/transfer_operation.ui" line="332"/>
         <source>Cancel changes</source>
         <translation></translation>
     </message>
@@ -15190,7 +15256,7 @@ Do you want to delete the tag anyway?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/transfer_operation.ui" line="384"/>
+        <location filename="../ui/widgets/transfer_operation.ui" line="376"/>
         <source>Transfer</source>
         <translation></translation>
     </message>
@@ -16486,12 +16552,12 @@ The asset stays in the account it arrived on, at a cost basis of zero, and the l
 <context>
     <name>YesNo</name>
     <message>
-        <location filename="../constants.py" line="581"/>
+        <location filename="../constants.py" line="582"/>
         <source>No</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../constants.py" line="582"/>
+        <location filename="../constants.py" line="583"/>
         <source>Yes</source>
         <translation type="unfinished"></translation>
     </message>
@@ -16499,7 +16565,7 @@ The asset stays in the account it arrived on, at a cost basis of zero, and the l
 <context>
     <name>dialog</name>
     <message>
-        <location filename="../widgets/deposit_dialogs.py" line="203"/>
+        <location filename="../widgets/deposit_dialogs.py" line="204"/>
         <source>Incomplete data</source>
         <translation></translation>
     </message>

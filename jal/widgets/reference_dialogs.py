@@ -1,12 +1,12 @@
 import logging
-from PySide6.QtCore import Qt, Slot, Signal, Property
+from PySide6.QtCore import Qt, Slot, Signal, Property, QDate, QModelIndex
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QMenu, QDialog, QMessageBox
 from jal.constants import CmDelegate, CmReference
 from jal.db.common_models import PeerTreeModel, CategoryTreeModel, TagTreeModel, ResidenceListModel, \
     TokenBlacklistModel
 from jal.db.db import JalDB
-from jal.db.clock import today_finish
+from jal.db.clock import today_finish, day_start
 from jal.db.peer import JalPeer
 from jal.db.category import JalCategory
 from jal.db.tag import JalTag
@@ -14,6 +14,7 @@ from jal.widgets.selection_dialog import SelectReferenceDialog
 from jal.ui.ui_reference_data_dlg import Ui_ReferenceDataDialog
 from jal.widgets.delegates import BoolDelegate, FloatDelegate, GridLinesDelegate, TimestampDelegate, LookupSelectorDelegate, ConstantLookupDelegate, TimezoneDelegate, KbSafeRelationalDelegate, set_grids_metrics
 from jal.widgets.icons import JalIcon
+from jal.widgets.helpers import DateFormat
 from jal.widgets.reference_view import ReferenceViewMixin
 from jal.widgets.icon_picker import IconPickerDialog
 
@@ -60,6 +61,7 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
         self.ui.GroupLbl.setVisible(False)
         self.ui.GroupCombo.setVisible(False)
         self.ui.SearchFrame.setVisible(False)
+        self.ui.RareFrame.setVisible(False)
 
         self.ui.AddBtn.setIcon(JalIcon[JalIcon.ADD])
         self.ui.AddChildBtn.setIcon(JalIcon[JalIcon.ADD_CHILD])
@@ -289,8 +291,13 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
             if not self.toggle_state:
                 conditions.append(f"{self.toggle_field}>={self.toggle_threshold}")
 
+        conditions += self._extra_conditions()
         self._filter_text = ' AND '.join(conditions)
         self.model.setFilter(self._filter_text)
+
+    # Conditions that a list adds to the common ones
+    def _extra_conditions(self) -> list:
+        return []
 
     @Slot()
     def OnSearchChange(self):
@@ -319,6 +326,43 @@ class ReferenceDataDialog(ReferenceViewMixin, QDialog):
             self.toggle_state = True
         self.setFilter()
 
+    # Elements are replaced in the database directly, so what is typed into the list has to be saved or reverted before
+    def _has_unsaved_changes(self) -> bool:
+        if not self.ui.CommitBtn.isEnabled():
+            return False
+        QMessageBox().warning(self, self.tr("Unsaved changes"), self.tr("Save or revert the changes in the list first."),
+                              QMessageBox.Ok)
+        return True
+
+    # Ids of the open groups, a parent always goes before its children
+    def _open_groups(self) -> list:
+        view = self.ui.TreeView
+        opened = []
+        rows = [self.model.index(x, 0, QModelIndex()) for x in range(min(2, self.model.rowCount(QModelIndex())))]
+        index = next((x for x in rows if x.isValid()), QModelIndex())   # row 0 is the hidden root of the tree
+        while index.isValid():
+            if view.isExpanded(index):
+                opened.append(self.model.getId(index))
+            index = view.indexBelow(index)
+        return opened
+
+    # Re-reads the tree after elements were replaced, 'opened' is what _open_groups() returned before it
+    def _reload_tree(self, opened: list):
+        view = self.ui.TreeView
+        position = view.verticalScrollBar().value()
+        self.model.beginResetModel()
+        self.model.endResetModel()
+        self.setFilter()
+        for item_id in opened:
+            view.expand(self.model.locateItem(item_id))
+        view.verticalScrollBar().setValue(position)
+
+    # Reports read the ledger, which is incomplete after a replacement until it is rebuilt
+    def _show_report(self, report_window: str, settings: dict):
+        if JalDB.total_changes() != self._changes_at_open:
+            self._parent.ledger.rebuild()
+        self._parent.reports.show_report(report_window, settings, floating=False)
+
     # this method should fill given menu with actions for element at given index
     def customizeContextMenu(self, menu: QMenu, index):
         raise NotImplementedError(
@@ -338,6 +382,13 @@ class PeerListDialog(ReferenceDataDialog):
         self.actionReplace = QAction(text=self.tr("Replace with..."), parent=self)
         self.actionShowUsage.triggered.connect(self.showUsageReport)
         self.actionReplace.triggered.connect(self.replacePeer)
+        self.actionMerge = QAction(text=self.tr("Merge into group..."), parent=self)
+        self.actionMerge.triggered.connect(self.mergeIntoGroups)
+        self.ui.RareSince.setDisplayFormat(DateFormat.date(qt=True))
+        self.ui.RareSince.setDate(QDate.currentDate().addYears(-2))
+        self.ui.RareCheck.toggled.connect(self._on_rare_filter)
+        self.ui.RareCount.valueChanged.connect(self._on_rare_filter)
+        self.ui.RareSince.dateChanged.connect(self._on_rare_filter)
 
     def setup_ui(self):
         self.search_field = "name"
@@ -347,35 +398,102 @@ class PeerListDialog(ReferenceDataDialog):
         self.ui.Toggle.setVisible(False)
         if hasattr(self._parent, "reports"):  # Activate menu only if dialog is called from main window menu
             self.custom_context_menu = True
+            self.ui.RareFrame.setVisible(True)
         super().setup_ui()
-        
+
     def customizeContextMenu(self, menu: QMenu, index):
         self._menu_peer_id = self.model.getId(index)
         self._menu_peer_name = self.model.getName(index)
         self.actionReplace.setEnabled(not JalPeer(self._menu_peer_id).is_predefined())   # it deletes the replaced one
+        self.actionMerge.setEnabled(any(JalPeer(x).group_to_merge_into() for x in self._selected_peers()))
         menu.addAction(self.actionShowUsage)
         menu.addAction(self.actionReplace)
+        menu.addAction(self.actionMerge)
+
+    def exec(self, enable_selection=False, selected=0):
+        self.model.forget_usage()
+        return super().exec(enable_selection=enable_selection, selected=selected)
+
+    # A layout saved before the 'Group' column existed gives it a default width and shows it
+    def restore_layout(self):
+        super().restore_layout()
+        column = self.model.fieldIndex("group")
+        self._view.setColumnHidden(column, False)
+        self._view.setColumnWidth(column, max(self._view.columnWidth(column), self.model.column_meta()[column].width))
+        self._view.setColumnHidden(column, not self._filter_text)
+
+    # The filter shows a flat list, so the group of a peer is seen in a column of its own only then
+    def setFilter(self):
+        super().setFilter()
+        self._view.setColumnHidden(self.model.fieldIndex("group"), not self._filter_text)
+
+    def _extra_conditions(self) -> list:
+        rare = self.ui.RareCheck.isChecked()
+        self.model.set_sort_by_group(rare)
+        if not rare:
+            return []
+        peers = JalPeer.rarely_used(self.ui.RareCount.value(), day_start(self.ui.RareSince.date()))
+        return [f"agents.id IN ({','.join(str(x) for x in peers)})"]
+
+    @Slot()
+    def _on_rare_filter(self):
+        self.setFilter()
+
+    def _selected_peers(self) -> list:
+        return [self.model.getId(x) for x in self._view.selectionModel().selectedRows()]
+
+    @Slot()
+    def mergeIntoGroups(self):
+        if self._has_unsaved_changes():
+            return
+        selected = self._selected_peers()
+        groups = {x: group for x in selected if (group := JalPeer(x).group_to_merge_into())}
+        if not groups:
+            return
+        text = self.tr("Peers to merge into their groups: {}, their operations: {}.\n"
+                       "The old names are kept in the notes of the operations. The merged peers are deleted "
+                       "together with their locations, and this can't be undone.").format(
+            len(groups), sum(JalPeer(x).operations_count() for x in groups))
+        if len(groups) < len(selected):
+            text += "\n\n" + self.tr("Peers that stay as they are: {} (groups, banks of accounts and peers "
+                                     "without a group).").format(len(selected) - len(groups))
+        text += "\n\n" + self.tr("Continue?")
+        if QMessageBox().warning(self, self.tr("Confirmation"), text, QMessageBox.Yes, QMessageBox.No) != QMessageBox.Yes:
+            return
+        opened = self._open_groups()
+        self.model.usage()   # is read from the ledger, which the merge clears
+        JalPeer.merge_into_groups(groups)
+        for peer_id, group_id in groups.items():
+            self.model.move_usage(peer_id, group_id)
+        logging.info(self.tr("Peers merged into their groups: ") + f"{len(groups)}")
+        self._reload_tree(opened)
 
     @Slot()
     def showUsageReport(self):
         settings = {'begin_ts': 0, 'end_ts': today_finish(),
                     'peer_id': self._menu_peer_id}
-        self._parent.reports.show_report("PeerReportWindow", settings, floating=False)
+        self._show_report("PeerReportWindow", settings)
 
     @Slot()
     def replacePeer(self):
+        if self._has_unsaved_changes():
+            return
         dialog = SelectReferenceDialog(self, self.tr("Please select peer"),
                                        self.tr("Replace peer '") + self._menu_peer_name + self.tr("' with: "),
                                        PeerTreeModel, PeerListDialog)
         if dialog.exec() != QDialog.Accepted:
             return
+        opened = self._open_groups()
+        self.model.usage()   # is read from the ledger, which the replacement clears
         reply = QMessageBox().warning(self, '', self.tr("Keep old name in notes?"), QMessageBox.Yes, QMessageBox.No)
         if reply == QMessageBox.Yes:
             JalPeer(self._menu_peer_id).replace_with(dialog.selected_id, old_name=self._menu_peer_name)
         else:
             JalPeer(self._menu_peer_id).replace_with(dialog.selected_id)
+        if JalPeer(self._menu_peer_id).name() is None:   # a peer isn't replaced with itself
+            self.model.move_usage(self._menu_peer_id, dialog.selected_id)
         logging.info(self.tr("Peer '") + self._menu_peer_name + self.tr("' was successfully replaced"))
-        self.close()
+        self._reload_tree(opened)
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -413,18 +531,22 @@ class CategoryListDialog(ReferenceDataDialog):
     def showUsageReport(self):
         settings = {'begin_ts': 0, 'end_ts': today_finish(),
                     'category_id': self._menu_category_id}
-        self._parent.reports.show_report("CategoryReportWindow", settings, floating=False)
+        self._show_report("CategoryReportWindow", settings)
 
     @Slot()
     def replaceCategory(self):
+        if self._has_unsaved_changes():
+            return
         dialog = SelectReferenceDialog(self, self.tr("Please select category"),
                                        self.tr("Replace category '") + self._menu_category_name + self.tr("' with: "),
                                        CategoryTreeModel, CategoryListDialog)
         if dialog.exec() != QDialog.Accepted:
             return
+        opened = self._open_groups()
         JalCategory(self._menu_category_id).replace_with(dialog.selected_id)
         logging.info(self.tr("Category '") + self._menu_category_name + self.tr("' was successfully replaced"))
-        self.close()
+        self._reload_tree(opened)
+
 
 # ----------------------------------------------------------------------------------------------------------------------
 class TagsListDialog(ReferenceDataDialog):
@@ -460,18 +582,21 @@ class TagsListDialog(ReferenceDataDialog):
     def showUsageReport(self):
         settings = {'begin_ts': 0, 'end_ts': today_finish(),
                     'tag_id': self._menu_tag_id}
-        self._parent.reports.show_report("TagReportWindow", settings, floating=False)
+        self._show_report("TagReportWindow", settings)
 
     @Slot()
     def replaceTag(self):
+        if self._has_unsaved_changes():
+            return
         dialog = SelectReferenceDialog(self, self.tr("Please select tag"),
                                        self.tr("Replace tag '") + self._menu_tag_name + self.tr("' with: "),
                                        TagTreeModel, TagsListDialog)
         if dialog.exec() != QDialog.Accepted:
             return
+        opened = self._open_groups()
         JalTag(self._menu_tag_id).replace_with(dialog.selected_id)
         logging.info(self.tr("Tag '") + self._menu_tag_name + self.tr("' was successfully replaced"))
-        self.close()
+        self._reload_tree(opened)
 
 
 # ----------------------------------------------------------------------------------------------------------------------

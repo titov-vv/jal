@@ -101,6 +101,20 @@ have ever paid to one of them.
 
 Every income or spending needs a peer. When there is nobody to name, choose the built-in *None*.
 
+### When the list gets too long
+
+Over the years the list fills up with shops you visited once. To shorten it:
+
+1. In **Data → Peers** tick **Rarely used** and say what that means to you — by default at most 3
+   operations and none in the last two years. Groups and banks of accounts are never listed.
+2. Select the peers you don't need one by one any more (`Ctrl` or `Shift` with a click, `Ctrl+A` for
+   all), right-click them and choose **Merge into group…**.
+
+The operations move to the group the peer was in — *Cinema Odeon* becomes *Cinemas* — and the old name
+is kept in their notes. The merged peers and their locations are deleted, and there is no undo, so
+[make a backup](12-settings-and-maintenance.md) first. A peer without a group can be moved with
+**Replace with…** instead.
+
 ## Tags
 
 A **tag** is a free label that crosses categories. `Holiday`, `Car`, `Renovation`, `Refundable`.
