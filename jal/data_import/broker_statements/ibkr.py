@@ -10,7 +10,6 @@ from PySide6.QtWidgets import QApplication
 from jal.constants import Setup, PredefinedCategory
 from jal.db.display_format import ts2dt, ts2d
 from jal.db.helpers import day_end, format_decimal, remove_exponent
-from jal.db.db import JalDB
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.operations import AssetPayment, AssetIncome
@@ -335,9 +334,9 @@ class StatementIBKR(StatementXML):
             db_asset = self._map_db_asset_by_symbol(symbol)
         except RuntimeError:
             return []
-        rows = JalDB._read_to_list("SELECT id, symbol, currency_id, active FROM asset_symbol WHERE asset_id=:asset "
-                                   "ORDER BY id", [(":asset", db_asset)]) if db_asset else []
-        return [f"{x[0]} {x[1]} {JalAsset(x[2]).symbol()} {'active' if x[3] else 'inactive'}" for x in rows]
+        listings = JalAsset(db_asset).dump()['symbols'] if db_asset else []
+        return [f"{x['id']} {x['symbol']} {JalAsset(x['currency_id']).symbol()} {'active' if x['active'] else 'inactive'}"
+                for x in listings]
 
     # Dividends of the given account and symbol's asset in the database, one text line each
     def _db_dividends_dump(self, account, symbol) -> list:

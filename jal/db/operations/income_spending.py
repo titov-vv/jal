@@ -133,6 +133,13 @@ class IncomeSpending(LedgerTransaction):
         oid = cls._read("SELECT oid FROM actions WHERE number=:number", [(":number", number)])
         return int(oid) if oid else 0
 
+    # Every amount the account has in the category, as (timestamp, amount)
+    @classmethod
+    def category_amounts(cls, account_id: int, category_id: int) -> list:
+        return cls._read_to_list("SELECT a.timestamp, d.amount FROM actions AS a JOIN action_details AS d ON d.pid=a.oid "
+                                 "WHERE a.account_id=:account_id AND d.category_id=:category",
+                                 [(":account_id", account_id), (":category", category_id)], cast=[int, Decimal])
+
     # it assigns tag to all operation details
     def assign_tag(self, tag_id: int):
         self._exec("UPDATE action_details SET tag_id=:tag_id WHERE pid=:pid",

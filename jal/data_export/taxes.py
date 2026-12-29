@@ -9,12 +9,13 @@ from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.category import JalCategory
 from jal.db.peer import JalPeer
-from jal.db.db import JalDB
 from jal.db.helpers import is_day_marker, round_half_up
+from jal.db.ledger import Ledger
 from jal.db.lots import LedgerLotStore, ScratchLotStore, replay
 from jal.db.basis_policy import Basis, Clock, Treatment, BasisPolicy, JalPolicy
 from jal.db.symbol import JalSymbol
-from jal.db.operations import LedgerTransaction, LedgerError, TaxStatus, AssetPayment, AssetIncome, Transfer
+from jal.db.operations import LedgerTransaction, LedgerError, TaxStatus, AssetPayment, AssetIncome, Trade, \
+    Transfer
 from jal.db.clock import ZONE_SPAN, wall_clock_reading
 from jal.db.country import JalCountry
 from jal.db.residence import JalResidence
@@ -459,17 +460,13 @@ class TaxReport:
     # other rates go on (the ECB's RUB since 1 Mar 2022). It is likely missing if the same pair has a later rate (a
     # hole in the series), or if no rate of the bank reaches the date (the rates were not downloaded).
     def _rate_missing(self, currency_id: int, quoted: int, timestamp: int) -> bool:
-        later = JalDB._read("SELECT COUNT(*) FROM quotes WHERE asset_id=:asset AND currency_id=:currency "
-                            "AND timestamp>:quoted", [(":asset", currency_id), (":currency", self._currency_id),
-                                                       (":quoted", quoted)])
-        return bool(later) or timestamp > self.rates_end() + RATES_GAP
+        _, last = JalAsset(currency_id).quotes_range(self._currency_id)
+        return last > quoted or timestamp > self.rates_end() + RATES_GAP
 
     # The newest official rate the database holds into the report currency, of any currency
     def rates_end(self) -> int:
         if self._rates_end is None:
-            self._rates_end = JalDB._read("SELECT MAX(q.timestamp) FROM quotes AS q JOIN assets AS a ON a.id=q.asset_id "
-                                          "WHERE q.currency_id=:currency AND a.type_id=:money",
-                                          [(":currency", self._currency_id), (":money", PredefinedAsset.Money)]) or 0
+            self._rates_end = max([x.quotes_range(self._currency_id)[1] for x in JalAsset.get_currencies()], default=0)
         return self._rates_end
 
     # Records a quote a section needed and didn't find; the report stops after all sections listed theirs
@@ -505,13 +502,9 @@ class TaxReport:
     # returns ({reason: count} of those the jurisdiction skips, [operations] no section claimed)
     def _not_covered(self):
         skipped, uncovered = {}, []
-        query = JalDB._exec("SELECT o.otype, o.id FROM ledger_sequence AS s JOIN operations AS o ON o.id=s.operation_id "
-                            "WHERE s.account_id=:account AND s.timestamp>=:begin AND s.timestamp<:end "
-                            "GROUP BY o.id ORDER BY MIN(s.seq_no)",
-                            [(":account", self.account.id()), (":begin", self.period_begin - ZONE_SPAN),
-                             (":end", self.period_end + ZONE_SPAN)])
-        while query.next():
-            otype, oid = query.value(0), query.value(1)
+        parts = Ledger.get_operations_sequence(self.period_begin - ZONE_SPAN, self.period_end + ZONE_SPAN - 1,
+                                               self.account.id())
+        for otype, oid in dict.fromkeys((x['otype'], x['oid']) for x in parts):   # an operation may have several parts
             if (otype, oid) in self._printed:
                 continue
             operation = LedgerTransaction.get_operation(otype, oid)
@@ -747,14 +740,7 @@ class TaxReport:
     # that day (UTC), as nothing in the statement links the two.
     def transaction_tax_note(self, payment) -> str:
         day = payment.timestamp() - payment.timestamp() % 86400
-        query = JalDB._exec("SELECT t.number FROM trades AS t JOIN asset_symbol AS s ON s.id=t.symbol_id "
-                            "WHERE t.account_id=:account AND s.asset_id=:asset "
-                            "AND t.timestamp>=:begin AND t.timestamp<:end",
-                            [(":account", payment.account_id()), (":asset", payment.asset().id()),
-                             (":begin", day), (":end", day + 86400)])
-        numbers = []
-        while query.next():
-            numbers.append(query.value(0))
+        numbers = Trade.numbers(payment.account_id(), payment.asset().id(), day, day + 86400)
         date = datetime.fromtimestamp(day, tz=timezone.utc).strftime('%d.%m.%Y')
         if len(numbers) == 1 and numbers[0]:
             return self.texts['transaction_tax_trade'].format(number=numbers[0], date=date)

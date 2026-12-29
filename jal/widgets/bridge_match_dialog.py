@@ -1,12 +1,9 @@
-from decimal import Decimal
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QLabel, QListWidget, QListWidgetItem,
                                QDialogButtonBox, QMessageBox)
-from jal.db.db import JalDB
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
-from jal.db.symbol import JalSymbol
 from jal.db.bridge_matcher import BridgeMatcher, BridgeMatchError
 from jal.net.arrival_reconciler import ArrivalReconciler
 from jal.db.display_format import ts2dt
@@ -80,8 +77,9 @@ class BridgeMatchDialog(QDialog):
         options = []
         confirmed = []
         for oid in self._matcher.transfer_candidates(self._half_oid):
-            label = self._transfer_label(oid) + self._result_of(oid)
-            if arrival_hash and self._transfer_hash(oid).lower() == arrival_hash.lower():
+            arrival = self._matcher.arrival_of_transfer(oid)
+            label = self._describe(arrival) + self._result_of(oid)
+            if arrival_hash and (arrival['tx_hash'] or '').lower() == arrival_hash.lower():
                 confirmed.append((self.TRANSFER, oid,
                                   label + self.tr(" — confirmed by ") + self._proposal.route.source))
             else:
@@ -112,28 +110,19 @@ class BridgeMatchDialog(QDialog):
             return " → " + self.tr("cross-chain swap")
         return " → " + self.tr("bridge")
 
-    def _transfer_label(self, oid) -> str:
-        row = JalDB._read("SELECT withdrawal, deposit_timestamp, deposit_account, symbol_id "
-                          "FROM transfers WHERE oid=:oid", [(":oid", oid)], named=True)
-        asset_id = JalSymbol(row['symbol_id']).asset().id()
-        return self._describe(row['deposit_account'], asset_id, Decimal(row['withdrawal']), row['deposit_timestamp'])
-
-    @staticmethod
-    def _transfer_hash(oid) -> str:
-        return JalDB._read("SELECT number FROM transfers WHERE oid=:oid", [(":oid", oid)]) or ''
-
     # An arrival that has no transfer of its own is described from the leg that would be booked for it, so that it
     # reads exactly like the transfer options it stands among.
     def _leg_label(self, leg: dict) -> str:
-        described = self._describe(leg['account_id'], leg['asset_id'], leg['qty'], leg['timestamp'])
+        described = self._describe(leg)
         kind = self.tr("cross-chain swap") if self._matcher.leg_kind(self._half_oid, leg) == BridgeMatcher.SWAP \
             else self.tr("bridge")
         return described + " → " + kind + self.tr(" — booked from ") + self._proposal.route.source \
             + self.tr(", not yet fetched from the chain")
 
     @staticmethod
-    def _describe(account_id, asset_id, qty, timestamp) -> str:
-        return f"{qty} {JalAsset(asset_id).symbol()} — {JalAccount(account_id).name()}, {ts2dt(timestamp)}"
+    def _describe(leg: dict) -> str:
+        return f"{leg['qty']} {JalAsset(leg['asset_id']).symbol()} — {JalAccount(leg['account_id']).name()}, " \
+               f"{ts2dt(leg['timestamp'])}"
 
     def accept(self):
         row = self._list.currentRow()

@@ -69,6 +69,14 @@ class Trade(FeeCarrier, LedgerTransaction):
         else:
             self._profit = Decimal('NaN')
 
+    # Numbers of the account's trades in the asset at begin <= time < end
+    @classmethod
+    def numbers(cls, account_id: int, asset_id: int, begin: int, end: int) -> list:
+        return cls._read_to_list("SELECT t.number FROM trades AS t JOIN asset_symbol AS s ON s.id=t.symbol_id "
+                                 "WHERE t.account_id=:account AND s.asset_id=:asset "
+                                 "AND t.timestamp>=:begin AND t.timestamp<:end",
+                                 [(":account", account_id), (":asset", asset_id), (":begin", begin), (":end", end)])
+
     def settlement(self) -> int:
         return self._settlement
 

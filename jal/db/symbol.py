@@ -214,6 +214,13 @@ class JalSymbol(JalDB):
         live = [x for x in listings if x.active()]
         return live[0] if live else listings[-1]
 
+    # Returns the only symbol with the given ticker at the location, an empty JalSymbol if there is none or several
+    @classmethod
+    def find_by_ticker(cls, location_id: int, ticker: str) -> "JalSymbol":
+        symbol_id = cls._read("SELECT id FROM asset_symbol WHERE location_id=:location AND symbol=:ticker",
+                              [(":location", location_id), (":ticker", ticker)], check_unique=True)
+        return cls(int(symbol_id) if symbol_id else 0)
+
     # Every listing that carries the given identifier, in id order
     @classmethod
     def listings_by_identifier(cls, id_type: int, id_value: str) -> list:

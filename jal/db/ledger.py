@@ -460,7 +460,7 @@ class Ledger(QObject, JalDB):
             return text
 
         try:
-            schema = self._read("SELECT value FROM settings WHERE name='SchemaVersion'")
+            schema = JalSettings().getStr('SchemaVersion')
             with open(dump_name, 'w', encoding='utf-8') as dump_file:
                 dump_file.write(f"JAL ledger balance dump, {datetime.now().strftime('%y/%m/%d %H:%M:%S')}\n")
                 dump_file.write(f"JAL {__version__}, schema {schema}\n" + separator)

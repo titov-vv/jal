@@ -868,6 +868,13 @@ class JalAsset(JalDB):
                                  "WHERE s.symbol=:symbol COLLATE NOCASE AND a.type_id=:crypto AND s.active=1",
                                  [(":symbol", symbol), (":crypto", PredefinedAsset.Crypto)], cast=[int])
 
+    # Ids of the assets of the given type that have a listing with this ticker (in any case) at the given location
+    @classmethod
+    def ids_by_listing(cls, ticker: str, location_id: int, type_id: int) -> list:
+        return cls._read_to_list("SELECT DISTINCT s.asset_id FROM asset_symbol s JOIN assets a ON a.id=s.asset_id "
+                                 "WHERE s.symbol=:symbol COLLATE NOCASE AND s.location_id=:location AND a.type_id=:type",
+                                 [(":symbol", ticker), (":location", location_id), (":type", type_id)], cast=[int])
+
     # Every crypto asset there is, together with the ticker of an active listing and its name, ordered by name.
     #
     # A ticker match is a good SUGGESTION and a poor filter: a coin renamed on one chain (Tether's 'USDT' is called

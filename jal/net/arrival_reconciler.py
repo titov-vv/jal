@@ -7,8 +7,8 @@ from PySide6.QtWidgets import QApplication
 from jal.constants import AssetLocation
 from jal.db.account import JalAccount
 from jal.db.bridge_matcher import BridgeMatcher
-from jal.db.db import JalDB
 from jal.db.helpers import remove_exponent
+from jal.db.operations import Bridge, Swap
 from jal.db.symbol import JalSymbol
 from jal.db.transfer_settlement import TransferSettlement
 from jal.net.route import Confidence
@@ -68,12 +68,11 @@ class ArrivalReconciler(QObject):
     # What the route sources report as the arrival of the pending half 'half_oid', or None when none of them has
     # anything to say about the sending transaction (it was routed by somebody else, or it is not a cross-chain move).
     def arrival_of_half(self, half_oid) -> ArrivalProposal:
-        half = JalDB._read("SELECT out_tx_hash, out_timestamp, out_account_id FROM bridges "
-                           "WHERE oid=:oid AND in_account_id IS NULL", [(":oid", half_oid)], named=True)
-        if not half or not half['out_tx_hash']:
+        half = next((x for x in Bridge.pending_halves() if x['oid'] == half_oid), None)
+        if half is None or not half['number']:
             return None
-        account = JalAccount(int(half['out_account_id']))
-        route = self._resolvers.resolve(half['out_tx_hash'], location_id=account.chain(), sender=account.address())
+        account = half['account']
+        route = self._resolvers.resolve(half['number'], location_id=account.chain(), sender=account.address())
         if route is None:
             return None
         # A route that begins and ends on the same chain has no counter-leg to adopt: whatever it did happened in the
@@ -187,12 +186,7 @@ class ArrivalReconciler(QObject):
     def audit_swaps(self, from_oid: int = 0, progress=None, interrupted=None) -> tuple:
         findings = []
         last_oid = from_oid
-        # The whole list is read before anything is asked over the network: the checks below run queries of their own,
-        # which would invalidate a query still being stepped through.
-        rows = JalDB._read_to_list(
-            "SELECT oid, tx_hash, account_id, in_account_id, in_symbol_id, in_qty, out_symbol_id, "
-            "out_qty FROM swaps WHERE oid>:oid AND tx_hash<>'' ORDER BY oid",
-            [(":oid", from_oid)], named=True)
+        rows = Swap.with_transaction(from_oid)
         for i, row in enumerate(rows):
             if interrupted is not None and interrupted():
                 break
@@ -262,9 +256,7 @@ class ArrivalReconciler(QObject):
             return JalSymbol.find_by_identifier(id_type, address).id()
         if not ticker:
             return 0
-        symbol_id = JalDB._read("SELECT id FROM asset_symbol WHERE location_id=:location AND symbol=:ticker",
-                                [(":location", location_id), (":ticker", ticker)], check_unique=True)
-        return int(symbol_id) if symbol_id else 0
+        return JalSymbol.find_by_ticker(location_id, ticker).id()
 
     # "211.607214 USDC on Arbitrum (via relaydepository), tx 0x1444...". The tool is the liquidity source the route
     # went through, not a contract the wallet called - it is shown because it is how the user recognizes the operation

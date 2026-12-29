@@ -9,7 +9,7 @@ from jal.constants import AssetLocation, AccountData
 from jal.data_import.statement import Statement_ImportError, JSF
 from jal.data_import.token_filter import TokenCandidate
 from jal.db.helpers import remove_exponent
-from jal.db.db import JalDB
+from jal.db.operations import Transfer
 from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingsRegistry, SettingDescriptor
 from jal.db.staking import JalStakingBox
@@ -440,10 +440,9 @@ class SolanaFetcher(ChainFetcher):
         if any(x.get('counterparty_address', '') == address and jupiter.ORDERS_PROTOCOL in x.get('description', '')
                for x in self._data[JSF.TRANSFERS]):
             return True
-        return bool(JalDB._read("SELECT COUNT(*) FROM transfers WHERE withdrawal_account=:account AND deposit_account IS NULL "
-                               "AND counterparty_address=:address AND note LIKE :protocol",
-                               [(":account", self._account.id()), (":address", address),
-                                (":protocol", f"%{jupiter.ORDERS_PROTOCOL}%")]))
+        return any(x['opart'] == Transfer.Outgoing and x['account'].id() == self._account.id()
+                   and x['address'] == address and jupiter.ORDERS_PROTOCOL in (x['note'] or '')
+                   for x in Transfer.pending_legs())
 
     # True if the transaction goes through a registered swap program, whoever paid for it
     def _is_exchange(self, tx: dict) -> bool:

@@ -139,7 +139,7 @@ def test_a_pair_of_one_transaction_is_matched_despite_the_order(accounts):
     matcher = BridgeMatcher()
     assert matcher.pair_kind(send_oid, transfer_oid) == BridgeMatcher.BRIDGE
     # Both directions have to OFFER it - the candidate list is where this was invisible, and it builds its own
-    # arrival record rather than going through _transfer_side()
+    # arrival record rather than going through arrival_of_transfer()
     assert transfer_oid in matcher.transfer_candidates(send_oid)
     assert send_oid in matcher.halves_claiming(transfer_oid)
 

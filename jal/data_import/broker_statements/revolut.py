@@ -7,7 +7,7 @@ from jal.constants import PredefinedCategory, ImportIdentity
 from jal.data_import.card_match import CardMatcher
 from jal.data_import.statement import JSF, Statement, Statement_ImportError
 from jal.db.account import JalAccount
-from jal.db.db import JalDB
+from jal.db.operations import IncomeSpending
 from jal.db.peer import JalPeer
 
 JAL_STATEMENT_CLASS = "StatementRevolut"
@@ -409,14 +409,9 @@ class StatementRevolut(Statement):
     @staticmethod
     def _stored_interest(account_id: int) -> dict:
         stored = {}
-        query = JalDB._exec("SELECT a.timestamp, d.amount FROM actions AS a "
-                            "JOIN action_details AS d ON d.pid=a.oid "
-                            "WHERE a.account_id=:account_id AND d.category_id=:interest",
-                            [(":account_id", account_id), (":interest", PredefinedCategory.Interest)])
-        while query.next():
-            timestamp, amount = JalDB._read_record(query)
-            day = StatementRevolut._day_of(int(timestamp))
-            stored[day] = stored.get(day, Decimal('0')) + Decimal(amount)
+        for timestamp, amount in IncomeSpending.category_amounts(account_id, PredefinedCategory.Interest):
+            day = StatementRevolut._day_of(timestamp)
+            stored[day] = stored.get(day, Decimal('0')) + amount
         return stored
 
     # A top-up is usually typed in by hand as a complete transfer before the statement comes, and then it is not

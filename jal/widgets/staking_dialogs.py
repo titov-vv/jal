@@ -1,7 +1,6 @@
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QComboBox, QFormLayout, QLineEdit, QMessageBox
 
 from jal.constants import AssetLocation
-from jal.db.db import JalDB
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.staking import JalStakingBox
@@ -66,7 +65,7 @@ class NewStakingBoxDialog(QDialog):
             return ''
         name = protocol
         index = 2
-        while JalDB._read("SELECT id FROM accounts WHERE name=:name", [(":name", name)]) is not None:
+        while JalAccount.name_exists(name):
             name = f"{protocol} #{index}"
             index += 1
         return name
@@ -75,7 +74,7 @@ class NewStakingBoxDialog(QDialog):
         name = self._name.text().strip()
         if not name:
             return self._warn(self.tr("A staked position needs a name"))
-        if JalDB._read("SELECT id FROM accounts WHERE name=:name", [(":name", name)]) is not None:
+        if JalAccount.name_exists(name):
             return self._warn(self.tr("An account or a position with this name already exists"))
         chain = self._chain.currentData()
         address = self._address.text().strip()

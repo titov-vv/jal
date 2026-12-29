@@ -103,7 +103,7 @@ class BridgeMatcher(JalDB):
         half = self._find(self._pending_halves(), oid)
         if half is None:
             return None
-        arrival = self._transfer_side(transfer_oid)
+        arrival = self.arrival_of_transfer(transfer_oid)
         if arrival is None:
             return None
         return self._pair_kind(half, arrival)
@@ -134,7 +134,7 @@ class BridgeMatcher(JalDB):
         while query.next():
             toid, qty, d_ts, d_acc, asset_id, number = self._read_record(
                 query, cast=[int, Decimal, int, int, int, str])
-            # 'tx_hash' belongs in here and not only in _transfer_side(): this method builds its own arrival, and
+            # 'tx_hash' belongs in here and not only in arrival_of_transfer(): this method builds its own arrival, and
             # without the hash _pair_kind() cannot see that a leg is the other reading of the half's own
             # transaction - so the one candidate that matters would be the one silently left out of the list.
             arrival = {'account_id': d_acc, 'asset_id': asset_id, 'qty': qty, 'timestamp': d_ts, 'tx_hash': number}
@@ -152,7 +152,7 @@ class BridgeMatcher(JalDB):
     # books - the same movement recorded twice. Nothing here decides anything, since a half may equally well be an
     # unrelated move; it is what lets the chooser say so before the user commits.
     def halves_claiming(self, transfer_oid) -> list:
-        arrival = self._transfer_side(transfer_oid)
+        arrival = self.arrival_of_transfer(transfer_oid)
         if arrival is None:
             return []
         halves = [half for half in self._pending_halves() if self._pair_kind(half, arrival) is not None]
@@ -170,7 +170,7 @@ class BridgeMatcher(JalDB):
         if half is None:
             raise BridgeMatchError(self.tr("The operation to complete must be a pending half-bridge"))
         # A money transfer has no symbol - only an asset transfer can be a leg of a bridge or of a swap
-        arrival = self._transfer_side(transfer_oid)
+        arrival = self.arrival_of_transfer(transfer_oid)
         if arrival is None:
             raise BridgeMatchError(self.tr("A leg can only be adopted from an asset transfer"))
         oid = self._adopt(half, half_oid, arrival)
@@ -178,7 +178,7 @@ class BridgeMatcher(JalDB):
         return oid
 
     # Completes a pending half-bridge from an arriving leg that is DESCRIBED rather than already stored as a transfer:
-    # 'arrival' holds account_id / asset_id / symbol_id / qty / timestamp / tx_hash, the same shape _transfer_side()
+    # 'arrival' holds account_id / asset_id / symbol_id / qty / timestamp / tx_hash, the same shape arrival_of_transfer()
     # returns. It is the path for an arrival JAL has not fetched (and may never be able to fetch: the destination chain
     # can be one JAL has no fetcher for), whose facts come from the aggregator that routed the move - see
     # jal/net/arrival_reconciler.py. Nothing distinguishes the operation it produces from one matched by hand; what
@@ -325,7 +325,7 @@ class BridgeMatcher(JalDB):
     # The arriving (deposit) side of an existing asset transfer, described the way a pending half is, so that the two
     # can be compared. Returns None if the operation isn't an asset transfer - a money transfer can't be a leg here -
     # or if its own arriving side is still unknown, in which case there is no arrival to adopt.
-    def _transfer_side(self, transfer_oid):
+    def arrival_of_transfer(self, transfer_oid):
         t = self._read("SELECT deposit_timestamp, deposit_account, withdrawal, symbol_id, number "
                        "FROM transfers WHERE oid=:oid", [(":oid", transfer_oid)], named=True)
         if not t or not t['symbol_id'] or not t['deposit_account']:

@@ -3,7 +3,6 @@ from decimal import Decimal, InvalidOperation
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFormLayout, QLineEdit, QDateTimeEdit, QMessageBox)
 
 from jal.constants import PredefinedAgents, PredefinedCategory
-from jal.db.db import JalDB
 from jal.db.account import JalAccount
 from jal.db.common_models import AccountListModel, PeerTreeModel
 from jal.db.deposit import JalDepositBox
@@ -70,7 +69,7 @@ class NewDepositDialog(QDialog):
             return _warn(self, self.tr("The amount put into a deposit should be positive"))
         rate = _decimal(self._rate.text()) or Decimal('0')
         peer = self._peer.selected_id if self._peer.selected_id else funding.organization()
-        if JalDB._read("SELECT id FROM accounts WHERE name=:name", [(":name", name)]) is not None:
+        if JalAccount.name_exists(name):
             return _warn(self, self.tr("An account or a deposit with this name already exists"))
         self.deposit = JalDepositBox.create(name, funding.currency(), peer if peer else PredefinedAgents.Empty,
                                             end_date=self._ends.dateTime().toSecsSinceEpoch(), rate=rate)

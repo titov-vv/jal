@@ -133,10 +133,17 @@ class Swap(FeeCarrier, LedgerTransaction):
         self._view_rows = 1 if self._opart in [Swap.Fee, Swap.Profit] else 2   # Gas and result draw one row each
         self._value = None   # Cached disposal value of the swap in the source account currency
 
-    # The account the current part is booked on (the destination account only for the acquiring leg)
+    # Stored fields of the swaps after 'from_oid' that name the transaction they were made in, in order of oid
+    @classmethod
+    def with_transaction(cls, from_oid: int = 0) -> list:
+        return cls._read_to_list("SELECT oid, tx_hash, account_id, in_account_id, in_symbol_id, in_qty, out_symbol_id, "
+                                 "out_qty FROM swaps WHERE oid>:oid AND tx_hash<>'' ORDER BY oid",
+                                 [(":oid", from_oid)], named=True)
+
     def is_cross_chain(self) -> bool:
         return self._cross_chain
 
+    # The account the current part is booked on (the destination account only for the acquiring leg)
     def _leg_account(self):
         return self._in_account if self._opart == Swap.Incoming else self._account
 

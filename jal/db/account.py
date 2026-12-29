@@ -182,6 +182,11 @@ class JalAccount(JalDB):
     def any_exists(cls) -> bool:
         return cls._read("SELECT id FROM accounts LIMIT 1") is not None
 
+    # True if any account has this name, a deposit or a staked position included, as names are unique among all of them
+    @classmethod
+    def name_exists(cls, name: str) -> bool:
+        return cls._read("SELECT id FROM accounts WHERE name=:name", [(":name", name)]) is not None
+
     # The account that holds 'address' on the given chain, or None when there is no single such account.
     # Both the chain and the address must match: one address is commonly registered once per chain, and the assets a
     # movement carries stay on the chain they moved on. An address matching several accounts of one chain is left
