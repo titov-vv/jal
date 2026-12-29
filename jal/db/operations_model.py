@@ -2,6 +2,7 @@ from PySide6.QtCore import Qt, Slot, QAbstractTableModel, QModelIndex, QSortFilt
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QHeaderView
 from jal.constants import Setup
+from jal.db.accruals import Accruals, FoldedAccruals
 from jal.db.ledger import Ledger
 from jal.db.helpers import localize_decimal, localize_compact_amount
 from jal.db.operations import LedgerTransaction
@@ -43,6 +44,9 @@ class OperationsModel(QAbstractTableModel):
         self._currency_delegate = None
         self._tie_delegate = None
         self._data = []
+        self._sequence = []        # rows of all operations, _data is made of them
+        self._folding = False      # accruals are folded by month
+        self._opened = set()       # groups of accruals the user has opened, see Accruals.fold()
         self._overridden = set()   # ids of the operations with a tax treatment override
         self._portfolios = {}      # {operation id: portfolio tag id}
         self._operation_texts = None   # {operation id: lower-case text}, read on the first search
@@ -110,6 +114,8 @@ class OperationsModel(QAbstractTableModel):
         if role == Qt.ForegroundRole and self._view.isEnabled():
             if index.column() == 4 and operation.reconciled():
                 return Theme.text(Meaning.INFO)
+            if index.column() <= 2 and 'inside' in odata:   # an accrual under its opened row
+                return Theme.text(Meaning.MUTED)
         if role == Qt.ToolTipRole:
             if index.column() <= 2:
                 lines = [operation.name()] if index.column() == 0 else []
@@ -145,6 +151,8 @@ class OperationsModel(QAbstractTableModel):
 
     def data_text(self, operation: LedgerTransaction, column):
         if column == 0:
+            if isinstance(operation, FoldedAccruals):
+                return operation.date_text()
             date_time = ts2dt(operation.timestamp(), operation.timestamp_is_day())
             if operation.number() and operation.type() != LedgerTransaction.Transfer:  # Transfer is 1-liner
                 date_time += f"\n# {operation.number()}"
@@ -206,30 +214,58 @@ class OperationsModel(QAbstractTableModel):
     # Re-reads the list, keeping the selected operation selected wherever it has moved
     @Slot()
     def refresh(self):
+        self._keep_selection(self.prepareData)
+
+    def _keep_selection(self, update):
         idx = self._view.selectionModel().selection().indexes()
         idx = idx[0] if idx else QModelIndex()  # Take first selected or empty index
         if self._view.model() != self:          # View uses some proxy model
             idx = self._view.model().mapToSource(idx)
         selected = self._data[idx.row()] if idx.isValid() else None
-        self.prepareData()
-        row = self._row_of(selected['otype'], selected['oid'], selected['opart']) if selected else -1
+        update()
+        row = self._row_of(selected) if selected else -1
         idx = self.index(row, idx.column()) if row >= 0 else QModelIndex()
         if self._view.model() != self:
             idx = self._view.model().mapFromSource(idx)
         self._view.setCurrentIndex(idx)
 
-    # Row of the operation's part, or of its first part if that part is gone; -1 if the operation isn't listed
-    def _row_of(self, otype: int, oid: int, opart: int) -> int:
-        rows = [i for i, x in enumerate(self._data) if x['otype'] == otype and x['oid'] == oid]
-        return next((i for i in rows if self._data[i]['opart'] == opart), rows[0] if rows else -1)
+    # Row that shows what the given one did: the operation's part, or its first part if that part is gone, or the row
+    # it is folded into; -1 if there is none
+    def _row_of(self, row: dict) -> int:
+        if 'group' in row:
+            return next((i for i, x in enumerate(self._data) if x.get('group') == row['group']), -1)
+        rows = [i for i, x in enumerate(self._data) if x['otype'] == row['otype'] and x['oid'] == row['oid']]
+        if not rows:
+            rows = [i for i, x in enumerate(self._data) if any(y['oid'] == row['oid'] for y in x.get('accruals', []))]
+        return next((i for i in rows if self._data[i]['opart'] == row['opart']), rows[0] if rows else -1)
+
+    # True if the row stands for several accruals and isn't an operation
+    def is_folded(self, row: int) -> bool:
+        return 0 <= row < len(self._data) and 'group' in self._data[row]
+
+    def setFolding(self, folding: bool):
+        if folding != self._folding:
+            self._folding = folding
+            self._keep_selection(self._show_sequence)
+
+    # Opens or closes the row of accruals and returns its new position
+    def toggle_folded(self, row: int) -> int:
+        folded = self._data[row]
+        self._opened ^= {folded['group']}
+        self._show_sequence()
+        return self._row_of(folded)
 
     def prepareData(self):
-        self.beginResetModel()
-        self._data = []
-        self._data = group_operation_parts(Ledger.get_operations_sequence(self._begin, self._end, self._account))
+        self._sequence = group_operation_parts(Ledger.get_operations_sequence(self._begin, self._end, self._account))
         self._overridden = JalTaxOverride.operation_ids()
         self._portfolios = JalPortfolio.assignments()
         self._operation_texts = None
+        self._show_sequence()
+
+    def _show_sequence(self):
+        self.beginResetModel()
+        self._data = Accruals.fold(self._sequence, self._begin, self._end, self._opened) if self._folding \
+            else self._sequence
         self._search_texts = {}
         self._cache.clear_cache()
         self.endResetModel()
@@ -256,7 +292,7 @@ class OperationsModel(QAbstractTableModel):
 
     def delete_rows(self, rows):
         for row in rows:
-            if (row >= 0) and (row < len(self._data)):
+            if (row >= 0) and (row < len(self._data)) and not self.is_folded(row):
                 try:
                     LedgerTransaction.get_operation(self._data[row]['otype'], self._data[row]['oid'], self._data[row]['opart']).delete()
                 except IndexError as e:   # If row is already deleted (for example by another reference from 'opart')
@@ -266,12 +302,14 @@ class OperationsModel(QAbstractTableModel):
 
     def assign_tag_to_rows(self, rows, tag_id):
         for row in rows:
-            if (row >= 0) and (row < len(self._data)):
+            if (row >= 0) and (row < len(self._data)) and not self.is_folded(row):
                 LedgerTransaction.get_operation(self._data[row]['otype'], self._data[row]['oid'],self._data[row]['opart']).assign_tag(tag_id)
         self.prepareData()
 
     def _fetch_single_row_safe_for_deleted(self, row):
         odata = self._data[row]
+        if self.is_folded(row):
+            return FoldedAccruals(odata['accruals'], odata['group'] in self._opened)
         try:
             return LedgerTransaction.get_operation(odata['otype'], odata['oid'], odata['opart'])
         except IndexError as e:   # If row is already deleted (for example by another reference to the same 'oid' from different 'opart')

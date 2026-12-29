@@ -85,6 +85,19 @@
        </widget>
       </item>
       <item>
+       <widget class="QPushButton" name="FoldBtn">
+        <property name="toolTip">
+         <string>Show interest and rewards of a month in one row. Click its arrow to see them all.</string>
+        </property>
+        <property name="text">
+         <string>Fold accruals</string>
+        </property>
+        <property name="checkable">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
        <spacer name="periodBarSpacer">
         <property name="orientation">
          <enum>Qt::Orientation::Horizontal</enum>
@@ -705,6 +718,7 @@
   <tabstop>DateRange</tabstop>
   <tabstop>CurrencyCombo</tabstop>
   <tabstop>SearchString</tabstop>
+  <tabstop>FoldBtn</tabstop>
   <tabstop>ResetAccountBtn</tabstop>
   <tabstop>BalancesTreeView</tabstop>
   <tabstop>PositionsTreeView</tabstop>

@@ -47,17 +47,17 @@
 <context>
     <name>AbstractReferenceListModel</name>
     <message>
-        <location filename="../db/common_models_abstract.py" line="187"/>
+        <location filename="../db/common_models_abstract.py" line="190"/>
         <source>Data are incomplete</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="188"/>
+        <location filename="../db/common_models_abstract.py" line="191"/>
         <source>Column has no valid value: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="194"/>
+        <location filename="../db/common_models_abstract.py" line="197"/>
         <source>Submit failed: </source>
         <translation></translation>
     </message>
@@ -1362,12 +1362,12 @@
 <context>
     <name>AttributeListModel</name>
     <message>
-        <location filename="../db/common_models_abstract.py" line="251"/>
+        <location filename="../db/common_models_abstract.py" line="254"/>
         <source>Row not added</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="252"/>
+        <location filename="../db/common_models_abstract.py" line="255"/>
         <source>All possible attributes are present already</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2163,34 +2163,34 @@
 <context>
     <name>CategoryTreeModel</name>
     <message>
-        <location filename="../db/common_models.py" line="277"/>
+        <location filename="../db/common_models.py" line="279"/>
         <source>Name</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="280"/>
+        <location filename="../db/common_models.py" line="282"/>
         <source>New category</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="285"/>
-        <location filename="../db/common_models.py" line="289"/>
-        <location filename="../db/common_models.py" line="298"/>
+        <location filename="../db/common_models.py" line="287"/>
+        <location filename="../db/common_models.py" line="291"/>
+        <location filename="../db/common_models.py" line="300"/>
         <source>Warning</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="285"/>
+        <location filename="../db/common_models.py" line="287"/>
         <source>You can&apos;t delete a predefined category.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="290"/>
+        <location filename="../db/common_models.py" line="292"/>
         <source>&apos;{}&apos; contains the built-in category &apos;{}&apos;. Move it out first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="295"/>
+        <location filename="../db/common_models.py" line="297"/>
         <source>Category &apos;{}&apos; can&apos;t be deleted: it or its subcategories are used in operations (total: {}).
 To move them, open the list of categories from the &apos;Data&apos; menu, right-click the category and choose &apos;Replace with...&apos;. Subcategories are kept.</source>
         <translation type="unfinished"></translation>
@@ -4072,6 +4072,14 @@ one for ParentCo and second for Subsidiary</source>
     <message>
         <location filename="../widgets/first_start_dialog.py" line="135"/>
         <source>The answers can&apos;t be saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FoldedAccruals</name>
+    <message>
+        <location filename="../db/accruals.py" line="82"/>
+        <source>{} × {} since {}</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -7755,42 +7763,42 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
 <context>
     <name>OperationsModel</name>
     <message>
-        <location filename="../db/operations_model.py" line="38"/>
+        <location filename="../db/operations_model.py" line="39"/>
         <source>Timestamp</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="38"/>
+        <location filename="../db/operations_model.py" line="39"/>
         <source>Account</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="38"/>
+        <location filename="../db/operations_model.py" line="39"/>
         <source>Notes</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="39"/>
+        <location filename="../db/operations_model.py" line="40"/>
         <source>Amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="39"/>
+        <location filename="../db/operations_model.py" line="40"/>
         <source>Balance</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="39"/>
+        <location filename="../db/operations_model.py" line="40"/>
         <source>Currency</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="117"/>
+        <location filename="../db/operations_model.py" line="123"/>
         <source>Tax treatment:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="119"/>
+        <location filename="../db/operations_model.py" line="125"/>
         <source>Portfolio: </source>
         <translation type="unfinished"></translation>
     </message>
@@ -7798,133 +7806,133 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
 <context>
     <name>OperationsWidget</name>
     <message>
-        <location filename="../widgets/operations_widget.py" line="393"/>
+        <location filename="../widgets/operations_widget.py" line="442"/>
         <source>Reconcile</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="395"/>
+        <location filename="../widgets/operations_widget.py" line="444"/>
         <source>Assign tag</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="399"/>
+        <location filename="../widgets/operations_widget.py" line="448"/>
         <source>Copy</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="401"/>
+        <location filename="../widgets/operations_widget.py" line="450"/>
         <source>Delete</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="288"/>
-        <location filename="../widgets/operations_widget.py" line="581"/>
+        <location filename="../widgets/operations_widget.py" line="332"/>
+        <location filename="../widgets/operations_widget.py" line="633"/>
         <source>Confirmation</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="179"/>
+        <location filename="../widgets/operations_widget.py" line="184"/>
         <source>Balances on {}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="211"/>
+        <location filename="../widgets/operations_widget.py" line="216"/>
         <source>Show operations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="213"/>
+        <location filename="../widgets/operations_widget.py" line="218"/>
         <source>Show positions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="287"/>
+        <location filename="../widgets/operations_widget.py" line="331"/>
         <source>These tax decisions will be deleted with them:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="397"/>
+        <location filename="../widgets/operations_widget.py" line="446"/>
         <source>Tax treatment…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="403"/>
+        <location filename="../widgets/operations_widget.py" line="452"/>
         <source>Match cross-chain legs…</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="436"/>
+        <location filename="../widgets/operations_widget.py" line="488"/>
         <source>Assign an account…</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="437"/>
+        <location filename="../widgets/operations_widget.py" line="489"/>
         <source>Match with another leg…</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="438"/>
+        <location filename="../widgets/operations_widget.py" line="490"/>
         <source>Convert into a swap…</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="439"/>
+        <location filename="../widgets/operations_widget.py" line="491"/>
         <source>Convert into a bridge…</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="440"/>
+        <location filename="../widgets/operations_widget.py" line="492"/>
         <source>Record as failed and refunded…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="442"/>
+        <location filename="../widgets/operations_widget.py" line="494"/>
         <source>Record as a spending or an income…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="527"/>
+        <location filename="../widgets/operations_widget.py" line="579"/>
         <source>Choose account...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="532"/>
+        <location filename="../widgets/operations_widget.py" line="584"/>
         <source>Show accounts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="542"/>
+        <location filename="../widgets/operations_widget.py" line="594"/>
         <source>Use credit limits</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="547"/>
+        <location filename="../widgets/operations_widget.py" line="599"/>
         <source>Group by tag</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="553"/>
+        <location filename="../widgets/operations_widget.py" line="605"/>
         <source>Balance history chart</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="561"/>
+        <location filename="../widgets/operations_widget.py" line="613"/>
         <source>Expand all</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="564"/>
+        <location filename="../widgets/operations_widget.py" line="616"/>
         <source>Collapse all</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="604"/>
+        <location filename="../widgets/operations_widget.py" line="656"/>
         <source>Please select tag</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="605"/>
+        <location filename="../widgets/operations_widget.py" line="657"/>
         <source>Choose tag to be assigned to selected operations:</source>
         <translation></translation>
     </message>
@@ -7934,12 +7942,12 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/operations_widget.ui" line="132"/>
+        <location filename="../ui/operations_widget.ui" line="145"/>
         <source>Balances</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/operations_widget.ui" line="173"/>
+        <location filename="../ui/operations_widget.ui" line="186"/>
         <source>Operations</source>
         <translation></translation>
     </message>
@@ -7949,13 +7957,13 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/operations_widget.ui" line="257"/>
-        <location filename="../widgets/operations_widget.py" line="212"/>
+        <location filename="../ui/operations_widget.ui" line="270"/>
+        <location filename="../widgets/operations_widget.py" line="217"/>
         <source>Hide positions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/operations_widget.ui" line="106"/>
+        <location filename="../ui/operations_widget.ui" line="119"/>
         <source>Show all accounts</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7965,74 +7973,84 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/operations_widget.ui" line="335"/>
+        <location filename="../ui/operations_widget.ui" line="90"/>
+        <source>Show interest and rewards of a month in one row. Click its arrow to see them all.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/operations_widget.ui" line="93"/>
+        <source>Fold accruals</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/operations_widget.ui" line="348"/>
         <source>Nothing is found in the chosen period.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/operations_widget.ui" line="363"/>
+        <location filename="../ui/operations_widget.ui" line="376"/>
         <source>Search all dates</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/operations_widget.ui" line="426"/>
+        <location filename="../ui/operations_widget.ui" line="439"/>
         <source>There are no accounts yet. Create the first one: a bank account, a card, cash, a broker. A statement of a broker creates its account while it is imported.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/operations_widget.ui" line="439"/>
+        <location filename="../ui/operations_widget.ui" line="452"/>
         <source>There are no operations yet. Enter what the account holds now, import a statement, or press + to record an operation.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/operations_widget.ui" line="467"/>
+        <location filename="../ui/operations_widget.ui" line="480"/>
         <source>Create an account...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/operations_widget.ui" line="474"/>
+        <location filename="../ui/operations_widget.ui" line="487"/>
         <source>Enter opening balance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/operations_widget.ui" line="481"/>
+        <location filename="../ui/operations_widget.ui" line="494"/>
         <source>Import a statement</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/operations_widget.ui" line="564"/>
-        <location filename="../widgets/operations_widget.py" line="214"/>
+        <location filename="../ui/operations_widget.ui" line="577"/>
+        <location filename="../widgets/operations_widget.py" line="219"/>
         <source>Hide operations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/operations_widget.ui" line="593"/>
+        <location filename="../ui/operations_widget.ui" line="606"/>
         <source>Show or hide operation details</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/operations_widget.ui" line="651"/>
+        <location filename="../ui/operations_widget.ui" line="664"/>
         <source>New operation</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/operations_widget.ui" line="661"/>
+        <location filename="../ui/operations_widget.ui" line="674"/>
         <source>Copy operation</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/operations_widget.ui" line="671"/>
+        <location filename="../ui/operations_widget.ui" line="684"/>
         <source>Delete operation</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="578"/>
+        <location filename="../widgets/operations_widget.py" line="630"/>
         <source>Account &apos;{}&apos; is already reconciled up to {}.
 Do you want to move this date back to {}?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="284"/>
+        <location filename="../widgets/operations_widget.py" line="328"/>
         <source>Delete the selected operations (total: {})?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8232,54 +8250,54 @@ The old names are kept in the notes of the operations. The merged peers are dele
 <context>
     <name>PeerTreeModel</name>
     <message>
-        <location filename="../db/common_models.py" line="197"/>
+        <location filename="../db/common_models.py" line="199"/>
         <source>Name</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="198"/>
+        <location filename="../db/common_models.py" line="200"/>
         <source>Location</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="199"/>
+        <location filename="../db/common_models.py" line="201"/>
         <source>Docs count</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="200"/>
+        <location filename="../db/common_models.py" line="202"/>
         <source>Last used</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="201"/>
+        <location filename="../db/common_models.py" line="203"/>
         <source>Group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="204"/>
+        <location filename="../db/common_models.py" line="206"/>
         <source>New peer</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="255"/>
-        <location filename="../db/common_models.py" line="259"/>
-        <location filename="../db/common_models.py" line="268"/>
+        <location filename="../db/common_models.py" line="257"/>
+        <location filename="../db/common_models.py" line="261"/>
+        <location filename="../db/common_models.py" line="270"/>
         <source>Warning</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="255"/>
+        <location filename="../db/common_models.py" line="257"/>
         <source>You can&apos;t delete a predefined peer.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="260"/>
+        <location filename="../db/common_models.py" line="262"/>
         <source>&apos;{}&apos; contains the built-in peer &apos;{}&apos;. Move it out first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="265"/>
+        <location filename="../db/common_models.py" line="267"/>
         <source>Peer &apos;{}&apos; can&apos;t be deleted: it or its child peers are used (operations: {}, accounts: {}).
 To move them, open the list of peers from the &apos;Data&apos; menu, right-click the peer and choose &apos;Replace with...&apos;. Child peers are kept.</source>
         <translation type="unfinished"></translation>
@@ -9831,22 +9849,22 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>QuotesListModel</name>
     <message>
-        <location filename="../db/common_models.py" line="333"/>
+        <location filename="../db/common_models.py" line="335"/>
         <source>Date</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="334"/>
+        <location filename="../db/common_models.py" line="336"/>
         <source>Asset</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="335"/>
+        <location filename="../db/common_models.py" line="337"/>
         <source>Currency</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="336"/>
+        <location filename="../db/common_models.py" line="338"/>
         <source>Quote</source>
         <translation></translation>
     </message>
@@ -10478,22 +10496,22 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>ResidenceListModel</name>
     <message>
-        <location filename="../db/common_models.py" line="350"/>
+        <location filename="../db/common_models.py" line="352"/>
         <source>Date</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="351"/>
+        <location filename="../db/common_models.py" line="353"/>
         <source>Currency</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="352"/>
+        <location filename="../db/common_models.py" line="354"/>
         <source>Country</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="353"/>
+        <location filename="../db/common_models.py" line="355"/>
         <source>Timezone</source>
         <translation></translation>
     </message>
@@ -11261,27 +11279,27 @@ Choose another asset, create a new one or discard the token.</source>
 <context>
     <name>SqlTreeModel</name>
     <message>
-        <location filename="../db/common_models_abstract.py" line="436"/>
+        <location filename="../db/common_models_abstract.py" line="439"/>
         <source>Name is empty</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="436"/>
+        <location filename="../db/common_models_abstract.py" line="439"/>
         <source>An item can&apos;t be left without a name.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="438"/>
+        <location filename="../db/common_models_abstract.py" line="441"/>
         <source>Name is not unique</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="439"/>
+        <location filename="../db/common_models_abstract.py" line="442"/>
         <source>This name is already given to: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="513"/>
+        <location filename="../db/common_models_abstract.py" line="516"/>
         <source>New</source>
         <translation></translation>
     </message>
@@ -14066,22 +14084,22 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>TagTreeModel</name>
     <message>
-        <location filename="../db/common_models.py" line="307"/>
+        <location filename="../db/common_models.py" line="309"/>
         <source>Tag</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="310"/>
+        <location filename="../db/common_models.py" line="312"/>
         <source>New tag</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="322"/>
+        <location filename="../db/common_models.py" line="324"/>
         <source>Warning</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="316"/>
+        <location filename="../db/common_models.py" line="318"/>
         <source>Tag &apos;{}&apos; or one of its child tags is in use.
 It will be removed from: lines of operations - {}, accounts - {}, portfolio assignments - {}, remembered receipt items - {}.
 To set another tag instead, open the list of tags from the &apos;Data&apos; menu, right-click the tag and choose &apos;Replace with...&apos;.
@@ -14702,27 +14720,27 @@ Do you want to delete the tag anyway?</source>
 <context>
     <name>TokenBlacklistModel</name>
     <message>
-        <location filename="../db/common_models.py" line="377"/>
+        <location filename="../db/common_models.py" line="379"/>
         <source>Chain</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="378"/>
+        <location filename="../db/common_models.py" line="380"/>
         <source>Address</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="379"/>
+        <location filename="../db/common_models.py" line="381"/>
         <source>Token</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="380"/>
+        <location filename="../db/common_models.py" line="382"/>
         <source>Added @</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="381"/>
+        <location filename="../db/common_models.py" line="383"/>
         <source>Auto</source>
         <translation></translation>
     </message>

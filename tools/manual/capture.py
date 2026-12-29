@@ -120,6 +120,41 @@ def capture_crypto_operations(operations):
     view.setMaximumHeight(limits[1])
 
 
+# The demo ledger has no daily interest, so it is added for this picture only and rolled back after it
+def capture_folded_accruals(operations):
+    from decimal import Decimal
+    from jal.constants import PredefinedCategory
+    from jal.db.account import JalAccount
+    from jal.db.db import JalDB
+    from jal.db.ledger import Ledger
+    from jal.db.operations import LedgerTransaction
+    broker = 4                         # 'Northgate Trading'
+    JalDB().start_transaction()
+    for day in range(1, 32):
+        LedgerTransaction.create_new(LedgerTransaction.IncomeSpending, {
+            'timestamp': to_ts(f"2026-08-{day:02d}"), 'account_id': broker, 'peer_id': JalAccount(broker).organization(),
+            'lines': [{'category_id': PredefinedCategory.Interest, 'amount': Decimal("0.38") + Decimal(day * 7 % 10) / 100}]})
+    Ledger().rebuild(from_timestamp=0)
+    view = operations.ui.OperationsTableView
+    limits = (view.minimumHeight(), view.maximumHeight())
+    operations.set_account(0)
+    set_range(operations.ui.DateRange, "2026-08-16", "2026-08-31")
+    operations.ui.FoldBtn.setChecked(True)
+    view.clearSelection()
+    view.setFixedHeight(260)
+    width = view.columnWidth(1)
+    view.setColumnWidth(1, 215)        # leaves room for the whole note
+    QApplication.processEvents()
+    save(view, "folded_accruals")
+    view.setColumnWidth(1, width)
+    operations.ui.FoldBtn.setChecked(False)
+    view.setMinimumHeight(limits[0])
+    view.setMaximumHeight(limits[1])
+    JalDB().rollback_transaction()
+    operations.set_account(2)
+    operations.refresh()
+
+
 # An operation editor sits in the lower half of the operations window and is only as wide as that split allows,
 # which crops its fields. For a picture of the editor itself it is stretched to a width where nothing is cut.
 def save_editor(widget, name: str) -> None:
@@ -601,6 +636,7 @@ def main():
     capture_tax_corrections(window)
     capture_dialogs(window)
     capture_readme(window, operations)
+    capture_folded_accruals(operations)
     window.close()
 
 

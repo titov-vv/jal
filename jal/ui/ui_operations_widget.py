@@ -71,6 +71,12 @@ class Ui_OperationsWidget(object):
 
         self.periodBarLayout.addWidget(self.SearchString)
 
+        self.FoldBtn = QPushButton(self.PeriodBar)
+        self.FoldBtn.setObjectName(u"FoldBtn")
+        self.FoldBtn.setCheckable(True)
+
+        self.periodBarLayout.addWidget(self.FoldBtn)
+
         self.periodBarSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         self.periodBarLayout.addItem(self.periodBarSpacer)
@@ -403,7 +409,8 @@ class Ui_OperationsWidget(object):
 #endif // QT_CONFIG(shortcut)
         QWidget.setTabOrder(self.DateRange, self.CurrencyCombo)
         QWidget.setTabOrder(self.CurrencyCombo, self.SearchString)
-        QWidget.setTabOrder(self.SearchString, self.ResetAccountBtn)
+        QWidget.setTabOrder(self.SearchString, self.FoldBtn)
+        QWidget.setTabOrder(self.FoldBtn, self.ResetAccountBtn)
         QWidget.setTabOrder(self.ResetAccountBtn, self.BalancesTreeView)
         QWidget.setTabOrder(self.BalancesTreeView, self.PositionsTreeView)
         QWidget.setTabOrder(self.PositionsTreeView, self.PositionsCollapseBtn)
@@ -428,6 +435,10 @@ class Ui_OperationsWidget(object):
         OperationsWidget.setWindowTitle(QCoreApplication.translate("OperationsWidget", u"Operations & Balances", None))
         self.CurrencyLbl.setText(QCoreApplication.translate("OperationsWidget", u"C&urrency:", None))
         self.SearchLbl.setText(QCoreApplication.translate("OperationsWidget", u"S&earch:", None))
+#if QT_CONFIG(tooltip)
+        self.FoldBtn.setToolTip(QCoreApplication.translate("OperationsWidget", u"Show interest and rewards of a month in one row. Click its arrow to see them all.", None))
+#endif // QT_CONFIG(tooltip)
+        self.FoldBtn.setText(QCoreApplication.translate("OperationsWidget", u"Fold accruals", None))
 #if QT_CONFIG(tooltip)
         self.ResetAccountBtn.setToolTip(QCoreApplication.translate("OperationsWidget", u"Show all accounts", None))
 #endif // QT_CONFIG(tooltip)

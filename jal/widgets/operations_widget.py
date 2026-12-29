@@ -1,6 +1,6 @@
 from functools import partial
 
-from PySide6.QtCore import Qt, Slot, Signal, QMetaObject, QTimer
+from PySide6.QtCore import Qt, Slot, Signal, QMetaObject, QModelIndex, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence, QShortcut
 from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QDialog, QStyle
 from jal.constants import Setup, AccountStatus
@@ -63,6 +63,8 @@ class OperationsWidget(MdiWidget):
         self.ui.OperationsCollapseBtn.setIcon(self.style().standardIcon(QStyle.SP_ArrowDown))
         self.ui.DetailsToggleBtn.setIcon(JalIcon[JalIcon.DETAILS_PANE])
 
+        self.ui.FoldBtn.setChecked(JalSettings().getBool("FoldAccruals", False))
+
         self._panes = JalSettings().getInt("OperationPanes", self.SHOW_BOTH)
         self.ui.DetailsToggleBtn.setChecked(JalSettings().getBool("OperationDetailsVisible", True))
 
@@ -75,7 +77,7 @@ class OperationsWidget(MdiWidget):
         for key in (Qt.Key_Return, Qt.Key_Enter):
             shortcut = QShortcut(QKeySequence(key), self.ui.OperationsTableView)
             shortcut.setContext(Qt.WidgetShortcut)
-            shortcut.activated.connect(self.open_details)
+            shortcut.activated.connect(self.open_current_row)
         assign_shortcut(self.ui.DeleteOperationBtn, QKeySequence.Delete, self.ui.OperationsTableView,
                         Qt.WidgetShortcut)
 
@@ -93,6 +95,7 @@ class OperationsWidget(MdiWidget):
         self._search_timer.setInterval(300)
         self.ui.OperationsTableView.setModel(self.operations_filtered_model)
         self.operations_model.configureView()
+        self.operations_model.setFolding(self.ui.FoldBtn.isChecked())
         self.ui.OperationsTableView.setContextMenuPolicy(Qt.CustomContextMenu)
         self._selection_restorer = TableSelectionRestorer(self.ui.OperationsTableView)
 
@@ -134,13 +137,15 @@ class OperationsWidget(MdiWidget):
         self.ui.PositionsCollapseBtn.clicked.connect(self.move_panes_up)
         self.ui.OperationsCollapseBtn.clicked.connect(self.move_panes_down)
         self.ui.DetailsToggleBtn.clicked.connect(self.toggle_details)
-        self.ui.OperationsTableView.doubleClicked.connect(self.open_details)
+        self.ui.OperationsTableView.clicked.connect(self.operation_clicked)
+        self.ui.OperationsTableView.doubleClicked.connect(self.operation_double_clicked)
         self.ui.BalancesTreeView.doubleClicked.connect(self.balance_double_click)
         self.ui.BalancesTreeView.customContextMenuRequested.connect(self.balances_context_menu)
         self.ui.BalancesTreeView.expanded.connect(partial(self.balances_model.setGroupExpanded, expanded=True))
         self.ui.BalancesTreeView.collapsed.connect(partial(self.balances_model.setGroupExpanded, expanded=False))
         self.ui.DateRange.changed.connect(self.period_changed)
         self.ui.ResetAccountBtn.clicked.connect(partial(self.set_account, 0))
+        self.ui.FoldBtn.toggled.connect(self.fold_accruals)
         self.ui.SearchString.textChanged.connect(self.search_typed)
         self.ui.SearchString.returnPressed.connect(self.update_operations_filter)
         self._search_timer.timeout.connect(self.update_operations_filter)
@@ -252,6 +257,44 @@ class OperationsWidget(MdiWidget):
         JalSettings().setValue("OperationDetailsVisible", checked)
         self._apply_panes()
 
+    # Accruals are folded unless something is searched for, as a search has to find every operation
+    @Slot(bool)
+    def fold_accruals(self, folded: bool):
+        JalSettings().setValue("FoldAccruals", folded)
+        self.operations_model.setFolding(folded and not self.operations_filtered_model.hasSearch())
+
+    def _is_folded(self, index) -> bool:
+        return index.isValid() and self.operations_model.is_folded(self.operations_filtered_model.mapToSource(index).row())
+
+    # Opens or closes the row of folded accruals, which stays where it is on screen
+    def _toggle_folded(self, index):
+        view = self.ui.OperationsTableView
+        position = view.verticalScrollBar().value()
+        row = self.operations_model.toggle_folded(self.operations_filtered_model.mapToSource(index).row())
+        view.setCurrentIndex(self.operations_filtered_model.mapFromSource(self.operations_model.index(row, index.column())))
+        view.verticalScrollBar().setValue(position)
+
+    # The arrow of folded accruals is in the first column
+    @Slot(QModelIndex)
+    def operation_clicked(self, index):
+        if index.column() == 0 and self._is_folded(index) and QApplication.keyboardModifiers() == Qt.NoModifier:
+            self._toggle_folded(index)
+
+    @Slot(QModelIndex)
+    def operation_double_clicked(self, index):
+        if not self._is_folded(index):
+            self.open_details()
+        elif index.column() != 0:   # there the first click has done it
+            self._toggle_folded(index)
+
+    @Slot()
+    def open_current_row(self):
+        index = self.ui.OperationsTableView.currentIndex()
+        if self._is_folded(index):
+            self._toggle_folded(index)
+        else:
+            self.open_details()
+
     # Makes sure the operations and the editor are on screen
     @Slot()
     def open_details(self):
@@ -278,6 +321,7 @@ class OperationsWidget(MdiWidget):
         rows = []
         for index in self.ui.OperationsTableView.selectionModel().selectedRows():
             rows.append(self.operations_filtered_model.mapToSource(index).row())
+        rows = [x for x in rows if not self.operations_model.is_folded(x)]
         if not rows:
             return
         count = len({self.operations_model.get_operation(row)[1] for row in rows})   # a fee row is of the same operation
@@ -346,7 +390,12 @@ class OperationsWidget(MdiWidget):
         self._search_timer.stop()
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
-            self.operations_filtered_model.setSearch(self.ui.SearchString.text())
+            text = self.ui.SearchString.text()
+            if text.strip():
+                self.operations_model.setFolding(False)
+            self.operations_filtered_model.setSearch(text)
+            if not text.strip():
+                self.operations_model.setFolding(self.ui.FoldBtn.isChecked())
             self.update_search_offer()
         finally:
             QApplication.restoreOverrideCursor()
@@ -411,8 +460,11 @@ class OperationsWidget(MdiWidget):
         contextMenu.addAction(actionDelete)
         self.current_index = self.ui.OperationsTableView.indexAt(pos)
         single = len(self.ui.OperationsTableView.selectionModel().selectedRows()) == 1
-        actionReconcile.setEnabled(single)
-        actionCopy.setEnabled(single)
+        folded = any(self._is_folded(x) for x in self.ui.OperationsTableView.selectionModel().selectedRows())
+        actionReconcile.setEnabled(single and not folded)
+        actionCopy.setEnabled(single and not folded)
+        actionTag.setEnabled(not folded)
+        actionDelete.setEnabled(not folded)
         actionTax.setEnabled(single and self._operation_at(self.current_index)[1] != 0)
         # Matching is offered only on a pending half-bridge - a cross-chain leg still waiting for its
         # counterpart, which pairing turns into a complete bridge or into a cross-chain swap

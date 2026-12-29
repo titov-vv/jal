@@ -49,6 +49,7 @@ A single row of controls above both panels:
 
   Only the chosen period is searched. If nothing is found there, press **Search all dates** in place of the list: the
   period becomes *All dates* and the search text stays.
+* **Fold accruals** — see [Folded interest and rewards](#folded-interest-and-rewards).
 * When you have [chosen an account](#the-balances-panel), a button with its name at the right end goes
   back to all of them.
 
@@ -194,6 +195,27 @@ Rows hidden by the search box break the group, so a line never points at somethi
 The list holds the operations of the [period](#the-period-bar) that match the search. It covers all
 accounts until you [choose one in Balances](#the-balances-panel); the button with its name at the right of
 the period bar goes back to all of them.
+
+### Folded interest and rewards
+
+Interest and staking rewards often come every day and push everything else off the screen. Press **Fold
+accruals** at the period bar, and those of one account, one kind and one calendar month become a single row:
+
+![Folded interest and rewards](img/folded_accruals.png)
+
+The row stands where the last of them was. It shows their total, the balance after the last one, and in the
+notes how many there are and since when. Only the operations of the chosen period are counted, so a part of
+a month gives the total of that part. Click the arrow, or double-click the row, to list the operations under
+it, and once more to hide them.
+
+* A folded row isn't an operation, so it can't be edited, deleted or tagged. Open it and work with the
+  operations inside.
+* The rows above it may show balances that include a part of the folded amounts already.
+* Folded are staking and other rewards, lending interest, rebase adjustments, and incomes or spendings with
+  nothing but *Interest* and its tax. Anything you paid a fee for stays as it is, and so do dividends and coupons.
+* While you search, nothing is folded, so every operation can be found.
+
+It is only a way to look at the list: the operations themselves and the reports don't change.
 
 ### How the amounts are shown
 
