@@ -266,60 +266,37 @@ class SolanaFetcher(ChainFetcher):
                 del self._data[section][length:]
 
     # ------------------------------------------------------------------------------------------------------------------
-    # Turns one transaction into one operation, from what it did to this wallet's balances.
+    # Turns one transaction into one operation, from what it did to this wallet's balances. Each step books the
+    # transaction and returns True, leaves it to the next one or halts the import. The order matters: a step relies on
+    # what the steps before it have taken or refused, and the last one takes whatever is left.
     def _classify_transaction(self, tx: dict) -> None:
-        timestamp = self._timestamp_of(tx)
-        signature = tx.get('signature', '')
-        own = tx.get('feePayer', '') == self._account.address()
-        gas = self._fee_of(tx) if own else Decimal('0')
+        gas = self._fee_of(tx) if self._is_payer(tx) else Decimal('0')
+        for step in (self._process_failed, self._process_stake, self._process_jupiter_staking, self._process_order,
+                     self._process_swap, self._process_movements):
+            if step(tx, self._timestamp_of(tx), tx.get('signature', ''), gas):
+                return
 
-        if tx.get('transactionError'):     # nothing it called took effect, only the fee was charged
-            if gas > Decimal('0'):
-                self._add_payment(JSF.PAYMENT_GAS_FEE, timestamp, self._native_asset_id(), gas, signature,
-                                  event=JSF.EVENT_FAILED)
-            return
-        if self._invokes(tx, _STAKE_PROGRAM):
-            return self._process_stake(tx, timestamp, signature, gas)
-        if self._calls(tx, jupiter.LOCKED_VOTER) or self._calls(tx, jupiter.DISTRIBUTOR):
-            return self._process_jupiter_staking(tx, timestamp, signature, gas)
+    def _is_payer(self, tx: dict) -> bool:
+        return tx.get('feePayer', '') == self._account.address()
 
-        if self._process_order(tx, timestamp, signature, gas):
-            return
-        if self._process_swap(tx, timestamp, signature, gas, own):
-            return
+    # Nothing that a failed transaction called took effect, only the fee was charged
+    def _process_failed(self, tx: dict, timestamp: int, signature: str, gas: Decimal) -> bool:
+        if not tx.get('transactionError'):
+            return False
+        if gas > Decimal('0'):
+            self._add_payment(JSF.PAYMENT_GAS_FEE, timestamp, self._native_asset_id(), gas, signature,
+                              event=JSF.EVENT_FAILED)
+        return True
+
+    # Books what is left as plain transfers of what the wallet gained or lost
+    def _process_movements(self, tx: dict, timestamp: int, signature: str, gas: Decimal) -> bool:
+        own = self._is_payer(tx)
         deltas, returned = self._wallet_deltas(tx)
-        outs = {asset_id: data for asset_id, data in deltas.items() if data['amount'] < 0}
-        ins = {asset_id: data for asset_id, data in deltas.items() if data['amount'] > 0}
-
-        # Nothing of the wallet's moved. On Solana this is common and mostly not about the wallet at all: an
-        # aggregator's routing transaction touches the accounts around it, and the wallet is listed merely because
-        # one of its token accounts was read. Only a transaction the wallet itself paid for leaves anything to
-        # record - the gas it burned.
-        if not outs and not ins:
-            if returned:   # only rent came back: the gas of taking it is a fee of the return, as a claim's gas is
-                self._add_rent_return(timestamp, signature, returned, gas)
-            elif own and gas > Decimal('0'):
-                # No note: this fetcher decodes no program or instruction name, and the operation's own subtype
-                # already says "a contract call, nothing finer known" - see EVMFetcher._call_note for what a note is
-                self._add_payment(JSF.PAYMENT_GAS_FEE, timestamp, self._native_asset_id(), gas, signature)
-            else:
-                self._skip(self.tr("transaction that didn't move any of the wallet's assets"), signature, timestamp,
-                           self._transaction_details(tx))
-            return
-
-        # A transaction the wallet signed that both spends and receives is a swap, a deposit into a protocol or a
-        # bridge - through an unregistered program, or in a shape _process_swap() doesn't take. It must never be
-        # guessed at (the rule evm.py follows for an unregistered contract), so it halts and waits until this fetcher
-        # learns the shape.
-        if own and outs and ins:
-            raise _HaltImport(self.tr("asset exchange through an unrecognized program"))
-        # The exception is an asset coming back from a box or wallet of the user's, e.g. a cancelled jup.ag order
-        if own and ins and not outs:
-            senders = sorted({data['counterparty'] or '' for data in ins.values()})
-            if any(self._own_wallet(sender) is None and not self._is_order_vault(sender) for sender in senders):
-                raise _HaltImport(self.tr("incoming asset with no counterpart in a transaction the wallet paid for")
-                                  + f": {', '.join(filter(None, senders)) or '?'}")
-
+        if not deltas:
+            self._nothing_moved(tx, timestamp, signature, gas, returned)
+            return True
+        if own:
+            self._check_not_an_exchange(deltas)
         # What is left is a plain transfer: assets sent out, or received from the outside world. An arriving asset is
         # deliberately imported as an ordinary incoming transfer even when it is the far leg of a cross-chain move
         # (this wallet's Mayan bridge deliveries are exactly that) - a fetcher cannot tell one from an ordinary
@@ -329,19 +306,42 @@ class SolanaFetcher(ChainFetcher):
         if own:
             self._mark_order(tx, deltas)
         self._emit_transfers(timestamp, deltas, signature, gas, own)
+        return True
+
+    # Nothing of the wallet's moved. On Solana this is common and mostly not about the wallet at all: an aggregator's
+    # routing transaction touches the accounts around it, and the wallet is listed merely because one of its token
+    # accounts was read. Only a transaction the wallet itself paid for leaves anything to record - the gas it burned.
+    def _nothing_moved(self, tx: dict, timestamp: int, signature: str, gas: Decimal, returned) -> None:
+        if returned:   # only rent came back: the gas of taking it is a fee of the return, as a claim's gas is
+            self._add_rent_return(timestamp, signature, returned, gas)
+        elif gas > Decimal('0'):
+            # No note: this fetcher decodes no program or instruction name, and the operation's own subtype already says
+            # "a contract call, nothing finer known" - see EVMFetcher._call_note for what a note is
+            self._add_payment(JSF.PAYMENT_GAS_FEE, timestamp, self._native_asset_id(), gas, signature)
+        else:
+            self._skip(self.tr("transaction that didn't move any of the wallet's assets"), signature, timestamp,
+                       self._transaction_details(tx))
+
+    # A transaction the wallet signed that both spends and receives is a swap, a deposit into a protocol or a bridge -
+    # through an unregistered program, or in a shape _process_swap() doesn't take. It must never be guessed at (the rule
+    # evm.py follows for an unregistered contract), so it halts and waits until this fetcher learns the shape.
+    def _check_not_an_exchange(self, deltas: dict) -> None:
+        incoming = [data for data in deltas.values() if data['amount'] > Decimal('0')]
+        if not incoming:
+            return
+        if len(incoming) < len(deltas):
+            raise _HaltImport(self.tr("asset exchange through an unrecognized program"))
+        # The exception is an asset coming back from a box or wallet of the user's, e.g. a cancelled jup.ag order
+        senders = sorted({data['counterparty'] or '' for data in incoming})
+        if any(self._own_wallet(sender) is None and not self._is_order_vault(sender) for sender in senders):
+            raise _HaltImport(self.tr("incoming asset with no counterpart in a transaction the wallet paid for")
+                              + f": {', '.join(filter(None, senders)) or '?'}")
 
     # Books what a jup.ag order did with the assets of its vault. A fill is one transaction that takes the sold asset from
     # the vault and pays the bought one to the wallet - or leaves it in the vault, when another order is attached to sell
     # it. Returns False, with nothing booked, for any other transaction; returned tokens are left to the plain transfers.
     def _process_order(self, tx: dict, timestamp: int, signature: str, gas: Decimal) -> bool:
-        vault, moved = '', {}
-        for owner in self._token_senders(tx):
-            if self._is_order_vault(owner) or (owner in self._boxes
-                                               and owner != jupiter.escrow_of(self._account.address())):
-                vault, moved = owner, self._token_totals(tx, owner)
-            elif self._is_unboxed_vault(owner) and self._is_exchange(tx):
-                raise _HaltImport(self.tr("filled order of a vault that has no account, assign one to the transfer to ")
-                                  + owner)
+        vault, moved = self._paying_vault(tx)
         if not vault:
             return self._process_forwarded_sol(tx, timestamp, signature, gas)
         sold = [mint for mint, amount in moved.items() if amount < Decimal('0')]
@@ -360,14 +360,7 @@ class SolanaFetcher(ChainFetcher):
             return True
         if native > Decimal('0'):
             received[''] = native     # no mint = the native coin
-        kept = {mint: x for mint, x in moved.items() if x > Decimal('0')}
-        # What a route left of a token it only passed through, too little to swap further
-        leftovers = [mint for mint in kept if (received or len(kept) > 1) and self._sent_by(tx, vault, mint)]
-        for mint in leftovers:
-            self._skip(self.tr("remainder of an intermediate token of the route, left in the order vault"), signature,
-                       timestamp, mint)
-            del kept[mint]
-        bought = received | kept
+        bought = received | self._kept_in_vault(tx, timestamp, signature, vault, moved, bool(received))
         if len(bought) != 1 or not self._is_exchange(tx):
             raise _HaltImport(self.tr("unrecognized movement of assets from the order vault ") + vault)
         mint, amount = next(iter(bought.items()))
@@ -380,6 +373,29 @@ class SolanaFetcher(ChainFetcher):
                        fee_asset_id=self._native_asset_id() if gas > Decimal('0') else None,
                        account=box, in_account=1 if received else box)
         return True
+
+    # The order vault that paid tokens out and what every token of it changed by, or an empty address
+    def _paying_vault(self, tx: dict) -> tuple:
+        vault, moved = '', {}
+        for owner in self._token_senders(tx):
+            if self._is_order_vault(owner) or (owner in self._boxes
+                                               and owner != jupiter.escrow_of(self._account.address())):
+                vault, moved = owner, self._token_totals(tx, owner)
+            elif self._is_unboxed_vault(owner) and self._is_exchange(tx):
+                raise _HaltImport(self.tr("filled order of a vault that has no account, assign one to the transfer to ")
+                                  + owner)
+        return vault, moved
+
+    # What the vault bought and keeps, as {mint: amount}. Left out is what a route left of a token it only passed through,
+    # too little to swap further.
+    def _kept_in_vault(self, tx: dict, timestamp: int, signature: str, vault: str, moved: dict, wallet_paid: bool) -> dict:
+        kept = {mint: x for mint, x in moved.items() if x > Decimal('0')}
+        leftovers = [mint for mint in kept if (wallet_paid or len(kept) > 1) and self._sent_by(tx, vault, mint)]
+        for mint in leftovers:
+            self._skip(self.tr("remainder of an intermediate token of the route, left in the order vault"), signature,
+                       timestamp, mint)
+            del kept[mint]
+        return kept
 
     # SOL that others sent to an order vault is passed on to the wallet. The box never held it, so its sender is left unknown
     def _process_forwarded_sol(self, tx: dict, timestamp: int, signature: str, gas: Decimal) -> bool:
@@ -483,8 +499,8 @@ class SolanaFetcher(ChainFetcher):
 
     # Books a swap the wallet made through a registered program, when exactly one asset left the wallet and one came in.
     # Returns False, with nothing booked, for any other transaction.
-    def _process_swap(self, tx: dict, timestamp: int, signature: str, gas: Decimal, own: bool) -> bool:
-        venue = self._swap_venue(tx, own)
+    def _process_swap(self, tx: dict, timestamp: int, signature: str, gas: Decimal) -> bool:
+        venue = self._swap_venue(tx, self._is_payer(tx))
         if not venue:
             return False
         rents = self._token_account_rents(tx)
@@ -590,7 +606,9 @@ class SolanaFetcher(ChainFetcher):
     # what settles a leg without anybody being asked, so a staking box holding that address adopts every further
     # stake and withdrawal of that validator by itself (JalAccount.at_address / TransferSettlement.settle_by_address),
     # while free text in a note can be matched against nothing.
-    def _process_stake(self, tx: dict, timestamp: int, signature: str, gas: Decimal) -> None:
+    def _process_stake(self, tx: dict, timestamp: int, signature: str, gas: Decimal) -> bool:
+        if not self._invokes(tx, _STAKE_PROGRAM):
+            return False
         kind = tx.get('type', '')
         if kind == _STAKE_DEACTIVATE:
             # Deactivation only stops the stake from earning; the lamports stay in the stake account and change no
@@ -598,7 +616,7 @@ class SolanaFetcher(ChainFetcher):
             if gas > Decimal('0'):
                 self._add_payment(JSF.PAYMENT_GAS_FEE, timestamp, self._native_asset_id(), gas, signature,
                                   note=_STAKE_DEACTIVATE_CALL, event=JSF.EVENT_POSITION_COMMAND)
-            return
+            return True
         native = self._native_delta(tx)
         if kind == _STAKE_DEPOSIT and native < Decimal('0'):
             amount = -native
@@ -609,9 +627,10 @@ class SolanaFetcher(ChainFetcher):
                                                       self.tr("Staked to ") + stake_account),
                                fee=gas, fee_asset_id=self._native_asset_id() if gas > Decimal('0') else None,
                                counterparty=stake_account)
-            return
+            return True
         if kind == _STAKE_WITHDRAW and native > Decimal('0'):
-            return self._process_stake_withdrawal(tx, timestamp, signature, gas, native)
+            self._process_stake_withdrawal(tx, timestamp, signature, gas, native)
+            return True
         raise _HaltImport(self.tr("unrecognized staking shape: ") + (kind or self.tr("unlabelled")))
 
     # One transaction may withdraw from several stake accounts, e.g. to claim the MEV rewards of all of them
@@ -676,7 +695,9 @@ class SolanaFetcher(ChainFetcher):
     # ------------------------------------------------------------------------------------------------------------------
     # Jupiter DAO staking, classified on what the wallet and its own escrow (a box's address) gained or lost.
     # Spent SOL is the event's fee; a reward claimed into the escrow is a StakingReward plus a transfer into the box.
-    def _process_jupiter_staking(self, tx: dict, timestamp: int, signature: str, gas: Decimal) -> None:
+    def _process_jupiter_staking(self, tx: dict, timestamp: int, signature: str, gas: Decimal) -> bool:
+        if not self._calls(tx, jupiter.LOCKED_VOTER) and not self._calls(tx, jupiter.DISTRIBUTOR):
+            return False
         escrow = jupiter.escrow_of(self._account.address())
         moved = self._token_totals(tx, self._account.address())
         locked = self._token_totals(tx, escrow)
@@ -702,7 +723,7 @@ class SolanaFetcher(ChainFetcher):
             if spent > Decimal('0'):
                 self._add_payment(JSF.PAYMENT_TOKEN_RENT, timestamp, native_id, spent, signature,
                                   note=self.tr("Rent of Jupiter staking accounts"))
-            return
+            return True
         amount = abs(sent) if sent else claimed
         asset_id = self._token_leg(tx, mint, amount if sent >= Decimal('0') else -amount, escrow, timestamp)
         if asset_id is None:
@@ -717,7 +738,7 @@ class SolanaFetcher(ChainFetcher):
             if reward > Decimal('0'):
                 self._add_payment(JSF.PAYMENT_STAKING_REWARD, timestamp, asset_id, reward, signature,
                                   note=self.tr("Staking reward"))
-            return
+            return True
         if claimed is not None:
             self._add_payment(JSF.PAYMENT_STAKING_REWARD, timestamp, asset_id, amount, signature,
                               note=self.tr("Jupiter Active Staking Rewards"))
@@ -725,6 +746,7 @@ class SolanaFetcher(ChainFetcher):
         self._add_transfer(timestamp, asset_id, amount, False, signature,
                            note=self._joined_note(mark, self.tr("Staked to ") + escrow),
                            fee=fee, fee_asset_id=native_id if fee > Decimal('0') else None, counterparty=escrow)
+        return True
 
     # The Jupiter staking instructions a transaction called, named untranslated for an operation's note
     @staticmethod

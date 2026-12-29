@@ -9561,7 +9561,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <location filename="../net/chain_fetchers/evm.py" line="1292"/>
         <location filename="../net/chain_fetchers/fetchers.py" line="416"/>
         <location filename="../net/chain_fetchers/polkadot.py" line="513"/>
-        <location filename="../net/chain_fetchers/solana.py" line="1077"/>
+        <location filename="../net/chain_fetchers/solana.py" line="1099"/>
         <location filename="../net/chain_fetchers/tron.py" line="438"/>
         <source>Blockchain</source>
         <translation></translation>
@@ -9657,12 +9657,12 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="1078"/>
+        <location filename="../net/chain_fetchers/solana.py" line="1100"/>
         <source>SOL dust threshold</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="1079"/>
+        <location filename="../net/chain_fetchers/solana.py" line="1101"/>
         <source>An incoming SOL transfer below this amount, from an address you never dealt with, is recorded as a dust attack instead of an ordinary transfer.</source>
         <translation></translation>
     </message>
@@ -11142,45 +11142,45 @@ Choose another asset, create a new one or discard the token.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="306"/>
+        <location filename="../net/chain_fetchers/solana.py" line="322"/>
         <source>transaction that didn&apos;t move any of the wallet&apos;s assets</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="315"/>
+        <location filename="../net/chain_fetchers/solana.py" line="333"/>
         <source>asset exchange through an unrecognized program</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="320"/>
+        <location filename="../net/chain_fetchers/solana.py" line="337"/>
         <source>incoming asset with no counterpart in a transaction the wallet paid for</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="608"/>
-        <location filename="../net/chain_fetchers/solana.py" line="628"/>
+        <location filename="../net/chain_fetchers/solana.py" line="626"/>
+        <location filename="../net/chain_fetchers/solana.py" line="647"/>
         <source>Solana staking</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="609"/>
-        <location filename="../net/chain_fetchers/solana.py" line="726"/>
+        <location filename="../net/chain_fetchers/solana.py" line="627"/>
+        <location filename="../net/chain_fetchers/solana.py" line="747"/>
         <source>Staked to </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="666"/>
+        <location filename="../net/chain_fetchers/solana.py" line="685"/>
         <source>stake withdrawal whose deposit predates the sync cursor - yield not separated</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="629"/>
-        <location filename="../net/chain_fetchers/solana.py" line="715"/>
+        <location filename="../net/chain_fetchers/solana.py" line="648"/>
+        <location filename="../net/chain_fetchers/solana.py" line="736"/>
         <source>Withdrawn from </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="343"/>
+        <location filename="../net/chain_fetchers/solana.py" line="385"/>
         <source>filled order of a vault that has no account, assign one to the transfer to </source>
         <translation type="unfinished"></translation>
     </message>
@@ -11195,85 +11195,85 @@ Choose another asset, create a new one or discard the token.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="367"/>
+        <location filename="../net/chain_fetchers/solana.py" line="395"/>
         <source>remainder of an intermediate token of the route, left in the order vault</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="372"/>
+        <location filename="../net/chain_fetchers/solana.py" line="365"/>
         <source>unrecognized movement of assets from the order vault </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="377"/>
-        <location filename="../net/chain_fetchers/solana.py" line="507"/>
+        <location filename="../net/chain_fetchers/solana.py" line="370"/>
+        <location filename="../net/chain_fetchers/solana.py" line="523"/>
         <source>swap of a quarantined token</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="394"/>
+        <location filename="../net/chain_fetchers/solana.py" line="410"/>
         <source>SOL that others sent to the order vault </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="476"/>
+        <location filename="../net/chain_fetchers/solana.py" line="492"/>
         <source>A token charged a fee for its transfer to the order vault, the fee isn&apos;t recorded: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="637"/>
-        <location filename="../net/chain_fetchers/solana.py" line="719"/>
+        <location filename="../net/chain_fetchers/solana.py" line="656"/>
+        <location filename="../net/chain_fetchers/solana.py" line="740"/>
         <source>Staking reward</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="615"/>
+        <location filename="../net/chain_fetchers/solana.py" line="634"/>
         <source>unrecognized staking shape: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="615"/>
+        <location filename="../net/chain_fetchers/solana.py" line="634"/>
         <source>unlabelled</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="685"/>
+        <location filename="../net/chain_fetchers/solana.py" line="706"/>
         <source>Jupiter staking transaction moving several tokens</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="690"/>
+        <location filename="../net/chain_fetchers/solana.py" line="711"/>
         <source>Jupiter staking transaction moving tokens past the wallet&apos;s escrow</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="696"/>
+        <location filename="../net/chain_fetchers/solana.py" line="717"/>
         <source>Rent returned by Jupiter staking accounts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="704"/>
+        <location filename="../net/chain_fetchers/solana.py" line="725"/>
         <source>Rent of Jupiter staking accounts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="709"/>
+        <location filename="../net/chain_fetchers/solana.py" line="730"/>
         <source>Jupiter staking of a quarantined token</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="711"/>
+        <location filename="../net/chain_fetchers/solana.py" line="732"/>
         <source>Jupiter staking</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="723"/>
+        <location filename="../net/chain_fetchers/solana.py" line="744"/>
         <source>Jupiter Active Staking Rewards</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="652"/>
-        <location filename="../net/chain_fetchers/solana.py" line="749"/>
+        <location filename="../net/chain_fetchers/solana.py" line="671"/>
+        <location filename="../net/chain_fetchers/solana.py" line="771"/>
         <source>staking transaction with no matching stake account</source>
         <translation></translation>
     </message>
@@ -11289,62 +11289,62 @@ Choose another asset, create a new one or discard the token.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="636"/>
+        <location filename="../net/chain_fetchers/solana.py" line="655"/>
         <source>Staking reward from </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="654"/>
+        <location filename="../net/chain_fetchers/solana.py" line="673"/>
         <source>staking withdrawal that also sends SOL to another address</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="760"/>
+        <location filename="../net/chain_fetchers/solana.py" line="782"/>
         <source>Unreadable staking state of account </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="879"/>
+        <location filename="../net/chain_fetchers/solana.py" line="901"/>
         <source>token transfer with an unreadable amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="891"/>
+        <location filename="../net/chain_fetchers/solana.py" line="913"/>
         <source>token with a malformed mint address</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="900"/>
+        <location filename="../net/chain_fetchers/solana.py" line="922"/>
         <source>token quarantined as dust/spam</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="940"/>
+        <location filename="../net/chain_fetchers/solana.py" line="962"/>
         <source>no description available</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="943"/>
+        <location filename="../net/chain_fetchers/solana.py" line="965"/>
         <source>paid by this wallet</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="946"/>
+        <location filename="../net/chain_fetchers/solana.py" line="968"/>
         <source>initiated by another address: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="1052"/>
+        <location filename="../net/chain_fetchers/solana.py" line="1074"/>
         <source>Token account rent returned by </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="1052"/>
+        <location filename="../net/chain_fetchers/solana.py" line="1074"/>
         <source>Token account rent locked in </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/solana.py" line="1053"/>
+        <location filename="../net/chain_fetchers/solana.py" line="1075"/>
         <source>, holding </source>
         <translation></translation>
     </message>
