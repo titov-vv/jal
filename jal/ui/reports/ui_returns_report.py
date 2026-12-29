@@ -18,12 +18,12 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox,
     QFrame, QHBoxLayout, QHeaderView, QLabel,
     QPushButton, QSizePolicy, QSpacerItem, QSplitter,
-    QTableView, QVBoxLayout, QWidget)
+    QStackedWidget, QTableView, QVBoxLayout, QWidget)
 
 from jal.widgets.account_select import CurrencyComboBox
 from jal.widgets.custom.date_range_selector import DateRangeSelector
 from jal.widgets.custom.valuation_note import ValuationNote
-from jal.widgets.net_worth_chart import ReturnsChart
+from jal.widgets.net_worth_chart import (ReturnStepsChart, ReturnsChart)
 
 class Ui_ReturnsReportWidget(object):
     def setupUi(self, ReturnsReportWidget):
@@ -74,6 +74,33 @@ class Ui_ReturnsReportWidget(object):
 
         self.groupLayout = QHBoxLayout()
         self.groupLayout.setObjectName(u"groupLayout")
+        self.WholeButton = QPushButton(self.ReportParamsFrame)
+        self.WholeButton.setObjectName(u"WholeButton")
+        self.WholeButton.setCheckable(True)
+        self.WholeButton.setChecked(True)
+        self.WholeButton.setAutoExclusive(True)
+
+        self.groupLayout.addWidget(self.WholeButton)
+
+        self.StepsButton = QPushButton(self.ReportParamsFrame)
+        self.StepsButton.setObjectName(u"StepsButton")
+        self.StepsButton.setCheckable(True)
+        self.StepsButton.setChecked(False)
+        self.StepsButton.setAutoExclusive(True)
+
+        self.groupLayout.addWidget(self.StepsButton)
+
+        self.StepLbl = QLabel(self.ReportParamsFrame)
+        self.StepLbl.setObjectName(u"StepLbl")
+
+        self.groupLayout.addWidget(self.StepLbl)
+
+        self.StepCombo = QComboBox(self.ReportParamsFrame)
+        self.StepCombo.setObjectName(u"StepCombo")
+        self.StepCombo.setEnabled(False)
+
+        self.groupLayout.addWidget(self.StepCombo)
+
         self.GroupLbl = QLabel(self.ReportParamsFrame)
         self.GroupLbl.setObjectName(u"GroupLbl")
 
@@ -83,6 +110,16 @@ class Ui_ReturnsReportWidget(object):
         self.GroupCombo.setObjectName(u"GroupCombo")
 
         self.groupLayout.addWidget(self.GroupCombo)
+
+        self.ShowLbl = QLabel(self.ReportParamsFrame)
+        self.ShowLbl.setObjectName(u"ShowLbl")
+
+        self.groupLayout.addWidget(self.ShowLbl)
+
+        self.ShowCombo = QComboBox(self.ReportParamsFrame)
+        self.ShowCombo.setObjectName(u"ShowCombo")
+
+        self.groupLayout.addWidget(self.ShowCombo)
 
         self.CountLbl = QLabel(self.ReportParamsFrame)
         self.CountLbl.setObjectName(u"CountLbl")
@@ -133,32 +170,53 @@ class Ui_ReturnsReportWidget(object):
         self.ReportSplitter.setSizePolicy(sizePolicy)
         self.ReportSplitter.setOrientation(Qt.Orientation.Vertical)
         self.ReportSplitter.setChildrenCollapsible(False)
-        self.ChartView = ReturnsChart(self.ReportSplitter)
-        self.ChartView.setObjectName(u"ChartView")
+        self.ChartStack = QStackedWidget(self.ReportSplitter)
+        self.ChartStack.setObjectName(u"ChartStack")
         sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         sizePolicy1.setHorizontalStretch(0)
         sizePolicy1.setVerticalStretch(3)
-        sizePolicy1.setHeightForWidth(self.ChartView.sizePolicy().hasHeightForWidth())
-        self.ChartView.setSizePolicy(sizePolicy1)
-        self.ChartView.setMinimumSize(QSize(0, 240))
+        sizePolicy1.setHeightForWidth(self.ChartStack.sizePolicy().hasHeightForWidth())
+        self.ChartStack.setSizePolicy(sizePolicy1)
+        self.ChartStack.setMinimumSize(QSize(0, 240))
+        self.ChartView = ReturnsChart()
+        self.ChartView.setObjectName(u"ChartView")
         self.ChartView.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.ReportSplitter.addWidget(self.ChartView)
-        self.ReportTableView = QTableView(self.ReportSplitter)
-        self.ReportTableView.setObjectName(u"ReportTableView")
+        self.ChartStack.addWidget(self.ChartView)
+        self.StepsChartView = ReturnStepsChart()
+        self.StepsChartView.setObjectName(u"StepsChartView")
+        self.StepsChartView.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.ChartStack.addWidget(self.StepsChartView)
+        self.ReportSplitter.addWidget(self.ChartStack)
+        self.TableStack = QStackedWidget(self.ReportSplitter)
+        self.TableStack.setObjectName(u"TableStack")
         sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         sizePolicy2.setHorizontalStretch(0)
         sizePolicy2.setVerticalStretch(2)
-        sizePolicy2.setHeightForWidth(self.ReportTableView.sizePolicy().hasHeightForWidth())
-        self.ReportTableView.setSizePolicy(sizePolicy2)
+        sizePolicy2.setHeightForWidth(self.TableStack.sizePolicy().hasHeightForWidth())
+        self.TableStack.setSizePolicy(sizePolicy2)
+        self.ReportTableView = QTableView()
+        self.ReportTableView.setObjectName(u"ReportTableView")
         self.ReportTableView.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.ReportTableView.setAlternatingRowColors(True)
         self.ReportTableView.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.ReportTableView.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.ReportTableView.setGridStyle(Qt.PenStyle.DotLine)
         self.ReportTableView.setWordWrap(False)
-        self.ReportSplitter.addWidget(self.ReportTableView)
+        self.TableStack.addWidget(self.ReportTableView)
         self.ReportTableView.verticalHeader().setVisible(False)
         self.ReportTableView.verticalHeader().setMinimumSectionSize(20)
+        self.StepsTableView = QTableView()
+        self.StepsTableView.setObjectName(u"StepsTableView")
+        self.StepsTableView.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.StepsTableView.setAlternatingRowColors(True)
+        self.StepsTableView.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.StepsTableView.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.StepsTableView.setGridStyle(Qt.PenStyle.DotLine)
+        self.StepsTableView.setWordWrap(False)
+        self.TableStack.addWidget(self.StepsTableView)
+        self.StepsTableView.verticalHeader().setVisible(False)
+        self.StepsTableView.verticalHeader().setMinimumSectionSize(20)
+        self.ReportSplitter.addWidget(self.TableStack)
 
         self.reportLayout.addWidget(self.ReportSplitter)
 
@@ -171,18 +229,29 @@ class Ui_ReturnsReportWidget(object):
 
 #if QT_CONFIG(shortcut)
         self.CurrencyLbl.setBuddy(self.CurrencyCombo)
+        self.StepLbl.setBuddy(self.StepCombo)
         self.GroupLbl.setBuddy(self.GroupCombo)
+        self.ShowLbl.setBuddy(self.ShowCombo)
         self.CountLbl.setBuddy(self.CountCombo)
 #endif // QT_CONFIG(shortcut)
         QWidget.setTabOrder(self.ReportRange, self.CurrencyCombo)
         QWidget.setTabOrder(self.CurrencyCombo, self.SaveChartButton)
         QWidget.setTabOrder(self.SaveChartButton, self.SaveButton)
-        QWidget.setTabOrder(self.SaveButton, self.GroupCombo)
-        QWidget.setTabOrder(self.GroupCombo, self.CountCombo)
+        QWidget.setTabOrder(self.SaveButton, self.WholeButton)
+        QWidget.setTabOrder(self.WholeButton, self.StepsButton)
+        QWidget.setTabOrder(self.StepsButton, self.StepCombo)
+        QWidget.setTabOrder(self.StepCombo, self.GroupCombo)
+        QWidget.setTabOrder(self.GroupCombo, self.ShowCombo)
+        QWidget.setTabOrder(self.ShowCombo, self.CountCombo)
         QWidget.setTabOrder(self.CountCombo, self.BeforeTaxesCheck)
         QWidget.setTabOrder(self.BeforeTaxesCheck, self.ReportTableView)
+        QWidget.setTabOrder(self.ReportTableView, self.StepsTableView)
 
         self.retranslateUi(ReturnsReportWidget)
+
+        self.ChartStack.setCurrentIndex(0)
+        self.TableStack.setCurrentIndex(0)
+
 
         QMetaObject.connectSlotsByName(ReturnsReportWidget)
     # setupUi
@@ -192,7 +261,11 @@ class Ui_ReturnsReportWidget(object):
         self.CurrencyLbl.setText(QCoreApplication.translate("ReturnsReportWidget", u"&Currency:", None))
         self.SaveChartButton.setText(QCoreApplication.translate("ReturnsReportWidget", u"Save chart...", None))
         self.SaveButton.setText(QCoreApplication.translate("ReturnsReportWidget", u"Save...", None))
+        self.WholeButton.setText(QCoreApplication.translate("ReturnsReportWidget", u"Whole period", None))
+        self.StepsButton.setText(QCoreApplication.translate("ReturnsReportWidget", u"By step", None))
+        self.StepLbl.setText(QCoreApplication.translate("ReturnsReportWidget", u"St&ep:", None))
         self.GroupLbl.setText(QCoreApplication.translate("ReturnsReportWidget", u"&Group by:", None))
+        self.ShowLbl.setText(QCoreApplication.translate("ReturnsReportWidget", u"Sho&w:", None))
         self.CountLbl.setText(QCoreApplication.translate("ReturnsReportWidget", u"C&ount:", None))
 #if QT_CONFIG(tooltip)
         self.BeforeTaxesCheck.setToolTip(QCoreApplication.translate("ReturnsReportWidget", u"Leaves out taxes, as if they were spent outside: to compare with figures that don't have them", None))

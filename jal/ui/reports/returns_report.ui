@@ -74,6 +74,55 @@
       <item>
        <layout class="QHBoxLayout" name="groupLayout">
         <item>
+         <widget class="QPushButton" name="WholeButton">
+          <property name="text">
+           <string>Whole period</string>
+          </property>
+          <property name="checkable">
+           <bool>true</bool>
+          </property>
+          <property name="checked">
+           <bool>true</bool>
+          </property>
+          <property name="autoExclusive">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="StepsButton">
+          <property name="text">
+           <string>By step</string>
+          </property>
+          <property name="checkable">
+           <bool>true</bool>
+          </property>
+          <property name="checked">
+           <bool>false</bool>
+          </property>
+          <property name="autoExclusive">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="StepLbl">
+          <property name="text">
+           <string>St&amp;ep:</string>
+          </property>
+          <property name="buddy">
+           <cstring>StepCombo</cstring>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="StepCombo">
+          <property name="enabled">
+           <bool>false</bool>
+          </property>
+         </widget>
+        </item>
+        <item>
          <widget class="QLabel" name="GroupLbl">
           <property name="text">
            <string>&amp;Group by:</string>
@@ -85,6 +134,19 @@
         </item>
         <item>
          <widget class="QComboBox" name="GroupCombo"/>
+        </item>
+        <item>
+         <widget class="QLabel" name="ShowLbl">
+          <property name="text">
+           <string>Sho&amp;w:</string>
+          </property>
+          <property name="buddy">
+           <cstring>ShowCombo</cstring>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="ShowCombo"/>
         </item>
         <item>
          <widget class="QLabel" name="CountLbl">
@@ -160,7 +222,7 @@
      <property name="childrenCollapsible">
       <bool>false</bool>
      </property>
-     <widget class="ReturnsChart" name="ChartView">
+     <widget class="QStackedWidget" name="ChartStack">
       <property name="sizePolicy">
        <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
         <horstretch>0</horstretch>
@@ -173,41 +235,82 @@
         <height>240</height>
        </size>
       </property>
-      <property name="focusPolicy">
-       <enum>Qt::FocusPolicy::NoFocus</enum>
+      <property name="currentIndex">
+       <number>0</number>
       </property>
+      <widget class="ReturnsChart" name="ChartView">
+       <property name="focusPolicy">
+        <enum>Qt::FocusPolicy::NoFocus</enum>
+       </property>
+      </widget>
+      <widget class="ReturnStepsChart" name="StepsChartView">
+       <property name="focusPolicy">
+        <enum>Qt::FocusPolicy::NoFocus</enum>
+       </property>
+      </widget>
      </widget>
-     <widget class="QTableView" name="ReportTableView">
+     <widget class="QStackedWidget" name="TableStack">
       <property name="sizePolicy">
        <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
         <horstretch>0</horstretch>
         <verstretch>2</verstretch>
        </sizepolicy>
       </property>
-      <property name="editTriggers">
-       <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+      <property name="currentIndex">
+       <number>0</number>
       </property>
-      <property name="alternatingRowColors">
-       <bool>true</bool>
-      </property>
-      <property name="selectionMode">
-       <enum>QAbstractItemView::SelectionMode::SingleSelection</enum>
-      </property>
-      <property name="selectionBehavior">
-       <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
-      </property>
-      <property name="gridStyle">
-       <enum>Qt::PenStyle::DotLine</enum>
-      </property>
-      <property name="wordWrap">
-       <bool>false</bool>
-      </property>
-      <attribute name="verticalHeaderVisible">
-       <bool>false</bool>
-      </attribute>
-      <attribute name="verticalHeaderMinimumSectionSize">
-       <number>20</number>
-      </attribute>
+      <widget class="QTableView" name="ReportTableView">
+       <property name="editTriggers">
+        <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+       </property>
+       <property name="alternatingRowColors">
+        <bool>true</bool>
+       </property>
+       <property name="selectionMode">
+        <enum>QAbstractItemView::SelectionMode::SingleSelection</enum>
+       </property>
+       <property name="selectionBehavior">
+        <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+       </property>
+       <property name="gridStyle">
+        <enum>Qt::PenStyle::DotLine</enum>
+       </property>
+       <property name="wordWrap">
+        <bool>false</bool>
+       </property>
+       <attribute name="verticalHeaderVisible">
+        <bool>false</bool>
+       </attribute>
+       <attribute name="verticalHeaderMinimumSectionSize">
+        <number>20</number>
+       </attribute>
+      </widget>
+      <widget class="QTableView" name="StepsTableView">
+       <property name="editTriggers">
+        <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+       </property>
+       <property name="alternatingRowColors">
+        <bool>true</bool>
+       </property>
+       <property name="selectionMode">
+        <enum>QAbstractItemView::SelectionMode::SingleSelection</enum>
+       </property>
+       <property name="selectionBehavior">
+        <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+       </property>
+       <property name="gridStyle">
+        <enum>Qt::PenStyle::DotLine</enum>
+       </property>
+       <property name="wordWrap">
+        <bool>false</bool>
+       </property>
+       <attribute name="verticalHeaderVisible">
+        <bool>false</bool>
+       </attribute>
+       <attribute name="verticalHeaderMinimumSectionSize">
+        <number>20</number>
+       </attribute>
+      </widget>
      </widget>
     </widget>
    </item>
@@ -228,10 +331,15 @@
   <tabstop>CurrencyCombo</tabstop>
   <tabstop>SaveChartButton</tabstop>
   <tabstop>SaveButton</tabstop>
+  <tabstop>WholeButton</tabstop>
+  <tabstop>StepsButton</tabstop>
+  <tabstop>StepCombo</tabstop>
   <tabstop>GroupCombo</tabstop>
+  <tabstop>ShowCombo</tabstop>
   <tabstop>CountCombo</tabstop>
   <tabstop>BeforeTaxesCheck</tabstop>
   <tabstop>ReportTableView</tabstop>
+  <tabstop>StepsTableView</tabstop>
  </tabstops>
  <customwidgets>
   <customwidget>
@@ -249,6 +357,11 @@
    <class>ValuationNote</class>
    <extends>QLabel</extends>
    <header>jal/widgets/custom/valuation_note.h</header>
+  </customwidget>
+  <customwidget>
+   <class>ReturnStepsChart</class>
+   <extends>QGraphicsView</extends>
+   <header>jal/widgets/net_worth_chart.h</header>
   </customwidget>
   <customwidget>
    <class>ReturnsChart</class>

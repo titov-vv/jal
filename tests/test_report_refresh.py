@@ -8,7 +8,6 @@ from jal.db.ledger import Ledger
 from jal.reports.deposits import DepositsReportWindow
 from jal.reports.income_spending import IncomeSpendingReportWindow
 from jal.reports.net_worth import NetWorthReportWindow
-from jal.reports.profit_loss import ProfitLossReportWindow
 from jal.reports.reports import Reports
 
 T1, T2, END = d2t(210111), d2t(210211), d2t(210331)
@@ -48,18 +47,6 @@ def test_a_hidden_report_refreshes_when_shown(prepare_db_ledger):
     assert _income_total(window) == Decimal('100')
     window.show()
     assert _income_total(window) == Decimal('150')
-
-
-def test_pl_follows_a_rebuild(prepare_db_ledger):
-    _income(T1, '100')
-    window = ProfitLossReportWindow(Reports(None, None))
-    window.ui.ReportRange.setRange(T1, END)
-    window.ui.ReportAccountEdit.selection_done(1)
-    window.show()
-    assert window.pl_model._data[-1][1] == Decimal('100')      # 'Period end' row, Money
-    _income(T2, '50')
-    window.refresh()
-    assert window.pl_model._data[-1][1] == Decimal('150')
 
 
 def test_net_worth_follows_a_rebuild(prepare_db_ledger):

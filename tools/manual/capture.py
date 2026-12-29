@@ -252,7 +252,6 @@ def capture_reports(window):
     reports = [("PortfolioReportWindow", "report_portfolio", None, (1120, 420)),
                ("IncomeSpendingReportWindow", "report_income_spending", None, (1340, 480)),
                ("DealsReportWindow", "report_deals", 4, (1240, 250)),
-               ("ProfitLossReportWindow", "report_profit_loss", 4, (1340, 580)),
                ("DepositsReportWindow", "report_deposits", None, (1120, 330)),
                ("NetWorthReportWindow", "report_net_worth", None, (1180, 680)),
                ("WhatChangedReportWindow", "report_what_changed", None, (1180, 680)),
@@ -302,6 +301,11 @@ def capture_reports(window):
                 view.selectRow(0)
                 QApplication.processEvents()
         save(report, name)
+        if window_class == "ReturnsReportWindow":
+            report.ui.ShowCombo.setCurrentIndex(1)
+            report.ui.StepsButton.click()
+            QApplication.processEvents()
+            save(report, "report_returns_steps")
         report.close()
 
 

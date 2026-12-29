@@ -11,7 +11,6 @@ from tests.helpers import create_actions
 import jal.db.clock
 from jal.db.clock import day_start, day_finish
 from jal.db.ledger import Ledger
-from jal.reports.profit_loss import ProfitLossReportWindow
 from jal.reports.reports import Reports
 from jal.widgets.custom.date_range_selector import DateRangeSelector, CUSTOM
 from jal.widgets.helpers import ManipulateDate
@@ -147,15 +146,6 @@ def test_operations_list_includes_to_day(owner, today, prepare_db_ledger):
     assert window.operations_model.rowCount() == 1
     window.ui.DateRange.to_date.setDate(QDate(2026, 9, 29))
     assert window.operations_model.rowCount() == 0
-
-
-# "Previous year" used to end on 1 January and add an empty 13th month to the report
-def test_profit_loss_previous_year_has_twelve_months(owner, today):
-    window = ProfitLossReportWindow(Reports(None, None))
-    window.setParent(owner)
-    _pick(window.ui.ReportRange, 'last_year')
-    months = window.ui.ReportTableView.model()._month_list
-    assert [(x['year'], x['number']) for x in months] == [(2025, n) for n in range(1, 13)]
 
 
 def _step(selector, direction) -> tuple:

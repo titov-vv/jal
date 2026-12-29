@@ -292,3 +292,40 @@ class ReturnsChart(DatesChart):
     def item_at(self, position) -> tuple:
         place = self._place(position, self._lines[0]) if self._lines else None
         return (None, None) if place is None else (self._nearest_point(place.x()), None)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# What was earned at every step, in percent of the money that was in
+class ReturnStepsChart(DatesChart):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._bars = None
+        self._amounts.setLabelFormat("%g")
+
+    @Slot()
+    def updateView(self):
+        self._clear()
+        self._bars = None
+        count = self._model.points_count()
+        self._dates.setVisible(bool(count))
+        self._amounts.setVisible(bool(count))
+        if not count:
+            return
+        percents = [float(self._model.percent(x)) * 100 for x in range(count)]
+        self._bars = QStackedBarSeries()
+        self._bars.setBarWidth(0.7)
+        for sign, meaning in ((1, Meaning.POSITIVE), (-1, Meaning.NEGATIVE)):
+            values = QBarSet('')
+            values.append([x if x * sign > 0 else 0.0 for x in percents])
+            values.setColor(Theme.text(meaning))
+            values.setPen(QPen(Qt.NoPen))
+            self._bars.append(values)
+        self.chart().addSeries(self._bars)
+        self._show_dates(count)
+        self._fit_amounts(min(0.0, *percents), max(0.0, *percents))
+        self._attach_axes()
+
+    # Anywhere above the date counts, as a bar may be too short to point at
+    def item_at(self, position) -> tuple:
+        place = self._place(position, self._bars) if self._bars else None
+        return (None, None) if place is None else (self._nearest_point(place.x()), None)

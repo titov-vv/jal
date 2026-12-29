@@ -729,10 +729,9 @@ def test_a_wallet_holding_only_a_claim_appears_in_the_tree(eth_wallet):
 # WHERE A RECEIVABLE MUST NOT APPEAR. A claim is unrealized value in an asset the ledger holds none of; letting it
 # into a tax figure or a realized profit/loss would be inventing income that has not happened and may never happen.
 
-# assets_list() is the single mechanism the tax report (data_export/taxes_flow.py) and the realized profit/loss
-# report (reports/profit_loss.py) both walk, and it was deliberately NOT widened for this feature. Pinning it here
-# pins both of them: a receivable that never enters this list cannot reach either.
-def test_a_claim_never_enters_the_list_the_tax_and_profit_loss_reports_walk(eth_wallet):
+# assets_list() is what the tax report (data_export/taxes_flow.py) walks, and it was deliberately NOT widened for this
+# feature: a receivable that never enters this list cannot reach the report.
+def test_a_claim_never_enters_the_list_the_tax_report_walks(eth_wallet):
     create_trades(WALLET, [(d2t(260101), d2t(260101), GHO, Decimal('100'), Decimal('1'), Decimal('0'))])
     Ledger().rebuild(from_timestamp=0)
     before = [(x['asset'].id(), x['amount'], x['value']) for x in JalAccount(WALLET).assets_list(NOW)]

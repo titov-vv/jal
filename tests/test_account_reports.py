@@ -14,7 +14,6 @@ from jal.db.operations import LedgerTransaction, AssetIncome
 from jal.db.receivable import JalReceivable
 from jal.reports.assets_payments import AssetsPaymentsReportWindow
 from jal.reports.deals import DealsReportWindow
-from jal.reports.profit_loss import ProfitLossReportWindow
 from jal.reports.reports import Reports
 
 BEGIN = d2t(210101)
@@ -61,51 +60,6 @@ def test_payments_total_leaves_out_assets_received(wallet):
     assert model.footerData(3) == "Total of payments in USD:"
 
 
-def test_pl_in_out_counts_money_not_coins_moved(wallet):
-    other = JalAccountCreator(currency_id=USD, number='', name='Other wallet', investing=1, organization=1, precision=18,
-                              account_type=PredefinedAccountType.Wallet, address='0x' + '3' * 40,
-                              chain=AssetLocation.ETH_BLOCKCHAIN).commit()
-    create_transfers([(d2t(210201), WALLET, Decimal('500'), other.id(), Decimal('500'), None),
-                      (d2t(210202), WALLET, Decimal('40'), other.id(), Decimal('0'), LINK)])
-    Ledger().rebuild(from_timestamp=0)
-    window = ProfitLossReportWindow(Reports(None, None))
-    model = window.pl_model
-    in_out = model.data4period(d2t(210201), d2t(210228), JalAccount(WALLET))['transfers']
-    assert in_out == Decimal('-500')            # the 40 LINK sent are not 40 dollars
-
-
-# The account holds 100 LINK at 12 and owes 1,000. On 1 March the chain shows 0.5 LINK more and 4 ARB at 0.5 may be claimed
-def test_pl_total_is_the_balance_of_the_account(wallet):
-    JalChainBalance().store(END, WALLET, LINK, Decimal('100.5'))
-    JalReceivable().store(END, WALLET, ARB, DISTRIBUTOR, Decimal('4'))
-    window = ProfitLossReportWindow(Reports(None, None))
-    model = window.pl_model
-    model.setAccount(WALLET)
-    model.setDatesRange(d2t(210201), END)
-    names = [model.headerData(x, Qt.Horizontal) for x in range(model.columnCount())]
-    column = lambda name: [x[names.index(name)] for x in model._data]     # period start, February, March, period end
-    assert column("Assets") == [Decimal('1200')] * 4
-    assert column("Accrued") == [Decimal(x) for x in ('0', '0', '8', '8')]
-    assert column("Total") == [Decimal(x) for x in ('200', '200', '208', '208')]
-    assert column("Change") == [Decimal(x) for x in ('0', '0', '8', '8')]
-    assert column("Change, %") == [Decimal(x) for x in ('0', '0', '0.04', '0.04')]
-    assert column("Total")[-1] == JalAccount(WALLET).balance(END + 86399)
-
-
-# An operation of the first midnight belongs to the period and not to its start, and so does the price of that day
-def test_pl_period_starts_before_its_first_second(wallet):
-    create_actions([(d2t(210201), WALLET, 1, [(5, Decimal('50'))])])
-    create_quotes(LINK, USD, [(d2t(210201), Decimal('13'))])
-    Ledger().rebuild(from_timestamp=0)
-    window = ProfitLossReportWindow(Reports(None, None))
-    window.pl_model.setAccount(WALLET)
-    window.pl_model.setDatesRange(d2t(210201), d2t(210228))
-    start, month, end = window.pl_model._data
-    assert (start[1], start[7], start[10]) == (Decimal('-1000'), Decimal('1200'), Decimal('200'))
-    assert (month[1], month[7], month[10]) == (Decimal('-950'), Decimal('1300'), Decimal('350'))
-    assert month[11] == end[11] == Decimal('150')
-
-
 # The 100 LINK held (bought at 10) are sold at 15 with 100 more, opening a short that is bought back at 12 the same
 # day: a long and a short of the same size meet in one group. Weighted by size, their cost is 1000 + 1500.
 def test_deals_group_a_long_and_a_short_of_the_same_size(wallet):
@@ -126,24 +80,3 @@ def test_deals_group_a_long_and_a_short_of_the_same_size(wallet):
     assert group['close_price'] == Decimal('13.5')
     assert group['p/l%'] == Decimal('32')
     assert sorted(x.profit(percent=True) for x in model._trades) == [Decimal('20'), Decimal('50')]   # a short's too
-
-
-# The same deals in both reports: 100 LINK are held already, 10 more are bought at 10 and all are sold at 15,
-# with a fee of 3 on each trade
-def test_deals_and_pl_name_the_fees_they_differ_by(wallet):
-    create_trades(WALLET, [(d2t(230102), d2t(230102), LINK, 10.0, 10.0, 3.0),
-                           (d2t(230110), d2t(230110), LINK, -110.0, 15.0, 3.0)])
-    Ledger().rebuild(from_timestamp=0)
-    deals_window = DealsReportWindow(Reports(None, None))   # a window nobody holds is deleted together with its model
-    deals = deals_window.trades_model
-    deals.updateView(WALLET, (d2t(230101), d2t(230131)), '')
-    pl_window = ProfitLossReportWindow(Reports(None, None))
-    pl = pl_window.pl_model
-    pl.setAccount(WALLET)
-    pl.setDatesRange(d2t(230101), d2t(230131))
-    names = [pl.headerData(i, Qt.Horizontal) for i in range(pl.columnCount())]
-    before = pl.data(pl.index(pl.rowCount() - 1, names.index("P&L before fees")))
-    after = deals._root.details()['p/l']
-    assert deals.headerData(deals.fieldIndex('p/l'), Qt.Horizontal) == "P/L after fees"
-    assert (before, after) == (Decimal('550'), Decimal('544'))
-    assert deals._root.details()['fee'] == before - after

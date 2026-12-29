@@ -118,7 +118,9 @@ the money that was put in; what is between them was earned, or lost when the das
 
 | Control | What it does |
 |---|---|
+| **Whole period**, **By step** | One figure for the period, or one for every month, quarter or year: see [below](#returns-month-by-month) |
 | **Group by** | Rows of the table: single accounts, account types, account tags, currencies of accounts or [portfolios](#returns-by-portfolio) |
+| **Show** | Which of the rows the sentence and the chart are about, the same as a click on it |
 | **Count** | *Whole accounts* or *Securities only*, see below |
 | **Before taxes** | Leaves taxes out, as if you paid them from another pocket. Otherwise they lower the return, as fees always do |
 
@@ -143,6 +145,20 @@ Money exchanged between your accounts counts at the rate you really paid, not at
 *Put in* and *Taken out* name the difference, if there is any.
 
 Term deposits aren't included. A note below the table names the assets that had no price: their return can't be trusted.
+
+### Returns month by month
+
+*By step* shows when it was earned. Choose whose steps to see in *Show*, or double-click a row of the table:
+
+![Returns by step](img/report_returns_steps.png)
+
+The bars are what was earned at every step, in percent of the money that was in. The table has the whole period in its
+first row and the steps below it, the latest first, with the same columns. What was *Earned* at the steps adds up to the
+whole period; the percentages don't, as each has its own money. Money you put in or took out isn't a result, nor are shares
+moved in from another account. The yearly return is shown for steps of a year only.
+
+To see dividends, fees and taxes of one account by month choose the account in [What changed](#what-changed); its money and
+assets at the end of each month are in [Net worth](#net-worth), grouped by asset type.
 
 ### Returns by portfolio
 
@@ -206,38 +222,6 @@ appears on the deal that finally sells what it bought. **Group by** can group th
 or closed, or by combinations of those. The **Total** at the bottom is the realised profit for the
 period — the figure most tax authorities are interested in. The **Portfolio** box shows the deals of one
 [portfolio](06-investments.md#portfolios), as its own sales took the lots.
-
-## P&L by account
-
-What one investment account did, month by month:
-
-![The profit and loss report](img/report_profit_loss.png)
-
-| Column | Meaning |
-|---|---|
-| **Money** | Cash on the account at the end of the month |
-| **In / Out** | Money you paid in or took out |
-| **Dividends**, **%** | Dividends received, and interest received |
-| **Fees**, **Taxes** | What was charged |
-| **Assets** | Value of the holdings at the end of the month |
-| **Accrued** | Earned but not booked yet: growth of a staked or lent position measured on the blockchain, and rewards you can claim. Empty if there is none |
-| **P&L before fees** | Profit realised by deals closed that month; their fees are in **Fees** |
-| **Total** | Money + assets + accrued — what the account is worth, the same as in Balances on that day |
-| **Change**, **Change, %** | How *Total* moved since the row above, money you paid in or took out included |
-
-**P&L before fees** is higher than **P/L after fees** of [Deals by account](#deals-by-account) for the same
-account and period by the fees of the closed deals: 434.50 here and 408.39 there, as those three deals cost 26.11
-in fees. The **Fees** column adds up to more, 50.98: it counts every fee charged in the period, those of
-positions still open too.
-
-The last two columns are **not** the return of the account: a deposit raises them and a withdrawal lowers
-them. In the picture November 2025 shows a change of 2,889.61, or 51 %, but 2,723.31 of it was paid in. To see
-what the account earned, subtract **In / Out** from **Change**: 166.30 here. Securities moved in from or out to
-another account change *Total* as well, but they aren't in **In / Out**, which counts money only.
-
-The first row is the state at the end of the day before the period, the last one compares the end of the whole
-period with it. If the account was empty at the start,
-its **Change, %** is 0, as there is nothing to compare with.
 
 ## Assets' payments
 

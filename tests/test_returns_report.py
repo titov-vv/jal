@@ -7,14 +7,16 @@ from PySide6.QtCore import Qt, QDate, QPoint
 
 from tests.fixtures import project_root, data_path, prepare_db
 from tests.helpers import d2t, create_actions, create_dividends, create_quotes, create_trades, create_transfers
-from tests.test_account_holdings import wallet, WALLET, LINK, USD, EUR as RUB   # asset 1 is the rouble
+from tests.test_account_holdings import wallet, WALLET, LINK, ARB, DISTRIBUTOR, USD, EUR as RUB   # asset 1 is the rouble
 from tests.test_net_worth_report import _rows
 from jal.constants import AccountStatus, PredefinedAccountType, PredefinedCategory
 from jal.db.account import JalAccount, JalAccountCreator
+from jal.db.chain_balance import JalChainBalance
 from jal.db.clock import day_finish, day_start
 from jal.db.db import JalDB
 from jal.db.ledger import Ledger
 from jal.db.portfolio import JalPortfolio
+from jal.db.receivable import JalReceivable
 from jal.reports.net_worth import GroupBy, Step
 from jal.reports.reports import Reports
 from jal.reports.returns import ReturnsModel, ReturnsReportWindow, chart_step
@@ -223,3 +225,100 @@ def test_portfolios(investments):
 @pytest.mark.parametrize('span', [1, 3, 7.4, 1979.9, 2000, 9999, 12623])
 def test_ticks_leave_room_for_labels(span):
     assert 3 <= span / ReportChart._tick_interval(span) <= 7.6
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+def _by_step(window, step=Step.Month, row=0):
+    window.ui.StepsButton.click()
+    window.ui.StepCombo.setCurrentIndex(window.ui.StepCombo.findData(step))
+    window.ui.ShowCombo.setCurrentIndex(row)
+    return window.steps_model
+
+
+# The steps have the figures of a whole period of the same length and add up to what was earned
+def test_months(investments):
+    model = _by_step(_window(end=QDate(2021, 3, 31)))
+    assert [x[:6] for x in _rows(model)] == [
+        ['Whole period', 200, 2400, 0, 2917, 317], ['31/03/2021', 2917, 0, 0, 2917, 0],
+        ['28/02/2021', 200, 2400, 0, 2917, 317]]
+    assert _rows(model)[2][6] == D(317) / D(2700)
+    assert model.columnCount() == 7               # a month has no yearly return
+
+
+@pytest.mark.parametrize('step, dates', [
+    (Step.Quarter, ['28/02/2022', '31/12/2021', '30/09/2021', '30/06/2021', '31/03/2021']),
+    (Step.Year, ['28/02/2022', '31/12/2021'])])
+def test_quarters_and_years(investments, step, dates):
+    model = _by_step(_window(), step)
+    rows = _rows(model)
+    assert [x[0] for x in rows] == ['Whole period'] + dates
+    assert sum(x[5] for x in rows[1:]) == rows[0][5] == 617
+    assert model.columnCount() == (8 if step == Step.Year else 7)
+
+
+# A period of whole months has a row for each of them, even if the account was empty at some
+def test_twelve_months_of_a_year(investments):
+    rows = _rows(_by_step(_window(begin=QDate(2021, 1, 1), end=QDate(2021, 12, 31))))
+    assert len(rows) == 13 and rows[1][0] == '31/12/2021' and rows[-1][0] == '31/01/2021'
+
+
+# The broker account lived in February only, and coins moved between accounts aren't a result
+def test_steps_of_one_account(investments):
+    create_transfers([(d2t(210305), WALLET, D(40), investments.id(), D(0), LINK)])
+    Ledger().rebuild(from_timestamp=0)
+    window = _window(end=QDate(2021, 6, 30))
+    model = _by_step(window, row=window.ui.ShowCombo.findText('Old broker'))
+    assert [x[:6] for x in _rows(model)][-2:] == [['31/03/2021', 0, 600, 0, 600, 0], ['28/02/2021', 0, 1000, 1000, 0, 0]]
+    model = _by_step(_window(end=QDate(2021, 6, 30)), row=1)
+    assert ['31/03/2021', 2917, 0, 600, 2317, 0] in [x[:6] for x in _rows(model)]
+
+
+def test_steps_follow_the_controls(investments):
+    window = _window()
+    window.ui.ReportTableView.doubleClicked.emit(window.model.index(1, 0))
+    assert window.ui.StepsButton.isChecked() and window.ui.StepCombo.isEnabled()
+    assert window.ui.TableStack.currentWidget() is window.ui.StepsTableView
+    window.ui.CountCombo.setCurrentIndex(SECURITIES)
+    assert _rows(window.steps_model)[0][1] == 1200
+    window.ui.BeforeTaxesCheck.setChecked(True)
+    assert _rows(window.steps_model)[0][5] == 620
+    window.ui.ReportTableView.selectRow(1)
+    assert window.ui.ShowCombo.currentText() == 'ETH wallet' and window.ui.ShowCombo.count() == 2
+    window.ui.WholeButton.click()
+    assert window.ui.ChartStack.currentWidget() is window.ui.ChartView and not window.ui.StepCombo.isEnabled()
+
+
+def test_chart_of_steps(investments):
+    window = _window(end=QDate(2021, 6, 30))
+    window.resize(1100, 700)
+    window.show()
+    model, chart = _by_step(window), window.ui.StepsChartView
+    area = chart.chart().plotArea()
+    place = QPoint(int(area.left() + area.width() * 0.1), int(area.center().y()))
+    assert chart.item_at(chart.mapFromScene(chart.chart().mapToScene(place))) == (0, None)
+    assert chart.item_at(QPoint(0, 0)) == (None, None)
+    assert model.tooltip(0).split('\n') == ['All investing accounts', '31/01/2021 to 28/02/2021', 'Earned: +317.00 USD',
+                                            '+11.74 % of the money in']
+
+
+def test_steps_of_nothing(prepare_db):
+    window = ReturnsReportWindow(Reports(None, None))
+    model = _by_step(window)
+    assert model.rowCount() == 0 and model.points_count() == 0
+
+
+# The account holds 100 LINK at 12 and owes 1,000. On 1 March the chain shows 0.5 LINK more and 4 ARB at 0.5 may be claimed
+def test_value_is_the_balance_of_the_account(wallet):
+    JalChainBalance().store(d2t(210301), WALLET, LINK, D('100.5'))
+    JalReceivable().store(d2t(210301), WALLET, ARB, DISTRIBUTOR, D(4))
+    model = _by_step(_window(end=QDate(2021, 3, 31)))
+    assert [x[4] for x in _rows(model)] == [208, 208, 200]
+    assert _rows(model)[1][5] == 8 and _rows(model)[1][4] == JalAccount(WALLET).balance(day_finish(QDate(2021, 3, 31)))
+
+
+def test_report_follows_a_rebuild(investments):
+    window = _window()
+    window.show()
+    create_quotes(LINK, USD, [(d2t(220201), D(20))])
+    window.refresh()
+    assert _rows(window.model)[0][5] == 817

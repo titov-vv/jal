@@ -86,8 +86,8 @@ The *Portfolio* report gives an overview of everything held on a given date, gro
 Examples of reports are below:
 Monthly incomes/spendings *(categories hierarchy is supported with sub-totals calculation)*  
 ![Income/Spending report](https://github.com/titov-vv/jal/blob/master/docs/manual/img/report_income_spending.png?raw=true)
-Profit/Loss for investment account *(Assets value to be fixed, Returns include dividends and other payments)*  
-![Profit/Loss report](https://github.com/titov-vv/jal/blob/master/docs/manual/img/report_profit_loss.png?raw=true)
+Returns on investments, in money and in percent a year *(dividends, interest, fees and taxes included)*  
+![Returns report](https://github.com/titov-vv/jal/blob/master/docs/manual/img/report_returns.png?raw=true)
 List of all closed deals for investment account  
 ![Deals report](https://github.com/titov-vv/jal/blob/master/docs/manual/img/report_deals.png?raw=true)
 

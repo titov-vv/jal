@@ -296,7 +296,7 @@ incomplete data. It is there only when there is something to say:
 Hold the mouse over the line to see all the names and the date of each price.
 
 Chapter 10 describes this and the other investment reports —
-[Deals](10-reports.md#deals-by-account), [P&L](10-reports.md#pl-by-account),
+[Deals](10-reports.md#deals-by-account), [Returns](10-reports.md#returns),
 [Assets' payments](10-reports.md#assets-payments) — in detail.
 
 ## Position details: lots, chart and tax

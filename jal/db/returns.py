@@ -127,7 +127,8 @@ class InvestmentReturns(NetWorthHistory):
         self._before_taxes = before_taxes
         self._shares = PortfolioShares(list(self._currencies)) if by_portfolio else None
         self._values = None     # {account or portfolio id: value} at every point
-        self._moves = None
+        self._moves = None      # in the order of time
+        self._moments = []
 
     # Ids of the portfolios that may be asked for
     def portfolios(self) -> list:
@@ -170,7 +171,9 @@ class InvestmentReturns(NetWorthHistory):
     def _flows_of(self, owner_ids: set, begin: int, end: int) -> tuple:
         if self._moves is None:
             self._moves = self._load_moves()
-        moves = [x for x in self._moves if begin < x.timestamp <= end and x.owner_id in owner_ids]
+            self._moments = [x.timestamp for x in self._moves]
+        period = self._moves[bisect_right(self._moments, begin):bisect_right(self._moments, end)]
+        moves = [x for x in period if x.owner_id in owner_ids]
         sides = {}
         for move in moves:
             if move.side:
