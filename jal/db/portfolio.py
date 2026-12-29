@@ -42,7 +42,10 @@ class JalPortfolio(JalDB):
 
     # The portfolio the operation acts in
     def of_operation(self, operation) -> int:
-        return self._assigned.get(operation.id(), self.Unassigned)
+        return self.of_id(operation.id())
+
+    def of_id(self, operation_id: int) -> int:
+        return self._assigned.get(operation_id, self.Unassigned)
 
     # True for a short lot: one opened by a sale
     @staticmethod
@@ -93,7 +96,7 @@ class PortfolioLots:
     @classmethod
     def needs_replay(cls) -> bool:
         assigned = JalPortfolio.assignments()
-        return cls._disposes(assigned) and (cls._store is None or cls._assigned != assigned)
+        return cls._disposes() and (cls._store is None or cls._assigned != assigned)
 
     # Runs the replay if needed; 'progress(done, total)' is called after each operation
     @classmethod
@@ -167,16 +170,13 @@ class PortfolioLots:
 
     # True if an assigned operation disposes of lots, so that its portfolio may change which lots it takes
     @staticmethod
-    def _disposes(assigned: dict) -> bool:
-        for operation_id in assigned:
-            otype = JalDB._read("SELECT otype FROM operations WHERE id=:id", [(":id", operation_id)])
-            if otype in (jal.db.operations.LedgerTransaction.AssetIncome, jal.db.operations.LedgerTransaction.OpeningBalance):
-                continue
-            if otype == jal.db.operations.LedgerTransaction.Trade and \
-                    jal.db.operations.Trade(operation_id).qty() > Decimal('0'):
-                continue
-            return True
-        return False
+    def _disposes() -> bool:
+        kinds = jal.db.operations.LedgerTransaction
+        return bool(JalDB._read(
+            "SELECT COUNT(*) FROM operation_portfolios AS p JOIN operations AS o ON o.id=p.operation_id "
+            "LEFT JOIN trades AS t ON t.oid=o.id WHERE o.otype NOT IN (:income, :opening) "
+            "AND NOT (o.otype=:trade AND CAST(t.qty AS REAL)>0)",
+            [(":income", kinds.AssetIncome), (":opening", kinds.OpeningBalance), (":trade", kinds.Trade)]))
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -200,7 +200,7 @@ class PortfolioShares(JalDB):
     def _load(self, account_ids: list) -> None:
         store = PortfolioLots.store()
         slices = {}
-        for timestamp, otype, oid, m_oid, account_id, asset_id, price, qty, slice_id in store.states(account_ids):
+        for timestamp, otype, oid, m_oid, account_id, asset_id, price, qty, slice_id, *_ in store.states(account_ids):
             portfolio, qty = self._portfolio(otype, oid), Decimal(qty)
             change = qty - slices.get(slice_id, Decimal('0'))
             if slice_id not in slices:

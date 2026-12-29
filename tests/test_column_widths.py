@@ -1,8 +1,10 @@
+import base64
 import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
 from PySide6.QtCore import Qt, QAbstractTableModel, QModelIndex, QStringListModel
+from PySide6.QtGui import QStandardItemModel
 from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QTableView, QTreeView
 
 from tests.fixtures import project_root, data_path, prepare_db
@@ -226,3 +228,32 @@ def test_a_spanned_footer_section_follows_a_restored_layout(parent):
     assert footer.sectionSize(0) == 60 + 110
     assert footer.isSectionHidden(1)
     assert [footer.sectionSize(i) for i in (2, 3)] == [160, 210]
+
+
+# A table that got a new column keeps the stored widths, order and hidden columns, and its next layout is a valid one
+def test_layout_stored_before_a_column_was_added(parent):
+    def tree(columns: int) -> QTreeView:
+        view = QTreeView(parent)
+        view.setObjectName('GrownTree')
+        view.setModel(QStandardItemModel(1, columns, view))
+        view.header().setStretchLastSection(False)
+        return view
+
+    def layout(view) -> list:
+        header = view.header()
+        return [(header.sectionSize(x), header.visualIndex(x)) for x in range(header.count())]
+
+    old = tree(3)
+    for i in range(3):
+        old.header().resizeSection(i, 50 + i)
+    old.header().moveSection(0, 2)
+    old.header().hideSection(1)
+    JalSettings().setValue(columns_state_key(old, Setup.COLUMNS_STATE_PREFIX),
+                           base64.encodebytes(old.header().saveState().data()).decode('utf-8'))
+    grown = tree(4)
+    restore_columns(grown, Setup.COLUMNS_STATE_PREFIX)
+    assert layout(grown) == [(50, 2), (0, 0), (52, 1), (100, 3)]
+    assert grown.header().length() == 202
+    again = tree(4)
+    assert again.header().restoreState(grown.header().saveState())
+    assert layout(again) == layout(grown)

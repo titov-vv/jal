@@ -193,13 +193,33 @@ def restore_columns(view, prefix: str):
         stored = JalSettings().getStr(key)
         state = base64.decodebytes(stored.encode('utf-8')) if stored else None
     if state is not None:
-        header.restoreState(state)
+        _restore_header(header, state)
         plain_headers(view)                         # a stored layout carries the flag and switches it back on
         if hasattr(view, 'footer'):
             view.footer().sync_sections()           # restoreState() is silent, so the footer has to be told about it
     if header.property(_COLUMNS_TRACKED) is None:   # from now on the table reports what the user does to it
         header.setProperty(_COLUMNS_TRACKED, key)
         header.sectionResized.connect(partial(_capture_columns, header, key), Qt.ConnectionType.QueuedConnection)
+
+
+# Qt leaves the width of columns added since the layout was stored out of the header length, and a layout saved from
+# such a header can't be restored any more. So the header is laid out anew with the same widths, order and hidden ones.
+def _restore_header(header, state):
+    fresh = header.saveState()
+    header.restoreState(state)
+    if header.restoreState(header.saveState()):   # reading widths instead would make Qt fit the columns again
+        return
+    columns = range(header.count())
+    hidden = [x for x in columns if header.isSectionHidden(x)]
+    order = [header.logicalIndex(x) for x in columns]
+    widths = {x: header.sectionSize(x) for x in columns if x not in hidden}
+    header.restoreState(fresh)
+    for position, column in enumerate(order):
+        header.moveSection(header.visualIndex(column), position)
+    for column, width in widths.items():
+        header.resizeSection(column, width)
+    for column in hidden:
+        header.hideSection(column)
 
 
 # Stores the column layout of every named table/tree inside the given widget (a window as a rule)

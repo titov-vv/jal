@@ -190,6 +190,7 @@ What you own, on a chosen date:
 | **Paid** | What the position has already paid you: dividends and coupons, and shares received as a stock dividend or by vesting at the value they were booked at. Coins received at no cost, like staking rewards, are not here: they are part of **P/L** |
 | **Value** | Quantity × *Last*, in the account's currency |
 | **Value, …** | The same, converted into the common currency |
+| **% a year, …** | The yearly return, in the common currency, of what you hold now since it was bought |
 
 **Group by** rearranges everything — by currency and account, by asset, by country, by the tag on
 the account it is held in, by the
@@ -198,6 +199,16 @@ the account it is held in, by the
 **Accounts** says how deep the report reaches: *Active accounts only*, *With background accounts*
 (the default) or *With closed accounts*. Grouped by status, the background positions come as one
 folded group with its own total — open it to see what is inside.
+
+**% a year** takes everything into account: what you paid with the fees, the dividends and coupons after
+tax at their dates, the exchange rates and the value now. It makes positions bought at different times
+comparable: 20 % in four years is 4.7 % a year. Groups have it too, counted from all the money in them, not as an average. A position moved
+between accounts keeps its purchase date. The cell is empty when the money was in for too short a time,
+as a rule less than a year, and when the position cost nothing, as staking rewards do.
+
+> The [Returns](#returns) report may show another figure for the same account: it also counts what you
+> have sold since, while this column is only about what you still hold. If you never sold anything and
+> moved nothing in, and look at *Securities only* since the first purchase, the two agree.
 
 Right-click a position for its [details](06-investments.md#position-details-lots-chart-and-tax) —
 lots, price chart and tax estimate — or to give the asset a country. The same menu folds the groups: **Expand all**, **Collapse all**, and — when the report is

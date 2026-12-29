@@ -13,10 +13,12 @@ from jal.db.account import JalAccount
 from jal.db.common_models import account_row_icon, account_tag_icon
 from jal.db.asset import JalAsset
 from jal.db.chain_balance import JalChainBalance
+from jal.db.held_returns import HeldReturns
 from jal.db.icon import JalIcons
 from jal.db.operations import LedgerTransaction, Transfer, CorporateAction
 from jal.db.portfolio import JalPortfolio, PortfolioLots
 from jal.db.receivable import JalReceivable
+from jal.db.returns import Return
 from jal.db.staking import JalStakingBox
 from jal.db.tag import JalTag
 from jal.db.valuation import ValuationGaps
@@ -58,7 +60,21 @@ class AssetTreeItem(AbstractTreeItem):
             self._data['p/l'] = self._data['quote'] * self._data['qty'] - self._data['value_i'] if not self._data['asset_is_currency'] else Decimal('0')
             self._data['p/l%'] = Decimal('100') * (self._data['quote'] * self._data['qty'] / self._data['value_i'] - 1) if not _cost_is_residue(self._data['value_i'], self._data['value']) else Decimal('0')
 
+        self._yearly = None    # (rate, ) once it is known
+
+    # Yearly return of the money in the lots of this row and of the rows below it, up to 'timestamp', in percent; None
+    # if the money was in for too short a time or there is no such rate. Finding it takes a while, so it is kept.
+    def yearly(self, timestamp: int):
+        if self._yearly is None:
+            result = Return(0, timestamp, Decimal('0'), self._data.get('held', Decimal('0')), self._data.get('flows', []), [])
+            rate = result.yearly()
+            self._yearly = (None if rate is None else Decimal('100') * rate, )
+        return self._yearly[0]
+
     def _calculateGroupTotals(self, child_data):
+        self._yearly = None
+        self._data['flows'] = self._data.get('flows', []) + child_data.get('flows', [])
+        self._data['held'] = self._data.get('held', Decimal('0')) + child_data.get('held', Decimal('0'))
         self._data['header'] = child_data.get(self._group.strip("_id"), '<none>')
         self._data['currency'] = child_data['currency']
         self._data['account'] = child_data['account']
@@ -131,12 +147,16 @@ class HoldingsModel(ReportTreeModel):
                          {'name': self.tr("P/L"), 'field': 'p/l'},
                          {'name': self.tr("Paid"), 'field': 'paid'},
                          {'name': self.tr("Value"), 'field': 'value'},
-                         {'name': self.tr("Value, "), 'field': 'value_common'}]
+                         {'name': self.tr("Value, "), 'field': 'value_common'},
+                         {'name': self.tr("% a year, "), 'field': 'yearly'}]
 
     def headerData(self, section, orientation, role=Qt.DisplayRole):
         value = super().headerData(section, orientation, role)
-        if orientation == Qt.Horizontal and role == Qt.DisplayRole and section == self.fieldIndex('value_common'):
-            value += self._currency_name
+        if orientation == Qt.Horizontal and section in (self.fieldIndex('value_common'), self.fieldIndex('yearly')):
+            if role == Qt.DisplayRole:
+                value += self._currency_name
+            elif role == Qt.ToolTipRole and section == self.fieldIndex('yearly'):
+                return self.tr("Yearly return of what you hold now, since it was bought: price, payments, fees and taxes")
         return value
 
     def data(self, index, role=Qt.DisplayRole):
@@ -145,6 +165,13 @@ class HoldingsModel(ReportTreeModel):
             if not index.isValid():
                 return None
             item = index.internalPointer()
+            if index.column() == self.fieldIndex('yearly'):
+                if role == Qt.DisplayRole:
+                    return item.yearly(self._date)
+                if role == Qt.ToolTipRole and item.details().get('flows') and item.yearly(self._date) is None:
+                    if not any(amount > 0 for _, amount in item.details()['flows']):
+                        return self.tr("No yearly return, as it cost nothing")
+                    return self.tr("The money was in for too short a time to tell a yearly rate, or no rate fits it")
             if role == Qt.DisplayRole:
                 return item.details().get(self._columns[index.column()]['field'], None)
             if role == Qt.FontRole:
@@ -211,7 +238,7 @@ class HoldingsModel(ReportTreeModel):
                      'since': self._date_delegate, 'open_quote': self._float4_delegate, 'quote': self._float4_delegate,
                      'share': self._float2_delegate, 'p/l%': self._profit_delegate, 'p/l': self._profit_delegate,
                      'paid': self._float2_delegate, 'value': self._float2_delegate,
-                     'value_common': self._float2_delegate}
+                     'value_common': self._float2_delegate, 'yearly': self._profit_delegate}
         for field, delegate in delegates.items():
             if self.fieldIndex(field) >= 0:   # the account view leaves some of the columns out
                 self._view.setItemDelegateForColumn(self.fieldIndex(field), delegate)
@@ -413,6 +440,17 @@ class HoldingsModel(ReportTreeModel):
     def _portfolio_name(self, tag_id: int) -> str:
         return JalTag(tag_id).name() if tag_id else self.tr("Unassigned")
 
+    # Adds the money that went in and out of the lots of every position and their value, for its yearly return.
+    # Money and short positions have none, so they don't count in the return of a group either.
+    def _add_flows(self, holdings: list) -> None:
+        by_portfolio = 'portfolio_id' in self._groups
+        returns = HeldReturns(self._date, self._currency, by_portfolio)
+        for record in holdings:
+            flows = None if record['asset_is_currency'] else returns.flows(record['account_id'], record['asset_id'])
+            if flows:
+                record['flows'] = flows.get(record['portfolio_id'], []) if by_portfolio else sum(flows.values(), [])
+                record['held'] = record['quote_a'] * record['qty']
+
     # The report tree for the current parameters of the model: _currency, _date, _min_status, _groups
     def _build_tree(self) -> AssetTreeItem:
         holdings = []
@@ -425,6 +463,7 @@ class HoldingsModel(ReportTreeModel):
                                                include_hidden=True)
         for account in accounts:
             holdings += self._account_records(account)
+        self._add_flows(holdings)
         # Sort data with respect to groups before building the tree
         sort_names = [x.removesuffix("_id") for x in self._groups]
         if 'asset' in sort_names:
@@ -471,7 +510,7 @@ class AccountHoldingsModel(HoldingsModel):
         super().__init__(parent_view)
         self._account_id = 0
         self._has_positions = False
-        self._columns = [x for x in self._columns if x['field'] not in ('share', 'paid')]
+        self._columns = [x for x in self._columns if x['field'] not in ('share', 'paid', 'yearly')]
         self._columns[0] = {'name': self.tr("Asset"), 'field': 'header'}
 
     def showAccount(self, account_id: int, currency_id: int, date) -> None:

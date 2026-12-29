@@ -337,32 +337,32 @@
 <context>
     <name>AccountHoldingsModel</name>
     <message>
-        <location filename="../db/holdings_model.py" line="475"/>
+        <location filename="../db/holdings_model.py" line="514"/>
         <source>Asset</source>
         <translation>Актив</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="533"/>
+        <location filename="../db/holdings_model.py" line="572"/>
         <source>N/A</source>
         <translation>N/A</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="595"/>
+        <location filename="../db/holdings_model.py" line="634"/>
         <source>Claimable (earned, not yet paid)</source>
         <translation>К получению (начислено, ещё не выплачено)</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="598"/>
+        <location filename="../db/holdings_model.py" line="637"/>
         <source>On this account (equals Balance)</source>
         <translation>На этом счёте (равно балансу)</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="601"/>
+        <location filename="../db/holdings_model.py" line="640"/>
         <source>Staked from this account (separate accounts, not in Balance)</source>
         <translation>В стейкинге с этого счёта (отдельные счета, не входит в баланс)</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="605"/>
+        <location filename="../db/holdings_model.py" line="644"/>
         <source>Including staked</source>
         <translation>Включая стейкинг</translation>
     </message>
@@ -4167,95 +4167,115 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>HoldingsModel</name>
     <message>
-        <location filename="../db/holdings_model.py" line="125"/>
+        <location filename="../db/holdings_model.py" line="141"/>
         <source>Qty</source>
         <translation>Кол-во</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="126"/>
+        <location filename="../db/holdings_model.py" line="142"/>
         <source>Since</source>
         <translation>С</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="127"/>
+        <location filename="../db/holdings_model.py" line="143"/>
         <source>Open</source>
         <translation>Цена откр.</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="128"/>
+        <location filename="../db/holdings_model.py" line="144"/>
         <source>Last</source>
         <translation>Цена закр.</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="129"/>
+        <location filename="../db/holdings_model.py" line="145"/>
         <source>Share, %</source>
         <translation>Доля, %</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="130"/>
+        <location filename="../db/holdings_model.py" line="146"/>
         <source>P/L, %</source>
         <translation>ПиУ, %</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="131"/>
+        <location filename="../db/holdings_model.py" line="147"/>
         <source>P/L</source>
         <translation>ПиУ</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="132"/>
+        <location filename="../db/holdings_model.py" line="148"/>
         <source>Paid</source>
         <translation>Выплачено</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="133"/>
+        <location filename="../db/holdings_model.py" line="149"/>
         <source>Value</source>
         <translation>Оценка</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="134"/>
+        <location filename="../db/holdings_model.py" line="150"/>
         <source>Value, </source>
         <translation>Оценка, </translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="195"/>
+        <location filename="../db/holdings_model.py" line="151"/>
+        <source>% a year, </source>
+        <translation>% годовых, </translation>
+    </message>
+    <message>
+        <location filename="../db/holdings_model.py" line="159"/>
+        <source>Yearly return of what you hold now, since it was bought: price, payments, fees and taxes</source>
+        <translation>Годовая доходность того, чем вы владеете сейчас, с момента покупки: цена, выплаты, комиссии и налоги</translation>
+    </message>
+    <message>
+        <location filename="../db/holdings_model.py" line="173"/>
+        <source>No yearly return, as it cost nothing</source>
+        <translation>Годовой доходности нет, так как это ничего не стоило</translation>
+    </message>
+    <message>
+        <location filename="../db/holdings_model.py" line="174"/>
+        <source>The money was in for too short a time to tell a yearly rate, or no rate fits it</source>
+        <translation>Деньги были вложены слишком недолго, чтобы судить о годовой ставке, или такой ставки нет</translation>
+    </message>
+    <message>
+        <location filename="../db/holdings_model.py" line="222"/>
         <source>Last quote date: </source>
         <translation>Дата последней котировки: </translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="197"/>
+        <location filename="../db/holdings_model.py" line="224"/>
         <source>On-chain balance as of: </source>
         <translation>Ончейн-баланс на: </translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="260"/>
+        <location filename="../db/holdings_model.py" line="287"/>
         <source>Open position was expected but not found for (account-asset-date): </source>
         <translation>Открытая позиция ожидалась, но не была найдена для (счёт-ЦБ-дата): </translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="331"/>
-        <location filename="../db/holdings_model.py" line="368"/>
+        <location filename="../db/holdings_model.py" line="358"/>
+        <location filename="../db/holdings_model.py" line="395"/>
         <source>N/A</source>
         <translation>N/A</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="347"/>
-        <location filename="../db/holdings_model.py" line="383"/>
-        <location filename="../db/holdings_model.py" line="414"/>
+        <location filename="../db/holdings_model.py" line="374"/>
+        <location filename="../db/holdings_model.py" line="410"/>
+        <location filename="../db/holdings_model.py" line="441"/>
         <source>Unassigned</source>
         <translation>Без портфеля</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="123"/>
+        <location filename="../db/holdings_model.py" line="139"/>
         <source>Currency/Account/Asset</source>
         <translation>Валюта/Счёт/ЦБ</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="124"/>
+        <location filename="../db/holdings_model.py" line="140"/>
         <source>Asset Name</source>
         <translation>Ценная бумага</translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="315"/>
+        <location filename="../db/holdings_model.py" line="342"/>
         <source>Exp:</source>
         <translation>Эксп:</translation>
     </message>
@@ -5633,7 +5653,7 @@ Application will be terminated now</source>
         <translation>Счету еще причитается: </translation>
     </message>
     <message>
-        <location filename="../db/lots.py" line="399"/>
+        <location filename="../db/lots.py" line="400"/>
         <source>Can&apos;t prepare the storage of the lot replay, restart JAL and try again</source>
         <translation>Не удалось подготовить хранилище для пересчёта лотов, перезапустите JAL и повторите попытку</translation>
     </message>

@@ -180,11 +180,12 @@ class LedgerLotStore(JalDB):
                                     [(":account", account_id)]))
 
     # Every state of the lots of 'account_ids' in the order they were made:
-    # [timestamp, otype, oid, m_oid, account_id, asset_id, price, qty, slice_id]
+    # [timestamp, otype, oid, m_oid, account_id, asset_id, price, qty, slice_id, c_price, c_qty, acquired]
     def states(self, account_ids: list) -> list:
         listed = ','.join(str(int(x)) for x in account_ids)
         return self._read_to_list(
-            f"SELECT timestamp, otype, oid, m_oid, account_id, asset_id, price, remaining_qty, slice_id FROM {self._opened} "
+            "SELECT timestamp, otype, oid, m_oid, account_id, asset_id, price, remaining_qty, slice_id, c_price, c_qty, "
+            f"acquired FROM {self._opened} "
             f"WHERE account_id IN ({listed}) ORDER BY timestamp, id")
 
     # The quantity each operation took from a lot, the realized deals left out:
