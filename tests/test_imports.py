@@ -72,7 +72,7 @@ sys.exit(1 if failed else 0)
 """
 
 
-@pytest.mark.parametrize("package", ["jal.db", "jal.widgets"])
+@pytest.mark.parametrize("package", ["jal.db", "jal.db.operations", "jal.widgets"])
 def test_modules_import_in_any_order(package):
     env = dict(os.environ)
     env['QT_QPA_PLATFORM'] = 'offscreen'
