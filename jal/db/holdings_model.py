@@ -7,7 +7,7 @@ from PySide6.QtGui import QBrush, QFont
 from PySide6.QtWidgets import QHeaderView
 from jal.constants import IconOwner, AccountStatus, Setup
 from jal.db.clock import day_finish, local_reading, today_finish
-from jal.db.helpers import now_ts
+from jal.db.helpers import localize_decimal, now_ts
 from jal.db.tree_model import AbstractTreeItem, ReportTreeModel
 from jal.db.account import JalAccount
 from jal.db.common_models import account_row_icon, account_tag_icon
@@ -59,6 +59,9 @@ class AssetTreeItem(AbstractTreeItem):
             self._data['value_common'] = self._data['quote_a'] * self._data['qty'] if self._data['quote_a'] else Decimal('0')
             self._data['p/l'] = self._data['quote'] * self._data['qty'] - self._data['value_i'] if not self._data['asset_is_currency'] else Decimal('0')
             self._data['p/l%'] = Decimal('100') * (self._data['quote'] * self._data['qty'] / self._data['value_i'] - 1) if not _cost_is_residue(self._data['value_i'], self._data['value']) else Decimal('0')
+            if self._data.get('cost_common') is not None:
+                self._data['p/l_common'] = self._data['value_common'] - self._data['cost_common']
+                self._data['p/l_price'] = self._data['p/l'] * self._data['rate']    # the rest of it is the currency
 
         self._yearly = None    # (rate, ) once it is known
 
@@ -87,6 +90,9 @@ class AssetTreeItem(AbstractTreeItem):
         self._data['value'] += child_data['value']
         self._data['value_common'] += child_data['value_common']
         self._data['p/l'] += child_data['p/l']
+        if child_data.get('p/l_common') is not None:     # a position with an unknown cost has none
+            for field in ('p/l_common', 'p/l_price', 'cost_common'):
+                self._data[field] = self._data.get(field, Decimal('0')) + child_data[field]
         self._data['p/l%'] = Decimal('100') * self._data['p/l'] / (self._data['value'] - self._data['p/l']) if not _cost_is_residue(self._data['value'] - self._data['p/l'], self._data['value']) else Decimal('0')
         if self._group == 'asset_id':    # Average price and total quantity calculation for asset groups
             if not child_data['asset_is_currency']:
@@ -113,6 +119,7 @@ class AssetTreeItem(AbstractTreeItem):
 # ----------------------------------------------------------------------------------------------------------------------
 class HoldingsModel(ReportTreeModel):
     COLUMN_MODE = QHeaderView.Interactive    # ResizeToContents re-measures every cell on each layout of the view
+    _IN_COMMON_CURRENCY = ('p/l_common', 'value_common', 'yearly')
 
     def __init__(self, parent_view):
         super().__init__(parent_view)
@@ -123,6 +130,7 @@ class HoldingsModel(ReportTreeModel):
         self._float2_delegate = None
         self._float4_delegate = None
         self._profit_delegate = None
+        self._common_delegate = None
         self._date_delegate = None
         bold_font = QFont()
         bold_font.setBold(True)
@@ -147,16 +155,19 @@ class HoldingsModel(ReportTreeModel):
                          {'name': self.tr("P/L"), 'field': 'p/l'},
                          {'name': self.tr("Paid"), 'field': 'paid'},
                          {'name': self.tr("Value"), 'field': 'value'},
+                         {'name': self.tr("P/L, "), 'field': 'p/l_common'},
                          {'name': self.tr("Value, "), 'field': 'value_common'},
                          {'name': self.tr("% a year, "), 'field': 'yearly'}]
 
     def headerData(self, section, orientation, role=Qt.DisplayRole):
         value = super().headerData(section, orientation, role)
-        if orientation == Qt.Horizontal and section in (self.fieldIndex('value_common'), self.fieldIndex('yearly')):
+        if orientation == Qt.Horizontal and section in [self.fieldIndex(x) for x in self._IN_COMMON_CURRENCY]:
             if role == Qt.DisplayRole:
                 value += self._currency_name
             elif role == Qt.ToolTipRole and section == self.fieldIndex('yearly'):
                 return self.tr("Yearly return of what you hold now, since it was bought: price, payments, fees and taxes")
+            elif role == Qt.ToolTipRole and section == self.fieldIndex('p/l_common'):
+                return self.tr("Value now less what was paid at the rates of that time. Point at a figure to see what the price and the currency did")
         return value
 
     def data(self, index, role=Qt.DisplayRole):
@@ -176,6 +187,8 @@ class HoldingsModel(ReportTreeModel):
                 return item.details().get(self._columns[index.column()]['field'], None)
             if role == Qt.FontRole:
                 return self._fonts.get(item.details()['font'], None)
+            if role == Qt.ToolTipRole and index.column() == self.fieldIndex('p/l_common'):
+                return self.profit_tooltip(item.details()) or self.data_tooltip(item.details())
             if role == Qt.ToolTipRole:
                 return self.data_tooltip(item.details())
             if role == Qt.DecorationRole and index.column() == self.fieldIndex('header'):
@@ -224,6 +237,28 @@ class HoldingsModel(ReportTreeModel):
             lines.append(self.tr("On-chain balance as of: ") + ts2d(int(data['chain_ts'])))
         return '\n'.join(lines) if lines else None
 
+    # What the profit in the common currency is made of; None for money
+    def profit_tooltip(self, data):
+        if data['asset_is_currency']:
+            return None
+        if data.get('p/l_common') is None:
+            return self.tr("The rate at the time of the purchase isn't known") if 'rate' in data else None
+        currency = data['p/l_common'] - data['p/l_price']
+        pair = f"{self._currency_name}/{data['currency']}"
+        is_position = 'rate' in data and data['currency_id'] != self._currency
+        paid, now = '', ''
+        if is_position and data['value_i']:
+            rate = f"{localize_decimal(data['cost_common'] / data['value_i'], 4)} {pair}"
+            paid = self.tr(" ({} on {})").format(rate, ts2d(data['bought'])) if data['bought'] \
+                else self.tr(" (average rate {})").format(rate)
+        if is_position:
+            now = self.tr(" ({} now)").format(f"{localize_decimal(data['rate'], 4)} {pair}")
+        return '\n'.join([
+            (self.tr("Received: ") if data['cost_common'] < 0 else self.tr("Paid: ")) +
+            f"{localize_decimal(abs(data['cost_common']), 2)} {self._currency_name}{paid}",
+            self.tr("Price: ") + f"{localize_decimal(data['p/l_price'], 2, sign=True)} {self._currency_name}",
+            self.tr("Currency: ") + f"{localize_decimal(currency, 2, sign=True)} {self._currency_name}{now}"])
+
     def configureView(self):
         self._fit_columns = self.COLUMN_MODE == QHeaderView.Interactive \
                             and not columns_stored(self._view, Setup.COLUMNS_STATE_PREFIX)
@@ -234,11 +269,14 @@ class HoldingsModel(ReportTreeModel):
         self._float2_delegate = FloatDelegate(2, allow_tail=False, parent=self._view)
         self._float4_delegate = FloatDelegate(4, allow_tail=False, parent=self._view)
         self._profit_delegate = FloatDelegate(2, allow_tail=False, colors=True, parent=self._view)
+        # Columns in the common currency begin here
+        self._common_delegate = FloatDelegate(2, allow_tail=False, colors=True, parent=self._view)
+        self._common_delegate.setLeftBorder(True)
         delegates = {'header': self._header_delegate, 'asset_name': self._grid_delegate, 'qty': self._float_delegate,
                      'since': self._date_delegate, 'open_quote': self._float4_delegate, 'quote': self._float4_delegate,
                      'share': self._float2_delegate, 'p/l%': self._profit_delegate, 'p/l': self._profit_delegate,
                      'paid': self._float2_delegate, 'value': self._float2_delegate,
-                     'value_common': self._float2_delegate, 'yearly': self._profit_delegate}
+                     'p/l_common': self._common_delegate, 'value_common': self._float2_delegate, 'yearly': self._profit_delegate}
         for field, delegate in delegates.items():
             if self.fieldIndex(field) >= 0:   # the account view leaves some of the columns out
                 self._view.setItemDelegateForColumn(self.fieldIndex(field), delegate)
@@ -442,6 +480,7 @@ class HoldingsModel(ReportTreeModel):
 
     # Adds the money that went in and out of the lots of every position and their value, for its yearly return.
     # Money and short positions have none, so they don't count in the return of a group either.
+    # Adds what the lots cost in the common currency, too.
     def _add_flows(self, holdings: list) -> None:
         by_portfolio = 'portfolio_id' in self._groups
         returns = HeldReturns(self._date, self._currency, by_portfolio)
@@ -450,6 +489,16 @@ class HoldingsModel(ReportTreeModel):
             if flows:
                 record['flows'] = flows.get(record['portfolio_id'], []) if by_portfolio else sum(flows.values(), [])
                 record['held'] = record['quote_a'] * record['qty']
+            if not record['asset_is_currency']:
+                self._add_cost(record, returns.costs(record['account_id'], record['asset_id']), by_portfolio)
+
+    def _add_cost(self, record: dict, costs: dict, by_portfolio: bool) -> None:
+        parts = [costs[record['portfolio_id']]] if by_portfolio and record['portfolio_id'] in costs else list(costs.values())
+        days = {day for _, day in parts}
+        record['bought'] = days.pop() if len(days) == 1 else None
+        record['rate'] = JalAsset(record['currency_id']).quote(self._date, self._currency)[1]
+        known = all(cost is not None for cost, _ in parts) and (parts or not record['value_i'])
+        record['cost_common'] = sum((cost for cost, _ in parts), Decimal('0')) if known else None
 
     # The report tree for the current parameters of the model: _currency, _date, _min_status, _groups
     def _build_tree(self) -> AssetTreeItem:
@@ -510,7 +559,7 @@ class AccountHoldingsModel(HoldingsModel):
         super().__init__(parent_view)
         self._account_id = 0
         self._has_positions = False
-        self._columns = [x for x in self._columns if x['field'] not in ('share', 'paid', 'yearly')]
+        self._columns = [x for x in self._columns if x['field'] not in ('share', 'paid', 'p/l_common', 'yearly')]
         self._columns[0] = {'name': self.tr("Asset"), 'field': 'header'}
 
     def showAccount(self, account_id: int, currency_id: int, date) -> None:

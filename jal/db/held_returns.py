@@ -49,6 +49,21 @@ class HeldReturns(JalDB):
             lot += [self._flow(paid_at, payer_id, -amount) for paid_at, payer_id, amount in payments]
         return flows
 
+    # {portfolio: (cost, day)} of the position: what its lots cost when they were bought, without fees, at the rate of
+    # that day, which is None if there were several. The cost is None if a rate is missing. A short lot has a negative
+    # cost, as it was received.
+    def costs(self, account_id: int, asset_id: int) -> dict:
+        costs = {}
+        for operation_id, _, basis, _ in self._lots(account_id, asset_id):
+            on_account, opened_at, price = self._opened[operation_id]
+            is_short = operation_id in self._shorts
+            day, cost = self._flow(opened_at, on_account, -basis * price if is_short else basis * price)
+            portfolio = JalPortfolio.Unassigned if is_short else self._portfolio.of_id(operation_id)
+            total, bought = costs.get(portfolio, (Decimal('0'), day))
+            total = None if total is None or (basis * price and not cost) else total + cost
+            costs[portfolio] = (total, day if bought == day else None)
+        return costs
+
     def _flow(self, timestamp: int, account_id: int, amount: Decimal) -> tuple:
         day = day_finish(local_datetime(timestamp).date())
         return day, amount * JalAsset(self._currencies[account_id]).quote(day, self._currency_id)[1]

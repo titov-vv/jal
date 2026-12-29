@@ -337,32 +337,32 @@
 <context>
     <name>AccountHoldingsModel</name>
     <message>
-        <location filename="../db/holdings_model.py" line="514"/>
+        <location filename="../db/holdings_model.py" line="563"/>
         <source>Asset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="572"/>
+        <location filename="../db/holdings_model.py" line="621"/>
         <source>N/A</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="634"/>
+        <location filename="../db/holdings_model.py" line="683"/>
         <source>Claimable (earned, not yet paid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="637"/>
+        <location filename="../db/holdings_model.py" line="686"/>
         <source>On this account (equals Balance)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="640"/>
+        <location filename="../db/holdings_model.py" line="689"/>
         <source>Staked from this account (separate accounts, not in Balance)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="644"/>
+        <location filename="../db/holdings_model.py" line="693"/>
         <source>Including staked</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2053,17 +2053,17 @@
 <context>
     <name>CategoryHistory</name>
     <message>
-        <location filename="../reports/category_history.py" line="212"/>
+        <location filename="../reports/category_history.py" line="213"/>
         <source>average {}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/category_history.py" line="225"/>
+        <location filename="../reports/category_history.py" line="226"/>
         <source>{}: {} against {}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/category_history.py" line="238"/>
+        <location filename="../reports/category_history.py" line="239"/>
         <source>Other categories</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4221,115 +4221,165 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>HoldingsModel</name>
     <message>
-        <location filename="../db/holdings_model.py" line="141"/>
+        <location filename="../db/holdings_model.py" line="149"/>
         <source>Qty</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="142"/>
+        <location filename="../db/holdings_model.py" line="150"/>
         <source>Since</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="143"/>
+        <location filename="../db/holdings_model.py" line="151"/>
         <source>Open</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="144"/>
+        <location filename="../db/holdings_model.py" line="152"/>
         <source>Last</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="145"/>
+        <location filename="../db/holdings_model.py" line="153"/>
         <source>Share, %</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="146"/>
+        <location filename="../db/holdings_model.py" line="154"/>
         <source>P/L, %</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="147"/>
+        <location filename="../db/holdings_model.py" line="155"/>
         <source>P/L</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="148"/>
+        <location filename="../db/holdings_model.py" line="156"/>
         <source>Paid</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="149"/>
+        <location filename="../db/holdings_model.py" line="157"/>
         <source>Value</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="150"/>
-        <source>Value, </source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../db/holdings_model.py" line="151"/>
-        <source>% a year, </source>
+        <location filename="../db/holdings_model.py" line="158"/>
+        <source>P/L, </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../db/holdings_model.py" line="159"/>
+        <source>Value, </source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../db/holdings_model.py" line="160"/>
+        <source>% a year, </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/holdings_model.py" line="168"/>
         <source>Yearly return of what you hold now, since it was bought: price, payments, fees and taxes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="173"/>
+        <location filename="../db/holdings_model.py" line="170"/>
+        <source>Value now less what was paid at the rates of that time. Point at a figure to see what the price and the currency did</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/holdings_model.py" line="184"/>
         <source>No yearly return, as it cost nothing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="174"/>
+        <location filename="../db/holdings_model.py" line="185"/>
         <source>The money was in for too short a time to tell a yearly rate, or no rate fits it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="222"/>
+        <location filename="../db/holdings_model.py" line="235"/>
         <source>Last quote date: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="224"/>
+        <location filename="../db/holdings_model.py" line="237"/>
         <source>On-chain balance as of: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="287"/>
+        <location filename="../db/holdings_model.py" line="245"/>
+        <source>The rate at the time of the purchase isn&apos;t known</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/holdings_model.py" line="252"/>
+        <source> ({} on {})</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/holdings_model.py" line="253"/>
+        <source> (average rate {})</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/holdings_model.py" line="255"/>
+        <source> ({} now)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/holdings_model.py" line="257"/>
+        <source>Received: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/holdings_model.py" line="257"/>
+        <source>Paid: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/holdings_model.py" line="259"/>
+        <source>Price: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/holdings_model.py" line="260"/>
+        <source>Currency: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../db/holdings_model.py" line="325"/>
         <source>Open position was expected but not found for (account-asset-date): </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="358"/>
-        <location filename="../db/holdings_model.py" line="395"/>
+        <location filename="../db/holdings_model.py" line="396"/>
+        <location filename="../db/holdings_model.py" line="433"/>
         <source>N/A</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="374"/>
-        <location filename="../db/holdings_model.py" line="410"/>
-        <location filename="../db/holdings_model.py" line="441"/>
+        <location filename="../db/holdings_model.py" line="412"/>
+        <location filename="../db/holdings_model.py" line="448"/>
+        <location filename="../db/holdings_model.py" line="479"/>
         <source>Unassigned</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="139"/>
+        <location filename="../db/holdings_model.py" line="147"/>
         <source>Currency/Account/Asset</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="140"/>
+        <location filename="../db/holdings_model.py" line="148"/>
         <source>Asset Name</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="342"/>
+        <location filename="../db/holdings_model.py" line="380"/>
         <source>Exp:</source>
         <translation></translation>
     </message>
@@ -14753,7 +14803,7 @@ Do you want to delete the tag anyway?</source>
 <context>
     <name>TimestampDelegate</name>
     <message>
-        <location filename="../widgets/delegates.py" line="332"/>
+        <location filename="../widgets/delegates.py" line="341"/>
         <source>&lt;invalid&gt;</source>
         <translation></translation>
     </message>

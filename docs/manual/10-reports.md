@@ -218,7 +218,8 @@ What you own, on a chosen date:
 | **P/L, %** and **P/L** | Unrealised profit — what you would gain if you sold at *Last* |
 | **Paid** | What the position has already paid you: dividends and coupons, and shares received as a stock dividend or by vesting at the value they were booked at. Coins received at no cost, like staking rewards, are not here: they are part of **P/L** |
 | **Value** | Quantity × *Last*, in the account's currency |
-| **Value, …** | The same, converted into the common currency |
+| **P/L, …** | The profit in the common currency: what the position is worth now less what you paid, each purchase at the exchange rate of its day |
+| **Value, …** | *Value* converted into the common currency |
 | **% a year, …** | The yearly return, in the common currency, of what you hold now since it was bought |
 
 **Group by** rearranges everything — by currency and account, by asset, by country, by the tag on
@@ -228,6 +229,14 @@ the account it is held in, by the
 **Accounts** says how deep the report reaches: *Active accounts only*, *With background accounts*
 (the default) or *With closed accounts*. Grouped by status, the background positions come as one
 folded group with its own total — open it to see what is inside.
+
+The columns to the right of the thick line are in the **common currency**.
+
+**P/L in your own currency may tell another story than P/L.** A bond bought for 1,967 dollars and worth 2,028 now is 61
+dollars in profit. But if a dollar was 0.918 euro then and is 0.876 now, you paid 1,806 euro for what is worth 1,777:
+a loss of 29. Point at the figure to see what it is made of: the price gave 53 and the currency took 83. The currency
+is the one of the account, whatever the company or the coin itself depends on. Money has no purchase price, so what the
+rates did to it is only in [What changed](#what-changed).
 
 **% a year** takes everything into account: what you paid with the fees, the dividends and coupons after
 tax at their dates, the exchange rates and the value now. It makes positions bought at different times

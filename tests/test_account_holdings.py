@@ -131,8 +131,8 @@ def test_portfolio_groups_keep_their_totals_and_header(wallet):
 
 def test_portfolio_keeps_all_its_columns(wallet):
     assert [x['field'] for x in _portfolio()._columns] == ['header', 'asset_name', 'qty', 'since', 'open_quote', 'quote',
-                                                           'share', 'p/l%', 'p/l', 'paid', 'value', 'value_common',
-                                                           'yearly']
+                                                           'share', 'p/l%', 'p/l', 'paid', 'value', 'p/l_common',
+                                                           'value_common', 'yearly']
 
 
 # ----------------------------------------------------------------------------------------------------------------------

@@ -285,9 +285,15 @@ class KbSafeRelationalDelegate(KbSafeEditorMixin, QSqlRelationalDelegate):
 # QTreeView doesn't draw grid lines and have no normal method to implement it
 # So the purpose of this delegate is solely to draw dotted box around report cell
 class GridLinesDelegate(KbSafeItemDelegate):
+    _left_border = False
+
     def __init__(self, parent=None):
         self._parent = parent
         super().__init__(parent=parent)
+
+    # Draws a thick line on the left of the column, to set it and the next ones apart from the others
+    def setLeftBorder(self, border: bool):
+        self._left_border = border
 
     def paint_grid(self, painter, option, index):
         if issubclass(type(self._parent), QTreeView):  # Extra code for tree views - to draw grid lines
@@ -303,6 +309,9 @@ class GridLinesDelegate(KbSafeItemDelegate):
     def paint(self, painter, option, index):
         self.paint_grid(painter, option, index)
         super().paint(painter, option, index)
+        if self._left_border:    # over the background of the cell
+            rect = option.rect
+            painter.fillRect(rect.left() - 1, rect.top(), 2, rect.height(), Theme.text(Meaning.MUTED))
 
     # A tree has no vertical header and thus no default section size: its row is as tall as the tallest sizeHint()
     # among the columns of that row. Reporting the height a table gives its rows keeps a tree and a table in the
