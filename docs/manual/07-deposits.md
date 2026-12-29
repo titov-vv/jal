@@ -78,7 +78,7 @@ appearing in the balances panel and in the deposits list.
 * **Balances panel** — under the *Term deposit* group, included in your total.
 * **Income & spending report** — the interest under *Profits → Interest*, the withheld tax under
   *Spending → Taxes*.
-* **Account balance history** — like any other account.
+* **Net worth** — as *Term deposits*, a part of its own when grouped by asset type.
 
 ---
 

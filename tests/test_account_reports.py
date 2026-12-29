@@ -12,7 +12,6 @@ from jal.db.chain_balance import JalChainBalance
 from jal.db.ledger import Ledger
 from jal.db.operations import LedgerTransaction, AssetIncome
 from jal.db.receivable import JalReceivable
-from jal.reports.account_balance import AccountBalanceHistoryReportWindow
 from jal.reports.assets_payments import AssetsPaymentsReportWindow
 from jal.reports.deals import DealsReportWindow
 from jal.reports.profit_loss import ProfitLossReportWindow
@@ -60,31 +59,6 @@ def test_payments_total_leaves_out_assets_received(wallet):
     assert model._total == Decimal('7')         # 3 LINK are not 3 dollars
     assert model._total_tax == Decimal('1')
     assert model.footerData(3) == "Total of payments in USD:"
-
-
-def test_balance_history_opens_on_the_account_it_was_asked_for(wallet):
-    window = AccountBalanceHistoryReportWindow(Reports(None, None),
-                                               {'begin_ts': BEGIN, 'end_ts': END, 'account_id': WALLET})
-    assert window.ui.ReportAccountEdit.selected_id == WALLET
-    assert window.ui.ReportAccountEdit.name.text() == 'ETH wallet'
-    assert window.chart.balances_series.count() > 0
-    # 100 LINK at 12 less the 1,000 paid for them
-    assert window.chart.balances_series.at(window.chart.balances_series.count() - 1).y() == 200
-
-
-def test_balance_history_chart_is_emptied_with_the_account(wallet):
-    window = AccountBalanceHistoryReportWindow(Reports(None, None),
-                                               {'begin_ts': BEGIN, 'end_ts': END, 'account_id': WALLET})
-    chart = window.chart.chartView.chart()
-    assert len(chart.series()) == 1
-    window.ui.ReportAccountEdit.on_clean_button_clicked()
-    assert chart.series() == []
-    assert chart.axes() == []
-    window.ui.ReportRange.setRange(BEGIN, END + 86400)    # still nothing to draw
-    assert chart.series() == []
-    window.ui.ReportAccountEdit.selection_done(WALLET)    # and it draws again
-    assert len(chart.series()) == 1
-    assert len(chart.axes()) == 2
 
 
 def test_pl_in_out_counts_money_not_coins_moved(wallet):

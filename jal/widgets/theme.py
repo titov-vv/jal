@@ -49,6 +49,11 @@ _MUTED_STRENGTH = 0.55     # MUTED text: more than half way from the ground to t
 _MIN_CONTRAST = 4.5
 _MIN_CONTRAST_MUTED = 3.0
 
+# Colours that tell the series of a chart apart, for a light and for a dark ground. Neighbours stay distinct for a
+# colour-blind reader, so the order matters and a ninth colour can't be just added.
+_SERIES_LIGHT = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647']
+_SERIES_DARK = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263']
+
 _LIGHTNESS_STEP = 2        # percent per iteration while solving for a readable lightness
 
 
@@ -143,6 +148,13 @@ class Theme:
     @classmethod
     def plate(cls, ground: QColor = None) -> QColor:
         return cls._derive('plate', None, ground)
+
+    SERIES_COUNT = len(_SERIES_LIGHT)
+
+    # The colour of a chart's series number 'index', which is below SERIES_COUNT
+    @classmethod
+    def series(cls, index: int) -> QColor:
+        return QColor((_SERIES_DARK if is_dark_theme() else _SERIES_LIGHT)[index])
 
     @classmethod
     def _derive(cls, role: str, meaning, ground: QColor) -> QColor:

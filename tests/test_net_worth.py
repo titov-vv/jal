@@ -10,6 +10,7 @@ from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.ledger import Ledger
 from jal.db.net_worth import NetWorthHistory
 from jal.db.receivable import JalReceivable
+from jal.db.valuation import ValuationGaps
 
 DAY = 86400
 
@@ -110,3 +111,21 @@ def test_transfer_between_currencies(wallet):
     Ledger().rebuild(from_timestamp=0)
     assert next(NetWorthHistory(_accounts()).balances([d2t(210111)])) == {WALLET: Decimal('790'), bank.id(): Decimal('700')}
     _assert_agrees(_days(210101, 210112))
+
+
+def test_values_in_one_currency_with_gaps(wallet):
+    create_assets([('NOPE', 'No price', '', USD, PredefinedAsset.Stock, 0)])
+    create_trades(WALLET, [(d2t(210105), d2t(210105), LINK + 2, Decimal('5'), Decimal('1'), Decimal('0'))])
+    Ledger().rebuild(from_timestamp=0)
+    gaps = ValuationGaps()
+    points = [d2t(210104), d2t(210110), d2t(210201)]
+    values = list(NetWorthHistory(_accounts()).values(points, EUR, gaps))
+    assert values[0] == {(WALLET, USD): Decimal('-500'), (WALLET, LINK): Decimal('600')}
+    assert gaps.missing() == ['NOPE']
+    assert [x[0] for x in gaps.old()] == ['LINK', 'USD']       # their only quotes are of 1 January
+    assert NetWorthHistory(_accounts()).work(points) == [3, 4, 4]
+
+
+def test_no_accounts_have_no_start(wallet):
+    assert NetWorthHistory([]).start() == 0
+    assert NetWorthHistory(_accounts()).start() == d2t(210101)

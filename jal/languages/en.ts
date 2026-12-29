@@ -63,40 +63,6 @@
     </message>
 </context>
 <context>
-    <name>AccountBalanceHistoryReport</name>
-    <message>
-        <location filename="../reports/account_balance.py" line="82"/>
-        <source>&amp;Account balance history</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>AccountBalanceHistoryReportWidget</name>
-    <message>
-        <location filename="../ui/reports/account_balance_report.ui" line="14"/>
-        <source>Account balance history</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../ui/reports/account_balance_report.ui" line="62"/>
-        <source>&amp;Account:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../ui/reports/account_balance_report.ui" line="75"/>
-        <source>Save...</source>
-        <translation></translation>
-    </message>
-</context>
-<context>
-    <name>AccountBalanceHistoryReportWindow</name>
-    <message>
-        <location filename="../reports/account_balance.py" line="93"/>
-        <source>Account balance history</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>AccountCloseDialog</name>
     <message>
         <location filename="../widgets/account_close_dialog.py" line="22"/>
@@ -1401,19 +1367,6 @@
     <message>
         <location filename="../net/chain_fetchers/avalanche.py" line="43"/>
         <source>A&amp;valanche</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>BalanceChartWidget</name>
-    <message>
-        <location filename="../reports/account_balance.py" line="57"/>
-        <source>Date</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../reports/account_balance.py" line="64"/>
-        <source>Balance, </source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6572,6 +6525,30 @@ do you want to save them?</source>
     </message>
 </context>
 <context>
+    <name>LegendFilter</name>
+    <message>
+        <location filename="../widgets/custom/legend_filter.py" line="27"/>
+        <location filename="../widgets/custom/legend_filter.py" line="77"/>
+        <source>All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/custom/legend_filter.py" line="28"/>
+        <source>Invert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/custom/legend_filter.py" line="29"/>
+        <source>Shows what is hidden and hides what is shown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../widgets/custom/legend_filter.py" line="78"/>
+        <source>{} of {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>LiFiResolver</name>
     <message>
         <location filename="../net/lifi.py" line="118"/>
@@ -6801,28 +6778,28 @@ do you want to save them?</source>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../widgets/main_window.py" line="284"/>
-        <location filename="../widgets/main_window.py" line="299"/>
+        <location filename="../widgets/main_window.py" line="287"/>
+        <location filename="../widgets/main_window.py" line="302"/>
         <source>Restart required</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="285"/>
+        <location filename="../widgets/main_window.py" line="288"/>
         <source>Language was changed to </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="181"/>
+        <location filename="../widgets/main_window.py" line="184"/>
         <source>Info</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="185"/>
+        <location filename="../widgets/main_window.py" line="188"/>
         <source>Confirmation</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="410"/>
+        <location filename="../widgets/main_window.py" line="413"/>
         <source>About</source>
         <translation></translation>
     </message>
@@ -6832,153 +6809,153 @@ do you want to save them?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="185"/>
+        <location filename="../widgets/main_window.py" line="188"/>
         <source>Database data may be inconsistent after recent update. Rebuild it now?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="197"/>
+        <location filename="../widgets/main_window.py" line="200"/>
         <source>Operation in progress</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="198"/>
+        <location filename="../widgets/main_window.py" line="201"/>
         <source>An operation is still running.
 Stop it and close the application when it has finished?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="251"/>
+        <location filename="../widgets/main_window.py" line="254"/>
         <source>Can&apos;t save an automatic backup.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="252"/>
+        <location filename="../widgets/main_window.py" line="255"/>
         <source>Choose another folder? It will be used from now on.
 If you answer &apos;No&apos;, JAL closes without a backup and tries again next time.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="255"/>
+        <location filename="../widgets/main_window.py" line="258"/>
         <source>Folder for automatic backups</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="280"/>
+        <location filename="../widgets/main_window.py" line="283"/>
         <source>Translation</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="281"/>
+        <location filename="../widgets/main_window.py" line="284"/>
         <source>Translate predefined names in the database?
 (Default answer is &apos;yes&apos;, if haven&apos;t renamed manually before)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="287"/>
+        <location filename="../widgets/main_window.py" line="290"/>
         <source>You should restart application to apply changes.
 Application will be terminated now.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="294"/>
+        <location filename="../widgets/main_window.py" line="297"/>
         <source>Full clean-up</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="295"/>
+        <location filename="../widgets/main_window.py" line="298"/>
         <source>All data will be deleted. The actions can&apos;t be undone.
 Are you sure?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="300"/>
+        <location filename="../widgets/main_window.py" line="303"/>
         <source>Database will be removed at next JAL start.
 Application will be terminated now.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="412"/>
+        <location filename="../widgets/main_window.py" line="415"/>
         <source>version</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="416"/>
+        <location filename="../widgets/main_window.py" line="419"/>
         <source>github home page</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="415"/>
+        <location filename="../widgets/main_window.py" line="418"/>
         <source>More information, manuals and problem reports are at </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="417"/>
+        <location filename="../widgets/main_window.py" line="420"/>
         <source>Questions, comments, help or donations:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="441"/>
-        <location filename="../widgets/main_window.py" line="445"/>
+        <location filename="../widgets/main_window.py" line="444"/>
+        <location filename="../widgets/main_window.py" line="448"/>
         <source>Token lists</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="442"/>
+        <location filename="../widgets/main_window.py" line="445"/>
         <source>Token lists were updated, entries loaded: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="446"/>
+        <location filename="../widgets/main_window.py" line="449"/>
         <source>Failed to download token lists, see log for details</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="510"/>
+        <location filename="../widgets/main_window.py" line="513"/>
         <source>Ledger stopped at {} on account &apos;{}&apos;: {} {} is missing.
 
 This looks like the quantity a rebasing position gained without reporting it, which JAL can book to complete the ledger. Book it and continue?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="515"/>
+        <location filename="../widgets/main_window.py" line="518"/>
         <source>Ledger is incomplete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="546"/>
+        <location filename="../widgets/main_window.py" line="549"/>
         <source>Statement ending balance doesn&apos;t match: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="240"/>
+        <location filename="../widgets/main_window.py" line="243"/>
         <source>Backup folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="241"/>
+        <location filename="../widgets/main_window.py" line="244"/>
         <source>The folder for automatic backups holds backups of another database:
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="243"/>
+        <location filename="../widgets/main_window.py" line="246"/>
         <source>Use it for this database? Its backups will replace the other ones.
 If you answer &apos;No&apos;, this database will use the &apos;backup&apos; folder beside it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="222"/>
+        <location filename="../widgets/main_window.py" line="225"/>
         <source>Saving a backup...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="232"/>
+        <location filename="../widgets/main_window.py" line="235"/>
         <source>Can&apos;t save an automatic backup: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/main_window.py" line="250"/>
+        <location filename="../widgets/main_window.py" line="253"/>
         <source>No backup</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7269,6 +7246,188 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
     <message>
         <location filename="../net/chain_fetchers/near.py" line="359"/>
         <source>Several senders: </source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NetWorthModel</name>
+    <message>
+        <location filename="../reports/net_worth.py" line="172"/>
+        <source>Cash and banks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="172"/>
+        <source>Term deposits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="173"/>
+        <source>Debts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="173"/>
+        <source>Other</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="181"/>
+        <source>No tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="228"/>
+        <source>{} % of all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="233"/>
+        <source>{} since {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="236"/>
+        <source>Largest accounts:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="255"/>
+        <source>Selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="255"/>
+        <source>Total</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="278"/>
+        <source>Date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="279"/>
+        <source>Change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="280"/>
+        <source>Change, %</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NetWorthReport</name>
+    <message>
+        <location filename="../reports/net_worth.py" line="320"/>
+        <source>&amp;Net worth</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NetWorthReportWidget</name>
+    <message>
+        <location filename="../ui/reports/net_worth_report.ui" line="14"/>
+        <source>Net worth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/net_worth_report.ui" line="35"/>
+        <source>St&amp;ep:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/net_worth_report.ui" line="48"/>
+        <source>&amp;Currency:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/net_worth_report.ui" line="74"/>
+        <source>Save chart...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/net_worth_report.ui" line="81"/>
+        <source>Save...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/net_worth_report.ui" line="92"/>
+        <source>&amp;Group by:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/net_worth_report.ui" line="105"/>
+        <source>Sho&amp;w:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/net_worth_report.ui" line="118"/>
+        <source>&amp;Account:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NetWorthReportWindow</name>
+    <message>
+        <location filename="../reports/net_worth.py" line="334"/>
+        <source>Net worth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="336"/>
+        <source>Day</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="336"/>
+        <source>Week</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="336"/>
+        <source>Month</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="337"/>
+        <source>Quarter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="337"/>
+        <source>Year</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="339"/>
+        <source>Asset type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="339"/>
+        <source>Account type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="340"/>
+        <source>Currency</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="340"/>
+        <source>Account tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="341"/>
+        <source>Account</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="345"/>
+        <source>All accounts</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10297,35 +10456,45 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>Reports</name>
     <message>
-        <location filename="../reports/reports.py" line="46"/>
+        <location filename="../reports/reports.py" line="54"/>
         <source>Report class can&apos;t be loaded: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/reports.py" line="68"/>
+        <location filename="../reports/reports.py" line="76"/>
         <source>Report not found for window class: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/reports.py" line="80"/>
-        <location filename="../reports/reports.py" line="97"/>
+        <location filename="../reports/reports.py" line="101"/>
+        <source>Long calculation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/reports.py" line="102"/>
+        <source>This will take about {} seconds. Continue?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/reports.py" line="120"/>
+        <location filename="../reports/reports.py" line="137"/>
         <source>Save report to:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/reports.py" line="81"/>
-        <location filename="../reports/reports.py" line="83"/>
+        <location filename="../reports/reports.py" line="121"/>
+        <location filename="../reports/reports.py" line="123"/>
         <source>Excel files (*.xlsx)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/reports.py" line="92"/>
+        <location filename="../reports/reports.py" line="132"/>
         <source>Report was saved to file </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/reports.py" line="98"/>
-        <location filename="../reports/reports.py" line="100"/>
+        <location filename="../reports/reports.py" line="138"/>
+        <location filename="../reports/reports.py" line="140"/>
         <source>PNG-image (*.png)</source>
         <translation></translation>
     </message>

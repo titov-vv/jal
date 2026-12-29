@@ -36,14 +36,39 @@ Right-click any figure and choose **Show operations** to see the payments behind
 category and of all categories under it, for the period of the column and in the currency of the report, so
 the total of the list is the figure you clicked.
 
-## Account balance history
+## Net worth
 
-How much one account held, day by day:
+What everything you own is worth, and how it got there:
 
-![The balance history report](img/report_balance_history.png)
+![The net worth report](img/report_net_worth.png)
 
-Pick the account and the period. Useful for spotting the month a balance started sliding, and for
-seeing how regular your income really is.
+The chart stacks the parts of your wealth on each other, with debts below zero; the black line is the total. A long
+history is drawn as areas instead of bars. The table below has the same numbers, the latest first, with the change since
+the previous row in money and in percent. The last row of a period that ends today equals the total of the
+[Balances](04-main-window.md) panel with all accounts included.
+
+| Control | What it does |
+|---|---|
+| **Step** | How often the value is taken: at the end of every day, week, month, quarter or year |
+| **Currency** | Everything is converted into it at the rate of each date |
+| **Group by** | What the parts are: asset types, account types, currencies of accounts, account tags or single accounts |
+| **Show** | The legend and a filter in one. Uncheck a part to leave it out, *Invert* swaps what is shown and hidden |
+| **Account** | One account instead of all of them; clear it to return to all |
+
+When something is hidden, *Total* becomes *Selected*: it sums, and its change compares, only what is shown. With more
+than eight parts the smallest are put together as *Other*. *Debts* are the accounts with money below zero; they are a
+part of their own only among asset types.
+
+Point at a bar or at a cell to see its share of everything, its change and the largest accounts behind it.
+
+The change includes money you earned and spent as well as prices that moved: it isn't a return on investment. Transfers
+between your own accounts don't alter the total, but money still on its way is in neither account until it arrives.
+
+Long periods by day may take a while: the progress is shown at the bottom of the main window, where *Stop* gives the
+calculation up and leaves the report as it was. JAL asks first if it is going to take more than ten seconds. A note below
+the table names the assets that had no price, or have only an old one at the last date.
+
+*Balance history chart* in the menu of an account opens this report for that account, by day and in its own currency.
 
 ## Asset portfolio
 

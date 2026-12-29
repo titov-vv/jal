@@ -611,4 +611,4 @@ class OperationsWidget(MdiWidget):
     def show_balance_history_chart(self, account_id):
         begin, end = day_bounds(*ManipulateDate.PreviousQuarter(now_dt().date()))
         details = {'begin_ts': begin, 'end_ts': end, 'account_id': account_id}
-        self._parent.reports.show_report("AccountBalanceHistoryReportWindow", details)
+        self._parent.reports.show_report("NetWorthReportWindow", details)

@@ -1,8 +1,10 @@
 import os
 import logging
 import importlib
-from PySide6.QtWidgets import QFileDialog
-from PySide6.QtCore import QObject, Signal
+from time import monotonic
+from typing import Iterator
+from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
+from PySide6.QtCore import QObject, Signal, Slot
 from jal.constants import Setup
 from jal.db.settings import JalSettings, FolderFor
 from jal.widgets.helpers import sort_menu_items
@@ -18,11 +20,17 @@ class ReportSection:
 
 class Reports(QObject):
     dbUpdated = Signal()   # an operation was saved from a report window; the ledger must be rebuilt
+    show_progress = Signal(bool)
+    update_progress = Signal(float)
+    PROGRESS_AFTER = 1.0    # seconds a calculation runs before its progress is shown
+    ASK_ABOVE = 10.0        # a calculation that needs more seconds than this is confirmed by the user
 
     def __init__(self, parent, MdiArea):
         super().__init__()
         self.parent = parent
         self._mdi = MdiArea
+
+        self._cancelled = False
 
         self.items = []
         self.loadReportsList()
@@ -72,6 +80,38 @@ class Reports(QObject):
         class_instance = getattr(module, report_loader['window_class'])
         report = class_instance(self, settings)
         self._mdi.addWindow(report, floating=floating)
+
+    @Slot()
+    def on_cancel(self):
+        self._cancelled = True
+
+    # Collects what 'steps' yields into a list. A long calculation shows its progress and can be stopped, a very long
+    # one is confirmed first: None is returned if the user gave it up. 'work' is the relative weight of every step.
+    def calculate(self, steps: Iterator, work: list):
+        results = []
+        self._cancelled = False
+        started, done, total, shown = monotonic(), 0, sum(work), False
+        try:
+            for result, weight in zip(steps, work):
+                results.append(result)
+                done += weight
+                if not shown and monotonic() - started > self.PROGRESS_AFTER:
+                    left = (monotonic() - started) * (total - done) / done
+                    if left > self.ASK_ABOVE and QMessageBox.question(
+                            self._mdi, self.tr("Long calculation"),
+                            self.tr("This will take about {} seconds. Continue?").format(round(left))) != QMessageBox.Yes:
+                        return None
+                    shown = True
+                    self.show_progress.emit(True)
+                if shown:
+                    self.update_progress.emit(100.0 * done / total)
+                    QApplication.processEvents()
+                    if self._cancelled:
+                        return None
+        finally:
+            if shown:
+                self.show_progress.emit(False)
+        return results
 
     # Save report content from the model to xls-file chosen by the user
     # 'model' may be a list of (sheet name, model), saved one sheet each

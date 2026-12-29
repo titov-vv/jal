@@ -120,7 +120,7 @@ itself, so it wears the mark of the wallet it was staked from.
 * **Use credit limits** — whether card limits are added to balances, as described above.
 * **Group by tag** — put the accounts that share a tag next to each other inside their type group,
   so their marks run down the column together. Untagged accounts gather at the top.
-* **Balance history chart** — opens the [account balance history](10-reports.md#account-balance-history)
+* **Balance history chart** — opens the [net worth](10-reports.md#net-worth) report
   report for the account under the cursor.
 * **Expand all / Collapse all** — the account-type groups.
 

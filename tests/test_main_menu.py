@@ -119,8 +119,8 @@ def test_reports_sort_by_section_then_grouped_after_ungrouped(project_root):
 def test_reports_and_review_menus(prepare_db):
     window = MainWindow(None)
     entries = [menu_label(x.text()) if not x.isSeparator() else '-' for x in window.ui.menuReports.actions()]
-    assert entries == ['Asset portfolio', 'Deposits', 'Staked positions', '-', 'Account balance history',
-                       "Assets' payments", 'Deals by account', 'Income & spending', 'P&L by account', 'Operations']
+    assert entries == ['Asset portfolio', 'Deposits', 'Staked positions', '-', "Assets' payments",
+                       'Deals by account', 'Income & spending', 'Net worth', 'P&L by account', 'Operations']
     assert [menu_label(x.text()) for x in window.ui.menuReview.actions()] == ['Portfolio review',
                                                                              'Unsettled transfers']
     window.ui.menuReview.actions()[1].trigger()

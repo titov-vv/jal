@@ -5,9 +5,9 @@ from tests.fixtures import project_root, data_path, prepare_db, prepare_db_ledge
 from tests.helpers import d2t, create_actions
 from jal.constants import PredefinedCategory
 from jal.db.ledger import Ledger
-from jal.reports.account_balance import AccountBalanceHistoryReportWindow
 from jal.reports.deposits import DepositsReportWindow
 from jal.reports.income_spending import IncomeSpendingReportWindow
+from jal.reports.net_worth import NetWorthReportWindow
 from jal.reports.profit_loss import ProfitLossReportWindow
 from jal.reports.reports import Reports
 
@@ -62,17 +62,14 @@ def test_pl_follows_a_rebuild(prepare_db_ledger):
     assert window.pl_model._data[-1][1] == Decimal('150')
 
 
-def test_balance_history_follows_a_rebuild(prepare_db_ledger):
+def test_net_worth_follows_a_rebuild(prepare_db_ledger):
     _income(T1, '100')
-    window = AccountBalanceHistoryReportWindow(Reports(None, None),
-                                               {'begin_ts': T1, 'end_ts': END, 'account_id': 1})
+    window = NetWorthReportWindow(Reports(None, None), {'begin_ts': T1, 'end_ts': END, 'account_id': 1})
     window.show()
-    series = window.chart.balances_series
-    assert series.at(series.count() - 1).y() == 100
+    assert window.model.total(window.model.points_count() - 1) == Decimal('100')
     _income(T2, '50')
     window.refresh()
-    series = window.chart.balances_series
-    assert series.at(series.count() - 1).y() == 150
+    assert window.model.total(window.model.points_count() - 1) == Decimal('150')
 
 
 def test_deposits_follow_a_rebuild(prepare_db_ledger):

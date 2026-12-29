@@ -1,0 +1,416 @@
+from __future__ import annotations
+from decimal import Decimal
+from functools import partial
+
+from PySide6.QtCore import Qt, Slot, QObject, QAbstractTableModel, QDate
+from PySide6.QtGui import QFont
+from PySide6.QtWidgets import QHeaderView
+from jal.constants import AccountStatus, PredefinedAccountType, PredefinedAsset
+from jal.ui.reports.ui_net_worth_report import Ui_NetWorthReportWidget
+from jal.reports.reports import Reports
+from jal.db.account import JalAccount
+from jal.db.asset import JalAsset
+from jal.db.clock import day_finish, local_datetime, today_finish
+from jal.db.common_models import AccountListModel
+from jal.db.helpers import localize_decimal
+from jal.db.net_worth import NetWorthHistory
+from jal.db.staking import JalStakingBox
+from jal.db.tag import JalTag
+from jal.db.valuation import ValuationGaps
+from jal.widgets.account_dialog import AccountListDialog
+from jal.widgets.custom.legend_filter import color_mark
+from jal.widgets.delegates import FloatDelegate, set_grids_metrics
+from jal.widgets.helpers import ts2d
+from jal.widgets.mdi import MdiWidget
+from jal.widgets.theme import Theme, Meaning
+
+JAL_REPORT_CLASS = "NetWorthReport"
+
+
+class Step:
+    Day, Week, Month, Quarter, Year = range(5)
+
+
+class GroupBy:
+    AssetType, AccountType, Currency, Tag, Account = range(5)
+
+
+# The last day of the step that 'day' belongs to
+def step_end(day: QDate, step: int) -> QDate:
+    if step == Step.Day:
+        return day
+    if step == Step.Week:
+        return day.addDays(7 - day.dayOfWeek())
+    months = {Step.Month: 1, Step.Quarter: 3, Step.Year: 12}[step]
+    return QDate(day.year(), (day.month() - 1) // months * months + 1, 1).addMonths(months).addDays(-1)
+
+
+# The end of every step from the day of 'begin' (not before 'first') to the day of 'end', which is the last point
+# even in the middle of a step. The point before them is the end of the day before: the first change starts from it.
+def history_points(begin: int, end: int, first: int, step: int) -> list:
+    day, last = local_datetime(max(begin, first)).date(), local_datetime(end).date()
+    if day > last:
+        return []
+    points = [day_finish(day.addDays(-1))]
+    while day <= last:
+        finish = min(step_end(day, step), last)
+        points.append(day_finish(finish))
+        day = finish.addDays(1)
+    return points
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# One row per point, the latest first: the value of every group shown, their total and its change since the point before
+class NetWorthModel(QAbstractTableModel):
+    Debts, Other = 'debts', 'other'    # keys of the groups that aren't an item of the grouping
+    Cash, Deposits = 'cash', 'deposits'
+    MEASURED_ROWS = 50                 # rows that set the width of the columns
+    TOP_ACCOUNTS = 3                   # accounts named in a tooltip
+    # Order of asset types from the bottom of the chart
+    _TYPES = [Cash, Deposits, PredefinedAsset.Bond, PredefinedAsset.Stock, PredefinedAsset.ETF, PredefinedAsset.Fund,
+              PredefinedAsset.Crypto, PredefinedAsset.Commodity, PredefinedAsset.Derivative, PredefinedAsset.Forex]
+
+    def __init__(self, parent_view):
+        super().__init__(parent_view)
+        self._view = parent_view
+        self._points = []
+        self._cells = []          # {(account_id, asset_id): value} of every point
+        self._currency_name = ''
+        self._group_by = GroupBy.AssetType
+        self._groups = []         # keys of all the groups in the order they are stacked
+        self._folded = set()      # keys of the groups that are parts of Other
+        self._values = []         # {key: value} of every point
+        self._hidden = set()
+        self._shown = []          # keys of the groups that aren't hidden
+        self._totals = []         # their sum at every point
+        self._keys = {}           # {(account_id, asset_id): key}, a debt aside
+        self._bold = QFont()
+        self._bold.setBold(True)
+        self._float_delegate = FloatDelegate(2, allow_tail=False, empty_zero=True, parent=parent_view)
+        self._change_delegate = FloatDelegate(2, allow_tail=False, colors=True, parent=parent_view)
+        self._percent_delegate = FloatDelegate(2, allow_tail=False, colors=True, percent=True, parent=parent_view)
+
+    # The first of 'points' isn't displayed, the change of the second one is counted from it
+    def setHistory(self, points: list, cells: list, currency_name: str) -> None:
+        self.beginResetModel()
+        self._points, self._cells, self._currency_name = points, cells, currency_name
+        self._regroup()
+        self.endResetModel()
+        self.configureView()
+
+    def setGroupBy(self, group_by: int) -> None:
+        self.beginResetModel()
+        self._group_by = group_by
+        self._hidden = set()
+        self._regroup()
+        self.endResetModel()
+        self.configureView()
+
+    def setHidden(self, keys: set) -> None:
+        self.beginResetModel()
+        self._hidden = keys
+        self._sum_up()
+        self.endResetModel()
+        self.configureView()
+
+    def hidden(self) -> set:
+        return self._hidden
+
+    # ------------------------------------------------------------------------------------------------------------------
+    def _regroup(self) -> None:
+        self._keys = {}
+        self._folded = set()
+        self._values = [self._grouped(x) for x in self._cells]
+        peak = {}
+        for values in self._values:
+            for key, value in values.items():
+                peak[key] = max(peak.get(key, Decimal('0')), abs(value))
+        by_size = sorted([x for x in peak if x != self.Debts and peak[x]], key=lambda x: -peak[x])
+        if len(by_size) > Theme.SERIES_COUNT:
+            self._folded = set(by_size[Theme.SERIES_COUNT:])
+            by_size = by_size[:Theme.SERIES_COUNT]
+            for values in self._values:
+                values[self.Other] = sum((values.pop(x) for x in self._folded if x in values), Decimal('0'))
+        if self._group_by == GroupBy.AssetType:
+            by_size.sort(key=self._TYPES.index)
+        self._groups = by_size + ([self.Other] if self._folded else []) + ([self.Debts] if peak.get(self.Debts) else [])
+        self._hidden = self._hidden & set(self._groups)
+        self._sum_up()
+
+    def _sum_up(self) -> None:
+        self._shown = [x for x in self._groups if x not in self._hidden]
+        self._totals = [sum((values.get(x, Decimal('0')) for x in self._shown), Decimal('0')) for values in self._values]
+
+    def _grouped(self, cells: dict) -> dict:
+        values = {}
+        for cell, value in cells.items():
+            key = self._key(cell, value)
+            values[key] = values.get(key, Decimal('0')) + value
+        return values
+
+    # The group a value belongs to. A debt is a group of its own among asset types only: elsewhere it lowers its group.
+    def _key(self, cell: tuple, value: Decimal):
+        if cell not in self._keys:
+            account = JalAccount(cell[0])
+            if self._group_by == GroupBy.AccountType:
+                key = account.account_type()
+            elif self._group_by == GroupBy.Currency:
+                key = account.currency()
+            elif self._group_by == GroupBy.Tag:
+                key = JalStakingBox.listed_tag(account).id()
+            elif self._group_by == GroupBy.Account:
+                key = account.id()
+            else:
+                key = JalAsset(cell[1]).type()
+                if key == PredefinedAsset.Money:
+                    key = self.Deposits if account.account_type() == PredefinedAccountType.Deposit else self.Cash
+            self._keys[cell] = key
+        key = self._keys[cell]
+        return self.Debts if value < 0 and key in (self.Cash, self.Deposits) else key
+
+    def _name(self, key) -> str:
+        own = {self.Cash: self.tr("Cash and banks"), self.Deposits: self.tr("Term deposits"),
+               self.Debts: self.tr("Debts"), self.Other: self.tr("Other")}
+        if key in own:
+            return own[key]
+        if self._group_by == GroupBy.AccountType:
+            return PredefinedAccountType().get_name(key)
+        if self._group_by == GroupBy.Currency:
+            return JalAsset(key).symbol()
+        if self._group_by == GroupBy.Tag:
+            return JalTag(key).name() or self.tr("No tag")
+        if self._group_by == GroupBy.Account:
+            return JalAccount(key).name()
+        return PredefinedAsset().get_name(key)
+
+    def color(self, key):
+        if key == self.Debts:
+            return Theme.text(Meaning.MUTED)
+        if key == self.Other:
+            return Theme.separator()
+        return Theme.series(self._groups.index(key))
+
+    # ------------------------------------------------------------------------------------------------------------------
+    # All the groups as (key, name, color)
+    def groups(self) -> list:
+        return [(x, self._name(x), self.color(x)) for x in self._groups]
+
+    def shown_groups(self) -> list:
+        return self._shown
+
+    def points_count(self) -> int:
+        return max(len(self._points) - 1, 0)
+
+    # Methods below number the points from zero, the earliest first, and -1 is the point before them
+    def date(self, point: int) -> str:
+        return ts2d(self._points[point + 1])
+
+    def value(self, point: int, key) -> Decimal:
+        return self._values[point + 1].get(key, Decimal('0'))
+
+    # The sum of the groups shown, or the value of one group
+    def total(self, point: int, key=None) -> Decimal:
+        return self._totals[point + 1] if key is None else self.value(point, key)
+
+    # Change since the point before, in money and relative to it (None if there was nothing to grow from)
+    def change(self, point: int, key=None) -> tuple:
+        now, before = self.total(point, key), self.total(point - 1, key)
+        if key == self.Debts:
+            return now - before, None
+        return now - before, (now - before) / before if before > 0 else None
+
+    def tooltip(self, point: int, key=None) -> str:
+        value = self.total(point, key)
+        everything = sum(self._values[point + 1].values(), Decimal('0'))
+        name = self._total_name() if key is None else self._name(key)
+        lines = [f"{name}, {self.date(point)}", f"{self._money(value)} {self._currency_name}"]
+        if everything > 0 and value != everything:
+            lines[-1] += ", " + self.tr("{} % of all").format(localize_decimal(value / everything, 1, percent=True))
+        change, relative = self.change(point, key)
+        text = localize_decimal(change, 2, sign=True)
+        if relative is not None:
+            text += f" ({localize_decimal(relative, 1, percent=True, sign=True)} %)"
+        lines.append(self.tr("{} since {}").format(text, self.date(point - 1)))
+        accounts = self._largest_accounts(point, key)
+        if len(accounts) > 1:
+            lines += ['', self.tr("Largest accounts:")] + [f"{x}: {self._money(amount)}" for x, amount in accounts]
+        return '\n'.join(lines)
+
+    @staticmethod
+    def _money(value: Decimal) -> str:
+        return localize_decimal(value, 2)
+
+    def _largest_accounts(self, point: int, key) -> list:
+        accounts = {}
+        for cell, value in self._cells[point + 1].items():
+            group = self._key(cell, value)
+            group = self.Other if group in self._folded else group
+            if (group not in self._hidden) if key is None else (group == key):
+                accounts[cell[0]] = accounts.get(cell[0], Decimal('0')) + value
+        largest = sorted(accounts.items(), key=lambda x: -abs(x[1]))[:self.TOP_ACCOUNTS]
+        return [(JalAccount(account_id).name(), value) for account_id, value in largest if value]
+
+    # ------------------------------------------------------------------------------------------------------------------
+    def _total_name(self) -> str:
+        return self.tr("Selected") if self._hidden else self.tr("Total")
+
+    def rowCount(self, parent=None):
+        return self.points_count()
+
+    def columnCount(self, parent=None):
+        return len(self.shown_groups()) + 4
+
+    # Which group the column shows, None for the other columns
+    def _column_group(self, column: int):
+        shown = self.shown_groups()
+        return shown[column - 1] if 1 <= column <= len(shown) else None
+
+    def headerData(self, section, orientation, role=Qt.DisplayRole):
+        if orientation != Qt.Horizontal:
+            return None
+        key = self._column_group(section)
+        if role == Qt.DecorationRole and key is not None:
+            return color_mark(self.color(key))
+        if role == Qt.DisplayRole:
+            if key is not None:
+                return self._name(key)
+            if section == 0:
+                return self.tr("Date")
+            return [self._total_name() + ", " + self._currency_name, self.tr("Change"),
+                    self.tr("Change, %")][section - len(self.shown_groups()) - 1]
+        return None
+
+    def headerWidth(self, section):
+        return self._view.horizontalHeader().sectionSize(section)
+
+    def data(self, index, role=Qt.DisplayRole):
+        if not index.isValid():
+            return None
+        point = self.points_count() - 1 - index.row()
+        column, key = index.column(), self._column_group(index.column())
+        if role == Qt.DisplayRole:
+            if column == 0:
+                return self.date(point)
+            if key is not None:
+                return self.value(point, key)
+            return [self.total(point), *self.change(point)][column - len(self.shown_groups()) - 1]
+        if role == Qt.FontRole and column == len(self.shown_groups()) + 1:
+            return self._bold
+        if role == Qt.ToolTipRole and column:
+            return self.tooltip(point, key)
+        return None
+
+    def configureView(self):
+        count = self.columnCount()
+        for column in range(count):
+            delegate = self._float_delegate if column else None
+            if column == count - 2:
+                delegate = self._change_delegate
+            if column == count - 1:
+                delegate = self._percent_delegate
+            self._view.setItemDelegateForColumn(column, delegate)
+        self._view.horizontalHeader().setResizeContentsPrecision(self.MEASURED_ROWS)
+        self._view.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+class NetWorthReport(QObject):
+    def __init__(self):
+        super().__init__()
+        self.name = self.tr("&Net worth")
+        self.window_class = "NetWorthReportWindow"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+class NetWorthReportWindow(MdiWidget):
+    # 'settings' open the window on one account, by day and in its currency
+    def __init__(self, parent: Reports, settings: dict = None):
+        super().__init__(parent.mdi_area())
+        self.ui = Ui_NetWorthReportWidget()
+        self.ui.setupUi(self)
+        set_grids_metrics(self)
+        self._parent = parent
+        self._shown = None        # values of the controls the displayed history was calculated with
+        self.name = self.tr("Net worth")
+
+        for name, step in [(self.tr("Day"), Step.Day), (self.tr("Week"), Step.Week), (self.tr("Month"), Step.Month),
+                           (self.tr("Quarter"), Step.Quarter), (self.tr("Year"), Step.Year)]:
+            self.ui.StepCombo.addItem(name, step)
+        for name, group_by in [(self.tr("Asset type"), GroupBy.AssetType), (self.tr("Account type"), GroupBy.AccountType),
+                               (self.tr("Currency"), GroupBy.Currency), (self.tr("Account tag"), GroupBy.Tag),
+                               (self.tr("Account"), GroupBy.Account)]:
+            self.ui.GroupCombo.addItem(name, group_by)
+        self.ui.ReportAccountEdit.setup_selector(AccountListModel, AccountListDialog, self)
+        self.ui.ReportAccountEdit.setValidation(False)
+        self.ui.ReportAccountEdit.name.setPlaceholderText(self.tr("All accounts"))
+
+        self.model = NetWorthModel(self.ui.ReportTableView)
+        self.ui.ReportTableView.setModel(self.model)
+        self.ui.ChartView.setModel(self.model)
+
+        begin, end = self.ui.ReportRange.getRange()
+        if settings is None:
+            self._set_controls((begin, end, Step.Month, 0, JalAsset.get_base_currency()))
+        else:
+            account = JalAccount(settings['account_id'])
+            self._set_controls((settings['begin_ts'], settings['end_ts'], Step.Day, account.id(), account.currency()))
+        self.connect_signals_and_slots()
+        self.updateReport()
+
+    def connect_signals_and_slots(self):
+        self.ui.ReportRange.changed.connect(self.updateReport)
+        self.ui.StepCombo.currentIndexChanged.connect(self.updateReport)
+        self.ui.ReportAccountEdit.changed.connect(self.updateReport)
+        self.ui.CurrencyCombo.changed.connect(self.updateReport)
+        self.ui.GroupCombo.currentIndexChanged.connect(self.onGroupChange)
+        self.ui.ShowFilter.changed.connect(self.onFilterChange)
+        self.ui.SaveButton.pressed.connect(partial(self._parent.save_report, self.name, self.model))
+        self.ui.SaveChartButton.pressed.connect(partial(self._parent.save_chart, self.ui.ChartView))
+
+    def refresh(self):
+        self.refresh_when_shown(self.updateReport)
+
+    def _controls(self) -> tuple:
+        return (*self.ui.ReportRange.getRange(), self.ui.StepCombo.currentData(),
+                self.ui.ReportAccountEdit.selected_id, self.ui.CurrencyCombo.selected_id)
+
+    def _set_controls(self, values: tuple) -> None:
+        begin, end, step, account_id, currency_id = values
+        widgets = [self.ui.ReportRange, self.ui.StepCombo, self.ui.ReportAccountEdit, self.ui.CurrencyCombo]
+        for widget in widgets:
+            widget.blockSignals(True)
+        if self.ui.ReportRange.getRange() != (begin, end):
+            self.ui.ReportRange.setRange(begin, end)
+        self.ui.StepCombo.setCurrentIndex(self.ui.StepCombo.findData(step))
+        self.ui.ReportAccountEdit.selected_id = account_id
+        self.ui.CurrencyCombo.selected_id = currency_id
+        for widget in widgets:
+            widget.blockSignals(False)
+
+    @Slot()
+    def updateReport(self):
+        begin, end, step, account_id, currency_id = self._controls()
+        accounts = [JalAccount(account_id)] if account_id else \
+            JalAccount.get_all_accounts(min_status=AccountStatus.Closed, include_hidden=True)
+        history = NetWorthHistory(accounts)
+        first = history.start()
+        points = history_points(begin, min(end, today_finish()), first, step) if first else []
+        gaps = ValuationGaps()
+        cells = self._parent.calculate(history.values(points, currency_id, gaps), history.work(points))
+        if cells is None:     # given up by the user: what is displayed stays, and the controls go back to it
+            if self._shown is not None:
+                self._set_controls(self._shown)
+            return
+        self._shown = self._controls()
+        self.model.setHistory(points, cells, JalAsset(currency_id).symbol())
+        self.ui.ShowFilter.set_series(self.model.groups(), self.model.hidden())
+        self.ui.ValuationNoteLbl.showGaps(gaps)
+
+    @Slot()
+    def onGroupChange(self):
+        self.model.setGroupBy(self.ui.GroupCombo.currentData())
+        self.ui.ShowFilter.set_series(self.model.groups(), self.model.hidden())
+
+    @Slot()
+    def onFilterChange(self):
+        self.model.setHidden(self.ui.ShowFilter.hidden())

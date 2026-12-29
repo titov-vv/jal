@@ -10,7 +10,8 @@ from jal.db.clock import day_start, day_finish, local_zone
 from jal.db.db import JalDB
 from jal.db.ledger import Ledger
 from jal.db.residence import JalResidence
-from jal.reports.account_balance import balance_points
+from jal.db.net_worth import NetWorthHistory
+from jal.reports.net_worth import history_points, Step
 
 ZONE = 'Asia/Tokyo'   # UTC+9 without DST: a local day ends at 14:59:59 UTC
 
@@ -45,17 +46,17 @@ def test_rows_at_one_timestamp_answer_with_the_last_of_them(prepare_db):
 def test_points_end_each_local_day_and_include_the_last_one(prepare_db):
     _resident_in(ZONE)
     days = [QDate(2026, 1, 10), QDate(2026, 1, 11), QDate(2026, 1, 12)]
-    points = balance_points(day_start(days[0]), day_finish(days[-1]), 1)
-    assert points == [day_finish(x) for x in days]
-    assert points[0] - day_start(days[0]) == 24 * 3600 - 1
+    points = history_points(day_start(days[0]), day_finish(days[-1]), 1, Step.Day)
+    assert points == [day_finish(x) for x in [days[0].addDays(-1)] + days]
+    assert points[0] == day_start(days[0]) - 1
 
 
 def test_points_start_on_the_day_of_the_first_ledger_row(prepare_db):
     _resident_in(ZONE)
     first = _local(QDate(2026, 1, 11), 8)
-    assert balance_points(0, day_finish(QDate(2026, 1, 12)), first) == \
-           [day_finish(QDate(2026, 1, 11)), day_finish(QDate(2026, 1, 12))]
-    assert balance_points(0, day_finish(QDate(2026, 1, 10)), first) == []
+    assert history_points(0, day_finish(QDate(2026, 1, 12)), first, Step.Day) == \
+           [day_finish(QDate(2026, 1, x)) for x in (10, 11, 12)]
+    assert history_points(0, day_finish(QDate(2026, 1, 10)), first, Step.Day) == []
 
 
 def test_an_operation_late_on_the_last_local_day_is_charted(prepare_db):
@@ -65,5 +66,6 @@ def test_an_operation_late_on_the_last_local_day_is_charted(prepare_db):
     create_actions([(_local(QDate(2026, 1, 11), 8), wallet.id(), 1, [(PredefinedCategory.Income, 100.0)]),
                     (_local(last_day, 23), wallet.id(), 1, [(PredefinedCategory.Fees, -40.0)])])
     Ledger().rebuild(from_timestamp=0)
-    points = balance_points(day_start(QDate(2026, 1, 1)), day_finish(last_day), wallet.ledger_start())
-    assert [wallet.balance(x) for x in points] == [Decimal('100'), Decimal('60')]
+    points = history_points(day_start(QDate(2026, 1, 1)), day_finish(last_day), wallet.ledger_start(), Step.Day)
+    assert list(NetWorthHistory([wallet]).balances(points)) == [{}, {wallet.id(): Decimal('100')},
+                                                                {wallet.id(): Decimal('60')}]
