@@ -64,17 +64,12 @@ class ReportChart(QChartView):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Groups of the model stacked on each other, those below zero downwards, and the line of their total. A few points are
-# drawn as bars, many as areas. The points are numbered along the X axis, the dates are its labels.
-class NetWorthChart(ReportChart):
-    MAX_BARS = 60
+# A chart along time: points of the model are numbered along the X axis, their dates are its labels
+class DatesChart(ReportChart):
     MAX_LABELS = 24
-    MAX_BORDERED = 60    # more bars than this are too thin to have a gap between their parts
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self._total_line = None
-        self._lines = []       # bounds of the areas, a chart doesn't own them
         # The axes live as long as the chart: one that is removed while the chart is on the screen stays painted
         self._dates = QCategoryAxis(self)
         self._dates.setLabelsPosition(QCategoryAxis.AxisLabelsPositionOnValue)
@@ -83,6 +78,39 @@ class NetWorthChart(ReportChart):
         self._dates.setLabelsAngle(-90)
         self.chart().addAxis(self._dates, Qt.AlignBottom)
         self.chart().addAxis(self._amounts, Qt.AlignLeft)
+
+    def _show_dates(self, count: int) -> None:
+        for label in self._dates.categoriesLabels():
+            self._dates.remove(label)
+        for point in range(count - 1, -1, -count // self.MAX_LABELS)[::-1]:   # the last point always has a label
+            self._dates.append(self._model.date(point), point)
+        self._dates.setRange(-0.5, count - 0.5)
+
+    def _attach_axes(self) -> None:
+        for series in self.chart().series():
+            series.attachAxis(self._dates)
+            series.attachAxis(self._amounts)
+
+    # The place in the viewport as a value of 'series', None outside the plot
+    def _place(self, position, series):
+        in_chart = self.chart().mapFromScene(self.mapToScene(position))
+        return self.chart().mapToValue(in_chart, series) if self.chart().plotArea().contains(in_chart) else None
+
+    def _nearest_point(self, x: float) -> int:
+        return min(max(round(x), 0), self._model.points_count() - 1)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Groups of the model stacked on each other, those below zero downwards, and the line of their total. A few points are
+# drawn as bars, many as areas.
+class NetWorthChart(DatesChart):
+    MAX_BARS = 60
+    MAX_BORDERED = 60    # more bars than this are too thin to have a gap between their parts
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._total_line = None
+        self._lines = []       # bounds of the areas, a chart doesn't own them
 
     @Slot()
     def updateView(self):
@@ -105,9 +133,7 @@ class NetWorthChart(ReportChart):
         self._total_line.setPen(QPen(QApplication.palette().text().color(), 2))
         chart.addSeries(self._total_line)
         self._update_axes(count)
-        for series in chart.series():
-            series.attachAxis(self._dates)
-            series.attachAxis(self._amounts)
+        self._attach_axes()
 
     def _add_bars(self, count: int) -> None:
         bars = QStackedBarSeries()
@@ -143,11 +169,7 @@ class NetWorthChart(ReportChart):
                 self.chart().addSeries(area)
 
     def _update_axes(self, count: int) -> None:
-        for label in self._dates.categoriesLabels():
-            self._dates.remove(label)
-        for point in range(count - 1, -1, -count // self.MAX_LABELS)[::-1]:   # the last point always has a label
-            self._dates.append(self._model.date(point), point)
-        self._dates.setRange(-0.5, count - 0.5)
+        self._show_dates(count)
         stacks = [self._stack(point) for point in range(count)]
         self._fit_amounts(min(x[0] for x in stacks), max(x[1] for x in stacks))
 
@@ -160,11 +182,10 @@ class NetWorthChart(ReportChart):
     def item_at(self, position) -> tuple:
         if self._total_line is None:
             return None, None
-        in_chart = self.chart().mapFromScene(self.mapToScene(position))
-        if not self.chart().plotArea().contains(in_chart):
+        place = self._place(position, self._total_line)
+        if place is None:
             return None, None
-        place = self.chart().mapToValue(in_chart, self._total_line)
-        point = min(max(round(place.x()), 0), self._model.points_count() - 1)
+        point = self._nearest_point(place.x())
         sign, reached = (1 if place.y() >= 0 else -1), 0.0
         for key in self._model.shown_groups():
             value = float(self._model.value(point, key))
@@ -225,3 +246,49 @@ class ReasonsChart(ReportChart):
             return None, None
         row = int((area.bottom() - in_chart.y()) / area.height() * len(self._reasons))
         return self._model.WHOLE, self._reasons[min(row, len(self._reasons) - 1)]
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Value of investments and the money that was put into them (dashed): what is between the lines was earned or lost
+class ReturnsChart(DatesChart):
+    MAX_MARKED = 60       # more points than this aren't marked on the lines
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._lines = []
+
+    def setModel(self, model) -> None:
+        super().setModel(model)
+        model.historyChanged.connect(self.updateView)
+
+    @Slot()
+    def updateView(self):
+        self._clear()
+        self._lines = []
+        history = self._model.history()
+        self._dates.setVisible(bool(history))
+        self._amounts.setVisible(bool(history))
+        if not history:
+            return
+        self._lines = [QLineSeries(), QLineSeries()]
+        for line, values in zip(self._lines, zip(*history)):
+            for point, value in enumerate(values):
+                line.append(point, float(value))
+        for line, color, style in zip(self._lines, self._model.line_colors(), (Qt.SolidLine, Qt.DashLine)):
+            line.setPen(QPen(color, 2, style))
+            line.setPointsVisible(len(history) <= self.MAX_MARKED)
+        earned = QAreaSeries(*self._lines)
+        shade = self._model.line_colors()[0]
+        shade.setAlphaF(0.2)
+        earned.setColor(shade)
+        earned.setPen(QPen(Qt.NoPen))
+        for series in [earned, *self._lines]:
+            self.chart().addSeries(series)
+        self._show_dates(len(history))
+        amounts = [float(x) for point in history for x in point]
+        self._fit_amounts(min(0.0, *amounts), max(0.0, *amounts))
+        self._attach_axes()
+
+    def item_at(self, position) -> tuple:
+        place = self._place(position, self._lines[0]) if self._lines else None
+        return (None, None) if place is None else (self._nearest_point(place.x()), None)

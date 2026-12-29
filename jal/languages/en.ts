@@ -4099,32 +4099,32 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>HistoryReportWindow</name>
     <message>
-        <location filename="../reports/net_worth.py" line="352"/>
+        <location filename="../reports/net_worth.py" line="377"/>
         <source>Day</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="352"/>
+        <location filename="../reports/net_worth.py" line="377"/>
         <source>Week</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="352"/>
+        <location filename="../reports/net_worth.py" line="377"/>
         <source>Month</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="353"/>
+        <location filename="../reports/net_worth.py" line="378"/>
         <source>Quarter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="353"/>
+        <location filename="../reports/net_worth.py" line="378"/>
         <source>Year</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="357"/>
+        <location filename="../reports/net_worth.py" line="382"/>
         <source>All accounts</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7285,72 +7285,72 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
 <context>
     <name>NetWorthModel</name>
     <message>
-        <location filename="../reports/net_worth.py" line="174"/>
+        <location filename="../reports/net_worth.py" line="205"/>
         <source>Cash and banks</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="174"/>
+        <location filename="../reports/net_worth.py" line="205"/>
         <source>Term deposits</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="175"/>
+        <location filename="../reports/net_worth.py" line="206"/>
         <source>Debts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="175"/>
+        <location filename="../reports/net_worth.py" line="206"/>
         <source>Other</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="183"/>
+        <location filename="../reports/net_worth.py" line="210"/>
         <source>No tag</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="230"/>
+        <location filename="../reports/net_worth.py" line="255"/>
         <source>{} % of all</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="235"/>
+        <location filename="../reports/net_worth.py" line="260"/>
         <source>{} since {}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="237"/>
+        <location filename="../reports/net_worth.py" line="262"/>
         <source>of it trades {}, prices and other {}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="241"/>
+        <location filename="../reports/net_worth.py" line="266"/>
         <source>Largest accounts:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="272"/>
+        <location filename="../reports/net_worth.py" line="297"/>
         <source>Selected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="272"/>
+        <location filename="../reports/net_worth.py" line="297"/>
         <source>Total</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="295"/>
+        <location filename="../reports/net_worth.py" line="320"/>
         <source>Date</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="296"/>
+        <location filename="../reports/net_worth.py" line="321"/>
         <source>Change</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="297"/>
+        <location filename="../reports/net_worth.py" line="322"/>
         <source>Change, %</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7358,7 +7358,7 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
 <context>
     <name>NetWorthReport</name>
     <message>
-        <location filename="../reports/net_worth.py" line="337"/>
+        <location filename="../reports/net_worth.py" line="362"/>
         <source>&amp;Net worth</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7409,32 +7409,32 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
 <context>
     <name>NetWorthReportWindow</name>
     <message>
-        <location filename="../reports/net_worth.py" line="424"/>
+        <location filename="../reports/net_worth.py" line="449"/>
         <source>Net worth</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="425"/>
+        <location filename="../reports/net_worth.py" line="75"/>
         <source>Asset type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="425"/>
+        <location filename="../reports/net_worth.py" line="76"/>
         <source>Account type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="426"/>
+        <location filename="../reports/net_worth.py" line="77"/>
         <source>Currency</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="426"/>
+        <location filename="../reports/net_worth.py" line="78"/>
         <source>Account tag</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="427"/>
+        <location filename="../reports/net_worth.py" line="79"/>
         <source>Account</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10578,6 +10578,243 @@ Unchecked: it is acquired on the date of this corporate action.</source>
         <location filename="../widgets/corporate_action_widget.py" line="252"/>
         <source>Total</source>
         <translation></translation>
+    </message>
+</context>
+<context>
+    <name>ReturnsModel</name>
+    <message>
+        <location filename="../reports/returns.py" line="78"/>
+        <source>No tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="83"/>
+        <source>Total</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="123"/>
+        <source>Value: {} {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="124"/>
+        <source>Money put in: {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="125"/>
+        <source>Earned since {}: {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="131"/>
+        <source>There were no investments in this period</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="134"/>
+        <source>{}: earned {} {} from {} to {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="134"/>
+        <source>{}: lost {} {} from {} to {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="138"/>
+        <source>{} % a year</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="140"/>
+        <source>{} % of the money in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="141"/>
+        <source>{} put in, {} taken out, {} at the end</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="144"/>
+        <source>{} at the start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="150"/>
+        <source>All securities</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="150"/>
+        <source>All investing accounts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="151"/>
+        <source>{}, securities only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="168"/>
+        <source>At start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="168"/>
+        <source>Put in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="168"/>
+        <source>Taken out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="169"/>
+        <source>At end</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="169"/>
+        <source>Earned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="169"/>
+        <source>Earned, % of money in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="170"/>
+        <source>Return, % a year</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="175"/>
+        <source>Cost of what was bought or moved in, with fees</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="176"/>
+        <source>Money and assets that came from outside, pay among them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="178"/>
+        <source>Proceeds of sales, dividends and interest, and assets moved out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="179"/>
+        <source>Money and assets that went outside, spending among them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="181"/>
+        <source>What is at the end and was taken out, less what was at the start and was put in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="182"/>
+        <source>What was earned to the most money that was in at once</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="183"/>
+        <source>The yearly interest that would give the same on the same money and dates (XIRR)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="206"/>
+        <source>Currencies exchanged between the accounts count at the rate really paid, not at the official one: {} {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="209"/>
+        <source>No single yearly rate fits this money</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="210"/>
+        <source>The money was in for too short a time to tell a yearly rate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="212"/>
+        <source>The most money that was in at once: {} {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ReturnsReport</name>
+    <message>
+        <location filename="../reports/returns.py" line="232"/>
+        <source>&amp;Returns</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ReturnsReportWidget</name>
+    <message>
+        <location filename="../ui/reports/returns_report.ui" line="14"/>
+        <source>Returns</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/returns_report.ui" line="35"/>
+        <source>&amp;Currency:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/returns_report.ui" line="61"/>
+        <source>Save chart...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/returns_report.ui" line="68"/>
+        <source>Save...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/returns_report.ui" line="79"/>
+        <source>&amp;Group by:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/returns_report.ui" line="92"/>
+        <source>C&amp;ount:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/returns_report.ui" line="105"/>
+        <source>Leaves out taxes, as if they were spent outside: to compare with figures that don&apos;t have them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/returns_report.ui" line="108"/>
+        <source>&amp;Before taxes</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ReturnsReportWindow</name>
+    <message>
+        <location filename="../reports/returns.py" line="244"/>
+        <source>Returns</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="248"/>
+        <source>Whole accounts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="249"/>
+        <source>Securities only</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -16126,23 +16363,23 @@ The asset stays in the account it arrived on, at a cost basis of zero, and the l
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/what_changed.py" line="172"/>
-        <location filename="../reports/what_changed.py" line="238"/>
+        <location filename="../reports/what_changed.py" line="167"/>
+        <location filename="../reports/what_changed.py" line="233"/>
         <source>Change</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/what_changed.py" line="181"/>
+        <location filename="../reports/what_changed.py" line="176"/>
         <source>A sale moves profit from Prices to Gains, together they are {}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/what_changed.py" line="237"/>
+        <location filename="../reports/what_changed.py" line="232"/>
         <source>Date</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/what_changed.py" line="250"/>
+        <location filename="../reports/what_changed.py" line="245"/>
         <source>Whole period</source>
         <translation type="unfinished"></translation>
     </message>
@@ -16150,7 +16387,7 @@ The asset stays in the account it arrived on, at a cost basis of zero, and the l
 <context>
     <name>WhatChangedReport</name>
     <message>
-        <location filename="../reports/what_changed.py" line="271"/>
+        <location filename="../reports/what_changed.py" line="266"/>
         <source>&amp;What changed</source>
         <translation type="unfinished"></translation>
     </message>
@@ -16201,7 +16438,7 @@ The asset stays in the account it arrived on, at a cost basis of zero, and the l
 <context>
     <name>WhatChangedReportWindow</name>
     <message>
-        <location filename="../reports/what_changed.py" line="279"/>
+        <location filename="../reports/what_changed.py" line="274"/>
         <source>What changed</source>
         <translation type="unfinished"></translation>
     </message>

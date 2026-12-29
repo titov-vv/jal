@@ -2,7 +2,7 @@ from __future__ import annotations
 from decimal import Decimal
 from functools import partial
 
-from PySide6.QtCore import Qt, Slot, QObject, QAbstractTableModel, QDate
+from PySide6.QtCore import Qt, Slot, QCoreApplication, QObject, QAbstractTableModel, QDate
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QHeaderView
 from jal.constants import AccountStatus, PredefinedAccountType, PredefinedAsset
@@ -57,6 +57,43 @@ def history_points(begin: int, end: int, first: int, step: int) -> list:
         points.append(day_finish(finish))
         day = finish.addDays(1)
     return points
+
+
+# What an account is grouped by: a type, or an id of a currency, a tag or the account itself
+def account_group(account: JalAccount, group_by: int) -> int:
+    if group_by == GroupBy.AccountType:
+        return account.account_type()
+    if group_by == GroupBy.Currency:
+        return account.currency()
+    if group_by == GroupBy.Tag:
+        return JalStakingBox.listed_tag(account).id()
+    return account.id()
+
+
+def account_group_title(group_by: int) -> str:
+    return {
+        GroupBy.AssetType: QCoreApplication.translate("NetWorthReportWindow", "Asset type"),
+        GroupBy.AccountType: QCoreApplication.translate("NetWorthReportWindow", "Account type"),
+        GroupBy.Currency: QCoreApplication.translate("NetWorthReportWindow", "Currency"),
+        GroupBy.Tag: QCoreApplication.translate("NetWorthReportWindow", "Account tag"),
+        GroupBy.Account: QCoreApplication.translate("NetWorthReportWindow", "Account")
+    }[group_by]
+
+
+# Name of such a group, an empty one for accounts without a tag
+def account_group_name(key: int, group_by: int) -> str:
+    if group_by == GroupBy.AccountType:
+        return PredefinedAccountType().get_name(key)
+    if group_by == GroupBy.Currency:
+        return JalAsset(key).symbol()
+    if group_by == GroupBy.Tag:
+        return JalTag(key).name()
+    return JalAccount(key).name()
+
+
+# An amount for a sentence: cents matter in small amounts only
+def rounded(value: Decimal, sign: bool = False) -> str:
+    return localize_decimal(value, 0 if abs(value) >= 100 else 2, sign=sign)
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -154,14 +191,8 @@ class NetWorthModel(QAbstractTableModel):
     def _key(self, cell: tuple, value: Decimal):
         if cell not in self._keys:
             account = JalAccount(cell[0])
-            if self._group_by == GroupBy.AccountType:
-                key = account.account_type()
-            elif self._group_by == GroupBy.Currency:
-                key = account.currency()
-            elif self._group_by == GroupBy.Tag:
-                key = JalStakingBox.listed_tag(account).id()
-            elif self._group_by == GroupBy.Account:
-                key = account.id()
+            if self._group_by != GroupBy.AssetType:
+                key = account_group(account, self._group_by)
             else:
                 key = JalAsset(cell[1]).type()
                 if key == PredefinedAsset.Money:
@@ -175,14 +206,8 @@ class NetWorthModel(QAbstractTableModel):
                self.Debts: self.tr("Debts"), self.Other: self.tr("Other")}
         if key in own:
             return own[key]
-        if self._group_by == GroupBy.AccountType:
-            return PredefinedAccountType().get_name(key)
-        if self._group_by == GroupBy.Currency:
-            return JalAsset(key).symbol()
-        if self._group_by == GroupBy.Tag:
-            return JalTag(key).name() or self.tr("No tag")
-        if self._group_by == GroupBy.Account:
-            return JalAccount(key).name()
+        if self._group_by != GroupBy.AssetType:
+            return account_group_name(key, self._group_by) or self.tr("No tag")
         return PredefinedAsset().get_name(key)
 
     def color(self, key):
@@ -422,10 +447,8 @@ class NetWorthReportWindow(HistoryReportWindow):
     def __init__(self, parent: Reports, settings: dict = None):
         super().__init__(parent, Ui_NetWorthReportWidget())
         self.name = self.tr("Net worth")
-        for name, group_by in [(self.tr("Asset type"), GroupBy.AssetType), (self.tr("Account type"), GroupBy.AccountType),
-                               (self.tr("Currency"), GroupBy.Currency), (self.tr("Account tag"), GroupBy.Tag),
-                               (self.tr("Account"), GroupBy.Account)]:
-            self.ui.GroupCombo.addItem(name, group_by)
+        for group_by in (GroupBy.AssetType, GroupBy.AccountType, GroupBy.Currency, GroupBy.Tag, GroupBy.Account):
+            self.ui.GroupCombo.addItem(account_group_title(group_by), group_by)
         self.model = NetWorthModel(self.ui.ReportTableView)
         self.ui.ReportTableView.setModel(self.model)
         self.ui.ChartView.setModel(self.model)

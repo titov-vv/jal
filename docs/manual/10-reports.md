@@ -63,8 +63,9 @@ Point at a bar or at a cell to see its share of everything, its change and the l
 assets the change is split in two: *trades* is what was bought less what was sold, swaps and conversions included, at the
 price of the day; *prices and other* is the rest, mostly prices, but also rewards and transfers.
 
-The change includes money you earned and spent as well as prices that moved: it isn't a return on investment. Transfers
-between your own accounts don't alter the total, but money still on its way is in neither account until it arrives.
+The change includes money you earned and spent as well as prices that moved: for the return on investments see
+[Returns](#returns). Transfers between your own accounts don't alter the total, but money still on its way is in neither
+account until it arrives.
 
 Long periods by day may take a while: the progress is shown at the bottom of the main window, where *Stop* gives the
 calculation up and leaves the report as it was. JAL asks first if it is going to take more than ten seconds. A note below
@@ -104,6 +105,44 @@ hold, until you sell them. Yield that is earned but not booked yet is there too.
 
 Money is converted at the rate of the day it moved, prices at the rate at the end of the step. So with another step a
 little may move between *Prices* and *Currency rates*; the total change stays the same.
+
+## Returns
+
+What your investments earned, in money and in percent a year:
+
+![The returns report](img/report_returns.png)
+
+The sentence at the top is the answer for the row chosen in the table: at first *Total*, all your investing accounts.
+Click another row to see it in the sentence and in the chart. The blue line of the chart is the value, the dashed one is
+the money that was put in; what is between them was earned, or lost when the dashed line is above.
+
+| Control | What it does |
+|---|---|
+| **Group by** | Rows of the table: single accounts, account types, account tags or currencies of accounts |
+| **Count** | *Whole accounts* or *Securities only*, see below |
+| **Before taxes** | Leaves taxes out, as if you paid them from another pocket. Otherwise they lower the return, as fees always do |
+
+**Whole accounts** counts everything in an account, idle money included. What comes from outside is *put in*: transfers,
+pay, opening balances. What goes outside is *taken out*: transfers and spending. Transfers between your investing accounts
+are inside the total, but count for each of the accounts. **Securities only** leaves the money of the accounts out: what
+you bought is *put in*; sales, dividends and interest are *taken out*. It tells how good your choices were, the whole
+accounts tell what you got.
+
+| Column | Meaning |
+|---|---|
+| **At start**, **At end** | The value at both ends of the period |
+| **Put in**, **Taken out** | The money and assets that moved in between |
+| **Earned** | *At end* + *Taken out* − *At start* − *Put in*: gains, dividends, interest and prices, less fees and taxes |
+| **Earned, % of money in** | The same to the most money that was in at once |
+| **Return, % a year** | The yearly interest that would give the same result on the same money and dates. Spreadsheets call it XIRR |
+
+The yearly return is empty when the money was in for too short a time: 2 % in a week isn't 180 % a year. It may also be
+that no single rate fits. The tooltip of the cell tells which.
+
+Money exchanged between your accounts counts at the rate you really paid, not at the official one. The tooltips of
+*Put in* and *Taken out* name the difference, if there is any.
+
+Term deposits aren't included. A note below the table names the assets that had no price: their return can't be trusted.
 
 ## Asset portfolio
 

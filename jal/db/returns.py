@@ -1,8 +1,9 @@
 from __future__ import annotations
 import math
 from bisect import bisect_right
-from collections import namedtuple
+from collections import deque, namedtuple
 from decimal import Decimal
+from typing import Iterator
 
 from jal.constants import BookAccount, PredefinedCategory
 from jal.db.category import JalCategory
@@ -66,6 +67,9 @@ class Return:
     def percent(self):
         return self.earned / self.most_money if self.most_money else None
 
+    def is_empty(self) -> bool:
+        return not (self.start_value or self.end_value or self.put_in or self.taken_out)
+
     # The yearly rate, None if it can't be told or would mislead
     def yearly(self):
         if not self.is_long_enough():
@@ -109,11 +113,24 @@ class InvestmentReturns(NetWorthHistory):
         super().__init__(accounts)
         self._points = points
         self._currency_id = currency_id
+        self._gaps = gaps
+        self._taxes = {}        # {category_id: True if it is a tax}
+        self._cells = []        # {(account_id, asset_id): value} at every point
+        self.measure(securities_only, before_taxes)
+
+    # Changes what is measured, the values of the points stay calculated
+    def measure(self, securities_only: bool, before_taxes: bool) -> None:
         self._securities_only = securities_only
         self._before_taxes = before_taxes
-        self._taxes = {}        # {category_id: True if it is a tax}
-        self._values = [self._account_values(x) for x in self.values(points, currency_id, gaps)]
-        self._moves = self._load_moves()
+        self._values = None     # {account_id: value} at every point
+        self._moves = None
+
+    # Values one point after another, for the caller to show how it goes. It is optional, results do it themselves.
+    def calculate(self) -> Iterator:
+        self._cells = []
+        for cells in self.values(self._points, self._currency_id, self._gaps):
+            self._cells.append(cells)
+            yield cells
 
     # The return of 'account_ids' taken together, between the points number 'first' and 'last'
     def result(self, account_ids: list, first: int = 0, last: int = -1) -> Return:
@@ -122,6 +139,10 @@ class InvestmentReturns(NetWorthHistory):
         return Return(begin, end, self.value(account_ids, first), self.value(account_ids, last), flows, corrections)
 
     def value(self, account_ids: list, point: int) -> Decimal:
+        if self._values is None:
+            if len(self._cells) < len(self._points):
+                deque(self.calculate(), maxlen=0)
+            self._values = [self._account_values(x) for x in self._cells]
         return sum((self._values[point].get(x, Decimal('0')) for x in set(account_ids)), Decimal('0'))
 
     # Value at every point and the money that was in by then: what was there at the first point and was added since
@@ -139,6 +160,8 @@ class InvestmentReturns(NetWorthHistory):
     # (flows, corrections) of the accounts as Return takes them. A transfer between two of them isn't a flow. Only an
     # exchange of currencies leaves a difference, as the real rate isn't the one its two sides are valued at.
     def _flows_of(self, account_ids: set, begin: int, end: int) -> tuple:
+        if self._moves is None:
+            self._moves = self._load_moves()
         moves = [x for x in self._moves if begin < x.timestamp <= end and x.account_id in account_ids]
         sides = {}
         for move in moves:

@@ -5,7 +5,7 @@ from PySide6.QtCore import Qt, Slot, QObject, QAbstractTableModel
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QHeaderView
 from jal.ui.reports.ui_what_changed_report import Ui_WhatChangedReportWidget
-from jal.reports.net_worth import HistoryReportWindow
+from jal.reports.net_worth import HistoryReportWindow, rounded
 from jal.reports.reports import Reports
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
@@ -113,7 +113,7 @@ class WhatChangedModel(QAbstractTableModel):
 
     # Name of the reason with its amount in the whole period
     def label(self, key) -> str:
-        return f"{self.name(key)} {self._rounded(self.value(self.WHOLE, key), sign=True)}"
+        return f"{self.name(key)} {rounded(self.value(self.WHOLE, key), sign=True)}"
 
     def _meaning(self, key) -> str:
         return {
@@ -137,14 +137,14 @@ class WhatChangedModel(QAbstractTableModel):
             return self.tr("There is nothing in this period"), ''
         before, now = self._totals[0], self._totals[-1]
         change = now - before
-        amount = f"{self._rounded(abs(change))} {self._currency_name}"
+        amount = f"{rounded(abs(change))} {self._currency_name}"
         percent = ''
         if before > 0:
             percent = f" ({localize_decimal(change / before, 1, percent=True, sign=True)} %)"
         text = self.tr("From {} to {} you have {} more{}: {} → {}") if change >= 0 \
             else self.tr("From {} to {} you have {} less{}: {} → {}")
         headline = text.format(self.date(-1), self.date(self.points_count() - 1), amount, percent,
-                               self._rounded(before), self._rounded(now))
+                               rounded(before), rounded(now))
         reasons = ", ".join(self._sentence(x) for x in self.reasons_by_size()[:self.TOP_REASONS])
         return headline, reasons[:1].upper() + reasons[1:]
 
@@ -161,12 +161,7 @@ class WhatChangedModel(QAbstractTableModel):
             Reason.Opening: (self.tr("opening balances added {}"), self.tr("opening balances took {}")),
             Reason.Other: (self.tr("other reasons added {}"), self.tr("other reasons took {}"))
         }[key]
-        return (gave if value > 0 else took).format(self._rounded(abs(value)))
-
-    # Cents matter in small amounts only
-    @staticmethod
-    def _rounded(value: Decimal, sign: bool = False) -> str:
-        return localize_decimal(value, 0 if abs(value) >= 100 else 2, sign=sign)
+        return (gave if value > 0 else took).format(rounded(abs(value)))
 
     def tooltip(self, point: int, key=None) -> str:
         name = self.tr("Change") if key is None else self.name(key)
