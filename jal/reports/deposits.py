@@ -20,7 +20,7 @@ from jal.widgets.delegates import FloatDelegate, TimestampDelegate, set_grids_me
 from jal.widgets.deposit_dialogs import NewDepositDialog, DepositTransferDialog, DepositInterestDialog
 from jal.widgets.icons import JalIcon
 from jal.widgets.mdi import MdiWidget
-from jal.widgets.helpers import restore_columns
+from jal.widgets.helpers import date_column_width, restore_columns
 
 JAL_REPORT_CLASS = "DepositsReport"
 
@@ -133,10 +133,10 @@ class DepositsListModel(QAbstractTableModel):
         self._view.setColumnWidth(1, 150)
         self._view.setColumnWidth(2, 80)
         for column in (3, 4):
-            self._view.setColumnWidth(column, self._view.fontMetrics().horizontalAdvance("00/00/0000") * 1.1)
+            self._view.setColumnWidth(column, date_column_width(self._view, time=False))
         for column in (5, 6, 7):
             self._view.setColumnWidth(column, 120)
-        restore_columns(self._view, Setup.COLUMNS_STATE_PREFIX)
+        restore_columns(self._view, Setup.COLUMNS_STATE_PREFIX, dates=[3, 4])
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -202,11 +202,11 @@ class DepositDetailsModel(QAbstractTableModel):
         self._view.setItemDelegateForColumn(0, self._timestamp_delegate)
         self._view.setItemDelegateForColumn(2, self._float_delegate)
         self._view.setItemDelegateForColumn(3, self._float_delegate)
-        self._view.setColumnWidth(0, self._view.fontMetrics().horizontalAdvance("00/00/0000 00:00:00") * 1.25)
+        self._view.setColumnWidth(0, date_column_width(self._view))
         self._view.setColumnWidth(1, 200)
         self._view.setColumnWidth(2, 120)
         self._view.setColumnWidth(3, 120)
-        restore_columns(self._view, Setup.COLUMNS_STATE_PREFIX)
+        restore_columns(self._view, Setup.COLUMNS_STATE_PREFIX, dates=[0])
 
 
 # ----------------------------------------------------------------------------------------------------------------------

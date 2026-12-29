@@ -116,6 +116,13 @@ def grid_row_height(view, lines: int = 1) -> int:
 def grid_icon_size(view) -> int:
     return view.fontMetrics().height()
 
+# The width of a column that shows dates, with the margins of its cells. 'icon' says that its rows have an icon as well.
+# The sample is as wide as any layout of DateFormat, so another one may be chosen while the table is open.
+def date_column_width(view, time: bool = True, icon: bool = False) -> int:
+    margins = 2 * (view.style().pixelMetric(QStyle.PM_FocusFrameHMargin, None, view) + 1)
+    width = view.fontMetrics().horizontalAdvance("00/00/0000 00:00:00" if time else "00/00/0000") + margins + 4   # grid line, rounding
+    return width + max(view.iconSize().width(), grid_icon_size(view)) + margins if icon else width
+
 # Keeps header text from turning bold with the selection (on by default in a table, off in a tree).
 def plain_headers(view):
     for accessor in ('header', 'horizontalHeader', 'verticalHeader'):
@@ -181,7 +188,7 @@ def columns_stored(view, prefix: str) -> bool:
 # Restores the column layout of a single view: the one in use if the table is already open, the one stored by the
 # previous session otherwise. Called at the end of configureView(), so that a width the user has set survives a
 # re-configuration of the report as well as it survives a restart.
-def restore_columns(view, prefix: str):
+def restore_columns(view, prefix: str, dates: list = ()):
     if not view.objectName():
         return
     header = _view_header(view)
@@ -193,7 +200,11 @@ def restore_columns(view, prefix: str):
         stored = JalSettings().getStr(key)
         state = base64.decodebytes(stored.encode('utf-8')) if stored else None
     if state is not None:
+        date_widths = {x: header.sectionSize(x) for x in dates}
         _restore_header(header, state)
+        for column, width in date_widths.items():
+            if not header.isSectionHidden(column) and header.sectionSize(column) < width:
+                header.resizeSection(column, width)
         plain_headers(view)                         # a stored layout carries the flag and switches it back on
         if hasattr(view, 'footer'):
             view.footer().sync_sections()           # restoreState() is silent, so the footer has to be told about it

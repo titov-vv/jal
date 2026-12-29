@@ -2,7 +2,7 @@ from functools import partial
 
 from PySide6.QtCore import Qt, Slot, QObject, QAbstractTableModel
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QHeaderView, QMenu, QDialog, QStyle
+from PySide6.QtWidgets import QHeaderView, QMenu, QDialog
 from jal.constants import Setup
 from jal.reports.reports import Reports, ReportSection
 from jal.db.common_models import TagTreeModel
@@ -12,7 +12,7 @@ from jal.db.tag import JalTag
 from jal.ui.reports.ui_portfolio_review_report import Ui_PortfolioReviewWidget
 from jal.widgets.custom.portfolio_combo import PortfolioCombo
 from jal.widgets.delegates import FloatDelegate, set_grids_metrics
-from jal.widgets.helpers import ts2dt, restore_columns, TableSelectionRestorer
+from jal.widgets.helpers import ts2dt, date_column_width, restore_columns, TableSelectionRestorer
 from jal.widgets.mdi import MdiWidget
 from jal.widgets.reference_dialogs import TagsListDialog
 from jal.widgets.selection_dialog import SelectReferenceDialog
@@ -96,12 +96,11 @@ class PortfolioReviewModel(QAbstractTableModel):
         self.endResetModel()
 
     def configureView(self):
-        icon = self._view.style().pixelMetric(QStyle.PixelMetric.PM_SmallIconSize)
-        self._view.setColumnWidth(0, self._view.fontMetrics().horizontalAdvance("00/00/0000 00:00:00") * 1.2 + icon)
+        self._view.setColumnWidth(0, date_column_width(self._view, icon=True))
         self._view.horizontalHeader().setSectionResizeMode(6, QHeaderView.Stretch)
         self._qty_delegate = FloatDelegate(0, allow_tail=True, compact=True, parent=self._view)
         self._view.setItemDelegateForColumn(4, self._qty_delegate)
-        restore_columns(self._view, Setup.COLUMNS_STATE_PREFIX)
+        restore_columns(self._view, Setup.COLUMNS_STATE_PREFIX, dates=[0])
 
 
 # ----------------------------------------------------------------------------------------------------------------------

@@ -9,7 +9,7 @@ from jal.db.helpers import localize_decimal
 from jal.constants import SwapTreatment
 from jal.db.operations import LedgerTransaction
 from jal.db.portfolio import PortfolioLots
-from jal.widgets.helpers import ts2d
+from jal.widgets.helpers import ts2d, date_column_width
 from jal.widgets.delegates import TimestampDelegate, FloatDelegate, GridLinesDelegate
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -207,8 +207,8 @@ class ClosedTradesModel(ReportTreeModel):
                 self._view.setColumnWidth(column, max(100, self._view.header().sectionSizeHint(column)))
         self._view.setColumnHidden(self.fieldIndex('open_date'), True)
         self._view.setColumnHidden(self.fieldIndex('close_date'), True)
-        self._view.setColumnWidth(self.fieldIndex('open_ts'), self._view.fontMetrics().horizontalAdvance("00/00/0000 00:00:00") * 1.1)
-        self._view.setColumnWidth(self.fieldIndex('close_ts'), self._view.fontMetrics().horizontalAdvance("00/00/0000 00:00:00") * 1.1)
+        self._view.setColumnWidth(self.fieldIndex('open_ts'), date_column_width(self._view))
+        self._view.setColumnWidth(self.fieldIndex('close_ts'), date_column_width(self._view))
         self._grid_delegate = GridLinesDelegate(self._view)
         self._view.setItemDelegateForColumn(self.fieldIndex('symbol'), self._grid_delegate)
         self._view.setItemDelegateForColumn(self.fieldIndex('note'), self._grid_delegate)

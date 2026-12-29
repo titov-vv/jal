@@ -3,6 +3,7 @@ from PySide6.QtWidgets import QAbstractItemView, QDialog, QDialogButtonBox, QHea
 from jal.constants import CmWidth
 from jal.db.db import JalDB
 from jal.db.settings import JalSettings
+from jal.widgets.helpers import date_column_width
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -31,7 +32,7 @@ class ReferenceViewMixin:
                 if spec.width == CmWidth.WIDTH_STRETCH:
                     self._view_header.setSectionResizeMode(col, QHeaderView.Stretch)
                 elif spec.width == CmWidth.WIDTH_DATETIME:
-                    self._view.setColumnWidth(col, self._view.fontMetrics().horizontalAdvance("00/00/0000 00:00:00") * 1.1)
+                    self._view.setColumnWidth(col, date_column_width(self._view))
                 else:
                     self._view.setColumnWidth(col, spec.width)
 

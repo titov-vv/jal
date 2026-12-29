@@ -10,7 +10,7 @@ from jal.db.tax_override import JalTaxOverride
 from jal.db.portfolio import JalPortfolio
 from jal.db.tag import JalTag
 from jal.db.clock import today_finish
-from jal.widgets.helpers import ts2dt, restore_columns, grid_row_height
+from jal.widgets.helpers import ts2dt, date_column_width, restore_columns, grid_row_height
 from jal.widgets.delegates import ColoredAmountsDelegate, TickerIconsDelegate, TransactionTieDelegate, \
     long_fraction, ROW_LINES_ROLE, TRANSACTION_ROLE, TAX_OVERRIDE_ROLE, PORTFOLIO_ROLE, FEE_VALUE_ROLE
 from jal.widgets.theme import Theme, Meaning
@@ -167,7 +167,7 @@ class OperationsModel(QAbstractTableModel):
             assert False, "Unexpected column number"
 
     def configureView(self):
-        self._view.setColumnWidth(0, self._view.fontMetrics().horizontalAdvance("00/00/0000 00:00:00") * 1.2)
+        self._view.setColumnWidth(0, date_column_width(self._view, icon=True))
         self._view.setColumnWidth(1, 300)
         self._view.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
         self._amount_delegate = ColoredAmountsDelegate(self._view)
@@ -180,7 +180,7 @@ class OperationsModel(QAbstractTableModel):
         self._view.setItemDelegateForColumn(4, self._total_delegate)      # Balance
         self._view.setItemDelegateForColumn(5, self._currency_delegate)   # Currency
         self._view.verticalHeader().setSectionResizeMode(QHeaderView.Fixed)  # row size is adjusted in data() method
-        restore_columns(self._view, Setup.COLUMNS_STATE_PREFIX)
+        restore_columns(self._view, Setup.COLUMNS_STATE_PREFIX, dates=[0])
 
     @Slot()
     def setAccount(self, account_id):

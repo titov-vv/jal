@@ -11,7 +11,7 @@ from jal.db.tag import JalTag
 from jal.db.peer import JalPeer
 from jal.db.helpers import localize_decimal
 from jal.db.operations import LedgerTransaction
-from jal.widgets.helpers import ts2dt, restore_columns
+from jal.widgets.helpers import ts2dt, date_column_width, restore_columns
 from jal.widgets.delegates import ColoredAmountsDelegate
 
 
@@ -106,7 +106,7 @@ class ReportOperationsModel(QAbstractTableModel):
         return None
 
     def configureView(self):
-        self._view.setColumnWidth(0, self._view.fontMetrics().horizontalAdvance("00/00/0000 00:00:00") * 1.2)
+        self._view.setColumnWidth(0, date_column_width(self._view, icon=True))
         self._view.setColumnWidth(1, 150)
         self._view.setColumnWidth(2, 150)
         self._view.setColumnWidth(3, 150)
@@ -117,7 +117,7 @@ class ReportOperationsModel(QAbstractTableModel):
         self._view.verticalHeader().setSectionResizeMode(QHeaderView.Fixed)  # row size is adjusted in data() method
         if self._hidden is not None:
             self._view.setColumnHidden(self._hidden, True)
-        restore_columns(self._view, Setup.COLUMNS_STATE_PREFIX)
+        restore_columns(self._view, Setup.COLUMNS_STATE_PREFIX, dates=[0])
 
     # Triggers view update if display parameters were changed
     def updateView(self, update: bool, dates_range: tuple, total_currency_id: int):

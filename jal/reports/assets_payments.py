@@ -15,7 +15,7 @@ from jal.ui.reports.ui_assets_payments_report import Ui_AssetsPaymentsReportWidg
 from jal.widgets.delegates import FloatDelegate, set_grids_metrics
 from jal.widgets.mdi import MdiWidget
 from jal.widgets.custom.portfolio_combo import PortfolioCombo
-from jal.widgets.helpers import ts2dt, restore_columns
+from jal.widgets.helpers import ts2dt, date_column_width, restore_columns
 from jal.widgets.account_dialog import AccountListDialog
 
 JAL_REPORT_CLASS = "AssetsPaymentsReport"
@@ -133,11 +133,11 @@ class AssetsPaymentsModel(QAbstractTableModel):
         self._float_delegate = FloatDelegate(2, allow_tail=False)
         self._view.setItemDelegateForColumn(4, self._float_delegate)
         self._view.setItemDelegateForColumn(5, self._float_delegate)
-        self._view.setColumnWidth(0, self._view.fontMetrics().horizontalAdvance("00/00/0000 00:00:00") * 1.1)
+        self._view.setColumnWidth(0, date_column_width(self._view))
         self._view.setColumnWidth(2, 200)
         if self._view.horizontalHeader().count():  # Next line crashes if there are no columns (count==0)
             self._view.horizontalHeader().setSectionResizeMode(6, QHeaderView.Stretch)
-        restore_columns(self._view, Setup.COLUMNS_STATE_PREFIX)
+        restore_columns(self._view, Setup.COLUMNS_STATE_PREFIX, dates=[0])
 
 # ----------------------------------------------------------------------------------------------------------------------
 class AssetsPaymentsReport(QObject):

@@ -25,7 +25,7 @@ from jal.widgets.icons import JalIcon, chain_icon
 from jal.widgets.account_dialog import AccountDialog
 from jal.widgets.accrual_chart import AccrualChartWindow, ReceivableChartWindow
 from jal.widgets.mdi import MdiWidget
-from jal.widgets.helpers import restore_columns
+from jal.widgets.helpers import date_column_width, restore_columns
 
 JAL_REPORT_CLASS = "StakingReport"
 
@@ -312,9 +312,9 @@ class StakingListModel(QAbstractTableModel):
         self._view.setColumnWidth(5, 140)
         self._view.setColumnWidth(6, 120)
         self._view.setColumnWidth(7, 150)
-        self._view.setColumnWidth(8, self._view.fontMetrics().horizontalAdvance("00/00/0000") * 1.1)
+        self._view.setColumnWidth(8, date_column_width(self._view, time=False))
         self._view.setColumnWidth(9, 300)
-        restore_columns(self._view, Setup.COLUMNS_STATE_PREFIX)
+        restore_columns(self._view, Setup.COLUMNS_STATE_PREFIX, dates=[8])
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -390,12 +390,12 @@ class StakingDetailsModel(QAbstractTableModel):
         self._view.setItemDelegateForColumn(0, self._timestamp_delegate)
         self._view.setItemDelegateForColumn(3, self._qty_delegate)
         self._view.setItemDelegateForColumn(4, self._qty_delegate)
-        self._view.setColumnWidth(0, self._view.fontMetrics().horizontalAdvance("00/00/0000 00:00:00") * 1.25)
+        self._view.setColumnWidth(0, date_column_width(self._view))
         self._view.setColumnWidth(1, 200)
         self._view.setColumnWidth(2, 80)
         self._view.setColumnWidth(3, 140)
         self._view.setColumnWidth(4, 140)
-        restore_columns(self._view, Setup.COLUMNS_STATE_PREFIX)
+        restore_columns(self._view, Setup.COLUMNS_STATE_PREFIX, dates=[0])
 
 
 # ----------------------------------------------------------------------------------------------------------------------
