@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 import re
@@ -58,6 +59,11 @@ class ExtraRootAdapter(HTTPAdapter):
     def init_poolmanager(self, *args, **kwargs):
         kwargs['ssl_context'] = self._context
         return super().init_poolmanager(*args, **kwargs)
+
+
+# Raised by a caller that can't go on without the answer it asked for: "no answer" must not be taken for "not found"
+class NoAnswerError(RuntimeError):
+    pass
 
 
 # Class that executes web-requests in a separate thread
@@ -173,6 +179,14 @@ class WebRequest(QThread):
 
     def data(self):
         return self._data
+
+    # The answer parsed as JSON, None if there is no answer or it can't be parsed.
+    # Prices and amounts are read exactly with parse_float=Decimal
+    def json(self, parse_float=None):
+        try:
+            return json.loads(self.data(), parse_float=parse_float)
+        except (ValueError, TypeError):
+            return None
 
     # HTTP status code the server answered with. It is 0 if no answer was received at all (timeout, no connection),
     # which lets a caller tell "the server says there is no such thing" from "nobody was asked" - the result is ''

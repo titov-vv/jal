@@ -174,6 +174,7 @@ def test_missing_details_stop_the_fetch(make_fetcher, ada_wallet):
 
 # WebRequest answers '' for an HTTP error (Koios answers a malformed stake address with 500)
 class FailedRequest:
+    json = cardano.WebRequest.json
     GET, POST_JSON = 1, 2
 
     def __init__(self, *args, **kwargs):

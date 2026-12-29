@@ -234,6 +234,7 @@ def test_scale_compact():
 # ----------------------------------------------------------------------------------------------------------------------
 # A stand-in for WebRequest answering with the text given
 class FakeRequest:
+    json = polkadot.WebRequest.json
     POST_JSON = 'POST_JSON'
     answer = ''
 

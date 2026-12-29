@@ -271,6 +271,7 @@ def test_balance_reader_stops_while_waiting(project_root, monkeypatch):
 
     class _SlowGet(_SlowRequest):
         GET = POST_JSON = None
+        json = chain_balances.WebRequest.json
         wait_for = staticmethod(chain_balances.WebRequest.wait_for)
 
         def __init__(self, *args, **kwargs):

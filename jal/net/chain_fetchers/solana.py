@@ -166,10 +166,7 @@ class SolanaFetcher(ChainFetcher):
     def _post(self, url: str, body: dict):
         request = WebRequest(WebRequest.POST_JSON, f"{url}?api-key={self._api_key()}", params=body)
         self._wait_for(request)
-        try:
-            return json.loads(request.data())
-        except (json.JSONDecodeError, TypeError):
-            return None
+        return request.json()
 
     def _history_of(self, address: str, until: str) -> list:
         records = []
@@ -182,9 +179,8 @@ class SolanaFetcher(ChainFetcher):
                 params['until'] = until
             request = WebRequest(WebRequest.GET, f"{_API_ROOT}/{address}/transactions", params=params)
             self._wait_for(request)
-            try:
-                answer = json.loads(request.data())
-            except (json.JSONDecodeError, TypeError):
+            answer = request.json()
+            if answer is None:
                 raise Statement_ImportError(self.tr("Unexpected answer from Helius: ") + f"{request.data()}")
             # An error is reported as an object with a message, a successful call always returns a list
             if isinstance(answer, dict):

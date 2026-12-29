@@ -128,11 +128,13 @@ def test_loaded_receipt_is_not_logged(fns_receipt, caplog):
     ({'rows': [{'c': "SHORT", 'n': "LONG"}]}, "SHORT"),
     ({'rows': [{'n': "LONG"}]}, "LONG"),
     ({'rows': []}, "7740000076"),
-    ({'status': "wait"}, "7740000076")
+    ({'status': "wait"}, "7740000076"),
+    (None, "7740000076")
 ])
 def test_company_name_by_inn(fns_receipt, monkeypatch, answer, name):
     class _Request:
         GET = POST = 0
+        json = ru_fns.WebRequest.json
         wait_for = staticmethod(lambda request: None)
 
         def __init__(self, _operation, url, params=None):
@@ -144,3 +146,18 @@ def test_company_name_by_inn(fns_receipt, monkeypatch, answer, name):
     monkeypatch.setattr(ru_fns, "WebRequest", _Request)
     fns_receipt.slip_json = {'userInn': "7740000076  "}
     assert fns_receipt.shop_name() == name
+
+
+def test_company_name_without_an_answer(fns_receipt, monkeypatch):
+    class _Request:
+        GET = POST = 0
+        json = ru_fns.WebRequest.json
+        wait_for = staticmethod(lambda request: None)
+        data = staticmethod(lambda: '')
+
+        def __init__(self, *_args, **_kwargs):
+            pass
+
+    monkeypatch.setattr(ru_fns, "WebRequest", _Request)
+    fns_receipt.slip_json = {'userInn': "7740000076"}
+    assert fns_receipt.shop_name() == "7740000076"

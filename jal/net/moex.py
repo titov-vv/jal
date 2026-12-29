@@ -2,13 +2,12 @@
 
 import logging
 import re
-import json
 from decimal import Decimal, DecimalException
 from datetime import datetime, timezone
 from PySide6.QtWidgets import QApplication
 from jal.widgets.helpers import is_english
 from jal.constants import PredefinedAsset
-from jal.net.web_request import WebRequest
+from jal.net.web_request import NoAnswerError, WebRequest
 
 # ===================================================================================================================
 class MOEX:
@@ -37,6 +36,16 @@ class MOEX:
     def __init__(self):
         pass
 
+    # Raises NoAnswerError if MOEX can't be read: another key tried instead of it might find a different asset
+    @staticmethod
+    def __load(url: str, params: dict = None) -> dict:
+        request = WebRequest(WebRequest.GET, url, params=params)
+        WebRequest.wait_for(request)
+        answer = request.json()
+        if answer is None:
+            raise NoAnswerError(f"no answer from {url}")
+        return answer
+
     # Searches for asset info on http://www.moex.com/ identified by info provided:
     # kwargs - dict with one of the following keys: 'reg_number', 'isin' or 'name'
     # Returns symbol ('secid' of MOEX) if asset was found and empty string otherwise
@@ -64,10 +73,8 @@ class MOEX:
         fields = {'isin': ['isin'], 'reg_number': ['regnumber'], 'name': ['name', 'shortname']}
         if key not in fields:
             return {}
-        request = WebRequest(WebRequest.GET, "https://iss.moex.com/iss/securities.json",
-                             params={'q': search_value, 'iss.meta': 'off', 'limit': '10'})
-        WebRequest.wait_for(request)
-        moex_search_data = json.loads(request.data())
+        moex_search_data = self.__load("https://iss.moex.com/iss/securities.json",
+                                       params={'q': search_value, 'iss.meta': 'off', 'limit': '10'})
         securities = moex_search_data['securities']
         data = []
         for field in fields[key]:
@@ -80,10 +87,8 @@ class MOEX:
         return dict(zip(securities['columns'], data[0]))
 
     def __lookup_futures(self, name, base_asset) -> dict:
-        request = WebRequest(WebRequest.GET, "https://iss.moex.com/iss/statistics/engines/futures/markets/forts/series.json",
-                             params={'asset_code': base_asset, 'show_expired': '1'})
-        WebRequest.wait_for(request)
-        moex_search_data = json.loads(request.data())
+        moex_search_data = self.__load("https://iss.moex.com/iss/statistics/engines/futures/markets/forts/series.json",
+                                       params={'asset_code': base_asset, 'show_expired': '1'})
         futures = moex_search_data['series']
         key_col = futures['columns'].index('name')
         data = [x for x in futures['data'] if x[key_col] == name or x[key_col] is None]
@@ -139,9 +144,7 @@ class MOEX:
         asset = {}
         if not asset_code:
             return asset
-        request = WebRequest(WebRequest.GET, f"https://iss.moex.com/iss/securities/{asset_code}.json")
-        WebRequest.wait_for(request)
-        moex_data = json.loads(request.data())
+        moex_data = self.__load(f"https://iss.moex.com/iss/securities/{asset_code}.json")
         boards = [dict(zip(moex_data['boards']['columns'], x)) for x in moex_data['boards']['data']]
         if not boards:
             return asset

@@ -14,6 +14,7 @@ from jal.db.token_blacklist import JalTokenBlacklist
 from jal.net.chain_fetchers.avalanche import AvalancheFetcher
 from jal.net.downloader import llama_coin_key
 from jal.net.token_lists import TokenListProvider, _parse_tokenlist
+from jal.net.web_request import WebRequest
 
 # The three fixtures beside this file are the real validation wallet's whole Avalanche history, anonymized: every
 # address and every transaction hash is replaced, and the block numbers and amounts are shifted so that no record
@@ -67,6 +68,7 @@ def _fake_api(monkeypatch, history: dict) -> list:
 
     class FakeRequest:
         GET = 'GET'
+        json = WebRequest.json
 
         def __init__(self, method, url, params=None):
             sent.append(dict(params, url=url))

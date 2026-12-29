@@ -23,7 +23,7 @@ from jal.db.icon import JalIcons
 from jal.db.symbol import JalSymbol
 from jal.net.asset_icons import icon_url, coingecko_icons_urls, parse_coingecko_icons
 from jal.net.chain_balances import ChainBalanceReader
-from jal.net.web_request import WebRequest
+from jal.net.web_request import NoAnswerError, WebRequest
 from jal.net.moex import MOEX
 try:
     from pypdf import PdfReader
@@ -301,6 +301,14 @@ class QuoteDownloader(QObject):
     def _wait_for_event(self):
         WebRequest.wait_for(self._request, lambda: self._cancelled)
 
+    # Waits for self._request and returns its JSON answer, raises NoAnswerError if there is none
+    def _json_answer(self, parse_float=None):
+        self._wait_for_event()
+        answer = self._request.json(parse_float=parse_float)
+        if answer is None:
+            raise NoAnswerError("no readable answer")
+        return answer
+
     def showQuoteDownloadDialog(self, parent):
         dialog = QuotesUpdateDialog(parent)
         if dialog.exec():
@@ -418,7 +426,7 @@ class QuoteDownloader(QObject):
                 if from_timestamp <= end_timestamp:
                     data = data_loaders[symbol.location()](symbol, currency, from_timestamp, end_timestamp)
                     self._store_quotations(symbol.asset(), currency, data)
-            except (pd.errors.EmptyDataError, KeyError, json.decoder.JSONDecodeError):
+            except (pd.errors.EmptyDataError, KeyError, NoAnswerError):
                 logging.warning(self.tr("No quotes were downloaded for ") + f"{symbol.symbol()}")
                 continue
             self.update_progress.emit(100.0 * (i + 1) / len(symbols))
@@ -602,8 +610,7 @@ class QuoteDownloader(QObject):
         quotes_data = []
         while True:   # a long history comes in pages
             self._request = WebRequest(WebRequest.GET, url, params=params | {'start': len(quotes_data)})
-            self._wait_for_event()
-            moex_data = json.loads(self._request.data())
+            moex_data = self._json_answer()
             if 'history' not in moex_data:
                 return None
             page = [dict(zip(moex_data['history']['columns'], x)) for x in moex_data['history']['data']]
@@ -659,8 +666,7 @@ class QuoteDownloader(QObject):
             'events': 'split'
         }
         self._request = WebRequest(WebRequest.GET, url, params=params)
-        self._wait_for_event()
-        web_data = json.loads(self._request.data(), parse_float=Decimal)
+        web_data = self._json_answer(parse_float=Decimal)
         web_data = web_data['chart']
         if web_data['error'] is not None:
             logging.error(self.tr("Yahoo returned and error: ") + f"{symbol.symbol() + suffix}: {web_data['error']}")
@@ -721,8 +727,7 @@ class QuoteDownloader(QObject):
             }
         }
         self._request = WebRequest(WebRequest.POST_JSON, url, params=params, headers={'Accept': 'text/csv'})
-        self._wait_for_event()
-        json_content = json.loads(self._request.data())
+        json_content = self._json_answer()
         if 'd' not in json_content:
             return None
         data = pd.DataFrame(json_content['d'], columns=["Date", "Unk", "O", "H", "L", "Close", "V"])
@@ -752,8 +757,7 @@ class QuoteDownloader(QObject):
                      "{ datetime closePrice}}"
         }
         self._request = WebRequest(WebRequest.POST_JSON, url, params=params)
-        self._wait_for_event()
-        json_content = json.loads(self._request.data())
+        json_content = self._json_answer()
         result_data = json_content.get('data') or {}   # it is null if the server reports an error
         price_array = result_data.get('getCompanyPriceHistoryForDownload')
         if price_array is None:
@@ -910,24 +914,12 @@ class QuoteDownloader(QObject):
         for ts in timestamp_range(start_timestamp, end_timestamp):
             date_string = datetime.fromtimestamp(ts, tz=timezone.utc).strftime('%Y-%m-%d')
             self._request = WebRequest(WebRequest.GET, url, params={'date': date_string})
-            self._wait_for_event()
             try:
-                result_data = json.loads(self._request.data())
-                quote = result_data['data']['amount']
-            except (json.decoder.JSONDecodeError, KeyError):
+                quote = self._json_answer()['data']['amount']
+            except (KeyError, NoAnswerError):
                 continue
             quotes.append({"Date": datetime.fromtimestamp(ts, tz=timezone.utc), "Close": quote})
         data = pd.DataFrame(quotes, columns=["Date", "Close"])
         data['Close'] = data['Close'].apply(Decimal)
         close = data.set_index("Date")
         return close
-
-    # Returns a list of currencies supported by Coinbase exchange as a list of {'symbol', 'name'}
-    @staticmethod
-    def Coinbase_GetCurrencyList() -> list:
-        request = WebRequest(WebRequest.GET, "https://api.coinbase.com/v2/currencies/crypto")
-        WebRequest.wait_for(request)
-        result_data = json.loads(request.data())
-        data = result_data['data']
-        assets = [{'symbol': x['code'], 'name': x['name']} for x in data if x['type'] == 'crypto']
-        return assets

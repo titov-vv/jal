@@ -159,7 +159,7 @@ class WalletBalanceReader(ChainBalanceReader):
         key = JalSettings().getStr('ApiKey_TronGrid').strip()
         request = WebRequest(method, _TRON_API + endpoint, params=params, headers={"TRON-PRO-API-KEY": key})
         WebRequest.wait_for(request, self._cancelled)
-        return json.loads(request.data(), parse_float=Decimal)
+        return request.json(parse_float=Decimal)
 
     def _tron_decimals(self, asset: JalAsset, token: str, address: str):
         if asset.decimals() is None:

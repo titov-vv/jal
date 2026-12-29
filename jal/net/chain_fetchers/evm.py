@@ -140,9 +140,8 @@ class EVMFetcher(ChainFetcher):
                       "page": page, "offset": self.page_size, "sort": "asc", "apikey": self._api_key()}
             request = WebRequest(WebRequest.GET, self.api_root, params=params)
             self._wait_for(request)
-            try:
-                answer = json.loads(request.data())
-            except (json.JSONDecodeError, TypeError):
+            answer = request.json()
+            if answer is None:
                 raise Statement_ImportError(self.tr("Unexpected answer from the blockchain API: ")
                                             + f"{self.api_name}: {request.data()}")
             result = answer.get('result', [])
@@ -681,10 +680,7 @@ class EVMFetcher(ChainFetcher):
                   "tag": "latest", "apikey": self._api_key()}
         request = WebRequest(WebRequest.GET, self.api_root, params=params)
         self._wait_for(request)
-        try:
-            answer = json.loads(request.data())
-        except (json.JSONDecodeError, TypeError):
-            answer = None
+        answer = request.json()
         if isinstance(answer, dict):
             result, error = answer.get('result'), answer.get('error')
             if isinstance(result, str) and result.startswith('0x'):
@@ -1087,10 +1083,7 @@ class EVMFetcher(ChainFetcher):
                   "txhash": tx_hash, "apikey": self._api_key()}
         request = WebRequest(WebRequest.GET, self.api_root, params=params)
         self._wait_for(request)
-        try:
-            answer = json.loads(request.data())
-        except (json.JSONDecodeError, TypeError):
-            answer = None
+        answer = request.json()
         result = answer.get('result') if isinstance(answer, dict) else None
         if isinstance(result, dict) and isinstance(result.get('logs'), list):
             return result['logs']

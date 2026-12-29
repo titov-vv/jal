@@ -181,6 +181,7 @@ def test_amounts_are_exact():
 # ----------------------------------------------------------------------------------------------------------------------
 # A stand-in for WebRequest answering with the statuses given, one per request
 class FakeRequest:
+    json = near.WebRequest.json
     GET = 'GET'
     statuses = []
     answer = '{"data": [], "meta": {}}'

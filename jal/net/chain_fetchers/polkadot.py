@@ -92,10 +92,7 @@ class PolkadotFetcher(ChainFetcher):
         request = WebRequest(WebRequest.POST_JSON, INDEXER_URL, params={"query": query, "variables": variables})
         self._wait_for(request)
         self._report_page()
-        try:
-            answer = json.loads(request.data())
-        except (json.JSONDecodeError, TypeError):
-            answer = None
+        answer = request.json()
         if not isinstance(answer, dict) or answer.get('errors') or not isinstance(answer.get('data'), dict):
             raise Statement_ImportError(self.tr("Unexpected answer from the Polkadot indexer: ") + f"{request.data()}")
         return answer['data']
@@ -127,10 +124,7 @@ class PolkadotFetcher(ChainFetcher):
         request = WebRequest(WebRequest.POST_JSON, RPC_URL,
                              params={"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
         self._wait_for(request)
-        try:
-            answer = json.loads(request.data())
-        except (json.JSONDecodeError, TypeError):
-            answer = None
+        answer = request.json()
         if not isinstance(answer, dict) or 'result' not in answer:
             raise Statement_ImportError(self.tr("Unexpected answer from Polkadot RPC: ") + f"{method}: {request.data()}")
         return answer['result']

@@ -82,10 +82,7 @@ class CardanoFetcher(ChainFetcher):
     def _answer(self, request, endpoint: str) -> list:
         self._wait_for(request)
         self._report_page()
-        try:
-            answer = json.loads(request.data())
-        except (json.JSONDecodeError, TypeError):
-            answer = None
+        answer = request.json()
         if not isinstance(answer, list):
             raise Statement_ImportError(self.tr("Unexpected answer from Koios: ") + f"{endpoint}: {request.data()}")
         return answer

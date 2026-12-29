@@ -45,7 +45,8 @@ def moex_recorded(data_path, monkeypatch):
 
     class RecordedRequest:
         GET = 1
-        wait_for = staticmethod(WebRequest.wait_for)   # the real wait, over this stand-in
+        wait_for = staticmethod(WebRequest.wait_for)   # the real wait and parsing, over this stand-in
+        json = WebRequest.json
 
         def __init__(self, _operation, url, params=None):
             query = '&'.join(f"{k}={v}" for k, v in sorted(params.items())) if params else ''

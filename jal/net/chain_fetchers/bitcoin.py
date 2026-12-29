@@ -116,10 +116,10 @@ class BitcoinFetcher(ChainFetcher):
         # Every request is reported, not only the paged ones: a cold scan of a wallet is dozens of address probes and
         # the user has to see that something is going on during them.
         self._report_page()
-        try:
-            return json.loads(request.data())
-        except (json.JSONDecodeError, TypeError):
+        answer = request.json()
+        if answer is None:
             raise Statement_ImportError(self.tr("Unexpected answer from mempool.space: ") + f"{request.data()}")
+        return answer
 
     # True if anything ever touched this address. The cheapest question the API answers - it is what the gap scan
     # asks about every address it walks past, and the transactions themselves are fetched only for the used ones.

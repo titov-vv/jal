@@ -528,6 +528,7 @@ def test_download_start_is_pulled_back_to_first_operation(prepare_db_fifo):
 
 class FakeAnswers:   # stands for WebRequest in the downloader and gives the answers of 'answer(url, params)'
     GET = 1
+    json = WebRequest.json
 
     def __init__(self, _operation, url, params=None, **_kwargs):
         self._data = json.dumps(self.answer(url, params))
@@ -657,7 +658,8 @@ def test_Yahoo_unknown_ticker_is_skipped(prepare_db, monkeypatch):
 
     class RecordedRequest:
         GET = 1
-        wait_for = staticmethod(WebRequest.wait_for)   # the real wait, over this stand-in
+        wait_for = staticmethod(WebRequest.wait_for)   # the real wait and parsing, over this stand-in
+        json = WebRequest.json
 
         def __init__(self, _operation, url, params=None):
             self._answer = answers[url.rsplit('/', 1)[-1]]
@@ -698,7 +700,8 @@ def test_Yahoo_restores_prices_as_traded(prepare_db, monkeypatch):
 
     class RecordedRequest:
         GET = 1
-        wait_for = staticmethod(WebRequest.wait_for)   # the real wait, over this stand-in
+        wait_for = staticmethod(WebRequest.wait_for)   # the real wait and parsing, over this stand-in
+        json = WebRequest.json
 
         def __init__(self, _operation, _url, params=None):
             sent.update(params)
@@ -726,6 +729,7 @@ def test_Yahoo_restores_prices_as_traded(prepare_db, monkeypatch):
 def test_TMX_answer_without_quotes(prepare_db, monkeypatch, answer):
     class _Request:
         POST_JSON = 0
+        json = WebRequest.json
         wait_for = staticmethod(lambda request, cancelled=None: None)
 
         def __init__(self, *_args, **_kwargs):

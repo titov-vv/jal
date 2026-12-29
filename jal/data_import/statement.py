@@ -26,6 +26,7 @@ from jal.db.bridge_matcher import BridgeMatcher
 from jal.db.lending_interest import split_welded_interest
 from jal.db.transfer_settlement import TransferSettlement
 from jal.net.moex import MOEX
+from jal.net.web_request import NoAnswerError
 
 
 # JAL Statement Format - internal JSON representation of a statement that parsers produce
@@ -1632,11 +1633,14 @@ class Statement(QObject):   # derived from QObject to have proper string transla
                 self._append_keys_from(search_data, asset_info, ['isin', 'reg_number'])
                 if 'symbol' in asset_info:
                     search_data['name'] = asset_info['symbol']   # Search as by name as it is more flexible
-                symbol = MOEX().find_asset(**search_data)
-                if not symbol and 'symbol' in asset_info:
-                    symbol = asset_info['symbol']
                 currency = asset_info['currency'] if 'currency' in asset_info else None  # Keep currency
-                moex_asset = MOEX().asset_info(symbol=symbol)
+                try:
+                    symbol = MOEX().find_asset(**search_data)
+                    if not symbol and 'symbol' in asset_info:
+                        symbol = asset_info['symbol']
+                    moex_asset = MOEX().asset_info(symbol=symbol)
+                except NoAnswerError as e:
+                    raise Statement_ImportError(self.tr("Can't find asset on moex.com: ") + f"'{asset_info}' ({e})") from e
                 if not moex_asset:
                     raise Statement_ImportError(self.tr("Can't find asset on moex.com: ") + f"'{asset_info}'")
                 try:

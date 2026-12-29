@@ -325,7 +325,7 @@ def _fake_tron(monkeypatch, *answers):
     monkeypatch.setattr(wallet_balances, 'WebRequest', type('Request', (), {
         'GET': 0, 'POST_JSON': 1, '__init__': lambda self, *a, **k: None,
         'wait_for': staticmethod(lambda request, cancelled: None),
-        'data': lambda self: json.dumps(answers.pop(0))}))
+        'data': lambda self: json.dumps(answers.pop(0)), 'json': wallet_balances.WebRequest.json}))
 
 
 def test_tron_tokens_are_scaled_by_their_own_decimals(prepare_db, monkeypatch):

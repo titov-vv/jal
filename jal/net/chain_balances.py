@@ -120,18 +120,12 @@ class ChainBalanceReader(JalDB):
     def _post(self, url: str, request: dict):
         web_request = WebRequest(WebRequest.POST_JSON, url, params=request)
         WebRequest.wait_for(web_request, self._cancelled)
-        try:
-            return json.loads(web_request.data(), parse_float=Decimal)
-        except (json.JSONDecodeError, TypeError):
-            return None
+        return web_request.json(parse_float=Decimal)
 
     def _get(self, url: str, params: dict):
         web_request = WebRequest(WebRequest.GET, url, params=params)
         WebRequest.wait_for(web_request, self._cancelled)
-        try:
-            return json.loads(web_request.data(), parse_float=Decimal)
-        except (json.JSONDecodeError, TypeError):
-            return None
+        return web_request.json(parse_float=Decimal)
 
     # ------------------------------------------------------------------------------------------------------------------
     # The wallet a box was filled from. A box is always created FROM an account and every fill is a transfer, so the

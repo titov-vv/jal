@@ -176,12 +176,12 @@ class ReceiptRuFNS(ReceiptAPI):
                   'PreventChromeAutocomplete': ''}
         request = WebRequest(WebRequest.POST, "https://egrul.nalog.ru/", params=params)
         WebRequest.wait_for(request)
-        token_data = json.loads(request.data())
-        if 't' not in token_data:
+        token_data = request.json()
+        if token_data is None or 't' not in token_data:
             return inn
         request = WebRequest(WebRequest.GET, "https://egrul.nalog.ru/search-result/" + token_data['t'])
         WebRequest.wait_for(request)
-        result = json.loads(request.data())
+        result = request.json()
         try:
             company = result['rows'][0]
             return company['c'] if 'c' in company else company['n']   # Short name if it exists or long one otherwise

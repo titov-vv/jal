@@ -1486,6 +1486,7 @@ def _capture_query(monkeypatch, answer):
 
     class _FakeRequest:
         GET = evm_module.WebRequest.GET
+        json = evm_module.WebRequest.json
 
         def __init__(self, operation, url, params=None, **kwargs):
             captured.append(params)

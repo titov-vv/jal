@@ -1,4 +1,3 @@
-import json
 import logging
 from decimal import Decimal, DecimalException
 
@@ -109,13 +108,11 @@ class LiFiResolver(RouteResolver):
         # will get - it is not a failure and must not be logged as one (see WebRequest.expected_errors).
         request = WebRequest(WebRequest.GET, _API_STATUS, params={"txHash": tx_hash}, expected_errors=(404,))
         WebRequest.wait_for(request)
-        answer = request.data()
-        if not answer:      # 404 for a transaction LI.FI never routed, or the request failed - both mean "no answer"
+        if not request.data():      # 404 for a transaction LI.FI never routed, or the request failed - both mean "no answer"
             return None
-        try:
-            data = json.loads(answer)
-        except (json.JSONDecodeError, TypeError):
-            logging.warning(self.tr("Unexpected answer from LI.FI: ") + f"{answer}")
+        data = request.json()
+        if data is None:
+            logging.warning(self.tr("Unexpected answer from LI.FI: ") + f"{request.data()}")
             return None
         return self._validated(data, tx_hash)
 

@@ -87,9 +87,8 @@ class HyperliquidFetcher(ChainFetcher):
     def _post(self, request: dict):
         web_request = WebRequest(WebRequest.POST_JSON, _API_URL, params=request)
         self._wait_for(web_request)
-        try:
-            answer = json.loads(web_request.data())
-        except (json.JSONDecodeError, TypeError):
+        answer = web_request.json()
+        if answer is None:
             raise Statement_ImportError(self.tr("Unexpected answer from Hyperliquid: ") + f"{web_request.data()}")
         if isinstance(answer, dict) and ('error' in answer or 'message' in answer):
             raise Statement_ImportError(self.tr("Hyperliquid request failed: ")

@@ -1,4 +1,3 @@
-import json
 import logging
 from decimal import Decimal
 
@@ -76,9 +75,8 @@ class TronFetcher(ChainFetcher):
                 query['fingerprint'] = fingerprint
             request = WebRequest(WebRequest.GET, f"{_API_ROOT}{endpoint}", params=query, headers=headers)
             self._wait_for(request)
-            try:
-                answer = json.loads(request.data())
-            except (json.JSONDecodeError, TypeError):
+            answer = request.json()
+            if answer is None:
                 raise Statement_ImportError(self.tr("Unexpected answer from TronGrid: ") + f"{request.data()}")
             if not answer.get('success', False):
                 raise Statement_ImportError(self.tr("TronGrid request failed: ") + f"{answer.get('error', answer)}")
@@ -371,10 +369,7 @@ class TronFetcher(ChainFetcher):
         request = WebRequest(WebRequest.POST_JSON, f"{_API_ROOT}/wallet/gettransactioninfobyid",
                              params={'value': tx_hash}, headers={"TRON-PRO-API-KEY": self._api_key()})
         self._wait_for(request)
-        try:
-            answer = json.loads(request.data())
-        except (json.JSONDecodeError, TypeError):
-            answer = None
+        answer = request.json()
         if not isinstance(answer, dict) or answer.get('id') != tx_hash:
             raise Statement_ImportError(self.tr("Unexpected answer from TronGrid: ") + f"{request.data()}")
         return answer

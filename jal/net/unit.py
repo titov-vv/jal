@@ -1,4 +1,3 @@
-import json
 import logging
 
 from PySide6.QtWidgets import QApplication
@@ -104,11 +103,7 @@ class UnitResolver(RouteResolver):
     def _get_json(self, operation, url: str, params: dict = None):
         request = WebRequest(operation, url, params=params)
         WebRequest.wait_for(request)
-        answer = request.data()
-        if not answer:
-            return None
-        try:
-            return json.loads(answer)
-        except (json.JSONDecodeError, TypeError):
-            logging.warning(self.tr("Unexpected answer from Unit route lookup: ") + f"{answer}")
-            return None
+        answer = request.json()
+        if answer is None and request.data():
+            logging.warning(self.tr("Unexpected answer from Unit route lookup: ") + f"{request.data()}")
+        return answer

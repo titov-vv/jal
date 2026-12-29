@@ -85,10 +85,7 @@ class NearFetcher(ChainFetcher):
         if request.status() == TOO_MANY_REQUESTS:
             raise Statement_ImportError(self.tr("NearBlocks keeps refusing requests, try again later"))
         self._report_page()
-        try:
-            answer = json.loads(request.data())
-        except (json.JSONDecodeError, TypeError):
-            answer = None
+        answer = request.json()
         if not isinstance(answer, dict) or not isinstance(answer.get('data'), list):
             raise Statement_ImportError(self.tr("Unexpected answer from NearBlocks: ") + f"{endpoint}: {request.data()}")
         return answer
@@ -112,8 +109,8 @@ class NearFetcher(ChainFetcher):
         request = WebRequest(WebRequest.POST_JSON, RPC_URL, params=body)
         self._wait_for(request)
         try:
-            return int(json.loads(request.data())['result']['header']['height'])
-        except (json.JSONDecodeError, TypeError, KeyError, ValueError):
+            return int(request.json()['result']['header']['height'])
+        except (TypeError, KeyError, ValueError):
             raise Statement_ImportError(self.tr("Unexpected final block from NEAR RPC: ") + f"{request.data()}")
 
     # ------------------------------------------------------------------------------------------------------------------
