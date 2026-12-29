@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QApplication, QDateEdit, QDateTimeEdit, QGridLayo
 
 from jal.widgets.account_select import AccountCurrencyLabel
 from jal.widgets.custom.amount_edit import AmountEdit
+from jal.widgets.custom.elided_edit import ElidedEdit
 from jal.widgets.fee_widget import FeeWidget
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
@@ -247,7 +248,7 @@ class Ui_TradeOperation(object):
 
         self.layout.addWidget(self.qty_edit, 2, 10, 1, 1)
 
-        self.note = QLineEdit(TradeOperation)
+        self.note = ElidedEdit(TradeOperation)
         self.note.setObjectName(u"note")
 
         self.layout.addWidget(self.note, 5, 1, 1, 7)
@@ -257,7 +258,7 @@ class Ui_TradeOperation(object):
 
         self.layout.addWidget(self.fee_widget, 4, 1, 1, 7)
 
-        self.number = QLineEdit(TradeOperation)
+        self.number = ElidedEdit(TradeOperation)
         self.number.setObjectName(u"number")
 
         self.layout.addWidget(self.number, 1, 10, 1, 1)

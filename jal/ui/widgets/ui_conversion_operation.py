@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (QApplication, QDateTimeEdit, QGridLayout, QHBoxLa
     QSpacerItem, QWidget)
 
 from jal.widgets.custom.amount_edit import AmountEdit
+from jal.widgets.custom.elided_edit import ElidedEdit
 from jal.widgets.fee_widget import FeeWidget
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
@@ -102,7 +103,7 @@ class Ui_ConversionOperation(object):
 
         self.layout.addWidget(self.tx_hash_label, 1, 5, 1, 1)
 
-        self.tx_hash = QLineEdit(ConversionOperation)
+        self.tx_hash = ElidedEdit(ConversionOperation)
         self.tx_hash.setObjectName(u"tx_hash")
 
         self.layout.addWidget(self.tx_hash, 1, 6, 1, 1)
@@ -171,7 +172,7 @@ class Ui_ConversionOperation(object):
 
         self.layout.addWidget(self.note_label, 5, 0, 1, 1)
 
-        self.note = QLineEdit(ConversionOperation)
+        self.note = ElidedEdit(ConversionOperation)
         self.note.setObjectName(u"note")
 
         self.layout.addWidget(self.note, 5, 1, 1, 6)

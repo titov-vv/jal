@@ -15,6 +15,7 @@ from designer_plugins.plugin_account_type_combobox import AccountTypeComboBoxPlu
 from designer_plugins.plugin_asset_type_combobox import AssetTypeComboBoxPlugin
 from designer_plugins.plugin_fee_widget import FeeWidgetPlugin
 from designer_plugins.plugin_amount_edit import AmountEditPlugin
+from designer_plugins.plugin_elided_edit import ElidedEditPlugin
 
 from PySide6.QtDesigner import QPyDesignerCustomWidgetCollection
 
@@ -34,3 +35,4 @@ if __name__ == '__main__':
     QPyDesignerCustomWidgetCollection.addCustomWidget(AssetTypeComboBoxPlugin())
     QPyDesignerCustomWidgetCollection.addCustomWidget(FeeWidgetPlugin())
     QPyDesignerCustomWidgetCollection.addCustomWidget(AmountEditPlugin())
+    QPyDesignerCustomWidgetCollection.addCustomWidget(ElidedEditPlugin())

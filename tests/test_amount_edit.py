@@ -1,4 +1,4 @@
-# A long number in a field is shown from its first digit, and the text of the field is never changed by that
+# A long number or text in a field is shown from its first character, and the text of the field is never changed by that
 import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from decimal import Decimal
@@ -14,6 +14,8 @@ from tests.helpers import create_stocks, d2t, symbol_id_for
 from jal.db.db import JalDB
 from jal.db.operations import LedgerTransaction
 from jal.widgets.custom.amount_edit import AmountEdit
+from jal.widgets.custom.elided_edit import ElidedEdit
+from jal.widgets.swap_widget import SwapWidget
 from jal.widgets.trade_widget import TradeWidget
 
 LONG = '18.123084321029542398564293865423657'
@@ -116,4 +118,20 @@ def test_a_stored_trade_keeps_every_digit(prepare_db_fifo):
     widget.saveChanges()
     assert JalDB._read("SELECT qty, price FROM trades WHERE oid=:oid", [(":oid", oid)]) == stored
     parent.close()
+    parent.deleteLater()
+
+
+# The delegate Qt gives a mapped text field sets the text past ElidedEdit.setText()
+def test_stored_texts_are_shown_from_their_first_character(prepare_db_fifo):
+    create_stocks([('A', 'A share')], currency_id=2)
+    tx_hash = '0x' + '1234567890abcdef' * 4
+    LedgerTransaction.create_new(LedgerTransaction.Swap, {
+        'timestamp': d2t(260801), 'tx_hash': tx_hash, 'account_id': 1, 'out_symbol_id': symbol_id_for(4, 2),
+        'out_qty': Decimal('1'), 'in_symbol_id': symbol_id_for(4, 2), 'in_qty': Decimal('1'), 'note': 'a note ' * 60})
+    parent = QWidget()
+    widget = SwapWidget(parent)
+    widget.set_id(JalDB._read("SELECT MAX(oid) FROM swaps"))
+    assert widget.ui.tx_hash.text() == tx_hash
+    for editor in (widget.ui.tx_hash, widget.ui.note, widget.ui.out_symbol_widget.name):
+        assert isinstance(editor, ElidedEdit) and editor.text() and editor.cursorPosition() == 0
     parent.deleteLater()

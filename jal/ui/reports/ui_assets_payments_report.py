@@ -42,7 +42,7 @@ class Ui_AssetsPaymentsReportWidget(object):
 
         self.gridLayout.addWidget(self.ReportRange, 0, 0, 1, 1)
 
-        self.ReportFrameSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        self.ReportFrameSpacer = QSpacerItem(0, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         self.gridLayout.addItem(self.ReportFrameSpacer, 0, 7, 1, 1)
 
@@ -57,6 +57,12 @@ class Ui_AssetsPaymentsReportWidget(object):
 
         self.ReportAccountEdit = ReferenceSelectorWidget(self.ReportParamsFrame)
         self.ReportAccountEdit.setObjectName(u"ReportAccountEdit")
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        sizePolicy.setHorizontalStretch(1)
+        sizePolicy.setVerticalStretch(0)
+        sizePolicy.setHeightForWidth(self.ReportAccountEdit.sizePolicy().hasHeightForWidth())
+        self.ReportAccountEdit.setSizePolicy(sizePolicy)
+        self.ReportAccountEdit.setMaximumSize(QSize(400, 16777215))
 
         self.gridLayout.addWidget(self.ReportAccountEdit, 0, 3, 1, 1)
 
@@ -84,11 +90,11 @@ class Ui_AssetsPaymentsReportWidget(object):
 
         self.ReportTableView = TableViewWithFooter(AssetsPaymentsReportWidget)
         self.ReportTableView.setObjectName(u"ReportTableView")
-        sizePolicy = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        sizePolicy.setHorizontalStretch(0)
-        sizePolicy.setVerticalStretch(4)
-        sizePolicy.setHeightForWidth(self.ReportTableView.sizePolicy().hasHeightForWidth())
-        self.ReportTableView.setSizePolicy(sizePolicy)
+        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        sizePolicy1.setHorizontalStretch(0)
+        sizePolicy1.setVerticalStretch(4)
+        sizePolicy1.setHeightForWidth(self.ReportTableView.sizePolicy().hasHeightForWidth())
+        self.ReportTableView.setSizePolicy(sizePolicy1)
         self.ReportTableView.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.ReportTableView.setAlternatingRowColors(True)
         self.ReportTableView.setGridStyle(Qt.PenStyle.DotLine)

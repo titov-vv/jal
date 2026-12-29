@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDateTimeEdit, QGridLayo
     QPushButton, QSizePolicy, QSpacerItem, QWidget)
 
 from jal.widgets.custom.amount_edit import AmountEdit
+from jal.widgets.custom.elided_edit import ElidedEdit
 from jal.widgets.custom.tableview_with_footer import TableViewWithFooter
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
@@ -127,7 +128,7 @@ class Ui_CorporateActionOperation(object):
 
         self.layout.addWidget(self.account_widget, 2, 5, 1, 1)
 
-        self.number = QLineEdit(CorporateActionOperation)
+        self.number = ElidedEdit(CorporateActionOperation)
         self.number.setObjectName(u"number")
 
         self.layout.addWidget(self.number, 4, 2, 1, 1)
@@ -148,7 +149,7 @@ class Ui_CorporateActionOperation(object):
 
         self.layout.addItem(self.vertical_spacer, 6, 0, 1, 1)
 
-        self.note = QLineEdit(CorporateActionOperation)
+        self.note = ElidedEdit(CorporateActionOperation)
         self.note.setObjectName(u"note")
 
         self.layout.addWidget(self.note, 5, 2, 1, 4)

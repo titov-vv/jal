@@ -63,7 +63,7 @@
     </widget>
    </item>
    <item row="5" column="1" colspan="11">
-    <widget class="QLineEdit" name="note"/>
+    <widget class="ElidedEdit" name="note"/>
    </item>
    <item row="2" column="3">
     <widget class="QToolButton" name="copy_date_btn">
@@ -128,10 +128,10 @@
     </widget>
    </item>
    <item row="3" column="10" colspan="2">
-    <widget class="QLineEdit" name="in_tx_hash"/>
+    <widget class="ElidedEdit" name="in_tx_hash"/>
    </item>
    <item row="2" column="10" colspan="2">
-    <widget class="QLineEdit" name="out_tx_hash"/>
+    <widget class="ElidedEdit" name="out_tx_hash"/>
    </item>
    <item row="2" column="4">
     <widget class="ReferenceSelectorWidget" name="from_account_widget"/>
@@ -306,6 +306,11 @@
   </layout>
  </widget>
  <customwidgets>
+  <customwidget>
+   <class>ElidedEdit</class>
+   <extends>QLineEdit</extends>
+   <header>jal/widgets/custom/elided_edit.h</header>
+  </customwidget>
   <customwidget>
    <class>AmountEdit</class>
    <extends>QLineEdit</extends>

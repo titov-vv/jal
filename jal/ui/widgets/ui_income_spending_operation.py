@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (QApplication, QDateTimeEdit, QGridLayout, QHBoxLa
     QSizePolicy, QSpacerItem, QWidget)
 
 from jal.widgets.account_select import (AccountCurrencyLabel, OptionalCurrencyComboBox)
+from jal.widgets.custom.elided_edit import ElidedEdit
 from jal.widgets.custom.tableview_with_footer import TableViewWithFooter
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
@@ -30,17 +31,17 @@ class Ui_IncomeSpendingOperation(object):
         IncomeSpendingOperation.resize(968, 231)
         self.layout = QGridLayout(IncomeSpendingOperation)
         self.layout.setObjectName(u"layout")
-        self.note = QLineEdit(IncomeSpendingOperation)
+        self.note = ElidedEdit(IncomeSpendingOperation)
         self.note.setObjectName(u"note")
 
-        self.layout.addWidget(self.note, 2, 10, 1, 1)
+        self.layout.addWidget(self.note, 2, 10, 1, 4)
 
         self.number_label = QLabel(IncomeSpendingOperation)
         self.number_label.setObjectName(u"number_label")
 
         self.layout.addWidget(self.number_label, 0, 8, 1, 1)
 
-        self.number = QLineEdit(IncomeSpendingOperation)
+        self.number = ElidedEdit(IncomeSpendingOperation)
         self.number.setObjectName(u"number")
         self.number.setReadOnly(True)
 
@@ -165,14 +166,10 @@ class Ui_IncomeSpendingOperation(object):
 
         self.layout.addWidget(self.details_table, 3, 0, 1, 14)
 
-        self.horizontal_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.layout.addItem(self.horizontal_spacer, 2, 11, 1, 1)
-
         self.a_currency = OptionalCurrencyComboBox(IncomeSpendingOperation)
         self.a_currency.setObjectName(u"a_currency")
 
-        self.layout.addWidget(self.a_currency, 1, 10, 1, 1)
+        self.layout.addWidget(self.a_currency, 1, 10, 1, 4)
 
         self.accountGroupSpacer = QSpacerItem(0, 20, QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Minimum)
 
@@ -186,6 +183,8 @@ class Ui_IncomeSpendingOperation(object):
 
         self.layout.addItem(self.currencyGroupSpacer, 1, 9, 1, 1)
 
+        self.layout.setColumnStretch(6, 2)
+        self.layout.setColumnStretch(10, 1)
 #if QT_CONFIG(shortcut)
         self.number_label.setBuddy(self.number)
         self.account_label.setBuddy(self.account_widget)

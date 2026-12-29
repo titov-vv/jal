@@ -1,7 +1,8 @@
 from PySide6.QtCore import Qt, Signal, Property, Slot, QEvent, QModelIndex
-from PySide6.QtWidgets import QApplication, QWidget, QHBoxLayout, QLineEdit, QLabel, QToolButton
+from PySide6.QtWidgets import QApplication, QWidget, QHBoxLayout, QLabel, QToolButton
 from PySide6.QtGui import QPalette
 from jal.db.icon import JalIcons
+from jal.widgets.custom.elided_edit import ElidedEdit
 from jal.widgets.icons import JalIcon
 from jal.widgets.helpers import layout_step
 from jal.widgets.theme import Theme, Meaning
@@ -34,7 +35,7 @@ class ReferenceSelectorWidget(QWidget):
         self.icon = QLabel()
         self.icon.setVisible(False)
         self.layout.addWidget(self.icon)
-        self.name = QLineEdit()
+        self.name = ElidedEdit()
         self.name.setText("")
         self.layout.addWidget(self.name)
         self.details = QLabel()

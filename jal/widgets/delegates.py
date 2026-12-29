@@ -14,6 +14,7 @@ from jal.db.account import JalAccount
 from jal.db.icon import JalIcons
 from jal.db.asset import JalAsset
 from jal.db.symbol import JalSymbol
+from jal.widgets.custom.elided_edit import ElidedEdit
 from jal.widgets.icons import JalIcon
 from jal.widgets.helpers import DateFormat, RowPadding, grid_row_height, grid_icon_size, plain_headers, refresh_grids
 from jal.widgets.theme import Theme, Meaning
@@ -101,6 +102,8 @@ class WidgetMapperDelegateBase(QStyledItemDelegate):
     def setEditorData(self, editor, index):
         delegate = self.get_delegate(index)
         delegate.setEditorData(editor, index)
+        if isinstance(editor, ElidedEdit):   # Qt's own delegate sets a text past ElidedEdit.setText()
+            editor.show_start()
 
     def setModelData(self, editor, model, index):
         delegate = self.get_delegate(index)

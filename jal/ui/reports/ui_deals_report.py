@@ -67,6 +67,12 @@ class Ui_DealsReportWidget(object):
 
         self.ReportAccountEdit = ReferenceSelectorWidget(self.ReportParamsFrame)
         self.ReportAccountEdit.setObjectName(u"ReportAccountEdit")
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        sizePolicy.setHorizontalStretch(1)
+        sizePolicy.setVerticalStretch(0)
+        sizePolicy.setHeightForWidth(self.ReportAccountEdit.sizePolicy().hasHeightForWidth())
+        self.ReportAccountEdit.setSizePolicy(sizePolicy)
+        self.ReportAccountEdit.setMaximumSize(QSize(400, 16777215))
 
         self.horizontalLayout.addWidget(self.ReportAccountEdit)
 
@@ -84,7 +90,7 @@ class Ui_DealsReportWidget(object):
 
         self.horizontalLayout.addWidget(self.PortfolioCombo)
 
-        self.ReportFrameSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        self.ReportFrameSpacer = QSpacerItem(0, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         self.horizontalLayout.addItem(self.ReportFrameSpacer)
 

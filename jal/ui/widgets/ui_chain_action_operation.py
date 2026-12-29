@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDateTimeEdit, QGridLayo
     QHBoxLayout, QLabel, QLineEdit, QPushButton,
     QSizePolicy, QSpacerItem, QWidget)
 
+from jal.widgets.custom.elided_edit import ElidedEdit
 from jal.widgets.fee_widget import FeeWidget
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
@@ -101,7 +102,7 @@ class Ui_ChainActionOperation(object):
 
         self.layout.addWidget(self.tx_hash_label, 1, 5, 1, 1)
 
-        self.number = QLineEdit(ChainActionOperation)
+        self.number = ElidedEdit(ChainActionOperation)
         self.number.setObjectName(u"number")
 
         self.layout.addWidget(self.number, 1, 6, 1, 1)
@@ -149,7 +150,7 @@ class Ui_ChainActionOperation(object):
 
         self.layout.addItem(self.vertical_spacer, 6, 0, 1, 1)
 
-        self.note = QLineEdit(ChainActionOperation)
+        self.note = ElidedEdit(ChainActionOperation)
         self.note.setObjectName(u"note")
 
         self.layout.addWidget(self.note, 5, 1, 1, 7)

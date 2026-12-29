@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDateEdit, QDateTimeEdit
 
 from jal.widgets.account_select import AccountCurrencyLabel
 from jal.widgets.custom.amount_edit import AmountEdit
+from jal.widgets.custom.elided_edit import ElidedEdit
 from jal.widgets.fee_widget import FeeWidget
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
@@ -31,7 +32,7 @@ class Ui_AssetIncomeOperation(object):
         AssetIncomeOperation.resize(968, 219)
         self.layout = QGridLayout(AssetIncomeOperation)
         self.layout.setObjectName(u"layout")
-        self.note = QLineEdit(AssetIncomeOperation)
+        self.note = ElidedEdit(AssetIncomeOperation)
         self.note.setObjectName(u"note")
 
         self.layout.addWidget(self.note, 5, 1, 1, 12)
@@ -225,7 +226,7 @@ class Ui_AssetIncomeOperation(object):
 
         self.layout.addWidget(self.price_edit, 2, 11, 1, 2)
 
-        self.number = QLineEdit(AssetIncomeOperation)
+        self.number = ElidedEdit(AssetIncomeOperation)
         self.number.setObjectName(u"number")
 
         self.layout.addWidget(self.number, 1, 11, 1, 2)

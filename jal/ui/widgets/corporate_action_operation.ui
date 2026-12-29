@@ -176,7 +176,7 @@
     <widget class="ReferenceSelectorWidget" name="account_widget"/>
    </item>
    <item row="4" column="2">
-    <widget class="QLineEdit" name="number"/>
+    <widget class="ElidedEdit" name="number"/>
    </item>
    <item row="3" column="2">
     <widget class="QComboBox" name="type"/>
@@ -211,7 +211,7 @@
     </spacer>
    </item>
    <item row="5" column="2" colspan="4">
-    <widget class="QLineEdit" name="note"/>
+    <widget class="ElidedEdit" name="note"/>
    </item>
    <item row="2" column="10">
     <widget class="QPushButton" name="del_button">
@@ -294,6 +294,11 @@
   </layout>
  </widget>
  <customwidgets>
+  <customwidget>
+   <class>ElidedEdit</class>
+   <extends>QLineEdit</extends>
+   <header>jal/widgets/custom/elided_edit.h</header>
+  </customwidget>
   <customwidget>
    <class>AmountEdit</class>
    <extends>QLineEdit</extends>

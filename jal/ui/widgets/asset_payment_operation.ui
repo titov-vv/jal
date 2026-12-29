@@ -15,7 +15,7 @@
   </property>
   <layout class="QGridLayout" name="layout">
    <item row="5" column="1" colspan="12">
-    <widget class="QLineEdit" name="note"/>
+    <widget class="ElidedEdit" name="note"/>
    </item>
    <item row="1" column="0">
     <widget class="QLabel" name="date_label">
@@ -117,7 +117,7 @@
     </widget>
    </item>
    <item row="1" column="11">
-    <widget class="QLineEdit" name="number"/>
+    <widget class="ElidedEdit" name="number"/>
    </item>
    <item row="3" column="0">
     <widget class="QLabel" name="symbol_label">
@@ -389,6 +389,11 @@
   </layout>
  </widget>
  <customwidgets>
+  <customwidget>
+   <class>ElidedEdit</class>
+   <extends>QLineEdit</extends>
+   <header>jal/widgets/custom/elided_edit.h</header>
+  </customwidget>
   <customwidget>
    <class>AmountEdit</class>
    <extends>QLineEdit</extends>

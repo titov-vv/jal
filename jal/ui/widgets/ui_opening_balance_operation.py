@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDateEdit, QGridLayout,
 
 from jal.widgets.account_select import AccountCurrencyLabel
 from jal.widgets.custom.amount_edit import AmountEdit
+from jal.widgets.custom.elided_edit import ElidedEdit
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
 class Ui_OpeningBalanceOperation(object):
@@ -180,7 +181,7 @@ class Ui_OpeningBalanceOperation(object):
 
         self.layout.addWidget(self.note_label, 4, 0, 1, 1)
 
-        self.note = QLineEdit(OpeningBalanceOperation)
+        self.note = ElidedEdit(OpeningBalanceOperation)
         self.note.setObjectName(u"note")
 
         self.layout.addWidget(self.note, 4, 1, 1, 5)

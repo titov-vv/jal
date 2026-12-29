@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDateTimeEdit
     QPushButton, QSizePolicy, QSpacerItem, QWidget)
 
 from jal.widgets.custom.amount_edit import AmountEdit
+from jal.widgets.custom.elided_edit import ElidedEdit
 from jal.widgets.fee_widget import FeeWidget
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
@@ -99,7 +100,7 @@ class Ui_SwapOperation(object):
 
         self.layout.addWidget(self.account_label, 1, 5, 1, 1)
 
-        self.in_tx_hash = QLineEdit(SwapOperation)
+        self.in_tx_hash = ElidedEdit(SwapOperation)
         self.in_tx_hash.setObjectName(u"in_tx_hash")
 
         self.layout.addWidget(self.in_tx_hash, 4, 11, 1, 1)
@@ -126,7 +127,7 @@ class Ui_SwapOperation(object):
 
         self.layout.addWidget(self.timestamp, 2, 2, 1, 1)
 
-        self.tx_hash = QLineEdit(SwapOperation)
+        self.tx_hash = ElidedEdit(SwapOperation)
         self.tx_hash.setObjectName(u"tx_hash")
 
         self.layout.addWidget(self.tx_hash, 2, 11, 1, 1)
@@ -168,7 +169,7 @@ class Ui_SwapOperation(object):
 
         self.layout.addWidget(self.asset_label, 1, 9, 1, 1)
 
-        self.note = QLineEdit(SwapOperation)
+        self.note = ElidedEdit(SwapOperation)
         self.note.setObjectName(u"note")
 
         self.layout.addWidget(self.note, 7, 2, 1, 10)

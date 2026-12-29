@@ -27,7 +27,20 @@
      </property>
      <layout class="QGridLayout" name="gridLayout">
       <item row="0" column="3">
-       <widget class="ReferenceSelectorWidget" name="ReportTagEdit"/>
+       <widget class="ReferenceSelectorWidget" name="ReportTagEdit">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+          <horstretch>1</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>400</width>
+          <height>16777215</height>
+         </size>
+        </property>
+       </widget>
       </item>
       <item row="0" column="0">
        <widget class="DateRangeSelector" name="ReportRange">
@@ -46,7 +59,7 @@
         </property>
         <property name="sizeHint" stdset="0">
          <size>
-          <width>40</width>
+          <width>0</width>
           <height>20</height>
          </size>
         </property>

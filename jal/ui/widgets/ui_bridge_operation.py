@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (QApplication, QDateTimeEdit, QGridLayout, QHBoxLa
     QSpacerItem, QToolButton, QWidget)
 
 from jal.widgets.custom.amount_edit import AmountEdit
+from jal.widgets.custom.elided_edit import ElidedEdit
 from jal.widgets.fee_widget import FeeWidget
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
@@ -56,7 +57,7 @@ class Ui_BridgeOperation(object):
 
         self.layout.addWidget(self.out_timestamp, 2, 1, 1, 2)
 
-        self.note = QLineEdit(BridgeOperation)
+        self.note = ElidedEdit(BridgeOperation)
         self.note.setObjectName(u"note")
 
         self.layout.addWidget(self.note, 5, 1, 1, 11)
@@ -103,12 +104,12 @@ class Ui_BridgeOperation(object):
 
         self.layout.addWidget(self.account_label, 1, 4, 1, 1)
 
-        self.in_tx_hash = QLineEdit(BridgeOperation)
+        self.in_tx_hash = ElidedEdit(BridgeOperation)
         self.in_tx_hash.setObjectName(u"in_tx_hash")
 
         self.layout.addWidget(self.in_tx_hash, 3, 10, 1, 2)
 
-        self.out_tx_hash = QLineEdit(BridgeOperation)
+        self.out_tx_hash = ElidedEdit(BridgeOperation)
         self.out_tx_hash.setObjectName(u"out_tx_hash")
 
         self.layout.addWidget(self.out_tx_hash, 2, 10, 1, 2)

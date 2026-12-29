@@ -83,7 +83,20 @@
        </widget>
       </item>
       <item>
-       <widget class="ReferenceSelectorWidget" name="ReportAccountEdit"/>
+       <widget class="ReferenceSelectorWidget" name="ReportAccountEdit">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+          <horstretch>1</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>400</width>
+          <height>16777215</height>
+         </size>
+        </property>
+       </widget>
       </item>
       <item>
        <spacer name="portfolioSpacer">
@@ -121,7 +134,7 @@
         </property>
         <property name="sizeHint" stdset="0">
          <size>
-          <width>40</width>
+          <width>0</width>
           <height>20</height>
          </size>
         </property>

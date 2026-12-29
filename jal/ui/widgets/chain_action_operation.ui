@@ -148,7 +148,7 @@
     </widget>
    </item>
    <item row="1" column="6">
-    <widget class="QLineEdit" name="number"/>
+    <widget class="ElidedEdit" name="number"/>
    </item>
    <item row="2" column="0">
     <widget class="QLabel" name="account_label">
@@ -228,11 +228,16 @@
     </spacer>
    </item>
    <item row="5" column="1" colspan="7">
-    <widget class="QLineEdit" name="note"/>
+    <widget class="ElidedEdit" name="note"/>
    </item>
   </layout>
  </widget>
  <customwidgets>
+  <customwidget>
+   <class>ElidedEdit</class>
+   <extends>QLineEdit</extends>
+   <header>jal/widgets/custom/elided_edit.h</header>
+  </customwidget>
   <customwidget>
    <class>ReferenceSelectorWidget</class>
    <extends>QWidget</extends>
