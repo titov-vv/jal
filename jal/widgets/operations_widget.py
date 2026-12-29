@@ -11,8 +11,9 @@ from jal.widgets.custom.date_range_selector import day_bounds
 from jal.widgets.selection_dialog import SelectReferenceDialog
 from jal.widgets.reference_dialogs import TagsListDialog
 from jal.widgets.account_dialog import AccountDialog, AccountListDialog
-from jal.widgets.helpers import (ManipulateDate, DateFormat, TableSelectionRestorer, restore_splitters, save_splitters,
-                                assign_shortcut, ts2dt)
+from jal.db.display_format import DateFormat, ts2dt
+from jal.widgets.helpers import (ManipulateDate, TableSelectionRestorer, restore_splitters, save_splitters,
+                                 assign_shortcut)
 from jal.widgets.delegates import set_grids_metrics
 from jal.widgets.icons import JalIcon
 from jal.db.settings import JalSettings

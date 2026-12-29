@@ -14,7 +14,7 @@ from jal.db.settings import JalSettings
 from jal.db.token_blacklist import JalTokenBlacklist, is_evm_address, is_solana_address
 from jal.net.chain_fetchers.ethereum import EthereumFetcher
 from jal.net.chain_fetchers.fetcher import TransferMark
-from jal.net.chain_fetchers.protocols import _REGISTRY, ProtocolCategory, protocol_category, protocol_name
+from jal.db.protocols import _REGISTRY, ProtocolCategory, protocol_category, protocol_name
 from jal.net.token_lists import TokenListProvider
 from jal.net import fluid
 

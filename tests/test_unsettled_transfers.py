@@ -31,7 +31,7 @@ from jal.widgets.operations_widget import OperationsWidget
 from jal.widgets.transfer_assign_dialog import TransferAssignDialog
 from jal.widgets.transfer_match_dialog import TransferMatchDialog
 from jal.widgets.transfer_payment_dialog import TransferPaymentDialog
-from jal.widgets.helpers import ts2dt
+from jal.db.display_format import ts2dt
 
 # ----------------------------------------------------------------------------------------------------------------------
 # A transfer may be recorded knowing only one of its two ends. The report of those legs is the safety net of that

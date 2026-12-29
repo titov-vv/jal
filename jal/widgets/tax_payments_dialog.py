@@ -3,7 +3,7 @@ from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QLabel, QTreeWidget, QTreeWidgetItem, QSplitter,
                                QWidget, QPushButton, QDialogButtonBox)
 from jal.db.helpers import localize_decimal, remove_exponent
-from jal.widgets.helpers import ts2d
+from jal.db.display_format import ts2d
 
 
 # ----------------------------------------------------------------------------------------------------------------------

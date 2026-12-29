@@ -211,7 +211,7 @@ def test_open_start_has_no_steps(owner, today):
 # Balances and positions show the state at the end of the period, and the title says which day it is
 def test_balances_follow_the_period_end(owner, today, prepare_db_ledger):
     from jal.widgets.operations_widget import OperationsWidget
-    from jal.widgets.helpers import DateFormat
+    from jal.db.display_format import DateFormat
     create_actions([(day_start(QDate(2026, 9, 30)) + 3600, 1, 1, [(5, Decimal('10'))])])
     Ledger().rebuild(from_timestamp=0)
     window = OperationsWidget(owner)

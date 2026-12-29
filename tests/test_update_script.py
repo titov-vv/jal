@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QMessageBox
 
 from tests.fixtures import project_root, data_path, prepare_db
 from jal.constants import Setup
+from jal.jal import upgrade_database
 from jal.db.backup_restore import JalBackup
 from jal.db.db import JalDB, JalDBError
 from jal.db.helpers import format_decimal
@@ -160,7 +161,6 @@ def test_every_delta_of_an_upgrade_runs_its_own_companion(prepare_db, companions
     executed = _fake_deltas([first, last], tmp_path / Setup.UPDATES_PATH, companions)
 
     monkeypatch.setattr(JalDB, 'get_app_path', staticmethod(lambda: str(tmp_path) + os.sep))
-    monkeypatch.setattr(QMessageBox, 'warning', lambda *args, **kwargs: QMessageBox.Yes)
     monkeypatch.setattr(Setup, 'DB_REQUIRED_VERSION', last)
 
     assert JalDB().update_db_schema().code == JalDBError.NoError
@@ -177,7 +177,6 @@ def test_leftover_companion_runs_before_the_next_delta(prepare_db, companions, t
     _declare(interrupted)   # the crash: delta 'interrupted' is committed, its companion never ran
 
     monkeypatch.setattr(JalDB, 'get_app_path', staticmethod(lambda: str(tmp_path) + os.sep))
-    monkeypatch.setattr(QMessageBox, 'warning', lambda *args, **kwargs: QMessageBox.Yes)
     monkeypatch.setattr(Setup, 'DB_REQUIRED_VERSION', last)
 
     assert JalDB().init_db().code == JalDBError.OutdatedDbSchema
@@ -202,7 +201,6 @@ def test_failed_companion_stops_the_upgrade(prepare_db, companions, tmp_path, mo
     companions(first, crash)
 
     monkeypatch.setattr(JalDB, 'get_app_path', staticmethod(lambda: str(tmp_path) + os.sep))
-    monkeypatch.setattr(QMessageBox, 'warning', lambda *args, **kwargs: QMessageBox.Yes)
     monkeypatch.setattr(Setup, 'DB_REQUIRED_VERSION', last)
 
     assert JalDB().update_db_schema().code == JalDBError.UpdateScriptFailure
@@ -218,7 +216,7 @@ def _upgrade(tmp_path, monkeypatch, companions, answers=None):
     answers = iter(answers or [QMessageBox.Yes])
     monkeypatch.setattr(QMessageBox, 'warning', lambda *args, **kwargs: next(answers))
     monkeypatch.setattr(Setup, 'DB_REQUIRED_VERSION', first)
-    return JalDB().update_db_schema().code, executed
+    return upgrade_database().code, executed
 
 
 def _version_in(file) -> str:
@@ -247,6 +245,25 @@ def test_upgrade_without_a_copy_is_asked_about(prepare_db, companions, tmp_path,
     result, executed = _upgrade(tmp_path, monkeypatch, companions, [QMessageBox.Yes, answer])
     assert result == code
     assert len(executed) == (1 if answer == QMessageBox.Yes else 0)
+
+
+def test_upgrade_is_refused_by_the_user(prepare_db, companions, tmp_path, monkeypatch):
+    assert _upgrade(tmp_path, monkeypatch, companions, [QMessageBox.No]) == (JalDBError.OutdatedDbSchema, [])
+    assert not (tmp_path / Setup.BACKUP_FOLDER).exists()
+
+
+# A script that upgrades a database meets no question: without a copy the upgrade just doesn't start
+@pytest.mark.parametrize("copy_possible, code", [(True, JalDBError.NoError), (False, JalDBError.OutdatedDbSchema)])
+def test_upgrade_by_a_script_asks_nothing(prepare_db, companions, tmp_path, monkeypatch, copy_possible, code):
+    first = Setup.DB_REQUIRED_VERSION + 1
+    executed = _fake_deltas([first], tmp_path / Setup.UPDATES_PATH, companions)
+    if not copy_possible:
+        (tmp_path / Setup.BACKUP_FOLDER).write_text("not a folder")
+    monkeypatch.setattr(JalDB, 'get_app_path', staticmethod(lambda: str(tmp_path) + os.sep))
+    monkeypatch.setattr(QMessageBox, 'warning', lambda *args, **kwargs: pytest.fail("a question was asked"))
+    monkeypatch.setattr(Setup, 'DB_REQUIRED_VERSION', first)
+    assert JalDB().update_db_schema().code == code
+    assert len(executed) == (1 if copy_possible else 0)
 
 
 # Only the last copies are kept, each kind apart, and no other file of the folder is touched

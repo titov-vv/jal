@@ -8,7 +8,8 @@ from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.chain_balance import JalChainBalance
 from jal.db.receivable import JalReceivable
-from jal.widgets.helpers import ts2d, DateFormat, ts2axis, axis2ts
+from jal.db.display_format import ts2d, DateFormat
+from jal.widgets.helpers import ts2axis, axis2ts
 from jal.widgets.mdi import MdiWidget
 from jal.widgets.theme import Theme, Meaning, is_dark_theme
 

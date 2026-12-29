@@ -1,6 +1,5 @@
 from jal.constants import AssetLocation
 from jal.db.token_blacklist import normalize_address
-from jal.net import jupiter
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -23,6 +22,12 @@ class ProtocolCategory:
     DEPOSIT = 'deposit'       # CUSTODY that returns the asset with its interest -> transfers + LendingInterest
     HUB = 'hub'               # holds the assets of a protocol that is entered through OTHER contracts; an asset
                               # moving with it through a contract that isn't registered halts the import
+
+
+# Limit orders of jup.ag (Trigger v2): the assets wait in a per-wallet vault, a plain address with no program of its own.
+# This account is listed in every transaction that places or cancels an order.
+JUPITER_ORDER_AUTHORITY = 'trfb53BmkHNeoqaa3REgqnrbwUZqAFYdjTkivkJ6aWg'
+JUPITER_ORDERS = 'Jupiter orders'
 
 
 # {location_id: {normalized_address: (ProtocolCategory, name)}}. Every address below is marked with the protocol it
@@ -90,7 +95,7 @@ _REGISTRY = {
         # Not plain 'Jupiter': protocol_names() would find that in the notes of Jupiter staking too
         'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4': (ProtocolCategory.SWAP, 'Jupiter Swap'),
         '61DFfeTKM7trxYcPQCM78bJ794ddZprZpAwAnLiwTpYH': (ProtocolCategory.SWAP, 'JupiterZ'),    # RFQ order engine
-        jupiter.ORDER_AUTHORITY: (ProtocolCategory.CUSTODY, jupiter.ORDERS_PROTOCOL),    # an account, not a program
+        JUPITER_ORDER_AUTHORITY: (ProtocolCategory.CUSTODY, JUPITER_ORDERS),    # an account, not a program
     },
 }
 

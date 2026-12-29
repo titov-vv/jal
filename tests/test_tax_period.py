@@ -23,7 +23,7 @@ from jal.data_export.tax_reports.russia import TaxesRussia
 from jal.data_export.tax_reports.portugal import TaxesPortugal
 from jal.widgets.icons import JalIcon
 from jal.widgets.tax_widget import TaxWidget
-from jal.widgets.helpers import reading2d
+from jal.db.display_format import reading2d
 
 
 # The dated rows of every section but the Summary, as comparable texts

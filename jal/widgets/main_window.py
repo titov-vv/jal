@@ -14,8 +14,9 @@ from jal import __version__
 from jal.ui.ui_main_window import Ui_JAL_MainWindow
 from jal.widgets.operations_widget import OperationsWidget
 from jal.widgets.tax_widget import TaxWidget, MoneyFlowWidget, TaxMergeDialog
-from jal.widgets.helpers import (menu_label, menu_mnemonic, ts2dt, restore_splitters, save_splitters, save_columns,
-                                refresh_date_formats)
+from jal.db.display_format import ts2dt
+from jal.widgets.helpers import (menu_label, menu_mnemonic, restore_splitters, save_splitters, save_columns,
+                                 refresh_date_formats)
 from jal.widgets.custom.db_lookup_combobox import DbLookupComboBox
 from jal.widgets.delegates import refresh_row_heights
 from jal.widgets.icons import JalIcon, AUX_PREFIX, CHAIN_PREFIX
@@ -24,6 +25,7 @@ from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.account_select import CurrencyComboBox
 from jal.widgets.assets_dialogs import SymbolListDialog, QuotesListDialog
 from jal.widgets.csv_export_dialog import CsvExportDialog
+from jal.widgets.rebuild_dialog import RebuildDialog
 from jal.widgets.preferences_dialog import PreferencesDialog, near_database_path
 from jal.constants import Setup, JalGlobals
 from jal.db.db import JalDB
@@ -127,7 +129,7 @@ class MainWindow(QMainWindow):
         self.ui.actionMergeRuTaxFiles.triggered.connect(self.mergeRuTaxFiles)
         self.ui.actionBackup.triggered.connect(self.backup.create)
         self.ui.actionRestore.triggered.connect(self.backup.restore)
-        self.ui.action_Re_build_Ledger.triggered.connect(partial(self.ledger.showRebuildDialog, self))
+        self.ui.action_Re_build_Ledger.triggered.connect(self.showRebuildDialog)
         self.ui.actionDeleteAllData.triggered.connect(self.onCleanDB)
         self.ui.actionAccounts.triggered.connect(partial(self.onDataDialog, AccountListDialog))
         self.ui.actionAssets.triggered.connect(partial(self.onDataDialog, SymbolListDialog))
@@ -496,6 +498,12 @@ class MainWindow(QMainWindow):
             for window in self.ui.windowArea.windows():
                 for combo in window.findChildren(CurrencyComboBox) + window.findChildren(DbLookupComboBox):
                     combo.reload()
+
+    @Slot()
+    def showRebuildDialog(self):
+        dialog = RebuildDialog(self, self.ledger.getCurrentFrontier())
+        if dialog.exec():
+            self.ledger.rebuild(from_timestamp=dialog.getTimestamp())
 
     # A ledger that halted on a rebasing residue can be finished, and the halt carries the numbers to do it with - so
     # it is offered here instead of being left in the log as a dead end. Asked and not done silently, because it

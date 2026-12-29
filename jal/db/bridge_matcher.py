@@ -4,7 +4,7 @@ from PySide6.QtWidgets import QApplication
 from jal.db.db import JalDB
 from jal.db.helpers import remove_exponent
 from jal.db.operations import LedgerTransaction
-from jal.widgets.helpers import ts2dt
+from jal.db.display_format import ts2dt
 
 
 class BridgeMatchError(Exception):

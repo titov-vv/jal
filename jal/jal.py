@@ -10,6 +10,7 @@ from jal.widgets.first_start_dialog import FirstStartDialog
 from jal.widgets.ledger_folder import LedgerFolder
 from jal.widgets.ledger_lock import LedgerLock
 from jal.widgets.desktop_theme import follow_desktop_color_scheme
+from jal.db.backup_restore import JalBackup
 from jal.db.db import JalDB, JalDBError
 from jal.net.web_request import WebRequest
 from jal.db.settings import JalSettings
@@ -29,6 +30,14 @@ def make_error_window(error: JalDBError):
     window.setText(error.message)
     window.setInformativeText(error.details)
     return window
+
+# Upgrades the database to the current format if the user agrees
+def upgrade_database() -> JalDBError:
+    if QMessageBox().warning(None, QApplication.translate('DB', "Database format is outdated"),
+                             QApplication.translate('DB', "Do you agree to upgrade your data to newer format?"),
+                             QMessageBox.Yes, QMessageBox.No) == QMessageBox.No:
+        return JalDBError(JalDBError.OutdatedDbSchema)
+    return JalDB().update_db_schema(JalBackup.go_on_without_copy)
 
 def setup_root_logging():
     root_logger = logging.getLogger()
@@ -90,7 +99,7 @@ def main():
     if answered:
         JalDB().retranslate()   # the predefined names of a new database are in English
     if error.code == JalDBError.OutdatedDbSchema:
-        error = JalDB().update_db_schema()   # this call isn't a part of JalDB.init_db() intentionally - to provide translation of UI message
+        error = upgrade_database()   # this call isn't a part of JalDB.init_db() intentionally - to provide translation of UI message
     if error.code != JalDBError.NoError:
         window = make_error_window(error)
     else:

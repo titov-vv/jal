@@ -13,7 +13,7 @@ from jal.db.db import JalDB
 from jal.db.helpers import format_decimal, is_day_marker
 from jal.db.operations import LedgerTransaction, AssetPayment, AssetIncome, ChainAction, CorporateAction, OpeningBalance
 from jal.db.peer import JalPeer
-from jal.widgets.helpers import ts2dt
+from jal.db.display_format import ts2dt
 
 
 # A lot as one operation left it; 'qty' is negative for a short position and 'cost' is per unit, in account currency

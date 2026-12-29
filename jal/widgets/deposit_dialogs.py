@@ -9,7 +9,7 @@ from jal.db.common_models import AccountListModel, PeerTreeModel
 from jal.db.deposit import JalDepositBox
 from jal.db.clock import local_zone, now_dt
 from jal.db.helpers import now_ts
-from jal.widgets.helpers import DateFormat
+from jal.db.display_format import DateFormat
 from jal.db.operations import LedgerTransaction
 from jal.widgets.reference_dialogs import PeerListDialog
 from jal.widgets.account_dialog import AccountListDialog

@@ -11,7 +11,7 @@ from jal.db.helpers import remove_exponent
 from jal.db.address_match import impersonated_target
 from jal.db.operations import AssetIncome, ChainAction, FeeKind, LedgerTransaction, Transfer
 from jal.db.symbol import JalSymbol
-from jal.widgets.helpers import ts2dt
+from jal.db.display_format import ts2dt
 
 # The fee a transfer bears, joined onto the row that describes the leg. A transfer carries one, so it is the first
 # one - 'idx' is what fixes which (see the 'fees' table in jal_init.sql).

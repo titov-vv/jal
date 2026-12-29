@@ -293,6 +293,14 @@ class JalBackup:
             return
         logging.info(self.tr("Backup saved in: ") + self.backup_name)
 
+    # Asks if the database may be changed although its copy wasn't saved because of the 'error'
+    @staticmethod
+    def go_on_without_copy(error: str) -> bool:
+        return QMessageBox().warning(None, JalDB.tr("No backup copy"),
+                                     JalDB.tr("Can't save a copy of the database: ") + f"{error}\n" +
+                                     JalDB.tr("Do you want to continue without it?"),
+                                     QMessageBox.Yes, QMessageBox.No) == QMessageBox.Yes
+
     def restore(self):
         self.get_filename(False)
         if self.backup_name is None:
@@ -301,7 +309,8 @@ class JalBackup:
             logging.error(self.tr("Wrong format of backup file"))
             return
 
-        if not JalDB().copy_before_change("before_restore_", datetime.now().strftime("%Y%m%d_%H%M%S")):
+        if not JalDB().copy_before_change("before_restore_", datetime.now().strftime("%Y%m%d_%H%M%S"),
+                                          self.go_on_without_copy):
             return
         JalDB.connection().close()
         if not self.do_restore():

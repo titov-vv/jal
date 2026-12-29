@@ -535,7 +535,7 @@ def capture_dialogs(window):
             child.close()
             break
 
-    from jal.db.ledger import RebuildDialog
+    from jal.widgets.rebuild_dialog import RebuildDialog
     rebuild = RebuildDialog(window, to_ts("2026-08-01"))
     rebuild.show()
     QApplication.processEvents()

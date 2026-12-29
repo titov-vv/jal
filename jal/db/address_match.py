@@ -3,7 +3,7 @@ from math import ceil, floor, log
 from jal.constants import AssetLocation, AccountStatus
 from jal.db.account import JalAccount
 from jal.db.token_blacklist import normalize_address
-from jal.net.chain_fetchers.protocols import protocol_category, protocol_contracts
+from jal.db.protocols import protocol_category, protocol_contracts
 
 
 # ----------------------------------------------------------------------------------------------------------------------

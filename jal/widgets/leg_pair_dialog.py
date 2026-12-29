@@ -5,7 +5,7 @@ from jal.db.asset import JalAsset
 from jal.db.helpers import localize_decimal, remove_exponent
 from jal.db.operations import Transfer
 from jal.widgets.cost_basis_box import CostBasisBox
-from jal.widgets.helpers import ts2dt
+from jal.db.display_format import ts2dt
 from jal.widgets.leg_pairing import LegPairing, as_legs, as_pair, difference_text
 
 

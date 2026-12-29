@@ -13,7 +13,8 @@ from jal.db.token_blacklist import normalize_address, is_valid_address
 from jal.widgets.custom.db_lookup_combobox import DbLookupComboBox
 from jal.widgets.delegates import AttributeDelegate, set_grids_metrics
 from jal.widgets.icons import JalIcon
-from jal.widgets.helpers import DateFormat, restore_dialog_layout, save_dialog_layout
+from jal.db.display_format import DateFormat
+from jal.widgets.helpers import restore_dialog_layout, save_dialog_layout
 from jal.widgets.reference_dialogs import ReferenceDataDialog, PeerListDialog, TagsListDialog
 from jal.widgets.account_close_dialog import AccountCloseDialog
 

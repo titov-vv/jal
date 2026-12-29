@@ -6,7 +6,8 @@ from PySide6.QtGui import QPen
 from PySide6.QtWidgets import QApplication, QWidget, QHBoxLayout
 from PySide6.QtCharts import QChart, QChartView, QLineSeries, QScatterSeries, QDateTimeAxis, QValueAxis, QXYSeries
 from jal.db.operations import LedgerTransaction
-from jal.widgets.helpers import ts2d, DateFormat, ts2axis, axis2ts
+from jal.db.display_format import ts2d, DateFormat
+from jal.widgets.helpers import ts2axis, axis2ts
 from jal.widgets.theme import Theme, Meaning, is_dark_theme
 
 

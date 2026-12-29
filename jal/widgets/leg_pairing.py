@@ -5,7 +5,7 @@ from jal.db.bridge_matcher import BridgeMatcher, BridgeMatchError
 from jal.db.helpers import remove_exponent
 from jal.db.operations import Transfer
 from jal.db.transfer_settlement import TransferSettlement
-from jal.widgets.helpers import ts2dt
+from jal.db.display_format import ts2dt
 
 DAY = 86400
 

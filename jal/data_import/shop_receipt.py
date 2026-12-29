@@ -13,7 +13,8 @@ from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFileDialog, QHeaderVie
 from jal.constants import Setup
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 from jal.widgets.delegates import draw_item_panel, KbSafeItemDelegate, set_grids_metrics
-from jal.widgets.helpers import set_date_formats, restore_columns, save_columns, ts2dt
+from jal.db.display_format import ts2dt
+from jal.widgets.helpers import set_date_formats, restore_columns, save_columns
 from jal.widgets.theme import Theme, Meaning
 from jal.db.helpers import localize_decimal
 from jal.db.peer import JalPeer

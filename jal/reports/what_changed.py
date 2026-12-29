@@ -15,7 +15,7 @@ from jal.db.net_worth import NetWorthHistory, Reason
 from jal.db.valuation import ValuationGaps
 from jal.widgets.custom.legend_filter import color_mark
 from jal.widgets.delegates import FloatDelegate
-from jal.widgets.helpers import ts2d
+from jal.db.display_format import ts2d
 from jal.widgets.theme import Theme, Meaning
 
 JAL_REPORT_CLASS = "WhatChangedReport"

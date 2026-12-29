@@ -13,7 +13,7 @@ from jal.data_import.token_filter import TokenCandidate
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.net.chain_fetchers.fetcher import ChainFetcher
 from jal.net.chain_fetchers.fetchers import ChainFetchers
-from jal.widgets.helpers import ts2dt
+from jal.db.display_format import ts2dt
 
 # 'Stop' during a blockchain fetch. A fetch may only be given up on while it is READING the chain - between the two
 # halves of a wallet (import_into_db() and the sync cursor that follows it) an interruption would either lose the

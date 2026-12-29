@@ -17,7 +17,7 @@ from jal.db.helpers import localize_decimal
 from jal.db.operations import LedgerTransaction
 from jal.db.receivable import JalReceivable
 from jal.db.staking import JalStakingBox
-from jal.net.chain_fetchers.protocols import protocol_name
+from jal.db.protocols import protocol_name
 from jal.reports.reports import Reports, ReportSection
 from jal.ui.reports.ui_staking_report import Ui_StakingReportWidget
 from jal.widgets.delegates import FloatDelegate, TimestampDelegate, TaggedIconDelegate, TAG_ICON_ROLE, set_grids_metrics

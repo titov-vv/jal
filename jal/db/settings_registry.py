@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from PySide6.QtCore import QCoreApplication, QT_TRANSLATE_NOOP
 from jal.db.icon import JalIcons
 from jal.db.settings import JalSettings
-from jal.widgets.helpers import DateFormat, RowPadding
+from jal.db.display_format import DateFormat, RowPadding
 
 # Context that every translatable string of the settings registry belongs to.
 # Mind that the registration sites below spell it out as the literal "Preferences" instead of using this

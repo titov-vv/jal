@@ -16,7 +16,8 @@ from jal.db.asset import JalAsset
 from jal.db.symbol import JalSymbol
 from jal.widgets.custom.elided_edit import ElidedEdit
 from jal.widgets.icons import JalIcon
-from jal.widgets.helpers import DateFormat, RowPadding, grid_row_height, grid_icon_size, plain_headers, refresh_grids
+from jal.db.display_format import DateFormat, RowPadding
+from jal.widgets.helpers import grid_row_height, grid_icon_size, plain_headers, refresh_grids
 from jal.widgets.theme import Theme, Meaning
 
 

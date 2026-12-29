@@ -13,8 +13,8 @@ from jal.db.cost_basis import carried_basis
 from jal.db.helpers import localize_decimal, delocalize_decimal, remove_exponent
 from jal.db.operations import Transfer
 from jal.db.transfer_settlement import TransferSettlement
-from jal.net.chain_fetchers.protocols import protocol_names
-from jal.widgets.helpers import ts2d, ts2dt, DateFormat
+from jal.db.protocols import protocol_names
+from jal.db.display_format import ts2d, ts2dt, DateFormat
 from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.custom.amount_edit import AmountEdit
 from jal.widgets.reference_selector import ReferenceSelectorWidget

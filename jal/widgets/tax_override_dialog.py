@@ -7,7 +7,7 @@ from jal.db.tax_override import JalTaxOverride, TaxOverride
 from jal.data_export.taxes import TaxReport
 from jal.widgets.custom.amount_edit import AmountEdit
 from jal.widgets.icons import JalIcon
-from jal.widgets.helpers import ts2dt
+from jal.db.display_format import ts2dt
 
 
 # Decisions with their operations, one per line: "<date> <operation> <asset>: <country>: <decision> - <note>"

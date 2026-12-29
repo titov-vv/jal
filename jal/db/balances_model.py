@@ -16,7 +16,7 @@ from jal.db.common_models import account_row_icon, account_tag_icon
 from jal.db.staking import JalStakingBox
 from jal.db.valuation import ValuationGaps
 from jal.widgets.delegates import GridLinesDelegate, FloatDelegate, TaggedIconDelegate, TAG_ICON_ROLE
-from jal.widgets.helpers import ts2dt
+from jal.db.display_format import ts2dt
 from jal.widgets.icons import JalIcon
 from jal.widgets.theme import Theme, Meaning
 

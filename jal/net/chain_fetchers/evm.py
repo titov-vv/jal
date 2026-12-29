@@ -16,7 +16,7 @@ from jal.db.symbol import JalSymbol
 from jal.db.address_match import impersonated_target
 from jal.db.token_blacklist import normalize_address, is_evm_address
 from jal.net.chain_fetchers.fetcher import ChainFetcher
-from jal.net.chain_fetchers.protocols import protocol_category, protocol_name, ProtocolCategory
+from jal.db.protocols import protocol_category, protocol_name, ProtocolCategory
 from jal.net.web_request import WebRequest
 from jal.net import aave, benqi, fluid, lido, stakelink
 

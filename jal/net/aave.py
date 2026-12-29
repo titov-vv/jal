@@ -12,7 +12,7 @@ from jal.constants import AssetLocation
 # that ever changed its reward token would otherwise be read as still paying the old one.
 
 # The two Safety module contracts, normalized. Both answer the same views, so one reader covers them and the only
-# per-contract knowledge is the address. Both are already registered in net/chain_fetchers/protocols.py as LENDING,
+# per-contract knowledge is the address. Both are already registered in db/protocols.py as LENDING,
 # which is what names them in the reports; that registration is about how a CLAIM is booked and must not be changed.
 STAKED_AAVE = '0x4da27a545c0c5b758a6ba100e3a049001de870f5'   # stkAAVE - stakes AAVE and pays AAVE
 STAKED_GHO = '0x1a88df1cfe15af22b3c4c783d4e6f7f9e0c1885d'    # stkGHO - stakes GHO and pays AAVE as well
@@ -25,7 +25,7 @@ SELECTOR_TOTAL_REWARDS = '0x8dbefee2'    # getTotalRewardsBalance(address) -> ui
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Aave v3. The Pool of a chain is the authority on its aTokens: a token is one when the Pool names it for the
-# underlying the token itself reports. The Pools are the ones registered in net/chain_fetchers/protocols.py.
+# underlying the token itself reports. The Pools are the ones registered in db/protocols.py.
 V3_PROTOCOL = 'Aave v3'    # AssetData.Protocol of an aToken
 V3_POOLS = {AssetLocation.ETH_BLOCKCHAIN: '0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2',
             AssetLocation.ARB_BLOCKCHAIN: '0x794a61358d6845594f94dc1db02a252b5b4814ad'}
@@ -39,7 +39,7 @@ SELECTOR_RESERVE_ATOKEN = '0xcff027d9'    # Pool.getReserveAToken(address underl
 CORE_HUB = '0xcca852bc40e560adc3b1cc58ca5b55638ce826c9'
 MAIN_SPOKE = '0x94e7a5dcbe816e498b89ab752661904e2f56c485'
 
-# {hub: the spokes read for a position}. Curated by hand, like net/chain_fetchers/protocols.py: only spokes a wallet
+# {hub: the spokes read for a position}. Curated by hand, like db/protocols.py: only spokes a wallet
 # was seen supplying through.
 V4_SPOKES = {CORE_HUB: (MAIN_SPOKE,)}
 

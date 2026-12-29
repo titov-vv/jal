@@ -11,7 +11,7 @@ import jal.db.basis_policy
 import jal.db.portfolio
 from jal.db.asset import JalAsset
 from jal.db.symbol import JalSymbol
-from jal.widgets.helpers import ts2d, ts2dt
+from jal.db.display_format import ts2d, ts2dt
 from jal.widgets.icons import JalIcon
 
 

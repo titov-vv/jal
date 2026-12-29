@@ -11,7 +11,8 @@ from jal.db.tax_override import JalTaxOverride
 from jal.db.portfolio import JalPortfolio
 from jal.db.tag import JalTag
 from jal.db.clock import today_finish
-from jal.widgets.helpers import ts2dt, date_column_width, restore_columns, grid_row_height
+from jal.db.display_format import ts2dt
+from jal.widgets.helpers import date_column_width, restore_columns, grid_row_height
 from jal.widgets.delegates import ColoredAmountsDelegate, TickerIconsDelegate, TransactionTieDelegate, \
     long_fraction, ROW_LINES_ROLE, TRANSACTION_ROLE, TAX_OVERRIDE_ROLE, PORTFOLIO_ROLE, FEE_VALUE_ROLE
 from jal.widgets.theme import Theme, Meaning

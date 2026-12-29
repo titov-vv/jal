@@ -13,7 +13,8 @@ from jal.db.operations import Bridge
 from jal.db.settings import JalSettings
 from jal.db.settings_registry import ModuleChoice, SettingsRegistry, SettingDescriptor, SettingType
 from jal.widgets.custom.check_tree import CheckTree
-from jal.widgets.helpers import menu_label, sort_menu_items, ts2dt
+from jal.db.display_format import ts2dt
+from jal.widgets.helpers import menu_label, sort_menu_items
 from jal.data_import.statement import Statement_ImportError, ImportQuestions, SkippedRecord
 from jal.net.arrival_reconciler import ArrivalReconciler, log_findings
 from jal.net.wallet_balances import WalletBalanceCheck

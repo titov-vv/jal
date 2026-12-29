@@ -8,7 +8,7 @@ from lxml import etree
 
 from PySide6.QtWidgets import QApplication
 from jal.constants import Setup, PredefinedCategory
-from jal.widgets.helpers import ts2dt, ts2d
+from jal.db.display_format import ts2dt, ts2d
 from jal.db.helpers import day_end, format_decimal, remove_exponent
 from jal.db.db import JalDB
 from jal.db.account import JalAccount

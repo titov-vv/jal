@@ -22,9 +22,10 @@ from jal.db.returns import Return
 from jal.db.staking import JalStakingBox
 from jal.db.tag import JalTag
 from jal.db.valuation import ValuationGaps
-from jal.net.chain_fetchers.protocols import protocol_name
+from jal.db.protocols import protocol_name
 from jal.widgets.delegates import GridLinesDelegate, FloatDelegate, TimestampDelegate, TaggedIconDelegate, TAG_ICON_ROLE
-from jal.widgets.helpers import ts2d, columns_stored
+from jal.db.display_format import ts2d
+from jal.widgets.helpers import columns_stored
 from jal.widgets.theme import Theme, Meaning
 
 

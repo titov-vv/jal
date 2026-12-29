@@ -12,7 +12,8 @@ from jal.constants import PredefinedCategory
 from jal.db.ledger import Ledger
 from jal.db.settings import JalSettings
 from jal.widgets.delegates import set_grids_metrics
-from jal.widgets.helpers import DateFormat, columns_state_key, date_column_width, local_time, restore_columns
+from jal.db.display_format import DateFormat
+from jal.widgets.helpers import columns_state_key, date_column_width, local_time, restore_columns
 from jal.widgets.operations_widget import OperationsWidget
 
 

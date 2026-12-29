@@ -8,7 +8,7 @@ from jal.db.db import JalDB, JalQueryError, JalSqlError
 from jal.db.icon import JalIcons
 from jal.db.name_completer import NameCompleter
 from jal.db.tag import JalTag
-from jal.widgets.helpers import ts2d
+from jal.db.display_format import ts2d
 from jal.constants import Setup, CmColumn, YesNo
 
 

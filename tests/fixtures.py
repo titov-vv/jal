@@ -15,7 +15,8 @@ from jal.db.icon import JalIcons
 from jal.db.settings import JalSettings
 from jal.db.token_blacklist import JalTokenBlacklist
 from jal.db.residence import JalResidence
-from jal.widgets.helpers import DateFormat, forget_columns
+from jal.db.display_format import DateFormat
+from jal.widgets.helpers import forget_columns
 import jal.net.moex
 from jal.net.web_request import WebRequest
 from tests.helpers import d2t, dt2t, create_assets, create_actions, create_dividends

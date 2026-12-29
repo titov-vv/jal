@@ -23,7 +23,7 @@ from bip_utils.utils.crypto import Kekkak256
 # quantity the Distributor would actually honour.
 
 # Merkl's Distributor, normalized. It is deployed at the same address on every chain Merkl serves, Ethereum and
-# Arbitrum included - see the REWARD entries in net/chain_fetchers/protocols.py, where the same address is registered
+# Arbitrum included - see the REWARD entries in db/protocols.py, where the same address is registered
 # per chain so that a CLAIM is recognized when it is imported.
 DISTRIBUTOR = '0x3ef3d8ba38ebe18db133cec108f4d14ce00dd9ae'
 

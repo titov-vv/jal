@@ -9,7 +9,7 @@ from jal.db.ledger import Ledger
 from jal.db.operations import LedgerTransaction
 from jal.db.peer import JalPeer
 from jal.db.symbol import JalSymbol
-from jal.widgets.helpers import DateFormat
+from jal.db.display_format import DateFormat
 
 
 # ----------------------------------------------------------------------------------------------------------------------

@@ -12,7 +12,8 @@ from jal.db.tag import JalTag
 from jal.ui.reports.ui_portfolio_review_report import Ui_PortfolioReviewWidget
 from jal.widgets.custom.portfolio_combo import PortfolioCombo
 from jal.widgets.delegates import FloatDelegate, set_grids_metrics
-from jal.widgets.helpers import ts2dt, date_column_width, restore_columns, TableSelectionRestorer
+from jal.db.display_format import ts2dt
+from jal.widgets.helpers import date_column_width, restore_columns, TableSelectionRestorer
 from jal.widgets.mdi import MdiWidget
 from jal.widgets.reference_dialogs import TagsListDialog
 from jal.widgets.selection_dialog import SelectReferenceDialog

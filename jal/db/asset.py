@@ -10,7 +10,7 @@ from jal.db.clock import local_moment, local_reading
 from jal.db.helpers import format_decimal, day_begin, now_ts
 from jal.db.country import JalCountry
 from jal.db.residence import JalResidence
-from jal.widgets.helpers import ts2d
+from jal.db.display_format import ts2d
 from jal.db.cache import DbCache
 
 

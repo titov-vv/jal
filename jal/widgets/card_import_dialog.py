@@ -9,7 +9,8 @@ from jal.db.helpers import localize_decimal
 from jal.db.merchant_memory import JalMerchantMemory, merchant_key
 from jal.db.settings import JalSettings
 from jal.widgets.delegates import LookupSelectorDelegate, set_grids_metrics
-from jal.widgets.helpers import center_window, restore_columns, save_columns, ts2dt
+from jal.db.display_format import ts2dt
+from jal.widgets.helpers import center_window, restore_columns, save_columns
 from jal.widgets.reference_dialogs import PeerListDialog, CategoryListDialog
 from jal.widgets.theme import Meaning, Theme
 

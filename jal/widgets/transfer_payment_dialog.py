@@ -3,7 +3,7 @@ from jal.db.common_models import PeerTreeModel, CategoryTreeModel
 from jal.db.helpers import remove_exponent
 from jal.db.operations import Transfer
 from jal.db.transfer_settlement import TransferSettlement
-from jal.widgets.helpers import ts2dt
+from jal.db.display_format import ts2dt
 from jal.widgets.reference_dialogs import PeerListDialog, CategoryListDialog
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 

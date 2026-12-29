@@ -5,7 +5,7 @@ from jal.db.category import JalCategory
 from jal.db.clock import local_time
 from jal.db.db import JalDB
 from jal.db.operations import LedgerTransaction, AssetIncome
-from jal.widgets.helpers import ts2d
+from jal.db.display_format import ts2d
 
 
 # ----------------------------------------------------------------------------------------------------------------------

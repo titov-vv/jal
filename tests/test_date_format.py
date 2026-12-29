@@ -12,7 +12,8 @@ from tests.helpers import d2t, dt2t
 from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingsRegistry, SettingType
 from jal.widgets.delegates import TimestampDelegate
-from jal.widgets.helpers import DateFormat, ts2d, ts2dt, set_date_formats, refresh_date_formats
+from jal.db.display_format import DateFormat, ts2d, ts2dt
+from jal.widgets.helpers import set_date_formats, refresh_date_formats
 from jal.widgets.preferences_dialog import PreferencesDialog
 from jal.data_export.xlsx import XLSX, TAX_REPORT_DATE_FORMAT
 

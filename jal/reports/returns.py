@@ -23,7 +23,7 @@ from jal.db.valuation import ValuationGaps
 from jal.widgets.custom.legend_filter import color_mark
 from jal.widgets.custom.portfolio_combo import PortfolioCombo
 from jal.widgets.delegates import FloatDelegate, set_grids_metrics
-from jal.widgets.helpers import ts2d
+from jal.db.display_format import ts2d
 from jal.widgets.mdi import MdiWidget
 from jal.widgets.theme import Theme, Meaning
 

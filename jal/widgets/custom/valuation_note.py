@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import QLabel
 from jal.db.valuation import ValuationGaps
-from jal.widgets.helpers import ts2d
+from jal.db.display_format import ts2d
 
 
 # ----------------------------------------------------------------------------------------------------------------------

@@ -17,7 +17,7 @@ from jal.db.symbol import JalSymbol
 from jal.db.token_blacklist import is_solana_address
 from jal.net import jupiter
 from jal.net.chain_fetchers.fetcher import ChainFetcher
-from jal.net.chain_fetchers.protocols import ProtocolCategory, protocol_category, protocol_name
+from jal.db.protocols import ProtocolCategory, protocol_category, protocol_name
 from jal.net.token_lists import TokenListProvider
 from jal.net.web_request import WebRequest
 

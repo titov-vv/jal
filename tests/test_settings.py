@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QFileDialog, QWidget
 
 from tests.fixtures import project_root, data_path, prepare_db
 from jal.db.backup_restore import JalBackup
-from jal.db.ledger import RebuildDialog
+from jal.widgets.rebuild_dialog import RebuildDialog
 from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingsRegistry, SettingDescriptor, SettingType
 from jal.data_import.shop_receipt import RECEIPT_INBOX_SETTING

@@ -10,7 +10,7 @@ from jal.db.db import JalDB
 from jal.db.account import JalAccountCreator
 from jal.db.asset import JalAsset
 from jal.db.peer import JalPeer
-from jal.widgets.helpers import ts2dt
+from jal.db.display_format import ts2dt
 from jal.db.operations import LedgerTransaction, AssetPayment, CorporateAction
 
 

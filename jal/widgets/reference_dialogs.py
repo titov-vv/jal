@@ -14,7 +14,7 @@ from jal.widgets.selection_dialog import SelectReferenceDialog
 from jal.ui.ui_reference_data_dlg import Ui_ReferenceDataDialog
 from jal.widgets.delegates import BoolDelegate, FloatDelegate, GridLinesDelegate, TimestampDelegate, LookupSelectorDelegate, ConstantLookupDelegate, TimezoneDelegate, KbSafeRelationalDelegate, set_grids_metrics
 from jal.widgets.icons import JalIcon
-from jal.widgets.helpers import DateFormat
+from jal.db.display_format import DateFormat
 from jal.widgets.reference_view import ReferenceViewMixin
 from jal.widgets.icon_picker import IconPickerDialog
 

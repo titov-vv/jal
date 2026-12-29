@@ -15,7 +15,8 @@ from jal.ui.reports.ui_assets_payments_report import Ui_AssetsPaymentsReportWidg
 from jal.widgets.delegates import FloatDelegate, set_grids_metrics
 from jal.widgets.mdi import MdiWidget
 from jal.widgets.custom.portfolio_combo import PortfolioCombo
-from jal.widgets.helpers import ts2dt, date_column_width, restore_columns
+from jal.db.display_format import ts2dt
+from jal.widgets.helpers import date_column_width, restore_columns
 from jal.widgets.account_dialog import AccountListDialog
 
 JAL_REPORT_CLASS = "AssetsPaymentsReport"

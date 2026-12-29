@@ -12,7 +12,7 @@ from jal.db.clock import day_finish, today_finish
 from jal.db.helpers import localize_decimal
 from jal.db.operations import Bridge, Transfer
 from jal.db.transfer_settlement import TransferSettlement
-from jal.net.chain_fetchers.protocols import protocol_names
+from jal.db.protocols import protocol_names
 from jal.widgets.delegates import GridLinesDelegate, FloatDelegate, TimestampDelegate
 from jal.widgets.icons import chain_icon
 from jal.widgets.leg_pairing import TransferPairing, as_legs, same_transaction, resemblance, difference_text, DAY

@@ -9,7 +9,7 @@ from jal.db.asset import JalAsset
 from jal.db.symbol import JalSymbol
 from jal.db.bridge_matcher import BridgeMatcher, BridgeMatchError
 from jal.net.arrival_reconciler import ArrivalReconciler
-from jal.widgets.helpers import ts2dt
+from jal.db.display_format import ts2dt
 
 
 # ----------------------------------------------------------------------------------------------------------------------

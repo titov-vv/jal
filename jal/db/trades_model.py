@@ -9,7 +9,8 @@ from jal.db.helpers import localize_decimal
 from jal.constants import SwapTreatment
 from jal.db.operations import LedgerTransaction
 from jal.db.portfolio import PortfolioLots
-from jal.widgets.helpers import ts2d, date_column_width
+from jal.db.display_format import ts2d
+from jal.widgets.helpers import date_column_width
 from jal.widgets.delegates import TimestampDelegate, FloatDelegate, GridLinesDelegate
 
 # ----------------------------------------------------------------------------------------------------------------------

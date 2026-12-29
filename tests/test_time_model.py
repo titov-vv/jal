@@ -36,7 +36,8 @@ from jal.db.clock import (day_finish, day_start, local_datetime, local_moment, l
                           local_time, now_dt, stored_reading, wall_clock_reading)
 from jal.db.helpers import is_day_marker, now_ts
 from jal.db.ledger import Ledger
-from jal.widgets.helpers import ts2axis, axis2ts, ts2d, ts2dt
+from jal.db.display_format import ts2d, ts2dt
+from jal.widgets.helpers import ts2axis, axis2ts
 from tests.fixtures import project_root, data_path, prepare_db, prepare_db_taxes
 from tests.helpers import (create_assets, create_actions, create_dividends, create_quotes, create_stock_dividends,
                           create_trades, create_transfers, create_corporate_actions, d2t, pinned_tz, symbol_id_for,

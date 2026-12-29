@@ -13,7 +13,7 @@ from jal.ui.ui_tax_export_widget import Ui_TaxWidget
 from jal.ui.ui_flow_export_widget import Ui_MoneyFlowWidget
 from jal.ui.ui_merge_dialog import Ui_MergeFilesToolDialog
 from jal.widgets.mdi import MdiWidget
-from jal.widgets.helpers import reading2d
+from jal.db.display_format import reading2d
 from jal.widgets.icons import JalIcon
 from jal.widgets.tax_override_dialog import decision_lines
 from jal.db.account import JalAccount

@@ -1,7 +1,8 @@
 from PySide6.QtCore import Qt, QDate, Signal, Slot, Property
 from PySide6.QtWidgets import QWidget, QComboBox, QHBoxLayout, QLabel, QDateEdit, QToolButton
 from jal.db.clock import day_start, day_finish, local_datetime, now_dt
-from jal.widgets.helpers import ManipulateDate, DateFormat
+from jal.db.display_format import DateFormat
+from jal.widgets.helpers import ManipulateDate
 
 
 ITEM_NAME = 0

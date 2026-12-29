@@ -4,7 +4,7 @@ from jal.db.cache import DbCache, UniversalCache
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.residence import JalResidence
-from jal.widgets.helpers import DateFormat, RowPadding
+from jal.db.display_format import DateFormat, RowPadding
 
 
 # A cached row survives a write made behind its class's back until the caches are invalidated

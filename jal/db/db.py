@@ -547,25 +547,19 @@ class JalDB:
             os.remove(outdated)
         return copy
 
-    # Saves a copy of the database before it is changed as a whole.
-    # Returns False if there is no copy and the user doesn't want to go on without it.
-    def copy_before_change(self, kind: str, suffix: str) -> bool:
+    # Saves a copy of the database before it is changed as a whole. Returns True if the change may go on: there is a copy,
+    # or 'go_on_without_copy', called with the text of the error, returned True.
+    def copy_before_change(self, kind: str, suffix: str, go_on_without_copy=None) -> bool:
         try:
             logging.info(JalDB.tr("A copy of the database was saved: ") + self._save_copy(kind, suffix))
         except (sqlite3.Error, OSError) as e:
             logging.error(JalDB.tr("Can't save a copy of the database: ") + str(e))
-            return QMessageBox().warning(None, JalDB.tr("No backup copy"),
-                                         JalDB.tr("Can't save a copy of the database: ") + f"{e}\n" +
-                                         JalDB.tr("Do you want to continue without it?"),
-                                         QMessageBox.Yes, QMessageBox.No) == QMessageBox.Yes
+            return go_on_without_copy is not None and go_on_without_copy(str(e))
         return True
 
-    # updates current db schema to the latest available with help of scripts in 'updates' folder
-    def update_db_schema(self) -> JalDBError:
-        if QMessageBox().warning(None, QApplication.translate('DB', "Database format is outdated"),
-                                 QApplication.translate('DB', "Do you agree to upgrade your data to newer format?"),
-                                 QMessageBox.Yes, QMessageBox.No) == QMessageBox.No:
-            return JalDBError(JalDBError.OutdatedDbSchema)
+    # Updates current db schema to the latest available with help of scripts in 'updates' folder. Asks nothing itself:
+    # without a copy of the database it stops, unless 'go_on_without_copy' decides otherwise (see copy_before_change)
+    def update_db_schema(self, go_on_without_copy=None) -> JalDBError:
         db = self.connection()
         version = self._read("SELECT value FROM settings WHERE name='SchemaVersion'")
         try:
@@ -573,7 +567,7 @@ class JalDB:
         except (TypeError, ValueError):
             return JalDBError(JalDBError.DbInitFailure, details=f"(db schema: {version})")
         # One copy per version: a repeated attempt can't push out the copy of the version it started from
-        if not self.copy_before_change("v", str(schema_version)):
+        if not self.copy_before_change("v", str(schema_version), go_on_without_copy):
             return JalDBError(JalDBError.OutdatedDbSchema)
         for step in range(schema_version, Setup.DB_REQUIRED_VERSION):
             delta_file = self.get_app_path() + Setup.UPDATES_PATH + os.sep + Setup.UPDATE_PREFIX + f"{step + 1}.sql"

@@ -11,7 +11,7 @@ from jal.constants import AssetLocation
 # read from the chain alone: the amount is split between an on-chain queue and an OFF-CHAIN merkle distribution, of
 # which only the root and an IPFS hash are published.
 #
-# The PriorityPool (an ERC1967 proxy, see the note in net/chain_fetchers/protocols.py) takes LINK into a queue for
+# The PriorityPool (an ERC1967 proxy, see the note in db/protocols.py) takes LINK into a queue for
 # Chainlink's native staking pool. When the queued LINK is finally staked, the pool mints stLINK for itself and
 # credits the account a number of SHARES through a merkle tree it publishes to IPFS; the stLINK stays inside the
 # pool until the account calls claimLSDTokens(). stLINK is a rebasing token, so the yield lives entirely in the

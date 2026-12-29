@@ -11,7 +11,8 @@ from jal.db.tag import JalTag
 from jal.db.peer import JalPeer
 from jal.db.helpers import localize_decimal
 from jal.db.operations import LedgerTransaction
-from jal.widgets.helpers import ts2dt, date_column_width, restore_columns
+from jal.db.display_format import ts2dt
+from jal.widgets.helpers import date_column_width, restore_columns
 from jal.widgets.delegates import ColoredAmountsDelegate
 
 
