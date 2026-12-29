@@ -1,5 +1,5 @@
 import json
-import logging
+from dataclasses import dataclass
 from decimal import Decimal
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP
@@ -38,6 +38,24 @@ class _HaltImport(Exception):
         self.reason = reason
 
 
+# What a transaction did to the wallet's own lovelace: inputs and outputs carrying its stake address, withdrawals from
+# its reward account and its stake key deposit, which is negative when it comes back
+@dataclass
+class _Movement:
+    tx_hash: str
+    timestamp: int
+    spent: int
+    received: int
+    withdrawn: int
+    fee: int
+    deposit: int = 0
+
+    # Paid to others; negative if somebody else funded the transaction too
+    @property
+    def sent(self) -> int:
+        return self.spent + self.withdrawn - self.received - self.fee - self.deposit
+
+
 # ----------------------------------------------------------------------------------------------------------------------
 # Fetches the transaction history of a Cardano wallet from Koios, queried by the wallet's stake address.
 #
@@ -57,18 +75,6 @@ class CardanoFetcher(ChainFetcher):
         self._new_cursor = ''
         self._state = {}
         self._stake_address = ''
-
-    def _load_state(self) -> dict:
-        stored = self._cursor()
-        if not stored:
-            return {'height': 0, 'hashes': []}
-        try:
-            state = json.loads(stored)
-            return {'height': int(state['height']), 'hashes': list(state['hashes'])}
-        except (json.JSONDecodeError, TypeError, ValueError, KeyError):
-            # Starting over is safe: the import deduplicates by transaction hash what it fetches twice
-            logging.warning(self.tr("Unreadable sync position of account ") + self._account.name())
-            return {'height': 0, 'hashes': []}
 
     # ------------------------------------------------------------------------------------------------------------------
     # WebRequest answers '' for any HTTP error, so an answer that isn't JSON of the expected type stops the fetch -
@@ -143,7 +149,7 @@ class CardanoFetcher(ChainFetcher):
             self._stake_address = stake_address(self._account.address())
         except ValueError as error:
             raise Statement_ImportError(f"{error}")
-        self._state = self._load_state()
+        self._state = self._load_block_cursor()
         confirmed = self._tip_height() - _CONFIRMATIONS
         listed = [x for x in self._transaction_list(self._state['height'])
                   if not (x['block_height'] == self._state['height'] and x['tx_hash'] in self._state['hashes'])]
@@ -177,56 +183,58 @@ class CardanoFetcher(ChainFetcher):
         self._state['hashes'].append(transaction['tx_hash'])
 
     # ------------------------------------------------------------------------------------------------------------------
-    # What the transaction did to the wallet, decided on its own lovelace: inputs and outputs carrying its stake
-    # address, withdrawals from its reward account. With 'sent' = spent + withdrawn - received - fee - deposit:
-    #   spent nothing -> incoming transfer;  withdrew -> staking reward;  deposit -> transfer to or from its box;
-    #   sent > 0 -> outgoing transfer;  sent = 0 -> fee only (an own move, a delegation);  sent < 0 -> co-funded, halts
-    # The fee goes on the payment, else on the deposit paid, else on the reward, else on the deposit returned.
+    # What the transaction did to the wallet. One it didn't fund is an incoming transfer; otherwise every part of the
+    # movement is booked on its own, as one transaction may withdraw a reward, move the deposit and pay somebody.
     def _classify(self, transaction: dict) -> None:
-        tx_hash = transaction['tx_hash']
-        own_inputs = [x for x in transaction.get('inputs') or [] if self._is_own(x)]
-        own_outputs = [x for x in transaction.get('outputs') or [] if self._is_own(x)]
-        self._check_shape(transaction, own_inputs + own_outputs)
-        timestamp = int(transaction.get('tx_timestamp', 0))
-        spent = sum(self._lovelace(x.get('value')) for x in own_inputs)
-        received = sum(self._lovelace(x.get('value')) for x in own_outputs)
-        withdrawn = sum(self._lovelace(x.get('amount')) for x in transaction.get('withdrawals') or []
-                        if x.get('stake_addr') == self._stake_address)
-        fee = self._lovelace(transaction.get('fee'))
-        if spent == 0:
-            if withdrawn or self._own_certificates(transaction):
-                raise _HaltImport(self.tr("the wallet's stake key acted in a transaction it didn't fund"))
-            self._incoming(transaction, received, own_outputs, timestamp, tx_hash)
+        self._check_shape(transaction)
+        moved = self._movement(transaction)
+        if moved.spent == 0:
+            self._incoming(transaction, moved)
             return
         if self._lovelace(transaction.get('treasury_donation')) != 0:
             raise _HaltImport(self.tr("a donation to the treasury"))
-        deposit = self._stake_key_deposit(transaction)
-        sent = spent + withdrawn - received - fee - deposit
-        if sent < 0:
+        moved.deposit = self._stake_key_deposit(transaction)
+        if moved.sent < 0:
             raise _HaltImport(self.tr("transaction funded by the wallet and by somebody else at once"))
-        native = self._native_asset_id()
-        if sent > 0:
-            carrier = 'payment'
-        elif deposit > 0:
-            carrier = 'deposit'
-        elif withdrawn:
-            carrier = 'reward'
-        else:
-            carrier = 'deposit' if deposit < 0 else ''
-        if withdrawn:
-            self._add_payment(JSF.PAYMENT_STAKING_REWARD, timestamp, native, self._ada(withdrawn), tx_hash,
-                              note=self.tr("Staking rewards withdrawn"),
-                              fee=self._ada(fee) if carrier == 'reward' else Decimal('0'), fee_asset_id=native)
-        if deposit:
-            self._deposit_transfer(deposit, self._ada(fee) if carrier == 'deposit' else Decimal('0'),
-                                   timestamp, tx_hash)
-        if sent > 0:
-            receivers = self._counterparties(transaction.get('outputs') or [])
-            self._add_transfer(timestamp, native, self._ada(sent), False, tx_hash,
-                               note=self._addresses_note(receivers), fee=self._ada(fee), fee_asset_id=native,
-                               counterparty=receivers[0] if len(receivers) == 1 else '')
-        elif not carrier:
-            self._fee_only(transaction, self._ada(fee), timestamp, tx_hash)
+        fees = {self._fee_carrier(moved): self._ada(moved.fee)}
+        if moved.withdrawn:
+            self._reward(moved, fees.get('reward', Decimal('0')))
+        if moved.deposit:
+            self._deposit_transfer(moved, fees.get('deposit', Decimal('0')))
+        if moved.sent:
+            self._payment(transaction, moved, fees['payment'])
+        if None in fees:
+            self._fee_only(transaction, moved, fees[None])
+
+    # Which of the bookings carries the fee, None if there is nothing but the fee
+    @staticmethod
+    def _fee_carrier(moved: _Movement):
+        if moved.sent > 0:
+            return 'payment'
+        if moved.deposit > 0:
+            return 'deposit'
+        if moved.withdrawn:
+            return 'reward'
+        return 'deposit' if moved.deposit else None
+
+    def _movement(self, transaction: dict) -> _Movement:
+        def total(key: str, amount: str) -> int:
+            return sum(self._lovelace(x.get(amount)) for x in self._own_entries(transaction, key))
+
+        return _Movement(tx_hash=transaction['tx_hash'], timestamp=int(transaction.get('tx_timestamp', 0)),
+                         spent=total('inputs', 'value'), received=total('outputs', 'value'),
+                         withdrawn=total('withdrawals', 'amount'), fee=self._lovelace(transaction.get('fee')))
+
+    def _reward(self, moved: _Movement, fee: Decimal) -> None:
+        self._add_payment(JSF.PAYMENT_STAKING_REWARD, moved.timestamp, self._native_asset_id(),
+                          self._ada(moved.withdrawn), moved.tx_hash, note=self.tr("Staking rewards withdrawn"),
+                          fee=fee, fee_asset_id=self._native_asset_id())
+
+    def _payment(self, transaction: dict, moved: _Movement, fee: Decimal) -> None:
+        receivers = self._counterparties(transaction.get('outputs') or [])
+        self._add_transfer(moved.timestamp, self._native_asset_id(), self._ada(moved.sent), False, moved.tx_hash,
+                           note=self._addresses_note(receivers), fee=fee, fee_asset_id=self._native_asset_id(),
+                           counterparty=receivers[0] if len(receivers) == 1 else '')
 
     # The stake key deposit, in lovelace: positive when the wallet's key registers, negative when it deregisters and
     # the deposit comes back. Any other deposit (a DRep, a pool, a governance proposal) halts.
@@ -249,50 +257,51 @@ class CardanoFetcher(ChainFetcher):
 
     # The deposit is still the wallet's: it moves into the wallet's stake key box and back out of it on deregistration.
     # No address names that box on chain, so the fetcher finds it itself, creating it at the first deposit.
-    def _deposit_transfer(self, deposit: int, fee: Decimal, timestamp: int, tx_hash: str) -> None:
-        if deposit > 0:
-            note = self.tr("Stake key deposit paid")
-        else:
-            note = self.tr("Stake key deposit returned")
-        box = self._wallet_box_account(_DEPOSIT_PROTOCOL, self._box_name(), filling=deposit > 0)
+    def _deposit_transfer(self, moved: _Movement, fee: Decimal) -> None:
+        paid = moved.deposit > 0
+        note = self.tr("Stake key deposit paid") if paid else self.tr("Stake key deposit returned")
+        box = self._wallet_box_account(_DEPOSIT_PROTOCOL, self._box_name(), filling=paid)
         if box:
             note = self._joined_note(_DEPOSIT_PROTOCOL, note)
         else:
             note = self._joined_note(self._custody_mark(_DEPOSIT_PROTOCOL), note)
-            self._skip(self.tr("stake key deposit with no box to hold it - assign the leg by hand"), tx_hash,
-                       timestamp)
-        self._add_transfer(timestamp, self._native_asset_id(), self._ada(abs(deposit)), deposit < 0, tx_hash,
-                           note=note, fee=fee, fee_asset_id=self._native_asset_id(), far_side=box)
+            self._skip(self.tr("stake key deposit with no box to hold it - assign the leg by hand"), moved.tx_hash,
+                       moved.timestamp)
+        self._add_transfer(moved.timestamp, self._native_asset_id(), self._ada(abs(moved.deposit)), not paid,
+                           moved.tx_hash, note=note, fee=fee, fee_asset_id=self._native_asset_id(), far_side=box)
 
     def _box_name(self) -> str:
         return self._account.name() + ": " + self.tr("stake key deposit")
 
-    def _incoming(self, transaction: dict, received: int, own_outputs: list, timestamp: int, tx_hash: str) -> None:
-        if received <= 0:
-            self._skip(self.tr("transaction that moved nothing of the wallet's"), tx_hash, timestamp)
+    def _incoming(self, transaction: dict, moved: _Movement) -> None:
+        if moved.withdrawn or self._own_certificates(transaction):
+            raise _HaltImport(self.tr("the wallet's stake key acted in a transaction it didn't fund"))
+        if moved.received <= 0:
+            self._skip(self.tr("transaction that moved nothing of the wallet's"), moved.tx_hash, moved.timestamp)
             return
         senders = self._counterparties(transaction.get('inputs') or [])
         counterparty = senders[0] if len(senders) == 1 else ''
-        note = self._incoming_note(senders, own_outputs)
-        amount = self._ada(received)
+        note = self._incoming_note(senders, self._own_entries(transaction, 'outputs'))
+        amount = self._ada(moved.received)
         if self._is_native_dust(amount, self._is_own_address(counterparty)):
-            self._add_payment(JSF.PAYMENT_DUST_ATTACK, timestamp, self._native_asset_id(), amount, tx_hash, note=note)
+            self._add_payment(JSF.PAYMENT_DUST_ATTACK, moved.timestamp, self._native_asset_id(), amount, moved.tx_hash,
+                              note=note)
             return
-        self._add_transfer(timestamp, self._native_asset_id(), amount, True, tx_hash,
+        self._add_transfer(moved.timestamp, self._native_asset_id(), amount, True, moved.tx_hash,
                            note=note, counterparty=counterparty)
 
     # Nothing left the wallet but the fee: a move between its own addresses, or a certificate (a delegation)
-    def _fee_only(self, transaction: dict, fee: Decimal, timestamp: int, tx_hash: str) -> None:
+    def _fee_only(self, transaction: dict, moved: _Movement, fee: Decimal) -> None:
         if transaction.get('certificates') or transaction.get('voting_procedures'):
             note, event = self.tr("Fee of a staking or governance certificate"), JSF.EVENT_POSITION_COMMAND
         else:
             note, event = self.tr("Fee of a transfer between the wallet's own addresses"), JSF.EVENT_NO_OP
-        self._add_payment(JSF.PAYMENT_GAS_FEE, timestamp, self._native_asset_id(), fee, tx_hash,
+        self._add_payment(JSF.PAYMENT_GAS_FEE, moved.timestamp, self._native_asset_id(), fee, moved.tx_hash,
                           note=note, event=event)
 
-    # Shapes the classification above can't account for
-    def _check_shape(self, transaction: dict, own_entries: list) -> None:
-        if any(x.get('asset_list') for x in own_entries):
+    # Shapes the classification can't account for
+    def _check_shape(self, transaction: dict) -> None:
+        if any(x.get('asset_list') for side in ('inputs', 'outputs') for x in self._own_entries(transaction, side)):
             raise _HaltImport(self.tr("native tokens are not supported yet"))
         if transaction.get('collateral_inputs') or transaction.get('plutus_contracts') \
                 or transaction.get('native_scripts'):
@@ -300,6 +309,10 @@ class CardanoFetcher(ChainFetcher):
 
     def _is_own(self, entry: dict) -> bool:
         return entry.get('stake_addr') == self._stake_address
+
+    # The wallet's own entries of a list of the transaction: 'inputs', 'outputs' or 'withdrawals'
+    def _own_entries(self, transaction: dict, key: str) -> list:
+        return [x for x in transaction.get(key) or [] if self._is_own(x)]
 
     def _own_certificates(self, transaction: dict) -> list:
         return [x for x in transaction.get('certificates') or []

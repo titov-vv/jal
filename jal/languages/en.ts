@@ -1968,132 +1968,127 @@
 <context>
     <name>CardanoFetcher</name>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="56"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="74"/>
         <source>&amp;Cardano</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="70"/>
-        <source>Unreadable sync position of account </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="87"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="93"/>
         <source>Unexpected answer from Koios: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="95"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="101"/>
         <source>Unexpected chain tip from Koios: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="110"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="116"/>
         <source>Unexpected transaction list from Koios: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="113"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="119"/>
         <source>Too many pages returned by Koios, the history is incomplete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="129"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="135"/>
         <source>Koios returned no details of transaction </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="153"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="159"/>
         <source>transaction is too recent, it will be imported next time</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="162"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="168"/>
         <source>import stopped at an unsupported transaction (</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="163"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="169"/>
         <source>); it will be retried next time</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="198"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="278"/>
         <source>the wallet&apos;s stake key acted in a transaction it didn&apos;t fund</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="202"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="195"/>
         <source>a donation to the treasury</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="206"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="198"/>
         <source>transaction funded by the wallet and by somebody else at once</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="218"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="230"/>
         <source>Staking rewards withdrawn</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="242"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="250"/>
         <source>a deposit for something other than the wallet&apos;s stake key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="248"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="256"/>
         <source>a stake key deposit that doesn&apos;t match its certificates</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="254"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="262"/>
         <source>Stake key deposit paid</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="256"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="262"/>
         <source>Stake key deposit returned</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="262"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="268"/>
         <source>stake key deposit with no box to hold it - assign the leg by hand</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="268"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="274"/>
         <source>stake key deposit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="272"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="280"/>
         <source>transaction that moved nothing of the wallet&apos;s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="287"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="296"/>
         <source>Fee of a staking or governance certificate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="289"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="298"/>
         <source>Fee of a transfer between the wallet&apos;s own addresses</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="296"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="305"/>
         <source>native tokens are not supported yet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="299"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="308"/>
         <source>a script transaction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="323"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="336"/>
         <source>Several addresses: </source>
         <translation type="unfinished"></translation>
     </message>
@@ -9562,7 +9557,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <location filename="../net/chain_fetchers/avalanche.py" line="48"/>
         <location filename="../net/chain_fetchers/bitcoin.py" line="434"/>
         <location filename="../net/chain_fetchers/bitcoin.py" line="441"/>
-        <location filename="../net/chain_fetchers/cardano.py" line="350"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="363"/>
         <location filename="../net/chain_fetchers/evm.py" line="1292"/>
         <location filename="../net/chain_fetchers/fetchers.py" line="416"/>
         <location filename="../net/chain_fetchers/polkadot.py" line="513"/>
@@ -9699,12 +9694,12 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="351"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="364"/>
         <source>ADA dust threshold</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/cardano.py" line="352"/>
+        <location filename="../net/chain_fetchers/cardano.py" line="365"/>
         <source>An incoming ADA transfer below this amount, from an address you never dealt with, is recorded as a dust attack instead of an ordinary transfer.</source>
         <translation type="unfinished"></translation>
     </message>
