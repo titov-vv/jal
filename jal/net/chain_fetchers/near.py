@@ -63,18 +63,6 @@ class NearFetcher(ChainFetcher):
         self._state = {}
         self._stakes = None       # {pool: yocto staked there}, loaded by _fetch - see _pool_call
 
-    def _load_state(self) -> dict:
-        stored = self._cursor()
-        if not stored:
-            return {'height': 0, 'hashes': []}
-        try:
-            state = json.loads(stored)
-            return {'height': int(state['height']), 'hashes': list(state['hashes'])}
-        except (json.JSONDecodeError, TypeError, ValueError, KeyError):
-            # Starting over is safe: the import deduplicates by transaction hash what it fetches twice
-            logging.warning(self.tr("Unreadable sync position of account ") + self._account.name())
-            return {'height': 0, 'hashes': []}
-
     # ------------------------------------------------------------------------------------------------------------------
     # One page of a NearBlocks list, paced and repeated after a 429 by WebRequest. It answers '' for any HTTP error,
     # so an answer that isn't the expected envelope stops the fetch - it must never read as "no transactions".
@@ -117,7 +105,7 @@ class NearFetcher(ChainFetcher):
     def _fetch(self) -> str:
         if not is_near_account(self._account.address()):
             raise Statement_ImportError(self.tr("Not a valid NEAR account: ") + self._account.address())
-        self._state = self._load_state()
+        self._state = self._load_block_cursor()
         self._stakes = self._load_stakes()
         final = self._final_height()
         transactions = self._transactions(self._lists(max(self._state['height'] - _LOOKBACK, 0)))
@@ -192,66 +180,89 @@ class NearFetcher(ChainFetcher):
     # ------------------------------------------------------------------------------------------------------------------
     # What the transaction did to the wallet. Its own transaction gives the deposit and the fee; 'system' refunds are
     # left out, as 'transaction_fee' is already the gas net of them.
+    # Each step books the transaction and returns True, leaves it to the next one or halts the import. The order
+    # matters: a step relies on what the steps before it have taken or refused.
     def _classify(self, transaction: dict) -> None:
-        own = self._account.address()
-        signed = [x for x in transaction['txns'] if x.get('signer_account_id') == own]
-        if not signed:
-            if self._delegated(transaction):
-                self._relayed(transaction)
+        txn = self._own_txn(transaction)
+        if txn is None:
+            if not self._relayed(transaction):
+                self._incoming(transaction)
+            return
+        for step in (self._failed, self._check_call, self._pool_call, self._check_nothing_else_moved,
+                     self._transfer, self._key_change):
+            if step(transaction, txn):
                 return
-            if transaction['staking'] or any(x.get('predecessor_account_id') == own for x in transaction['receipts']):
-                raise _HaltImport(self.tr("the wallet acted in a transaction it didn't sign"))
-            self._incoming(transaction)
-            return
-        if len(transaction['txns']) != 1:
+        raise _HaltImport(self.tr("unsupported action ") + f"{self._action(txn).get('action')}")
+
+    # The transaction signed by the wallet, None if somebody else signed it
+    def _own_txn(self, transaction: dict):
+        signed = [x for x in transaction['txns'] if x.get('signer_account_id') == self._account.address()]
+        if signed and len(transaction['txns']) != 1:
             raise _HaltImport(self.tr("several transactions under one hash"))
-        [txn] = signed
-        fee = self._yocto((txn.get('outcomes_agg') or {}).get('transaction_fee'))
-        if (txn.get('outcomes') or {}).get('status') is not True:
-            if transaction['staking']:
-                raise _HaltImport(self.tr("a failed transaction with staking events"))
-            # The runtime returns a failed deposit in a refund receipt of its own, apart from the gas refunds
-            refunds = [self._deposit(x) for x in transaction['receipts'] if x.get('predecessor_account_id') == _SYSTEM
-                       and x.get('receiver_account_id') == own]
-            if (self._deposit(txn) and self._deposit(txn) not in refunds) or self._arrived(transaction):
-                raise _HaltImport(self.tr("a failed transaction that kept part of its deposit"))
-            self._fee_only(transaction, fee, JSF.EVENT_FAILED, self.tr("Fee of a failed transaction"))
-            return
-        actions = [x.get('action') for x in txn.get('actions') or []]
-        if len(actions) != 1:
+        return signed[0] if signed else None
+
+    def _failed(self, transaction: dict, txn: dict) -> bool:
+        fee = self._fee(txn)
+        if (txn.get('outcomes') or {}).get('status') is True:
+            return False
+        if transaction['staking']:
+            raise _HaltImport(self.tr("a failed transaction with staking events"))
+        # The runtime returns a failed deposit in a refund receipt of its own, apart from the gas refunds
+        refunds = [self._deposit(x) for x in transaction['receipts'] if x.get('predecessor_account_id') == _SYSTEM
+                   and x.get('receiver_account_id') == self._account.address()]
+        if (self._deposit(txn) and self._deposit(txn) not in refunds) or self._arrived(transaction):
+            raise _HaltImport(self.tr("a failed transaction that kept part of its deposit"))
+        self._fee_only(transaction, fee, JSF.EVENT_FAILED, self.tr("Fee of a failed transaction"))
+        return True
+
+    # Books nothing: the steps after it rely on a single action that was carried out in full
+    def _check_call(self, transaction: dict, txn: dict) -> bool:
+        if len(txn.get('actions') or []) != 1:
             raise _HaltImport(self.tr("a transaction of several actions"))
-        sent = [x for x in transaction['receipts'] if x.get('predecessor_account_id') == own]
+        sent = [x for x in transaction['receipts'] if x.get('predecessor_account_id') == self._account.address()]
         if any((x.get('outcome') or {}).get('status') is not True for x in sent):
             raise _HaltImport(self.tr("a receipt of the transaction failed"))
-        deposit = self._deposit(txn)
-        if sum(self._deposit(x) for x in sent) != deposit:
+        if sum(self._deposit(x) for x in sent) != self._deposit(txn):
             raise _HaltImport(self.tr("the deposits of the transaction don't add up"))
-        receiver = txn.get('receiver_account_id', '')
-        method = ((txn.get('actions') or [{}])[0]).get('method') or ''
-        if actions[0] == _FUNCTION_CALL and receiver.endswith(POOL_SUFFIXES) and method in _POOL_METHODS:
-            self._pool_call(transaction, receiver, method, deposit, fee)
-            return
+        return False
+
+    # Books nothing: only a call to a staking pool, which is taken before, has events or brings coins back
+    def _check_nothing_else_moved(self, transaction: dict, _txn: dict) -> bool:
         if transaction['staking']:
             raise _HaltImport(self.tr("staking events outside a call to a staking pool"))
         if self._arrived(transaction):
             raise _HaltImport(self.tr("coins came back to the wallet in its own transaction"))
-        if actions[0] == _TRANSFER and deposit and receiver != own:
+        return False
+
+    def _transfer(self, transaction: dict, txn: dict) -> bool:
+        if self._action(txn).get('action') != _TRANSFER:
+            return False
+        deposit, fee, receiver = self._deposit(txn), self._fee(txn), txn.get('receiver_account_id', '')
+        if deposit and receiver != self._account.address():
             native = self._native_asset_id()
             self._add_transfer(transaction['timestamp'], native, self._near(deposit), False, transaction['hash'],
                                fee=self._near(fee), fee_asset_id=native, counterparty=receiver)
-        elif actions[0] == _TRANSFER:
-            self._fee_only(transaction, fee, JSF.EVENT_NO_OP, self.tr("Fee of a transfer to the wallet itself"))
-        elif actions[0] in _KEY_ACTIONS and not deposit:
-            self._fee_only(transaction, fee, JSF.EVENT_AUTHORIZATION, self.tr("Fee of an access key change"))
         else:
-            raise _HaltImport(self.tr("unsupported action ") + f"{actions[0]}")
+            self._fee_only(transaction, fee, JSF.EVENT_NO_OP, self.tr("Fee of a transfer to the wallet itself"))
+        return True
+
+    def _key_change(self, transaction: dict, txn: dict) -> bool:
+        if self._action(txn).get('action') not in _KEY_ACTIONS or self._deposit(txn):
+            return False
+        self._fee_only(transaction, self._fee(txn), JSF.EVENT_AUTHORIZATION, self.tr("Fee of an access key change"))
+        return True
 
     # ------------------------------------------------------------------------------------------------------------------
     # Native staking. The pool holds the wallet's coins while they earn, so a deposit and a withdrawal are transfers
     # with the pool as counterparty, which settles them into the staking box at the pool's address. The pool's
     # rewards compound inside it: the excess of a withdrawal over what was put in is the StakingReward, principal
     # first, measured against the amounts remembered per pool in AccountData.StakeAccounts.
-    def _pool_call(self, transaction: dict, pool: str, method: str, deposit: int, fee: int) -> None:
+    def _pool_call(self, transaction: dict, txn: dict) -> bool:
+        action, pool = self._action(txn), txn.get('receiver_account_id', '')
+        method = action.get('method') or ''
+        if action.get('action') != _FUNCTION_CALL or not pool.endswith(POOL_SUFFIXES) or method not in _POOL_METHODS:
+            return False
+        deposit, fee = self._deposit(txn), self._fee(txn)
         events = transaction['staking']
         if any(x.get('contract') != pool for x in events):
             raise _HaltImport(self.tr("a staking event of another pool"))
@@ -278,6 +289,7 @@ class NearFetcher(ChainFetcher):
                     or any(x.get('predecessor_account_id') != pool for x in arrived):
                 raise _HaltImport(self.tr("a pool withdrawal that doesn't match its staking event"))
             self._pool_withdrawal(transaction, pool, returned, fee)
+        return True
 
     def _pool_withdrawal(self, transaction: dict, pool: str, returned: int, fee: int) -> None:
         native = self._native_asset_id()
@@ -329,7 +341,9 @@ class NearFetcher(ChainFetcher):
                    for x in transaction['receipts'])
 
     # Only a relayed call that moved no NEAR is supported: it costs the wallet nothing, so nothing is recorded
-    def _relayed(self, transaction: dict) -> None:
+    def _relayed(self, transaction: dict) -> bool:
+        if not self._delegated(transaction):
+            return False
         own = self._account.address()
         if transaction['staking']:
             raise _HaltImport(self.tr("a relayed transaction with staking events"))
@@ -338,10 +352,14 @@ class NearFetcher(ChainFetcher):
             raise _HaltImport(self.tr("a relayed transaction that moved coins"))
         self._skip(self.tr("relayed contract call that moved no NEAR (its gas was paid by the relayer)"),
                    transaction['hash'], transaction['timestamp'], self._parties(transaction))
+        return True
 
     # ------------------------------------------------------------------------------------------------------------------
     # Coins sent to the wallet by somebody else's transaction
     def _incoming(self, transaction: dict) -> None:
+        if transaction['staking'] or any(x.get('predecessor_account_id') == self._account.address()
+                                         for x in transaction['receipts']):
+            raise _HaltImport(self.tr("the wallet acted in a transaction it didn't sign"))
         arrived = self._arrived(transaction)
         if len(arrived) != len([x for x in transaction['receipts'] if x.get('receiver_account_id')
                                 == self._account.address()]):
@@ -376,6 +394,14 @@ class NearFetcher(ChainFetcher):
 
     def _deposit(self, row: dict) -> int:
         return self._yocto((row.get('actions_agg') or {}).get('deposit'))
+
+    def _fee(self, txn: dict) -> int:
+        return self._yocto((txn.get('outcomes_agg') or {}).get('transaction_fee'))
+
+    # The first action of a transaction, the only one after _check_call()
+    @staticmethod
+    def _action(txn: dict) -> dict:
+        return txn['actions'][0]
 
     # ------------------------------------------------------------------------------------------------------------------
     # v3 gives every number as a string: heights, nanosecond timestamps and yoctoNEAR amounts

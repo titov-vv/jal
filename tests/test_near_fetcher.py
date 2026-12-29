@@ -105,6 +105,14 @@ def test_late_refund_of_imported_transaction(make_fetcher, near_wallet):
     assert [x['hash'] for x in fetcher.classified] == ["b"]
 
 
+# A damaged cursor starts the history over instead of stopping the import: what is imported already is recognized there
+@pytest.mark.parametrize("cursor", ['no json', '[]', '{"height": 500}', '{"height": "x", "hashes": []}'])
+def test_unreadable_cursor_starts_over(make_fetcher, near_wallet, cursor):
+    near_wallet.set_data(AccountData.SyncCursor, cursor)
+    fetcher = make_fetcher(FakeNearBlocks({"txns": [row(500, "a")]}))
+    assert run(fetcher, near_wallet) == {'height': 500, 'hashes': ['a']}
+
+
 # A transaction too close to the final block waits: its refunds may not have landed yet
 def test_recent_transaction_waits(make_fetcher, near_wallet):
     nearblocks = FakeNearBlocks({"txns": [row(MATURE, "old"), row(MATURE + 1, "new")]})

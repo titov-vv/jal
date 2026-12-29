@@ -2370,22 +2370,27 @@ To move them, open the list of categories from the &apos;Data&apos; menu, right-
 <context>
     <name>ChainFetcher</name>
     <message>
-        <location filename="../net/chain_fetchers/fetcher.py" line="92"/>
+        <location filename="../net/chain_fetchers/fetcher.py" line="91"/>
+        <source>Unreadable sync position of account </source>
+        <translation>Нечитаемая позиция синхронизации счёта </translation>
+    </message>
+    <message>
+        <location filename="../net/chain_fetchers/fetcher.py" line="107"/>
         <source>Account doesn&apos;t belong to this blockchain: </source>
         <translation>Счёт не относится к этому блокчейну: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetcher.py" line="94"/>
+        <location filename="../net/chain_fetchers/fetcher.py" line="109"/>
         <source>Wallet account has no address: </source>
         <translation>У счёта-кошелька не указан адрес: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetcher.py" line="329"/>
+        <location filename="../net/chain_fetchers/fetcher.py" line="344"/>
         <source>held for the wallet - to be merged with its counter-leg or converted</source>
         <translation>удерживается для кошелька - будет объединено с парным плечом или преобразовано</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/fetcher.py" line="335"/>
+        <location filename="../net/chain_fetchers/fetcher.py" line="350"/>
         <source>arriving leg - to be merged with its pending sending half</source>
         <translation>поступающее плечо - будет объединено с ожидающей отправляющей половиной</translation>
     </message>
@@ -7212,197 +7217,192 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
         <translation>&amp;NEAR</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="75"/>
-        <source>Unreadable sync position of account </source>
-        <translation>Нечитаемая позиция синхронизации счёта </translation>
-    </message>
-    <message>
-        <location filename="../net/chain_fetchers/near.py" line="86"/>
+        <location filename="../net/chain_fetchers/near.py" line="74"/>
         <source>NearBlocks keeps refusing requests, try again later</source>
         <translation>NearBlocks продолжает отклонять запросы, повторите попытку позже</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="90"/>
+        <location filename="../net/chain_fetchers/near.py" line="78"/>
         <source>Unexpected answer from NearBlocks: </source>
         <translation>Неожиданный ответ от NearBlocks: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="105"/>
+        <location filename="../net/chain_fetchers/near.py" line="93"/>
         <source>Too many pages returned by NearBlocks, the history is incomplete</source>
         <translation>NearBlocks вернул слишком много страниц, история неполна</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="114"/>
+        <location filename="../net/chain_fetchers/near.py" line="102"/>
         <source>Unexpected final block from NEAR RPC: </source>
         <translation>Неожиданный финальный блок от NEAR RPC: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="119"/>
+        <location filename="../net/chain_fetchers/near.py" line="107"/>
         <source>Not a valid NEAR account: </source>
         <translation>Недопустимый аккаунт NEAR: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="128"/>
+        <location filename="../net/chain_fetchers/near.py" line="116"/>
         <source>transaction is too recent, it will be imported next time</source>
         <translation>транзакция слишком свежая, она будет импортирована в следующий раз</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="137"/>
+        <location filename="../net/chain_fetchers/near.py" line="125"/>
         <source>import stopped at an unsupported transaction (</source>
         <translation>импорт остановлен на неподдерживаемой транзакции (</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="138"/>
+        <location filename="../net/chain_fetchers/near.py" line="126"/>
         <source>); it will be retried next time</source>
         <translation>); повтор будет выполнен при следующем импорте</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="166"/>
+        <location filename="../net/chain_fetchers/near.py" line="154"/>
         <source>NearBlocks row without a transaction hash: </source>
         <translation>Строка NearBlocks без хеша транзакции: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="203"/>
+        <location filename="../net/chain_fetchers/near.py" line="362"/>
         <source>the wallet acted in a transaction it didn&apos;t sign</source>
         <translation>кошелёк участвовал в транзакции, которую он не подписывал</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="207"/>
+        <location filename="../net/chain_fetchers/near.py" line="201"/>
         <source>several transactions under one hash</source>
         <translation>несколько транзакций с одним хешем</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="212"/>
+        <location filename="../net/chain_fetchers/near.py" line="209"/>
         <source>a failed transaction with staking events</source>
         <translation>неудачная транзакция с событиями стейкинга</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="217"/>
+        <location filename="../net/chain_fetchers/near.py" line="214"/>
         <source>a failed transaction that kept part of its deposit</source>
         <translation>неудачная транзакция, удержавшая часть своего депозита</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="218"/>
+        <location filename="../net/chain_fetchers/near.py" line="215"/>
         <source>Fee of a failed transaction</source>
         <translation>Комиссия за неудачную транзакцию</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="222"/>
+        <location filename="../net/chain_fetchers/near.py" line="221"/>
         <source>a transaction of several actions</source>
         <translation>транзакция из нескольких действий</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="225"/>
+        <location filename="../net/chain_fetchers/near.py" line="224"/>
         <source>a receipt of the transaction failed</source>
         <translation>одна из квитанций транзакции завершилась неудачей</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="228"/>
+        <location filename="../net/chain_fetchers/near.py" line="226"/>
         <source>the deposits of the transaction don&apos;t add up</source>
         <translation>депозиты транзакции не сходятся</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="235"/>
+        <location filename="../net/chain_fetchers/near.py" line="232"/>
         <source>staking events outside a call to a staking pool</source>
         <translation>события стейкинга вне вызова стейкинг-пула</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="237"/>
+        <location filename="../net/chain_fetchers/near.py" line="234"/>
         <source>coins came back to the wallet in its own transaction</source>
         <translation>монеты вернулись в кошелёк в его собственной транзакции</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="243"/>
+        <location filename="../net/chain_fetchers/near.py" line="246"/>
         <source>Fee of a transfer to the wallet itself</source>
         <translation>Комиссия за перевод кошелька самому себе</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="245"/>
+        <location filename="../net/chain_fetchers/near.py" line="252"/>
         <source>Fee of an access key change</source>
         <translation>Комиссия за изменение ключа доступа</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="247"/>
+        <location filename="../net/chain_fetchers/near.py" line="195"/>
         <source>unsupported action </source>
         <translation>неподдерживаемое действие </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="257"/>
+        <location filename="../net/chain_fetchers/near.py" line="268"/>
         <source>a staking event of another pool</source>
         <translation>событие стейкинга другого пула</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="264"/>
+        <location filename="../net/chain_fetchers/near.py" line="275"/>
         <source>a pool deposit that doesn&apos;t match its staking event</source>
         <translation>депозит в пул, не совпадающий со своим событием стейкинга</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="268"/>
+        <location filename="../net/chain_fetchers/near.py" line="279"/>
         <source>Staked to </source>
         <translation>Застейкано в </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="272"/>
+        <location filename="../net/chain_fetchers/near.py" line="283"/>
         <source>a pool command that moved coins</source>
         <translation>команда пулу, переместившая монеты</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="279"/>
+        <location filename="../net/chain_fetchers/near.py" line="290"/>
         <source>a pool withdrawal that doesn&apos;t match its staking event</source>
         <translation>вывод из пула, не совпадающий со своим событием стейкинга</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="288"/>
+        <location filename="../net/chain_fetchers/near.py" line="300"/>
         <source>stake withdrawal whose deposit predates the sync cursor - yield not separated</source>
         <translation>вывод из стейкинга, чьё пополнение старше курсора синхронизации - доход не выделен отдельно</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="299"/>
+        <location filename="../net/chain_fetchers/near.py" line="311"/>
         <source>Withdrawn from </source>
         <translation>Выведено из </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="303"/>
+        <location filename="../net/chain_fetchers/near.py" line="315"/>
         <source>Staking reward</source>
         <translation>Вознаграждение от стейкинга</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="313"/>
+        <location filename="../net/chain_fetchers/near.py" line="325"/>
         <source>Unreadable staking state of account </source>
         <translation>Нечитаемое состояние стейкинга счёта </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="335"/>
+        <location filename="../net/chain_fetchers/near.py" line="349"/>
         <source>a relayed transaction with staking events</source>
         <translation>ретранслированная транзакция с событиями стейкинга</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="338"/>
+        <location filename="../net/chain_fetchers/near.py" line="352"/>
         <source>a relayed transaction that moved coins</source>
         <translation>ретранслированная транзакция, переместившая монеты</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="339"/>
+        <location filename="../net/chain_fetchers/near.py" line="353"/>
         <source>relayed contract call that moved no NEAR (its gas was paid by the relayer)</source>
         <translation>ретранслированный вызов контракта без движения NEAR (газ оплатил ретранслятор)</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="348"/>
+        <location filename="../net/chain_fetchers/near.py" line="366"/>
         <source>a refund or a failed receipt in a transaction the wallet didn&apos;t sign</source>
         <translation>возврат или неудачная квитанция в транзакции, которую кошелёк не подписывал</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="350"/>
+        <location filename="../net/chain_fetchers/near.py" line="368"/>
         <source>a contract call to the wallet</source>
         <translation>вызов кошелька как контракта</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="353"/>
+        <location filename="../net/chain_fetchers/near.py" line="371"/>
         <source>transaction that moved nothing of the wallet&apos;s</source>
         <translation>транзакция, не затронувшая средства кошелька</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/near.py" line="358"/>
+        <location filename="../net/chain_fetchers/near.py" line="376"/>
         <source>Several senders: </source>
         <translation>Несколько отправителей: </translation>
     </message>

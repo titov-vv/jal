@@ -1,3 +1,5 @@
+import json
+import logging
 from decimal import Decimal, DecimalException
 
 from PySide6.QtCore import Signal
@@ -75,6 +77,19 @@ class ChainFetcher(Statement):
     # so it is never interpreted anywhere else.
     def _cursor(self) -> str:
         return self._account.get_data(AccountData.SyncCursor) or ''
+
+    # The cursor of a fetcher that keeps it as {'height': the newest imported block, 'hashes': what was imported of it}
+    def _load_block_cursor(self) -> dict:
+        stored = self._cursor()
+        if not stored:
+            return {'height': 0, 'hashes': []}
+        try:
+            state = json.loads(stored)
+            return {'height': int(state['height']), 'hashes': list(state['hashes'])}
+        except (json.JSONDecodeError, TypeError, ValueError, KeyError):
+            # Starting over is safe: the import deduplicates by transaction hash what it fetches twice
+            logging.warning(self.tr("Unreadable sync position of account ") + self._account.name())
+            return {'height': 0, 'hashes': []}
 
     def _store_cursor(self, cursor: str) -> None:
         self._account.set_data(AccountData.SyncCursor, str(cursor))
