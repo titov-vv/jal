@@ -211,11 +211,7 @@
       <number>0</number>
      </property>
      <item>
-      <widget class="QLineEdit" name="amount_edit">
-       <property name="alignment">
-        <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
-       </property>
-      </widget>
+      <widget class="AmountEdit" name="amount_edit"/>
      </item>
      <item>
       <widget class="AccountCurrencyLabel" name="amount_currency">
@@ -286,11 +282,7 @@
       <number>0</number>
      </property>
      <item>
-      <widget class="QLineEdit" name="price_edit">
-       <property name="alignment">
-        <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
-       </property>
-      </widget>
+      <widget class="AmountEdit" name="price_edit"/>
      </item>
      <item>
       <widget class="AccountCurrencyLabel" name="price_currency">
@@ -333,6 +325,11 @@
   </layout>
  </widget>
  <customwidgets>
+  <customwidget>
+   <class>AmountEdit</class>
+   <extends>QLineEdit</extends>
+   <header>jal/widgets/custom/amount_edit.h</header>
+  </customwidget>
   <customwidget>
    <class>ReferenceSelectorWidget</class>
    <extends>QWidget</extends>

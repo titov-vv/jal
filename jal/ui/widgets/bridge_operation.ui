@@ -89,11 +89,7 @@
     <widget class="ReferenceSelectorWidget" name="to_account_widget"/>
    </item>
    <item row="2" column="6" colspan="2">
-    <widget class="QLineEdit" name="out_qty">
-     <property name="alignment">
-      <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
-     </property>
-    </widget>
+    <widget class="AmountEdit" name="out_qty"/>
    </item>
    <item row="3" column="1" colspan="2">
     <widget class="QDateTimeEdit" name="in_timestamp">
@@ -109,11 +105,7 @@
     </widget>
    </item>
    <item row="3" column="6" colspan="2">
-    <widget class="QLineEdit" name="in_qty">
-     <property name="alignment">
-      <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
-     </property>
-    </widget>
+    <widget class="AmountEdit" name="in_qty"/>
    </item>
    <item row="6" column="0">
     <spacer name="vertical_spacer">
@@ -314,6 +306,11 @@
   </layout>
  </widget>
  <customwidgets>
+  <customwidget>
+   <class>AmountEdit</class>
+   <extends>QLineEdit</extends>
+   <header>jal/widgets/custom/amount_edit.h</header>
+  </customwidget>
   <customwidget>
    <class>ReferenceSelectorWidget</class>
    <extends>QWidget</extends>

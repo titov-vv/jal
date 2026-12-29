@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDateTimeEdit, QGridLayo
     QHBoxLayout, QHeaderView, QLabel, QLineEdit,
     QPushButton, QSizePolicy, QSpacerItem, QWidget)
 
+from jal.widgets.custom.amount_edit import AmountEdit
 from jal.widgets.custom.tableview_with_footer import TableViewWithFooter
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
@@ -39,7 +40,7 @@ class Ui_CorporateActionOperation(object):
 
         self.layout.addWidget(self.asset_label, 3, 4, 1, 1)
 
-        self.qty_edit = QLineEdit(CorporateActionOperation)
+        self.qty_edit = AmountEdit(CorporateActionOperation)
         self.qty_edit.setObjectName(u"qty_edit")
 
         self.layout.addWidget(self.qty_edit, 4, 5, 1, 1)

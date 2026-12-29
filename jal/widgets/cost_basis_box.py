@@ -1,9 +1,10 @@
 from decimal import Decimal
 from PySide6.QtCore import Signal, QEvent
-from PySide6.QtWidgets import QGroupBox, QGridLayout, QLabel, QLineEdit
+from PySide6.QtWidgets import QGroupBox, QGridLayout, QLabel
 from jal.db.asset import JalAsset
 from jal.db.helpers import localize_decimal, delocalize_decimal
 from jal.db.transfer_settlement import TransferSettlement
+from jal.widgets.custom.amount_edit import AmountEdit
 from jal.widgets.transfer_assign_dialog import show_rate
 
 
@@ -23,7 +24,7 @@ class CostBasisBox(QGroupBox):
         self._rate_label.setWordWrap(True)
         layout.addWidget(self._rate_label, 1, 0, 1, 3)
         layout.addWidget(QLabel(self.tr("Cost basis to record:")), 2, 0)
-        self._basis = QLineEdit(self)
+        self._basis = AmountEdit(self)
         self._basis.textEdited.connect(self._typed)
         layout.addWidget(self._basis, 2, 1)
         self._currency = QLabel()

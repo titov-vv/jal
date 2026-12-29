@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (QApplication, QDateTimeEdit, QGridLayout, QHBoxLa
     QLabel, QLineEdit, QPushButton, QSizePolicy,
     QSpacerItem, QToolButton, QWidget)
 
+from jal.widgets.custom.amount_edit import AmountEdit
 from jal.widgets.fee_widget import FeeWidget
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
@@ -76,9 +77,8 @@ class Ui_BridgeOperation(object):
 
         self.layout.addWidget(self.to_account_widget, 3, 4, 1, 1)
 
-        self.out_qty = QLineEdit(BridgeOperation)
+        self.out_qty = AmountEdit(BridgeOperation)
         self.out_qty.setObjectName(u"out_qty")
-        self.out_qty.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.layout.addWidget(self.out_qty, 2, 6, 1, 2)
 
@@ -89,9 +89,8 @@ class Ui_BridgeOperation(object):
 
         self.layout.addWidget(self.in_timestamp, 3, 1, 1, 2)
 
-        self.in_qty = QLineEdit(BridgeOperation)
+        self.in_qty = AmountEdit(BridgeOperation)
         self.in_qty.setObjectName(u"in_qty")
-        self.in_qty.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.layout.addWidget(self.in_qty, 3, 6, 1, 2)
 

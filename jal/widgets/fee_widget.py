@@ -1,14 +1,13 @@
 from decimal import Decimal, InvalidOperation
 
 from PySide6.QtCore import Qt, Slot, Signal, QByteArray
-from PySide6.QtWidgets import QApplication, QWidget, QHBoxLayout, QLineEdit, QComboBox, QToolButton, QDataWidgetMapper, QLabel
+from PySide6.QtWidgets import QApplication, QWidget, QHBoxLayout, QComboBox, QToolButton, QDataWidgetMapper, QLabel
 from PySide6.QtSql import QSqlTableModel
 
 from jal.constants import PredefinedAsset
 from jal.db.account import JalAccount
 from jal.db.asset_models import SymbolsListModel
 from jal.db.common_models import AccountListModel
-from jal.db.helpers import delocalize_decimal, reads_as_decimal
 from jal.db.operations import FeeKind
 from jal.db.symbol import JalSymbol
 from jal.db.view_model import JalViewModel
@@ -18,6 +17,7 @@ from jal.widgets.delegates import WidgetMapperDelegateBase, FloatDelegate
 from jal.widgets.helpers import layout_step
 from jal.widgets.icons import JalIcon
 from jal.widgets.account_dialog import AccountListDialog
+from jal.widgets.custom.amount_edit import AmountEdit
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
 
@@ -72,7 +72,7 @@ class FeeWidget(QWidget):
         self.layout.addWidget(self.from_label)
         self.account = ReferenceSelectorWidget(self, validate=False)
         self.layout.addWidget(self.account)
-        self.amount = QLineEdit()
+        self.amount = AmountEdit()
         self.layout.addWidget(self.amount)
         self.currency = AccountCurrencyLabel(self)
         self.layout.addWidget(self.currency)
@@ -150,9 +150,8 @@ class FeeWidget(QWidget):
         row = self._current_row()
         if row is None or self._row_data(row)['symbol_id']:
             return sum([x['amount'] for x in fees], Decimal('0'))
-        if not reads_as_decimal(self.amount.text()):
-            return None
-        return sum([x['amount'] for x in fees[1:]], delocalize_decimal(self.amount.text()))
+        shown = self.amount.number()
+        return None if shown is None else sum([x['amount'] for x in fees[1:]], shown)
 
     # Why this fee can't be saved, or '' when it can. The rules are the ones the five editors carried: an attached
     # fee has a non-zero amount, gas is paid in a crypto asset, and a fee is collected from an account with an
@@ -164,7 +163,7 @@ class FeeWidget(QWidget):
     def validation_problem(self) -> tuple:
         account = self.account if self._account_may_differ else None
         fees = self.fees()
-        if fees and not reads_as_decimal(self.amount.text()):    # such a text never reached the model
+        if fees and self.amount.number() is None:    # such a text never reached the model
             return self.tr("A fee amount should be a number"), self.amount
         for i, fee in enumerate(fees):
             shown = i == 0      # the widget shows the first fee that isn't detached

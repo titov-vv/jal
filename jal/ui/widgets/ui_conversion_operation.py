@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (QApplication, QDateTimeEdit, QGridLayout, QHBoxLa
     QLabel, QLineEdit, QPushButton, QSizePolicy,
     QSpacerItem, QWidget)
 
+from jal.widgets.custom.amount_edit import AmountEdit
 from jal.widgets.fee_widget import FeeWidget
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
@@ -116,9 +117,8 @@ class Ui_ConversionOperation(object):
         self.outQtyBox.setSpacing(3)
         self.outQtyBox.setObjectName(u"outQtyBox")
         self.outQtyBox.setContentsMargins(0, 0, 0, 0)
-        self.out_qty = QLineEdit(ConversionOperation)
+        self.out_qty = AmountEdit(ConversionOperation)
         self.out_qty.setObjectName(u"out_qty")
-        self.out_qty.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.outQtyBox.addWidget(self.out_qty)
 
@@ -140,9 +140,8 @@ class Ui_ConversionOperation(object):
         self.inQtyBox.setSpacing(3)
         self.inQtyBox.setObjectName(u"inQtyBox")
         self.inQtyBox.setContentsMargins(0, 0, 0, 0)
-        self.in_qty = QLineEdit(ConversionOperation)
+        self.in_qty = AmountEdit(ConversionOperation)
         self.in_qty.setObjectName(u"in_qty")
-        self.in_qty.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.inQtyBox.addWidget(self.in_qty)
 

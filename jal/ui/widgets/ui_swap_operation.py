@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDateTimeEdit
     QGridLayout, QHBoxLayout, QLabel, QLineEdit,
     QPushButton, QSizePolicy, QSpacerItem, QWidget)
 
+from jal.widgets.custom.amount_edit import AmountEdit
 from jal.widgets.fee_widget import FeeWidget
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
@@ -67,9 +68,8 @@ class Ui_SwapOperation(object):
 
         self.layout.addWidget(self.cross_chain_check, 0, 2, 1, 1)
 
-        self.in_qty = QLineEdit(SwapOperation)
+        self.in_qty = AmountEdit(SwapOperation)
         self.in_qty.setObjectName(u"in_qty")
-        self.in_qty.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.layout.addWidget(self.in_qty, 4, 7, 1, 1)
 
@@ -187,9 +187,8 @@ class Ui_SwapOperation(object):
 
         self.layout.addWidget(self.from_label, 2, 0, 1, 1)
 
-        self.out_qty = QLineEdit(SwapOperation)
+        self.out_qty = AmountEdit(SwapOperation)
         self.out_qty.setObjectName(u"out_qty")
-        self.out_qty.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.layout.addWidget(self.out_qty, 2, 7, 1, 1)
 

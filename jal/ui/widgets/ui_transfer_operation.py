@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDateTimeEdit, QGridLayo
     QWidget)
 
 from jal.widgets.account_select import AccountCurrencyLabel
+from jal.widgets.custom.amount_edit import AmountEdit
 from jal.widgets.fee_widget import FeeWidget
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
@@ -140,9 +141,8 @@ class Ui_TransferOperation(object):
 
         self.gridLayout_3.addWidget(self.amount_label, 0, 0, 1, 1)
 
-        self.withdrawal = QLineEdit(self.MoneyTransferPage)
+        self.withdrawal = AmountEdit(self.MoneyTransferPage)
         self.withdrawal.setObjectName(u"withdrawal")
-        self.withdrawal.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.gridLayout_3.addWidget(self.withdrawal, 2, 0, 1, 2)
 
@@ -152,9 +152,8 @@ class Ui_TransferOperation(object):
 
         self.gridLayout_3.addWidget(self.copy_amount_btn, 2, 3, 1, 1)
 
-        self.deposit = QLineEdit(self.MoneyTransferPage)
+        self.deposit = AmountEdit(self.MoneyTransferPage)
         self.deposit.setObjectName(u"deposit")
-        self.deposit.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.gridLayout_3.addWidget(self.deposit, 3, 0, 1, 2)
 
@@ -165,7 +164,7 @@ class Ui_TransferOperation(object):
         self.gridLayout_4.setSpacing(3)
         self.gridLayout_4.setObjectName(u"gridLayout_4")
         self.gridLayout_4.setContentsMargins(0, 0, 0, 0)
-        self.asset_cost_basis = QLineEdit(self.AssetTransferPage)
+        self.asset_cost_basis = AmountEdit(self.AssetTransferPage)
         self.asset_cost_basis.setObjectName(u"asset_cost_basis")
 
         self.gridLayout_4.addWidget(self.asset_cost_basis, 2, 1, 1, 1)
@@ -175,7 +174,7 @@ class Ui_TransferOperation(object):
 
         self.gridLayout_4.addWidget(self.value_label, 2, 0, 1, 1)
 
-        self.asset_amount = QLineEdit(self.AssetTransferPage)
+        self.asset_amount = AmountEdit(self.AssetTransferPage)
         self.asset_amount.setObjectName(u"asset_amount")
 
         self.gridLayout_4.addWidget(self.asset_amount, 1, 1, 1, 1)

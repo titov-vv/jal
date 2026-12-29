@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDateEdit, QDateTimeEdit
     QPushButton, QSizePolicy, QSpacerItem, QWidget)
 
 from jal.widgets.account_select import AccountCurrencyLabel
+from jal.widgets.custom.amount_edit import AmountEdit
 from jal.widgets.fee_widget import FeeWidget
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
@@ -168,9 +169,8 @@ class Ui_AssetPaymentOperation(object):
 
         self.layout.addWidget(self.amount_label, 2, 7, 1, 1)
 
-        self.dividend_edit = QLineEdit(AssetPaymentOperation)
+        self.dividend_edit = AmountEdit(AssetPaymentOperation)
         self.dividend_edit.setObjectName(u"dividend_edit")
-        self.dividend_edit.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.layout.addWidget(self.dividend_edit, 2, 8, 1, 1)
 
@@ -202,9 +202,8 @@ class Ui_AssetPaymentOperation(object):
         self.taxCurrencyBox.setSpacing(3)
         self.taxCurrencyBox.setObjectName(u"taxCurrencyBox")
         self.taxCurrencyBox.setContentsMargins(0, 0, 0, 0)
-        self.tax_edit = QLineEdit(AssetPaymentOperation)
+        self.tax_edit = AmountEdit(AssetPaymentOperation)
         self.tax_edit.setObjectName(u"tax_edit")
-        self.tax_edit.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.taxCurrencyBox.addWidget(self.tax_edit)
 

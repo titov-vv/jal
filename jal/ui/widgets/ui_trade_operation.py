@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (QApplication, QDateEdit, QDateTimeEdit, QGridLayo
     QSizePolicy, QSpacerItem, QToolButton, QWidget)
 
 from jal.widgets.account_select import AccountCurrencyLabel
+from jal.widgets.custom.amount_edit import AmountEdit
 from jal.widgets.fee_widget import FeeWidget
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
@@ -180,9 +181,8 @@ class Ui_TradeOperation(object):
         self.priceCurrencyBox.setSpacing(3)
         self.priceCurrencyBox.setObjectName(u"priceCurrencyBox")
         self.priceCurrencyBox.setContentsMargins(0, 0, 0, 0)
-        self.price_edit = QLineEdit(TradeOperation)
+        self.price_edit = AmountEdit(TradeOperation)
         self.price_edit.setObjectName(u"price_edit")
-        self.price_edit.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.priceCurrencyBox.addWidget(self.price_edit)
 
@@ -204,9 +204,8 @@ class Ui_TradeOperation(object):
         self.totalCurrencyBox.setSpacing(3)
         self.totalCurrencyBox.setObjectName(u"totalCurrencyBox")
         self.totalCurrencyBox.setContentsMargins(0, 0, 0, 0)
-        self.total_edit = QLineEdit(TradeOperation)
+        self.total_edit = AmountEdit(TradeOperation)
         self.total_edit.setObjectName(u"total_edit")
-        self.total_edit.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.totalCurrencyBox.addWidget(self.total_edit)
 
@@ -228,10 +227,9 @@ class Ui_TradeOperation(object):
         self.totalWithFeeCurrencyBox.setSpacing(3)
         self.totalWithFeeCurrencyBox.setObjectName(u"totalWithFeeCurrencyBox")
         self.totalWithFeeCurrencyBox.setContentsMargins(0, 0, 0, 0)
-        self.total_with_fee = QLineEdit(TradeOperation)
+        self.total_with_fee = AmountEdit(TradeOperation)
         self.total_with_fee.setObjectName(u"total_with_fee")
         self.total_with_fee.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.total_with_fee.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.total_with_fee.setReadOnly(True)
 
         self.totalWithFeeCurrencyBox.addWidget(self.total_with_fee)
@@ -244,9 +242,8 @@ class Ui_TradeOperation(object):
 
         self.layout.addLayout(self.totalWithFeeCurrencyBox, 5, 10, 1, 1)
 
-        self.qty_edit = QLineEdit(TradeOperation)
+        self.qty_edit = AmountEdit(TradeOperation)
         self.qty_edit.setObjectName(u"qty_edit")
-        self.qty_edit.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.layout.addWidget(self.qty_edit, 2, 10, 1, 1)
 

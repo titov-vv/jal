@@ -1,7 +1,7 @@
 from decimal import Decimal
 from PySide6.QtCore import Qt, QEvent
 from PySide6.QtGui import QPalette
-from PySide6.QtWidgets import (QApplication, QDialog, QVBoxLayout, QGridLayout, QLabel, QLineEdit, QDateTimeEdit,
+from PySide6.QtWidgets import (QApplication, QDialog, QVBoxLayout, QGridLayout, QLabel, QDateTimeEdit,
                                QGroupBox, QDialogButtonBox, QMessageBox, QPushButton)
 from jal.constants import PredefinedAccountType, AssetLocation
 from jal.db.clock import local_datetime, local_zone
@@ -16,6 +16,7 @@ from jal.db.transfer_settlement import TransferSettlement
 from jal.net.chain_fetchers.protocols import protocol_names
 from jal.widgets.helpers import ts2d, ts2dt, DateFormat
 from jal.widgets.account_dialog import AccountListDialog
+from jal.widgets.custom.amount_edit import AmountEdit
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 from jal.widgets.staking_dialogs import NewStakingBoxDialog
 from jal.widgets.theme import Theme, Meaning
@@ -99,7 +100,7 @@ class TransferAssignDialog(QDialog):
         basis.addWidget(self._rate_label, 1, 0, 1, 3)
         self._amount_label = QLabel(self.tr("Value to record:"))
         basis.addWidget(self._amount_label, 2, 0)
-        self._amount = QLineEdit(self)
+        self._amount = AmountEdit(self)
         self._amount.textEdited.connect(self._amount_typed)
         basis.addWidget(self._amount, 2, 1)
         self._amount_currency = QLabel()

@@ -5,6 +5,7 @@ from jal.db.operations import LedgerTransaction
 from jal.db.basis_policy import Basis
 from jal.db.tax_override import JalTaxOverride, TaxOverride
 from jal.data_export.taxes import TaxReport
+from jal.widgets.custom.amount_edit import AmountEdit
 from jal.widgets.icons import JalIcon
 from jal.widgets.helpers import ts2dt
 
@@ -62,7 +63,7 @@ class TaxOverrideDialog(QDialog):
             decision.addItem(self.tr("As the report decides"))
             for kind, value in self._choices[code][1:]:
                 decision.addItem(TaxOverride.label(kind, '' if value is None else value))
-            price = QLineEdit(self)
+            price = AmountEdit(self)
             note = QLineEdit(self)
             override = next((stored[(code, x)] for x in self.KINDS if (code, x) in stored), None)
             if override is not None:

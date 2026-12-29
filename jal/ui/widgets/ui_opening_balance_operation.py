@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDateEdit, QGridLayout,
     QSizePolicy, QSpacerItem, QWidget)
 
 from jal.widgets.account_select import AccountCurrencyLabel
+from jal.widgets.custom.amount_edit import AmountEdit
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
 class Ui_OpeningBalanceOperation(object):
@@ -122,9 +123,8 @@ class Ui_OpeningBalanceOperation(object):
         self.amountBox.setSpacing(3)
         self.amountBox.setObjectName(u"amountBox")
         self.amountBox.setContentsMargins(0, 0, 0, 0)
-        self.amount_edit = QLineEdit(OpeningBalanceOperation)
+        self.amount_edit = AmountEdit(OpeningBalanceOperation)
         self.amount_edit.setObjectName(u"amount_edit")
-        self.amount_edit.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.amountBox.addWidget(self.amount_edit)
 
@@ -161,9 +161,8 @@ class Ui_OpeningBalanceOperation(object):
         self.priceBox.setSpacing(3)
         self.priceBox.setObjectName(u"priceBox")
         self.priceBox.setContentsMargins(0, 0, 0, 0)
-        self.price_edit = QLineEdit(OpeningBalanceOperation)
+        self.price_edit = AmountEdit(OpeningBalanceOperation)
         self.price_edit.setObjectName(u"price_edit")
-        self.price_edit.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
         self.priceBox.addWidget(self.price_edit)
 

@@ -14,6 +14,7 @@ from jal.widgets.helpers import DateFormat
 from jal.db.operations import LedgerTransaction
 from jal.widgets.reference_dialogs import PeerListDialog
 from jal.widgets.account_dialog import AccountListDialog
+from jal.widgets.custom.amount_edit import AmountEdit
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
 
@@ -36,7 +37,7 @@ class NewDepositDialog(QDialog):
         self._peer = ReferenceSelectorWidget(self)
         self._peer.setup_selector(PeerTreeModel, PeerListDialog, self)
         layout.addRow(self.tr("Bank"), self._peer)
-        self._amount = QLineEdit(self)
+        self._amount = AmountEdit(self)
         layout.addRow(self.tr("Amount"), self._amount)
         self._opened = QDateTimeEdit(self)
         self._opened.setTimeZone(local_zone())
@@ -50,7 +51,7 @@ class NewDepositDialog(QDialog):
         self._ends.setCalendarPopup(True)
         self._ends.setDateTime(now_dt())
         layout.addRow(self.tr("Ends"), self._ends)
-        self._rate = QLineEdit(self)
+        self._rate = AmountEdit(self)
         layout.addRow(self.tr("Interest rate, %"), self._rate)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel, self)
@@ -101,7 +102,7 @@ class DepositTransferDialog(QDialog):
         self._timestamp.setCalendarPopup(True)
         self._timestamp.setDateTime(now_dt())
         layout.addRow(self.tr("Date/Time"), self._timestamp)
-        self._amount = QLineEdit(self)
+        self._amount = AmountEdit(self)
         # Closing returns whatever the deposit holds; the amount is shown but stays editable, because the balance
         # JAL knows may lag behind the bank if an interest payment hasn't been recorded yet.
         if mode == self.CLOSE:
@@ -149,9 +150,9 @@ class DepositInterestDialog(QDialog):
         self._timestamp.setCalendarPopup(True)
         self._timestamp.setDateTime(now_dt())
         layout.addRow(self.tr("Date/Time"), self._timestamp)
-        self._interest = QLineEdit(self)
+        self._interest = AmountEdit(self)
         layout.addRow(self.tr("Interest"), self._interest)
-        self._tax = QLineEdit(self)
+        self._tax = AmountEdit(self)
         layout.addRow(self.tr("Tax withheld"), self._tax)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel, self)

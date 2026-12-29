@@ -181,11 +181,7 @@
       <number>0</number>
      </property>
      <item>
-      <widget class="QLineEdit" name="out_qty">
-       <property name="alignment">
-        <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
-       </property>
-      </widget>
+      <widget class="AmountEdit" name="out_qty"/>
      </item>
      <item>
       <widget class="ReferenceSelectorWidget" name="out_symbol_widget"/>
@@ -223,11 +219,7 @@
       <number>0</number>
      </property>
      <item>
-      <widget class="QLineEdit" name="in_qty">
-       <property name="alignment">
-        <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
-       </property>
-      </widget>
+      <widget class="AmountEdit" name="in_qty"/>
      </item>
      <item>
       <widget class="ReferenceSelectorWidget" name="in_symbol_widget"/>
@@ -308,6 +300,11 @@
   </layout>
  </widget>
  <customwidgets>
+  <customwidget>
+   <class>AmountEdit</class>
+   <extends>QLineEdit</extends>
+   <header>jal/widgets/custom/amount_edit.h</header>
+  </customwidget>
   <customwidget>
    <class>ReferenceSelectorWidget</class>
    <extends>QWidget</extends>

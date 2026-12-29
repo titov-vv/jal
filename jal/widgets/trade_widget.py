@@ -126,7 +126,7 @@ class TradeWidget(AbstractOperationDetails):
 
     # The typed quantity with the sign of the direction, None if the text isn't a number
     def _qty(self):
-        qty = self._number(self.ui.qty_edit)
+        qty = self.ui.qty_edit.number()
         if qty is None:
             return None
         return -abs(qty) if self.ui.sell_button.isChecked() else abs(qty)
@@ -164,18 +164,13 @@ class TradeWidget(AbstractOperationDetails):
     def _total_finished(self):
         if not self.ui.total_edit.text().strip():
             self._total_leads = False
-        waits = self._total_leads and (not self._number(self.ui.qty_edit) or self._number(self.ui.total_edit) is None)
+        waits = self._total_leads and (not self.ui.qty_edit.number() or self.ui.total_edit.number() is None)
         self._show_totals(finished=not waits)
-
-    # The number typed in the field, None if its text isn't one
-    @staticmethod
-    def _number(editor):
-        return delocalize_decimal(editor.text()) if reads_as_decimal(editor.text()) else None
 
     def _calculate_price(self):
         if not self._total_leads:
             return
-        qty, total = self._number(self.ui.qty_edit), self._number(self.ui.total_edit)
+        qty, total = self.ui.qty_edit.number(), self.ui.total_edit.number()
         if total is None or not self.ui.total_edit.text().strip():
             price = self._own_price
         elif qty:
@@ -183,16 +178,15 @@ class TradeWidget(AbstractOperationDetails):
         else:
             return   # the total waits for its quantity
         self.model.setData(self.model.index(0, self.model.fieldIndex("price")), price)
-        self.ui.price_edit.setCursorPosition(0)   # a long price is shown from its first digit
 
     # A total being typed is left as it is until it is 'finished'
     @Slot()
     def _show_totals(self, *_args, finished=False):
-        qty, price, fee = self._qty(), self._number(self.ui.price_edit), self.fee_widget.money_total()
+        qty, price, fee = self._qty(), self.ui.price_edit.number(), self.fee_widget.money_total()
         total = None if qty is None or price is None else price * qty
         if finished or not self._total_leads:
             self.ui.total_edit.setText(self._money_text(None if total is None else abs(total)))
-        waits = self._total_leads and (not qty or self._number(self.ui.total_edit) is None)
+        waits = self._total_leads and (not qty or self.ui.total_edit.number() is None)
         with_fee = None if total is None or fee is None or waits else abs(total) + (fee if qty >= 0 else -fee)
         self.ui.total_with_fee.setText(self._money_text(with_fee))
 
@@ -253,7 +247,7 @@ class TradeWidget(AbstractOperationDetails):
             zero_qty = True
         if zero_qty:
             return self._refuse(self.tr("Trade quantity can't be zero"), self.ui.qty_edit)
-        if self._total_leads and self._number(self.ui.total_edit) is None:
+        if self._total_leads and self.ui.total_edit.number() is None:
             return self._refuse(self.tr("The marked field should hold a number"), self.ui.total_edit)
         return True
 

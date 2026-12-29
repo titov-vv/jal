@@ -220,11 +220,7 @@
         </widget>
        </item>
        <item row="2" column="0" colspan="2">
-        <widget class="QLineEdit" name="withdrawal">
-         <property name="alignment">
-          <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
-         </property>
-        </widget>
+        <widget class="AmountEdit" name="withdrawal"/>
        </item>
        <item row="2" column="3">
         <widget class="QToolButton" name="copy_amount_btn">
@@ -240,11 +236,7 @@
         </widget>
        </item>
        <item row="3" column="0" colspan="2">
-        <widget class="QLineEdit" name="deposit">
-         <property name="alignment">
-          <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
-         </property>
-        </widget>
+        <widget class="AmountEdit" name="deposit"/>
        </item>
       </layout>
      </widget>
@@ -266,7 +258,7 @@
         <number>3</number>
        </property>
        <item row="2" column="1">
-        <widget class="QLineEdit" name="asset_cost_basis"/>
+        <widget class="AmountEdit" name="asset_cost_basis"/>
        </item>
        <item row="2" column="0">
         <widget class="QLabel" name="value_label">
@@ -279,7 +271,7 @@
         </widget>
        </item>
        <item row="1" column="1">
-        <widget class="QLineEdit" name="asset_amount"/>
+        <widget class="AmountEdit" name="asset_amount"/>
        </item>
        <item row="1" column="0">
         <widget class="QLabel" name="AssetLabel">
@@ -423,6 +415,11 @@
   </layout>
  </widget>
  <customwidgets>
+  <customwidget>
+   <class>AmountEdit</class>
+   <extends>QLineEdit</extends>
+   <header>jal/widgets/custom/amount_edit.h</header>
+  </customwidget>
   <customwidget>
    <class>ReferenceSelectorWidget</class>
    <extends>QWidget</extends>
