@@ -7,8 +7,8 @@ from PySide6.QtCore import Qt, QDate, QPoint
 from PySide6.QtWidgets import QMessageBox
 
 from tests.fixtures import project_root, data_path, prepare_db
-from tests.helpers import d2t, create_actions, create_quotes, create_trades, create_transfers
-from tests.test_account_holdings import wallet, WALLET, LINK, USD, EUR as RUB   # asset 1 is the rouble
+from tests.helpers import d2t, create_actions, create_quotes, create_swaps, create_trades, create_transfers
+from tests.test_account_holdings import wallet, WALLET, LINK, ARB, USD, EUR as RUB   # asset 1 is the rouble
 from jal.constants import PredefinedAccountType, PredefinedAsset, PredefinedCategory
 from jal.db.account import JalAccountCreator
 from jal.db.clock import day_finish, day_start
@@ -234,3 +234,34 @@ def test_a_stopped_calculation_leaves_the_window_as_it_was(two_accounts, monkeyp
     window.ui.StepCombo.setCurrentIndex(window.ui.StepCombo.findData(Step.Day))
     assert window.ui.StepCombo.currentData() == Step.Month
     assert _rows(window.model) == before
+
+
+# 200 LINK at 20 dollars are bought and 50 sold in March, half of a rouble each dollar
+def test_tooltip_tells_what_was_bought(two_accounts):
+    create_trades(WALLET, [(d2t(210305), d2t(210305), LINK, Decimal('200'), Decimal('19'), Decimal('0')),
+                           (d2t(210306), d2t(210306), LINK, Decimal('-50'), Decimal('21'), Decimal('0'))])
+    Ledger().rebuild(from_timestamp=0)
+    window = _window()
+    line = 'of it trades +1,500.00, prices and other 0.00'
+    assert line in window.model.tooltip(2, CRYPTO).replace('+0.00', '0.00').split('\n')
+    assert window.model.change(2, CRYPTO)[0] == Decimal('1500')      # the price stood still
+    assert 'of it trades' not in window.model.tooltip(1, CRYPTO)           # nothing was traded in February
+    assert 'of it trades' not in window.model.tooltip(2) + window.model.tooltip(2, DEBTS)
+    window.ui.GroupCombo.setCurrentIndex(window.ui.GroupCombo.findData(GroupBy.Account))
+    assert 'of it trades' not in window.model.tooltip(2, WALLET)           # the money was paid from the same account
+
+
+# An asset changed for another of the same type is no purchase
+def test_swap_within_a_type_buys_nothing(two_accounts):
+    create_swaps(WALLET, [(d2t(210305), LINK, 10, ARB, 400)])         # 10 x 20 = 400 x 0.5
+    Ledger().rebuild(from_timestamp=0)
+    assert 'of it trades' not in _window().model.tooltip(2, CRYPTO)
+
+
+# The price went from 12 to 20 dollars and 10 LINK were bought at that price: 100 roubles of trades, 400 of prices
+def test_tooltip_splits_the_change(two_accounts):
+    create_trades(WALLET, [(d2t(210215), d2t(210215), LINK, Decimal('10'), Decimal('20'), Decimal('0'))])
+    Ledger().rebuild(from_timestamp=0)
+    lines = _window().model.tooltip(1, CRYPTO).split('\n')
+    assert lines[2].startswith('+500.00 (')
+    assert lines[3] == 'of it trades +100.00, prices and other +400.00'

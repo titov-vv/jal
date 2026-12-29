@@ -292,8 +292,8 @@ class WhatChangedReportWindow(HistoryReportWindow):
     def _steps(self, history: NetWorthHistory, points: list, currency_id: int, gaps: ValuationGaps) -> tuple:
         return history.changes(points, currency_id, gaps), history.work(points, with_changes=True)
 
-    def _display(self, points: list, results: list, currency_name: str) -> None:
-        self.model.setHistory(points, results, currency_name)
+    def _display(self, history: NetWorthHistory, points: list, results: list, currency_id: int) -> None:
+        self.model.setHistory(points, results, JalAsset(currency_id).symbol())
         headline, reasons = self.model.summary()
         self.ui.HeadlineLbl.setText(headline)
         self.ui.SummaryLbl.setText(reasons)

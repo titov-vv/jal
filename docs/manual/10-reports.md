@@ -59,7 +59,9 @@ When something is hidden, *Total* becomes *Selected*: it sums, and its change co
 than eight parts the smallest are put together as *Other*. *Debts* are the accounts with money below zero; they are a
 part of their own only among asset types.
 
-Point at a bar or at a cell to see its share of everything, its change and the largest accounts behind it.
+Point at a bar or at a cell to see its share of everything, its change and the largest accounts behind it. For a type of
+assets the change is split in two: *trades* is what was bought less what was sold, swaps and conversions included, at the
+price of the day; *prices and other* is the rest, mostly prices, but also rewards and transfers.
 
 The change includes money you earned and spent as well as prices that moved: it isn't a return on investment. Transfers
 between your own accounts don't alter the total, but money still on its way is in neither account until it arrives.

@@ -76,6 +76,7 @@ class NetWorthModel(QAbstractTableModel):
         self._points = []
         self._cells = []          # {(account_id, asset_id): value} of every point
         self._currency_name = ''
+        self._traded = None       # tells what was bought and sold between two moments, see NetWorthHistory.traded()
         self._group_by = GroupBy.AssetType
         self._groups = []         # keys of all the groups in the order they are stacked
         self._folded = set()      # keys of the groups that are parts of Other
@@ -91,8 +92,9 @@ class NetWorthModel(QAbstractTableModel):
         self._percent_delegate = FloatDelegate(2, allow_tail=False, colors=True, percent=True, parent=parent_view)
 
     # The first of 'points' isn't displayed, the change of the second one is counted from it
-    def setHistory(self, points: list, cells: list, currency_name: str) -> None:
+    def setHistory(self, points: list, cells: list, currency_name: str, traded) -> None:
         self.beginResetModel()
+        self._traded = traded
         self._points, self._cells, self._currency_name = points, cells, currency_name
         self._regroup()
         self.endResetModel()
@@ -231,6 +233,9 @@ class NetWorthModel(QAbstractTableModel):
         if relative is not None:
             text += f" ({localize_decimal(relative, 1, percent=True, sign=True)} %)"
         lines.append(self.tr("{} since {}").format(text, self.date(point - 1)))
+        if bought := self._bought(point, key):
+            lines.append(self.tr("of it trades {}, prices and other {}").format(
+                localize_decimal(bought, 2, sign=True), localize_decimal(round(change, 2) - bought, 2, sign=True)))
         accounts = self._largest_accounts(point, key)
         if len(accounts) > 1:
             lines += ['', self.tr("Largest accounts:")] + [f"{x}: {self._money(amount)}" for x, amount in accounts]
@@ -239,6 +244,18 @@ class NetWorthModel(QAbstractTableModel):
     @staticmethod
     def _money(value: Decimal) -> str:
         return localize_decimal(value, 2)
+
+    # How much of the change was bought (+) or sold (-). Only a type of assets has it: in an account and in the total
+    # the money that was paid makes up for it.
+    def _bought(self, point: int, key) -> Decimal:
+        if self._group_by != GroupBy.AssetType or key in (None, self.Cash, self.Deposits, self.Debts):
+            return Decimal('0')
+        bought = Decimal('0')
+        for cell, value in self._traded(self._points[point], self._points[point + 1]).items():
+            group = self._key(cell, value)
+            if (self.Other if group in self._folded else group) == key:
+                bought += value
+        return round(bought, 2)
 
     def _largest_accounts(self, point: int, key) -> list:
         accounts = {}
@@ -343,7 +360,7 @@ class HistoryReportWindow(MdiWidget):
     def _steps(self, history: NetWorthHistory, points: list, currency_id: int, gaps: ValuationGaps) -> tuple:
         raise NotImplementedError
 
-    def _display(self, points: list, results: list, currency_name: str) -> None:
+    def _display(self, history: NetWorthHistory, points: list, results: list, currency_id: int) -> None:
         raise NotImplementedError
 
     # Shows the first history. 'settings' choose one account, by day and in its currency
@@ -395,7 +412,7 @@ class HistoryReportWindow(MdiWidget):
                 self._set_controls(self._shown)
             return
         self._shown = self._controls()
-        self._display(points, results, JalAsset(currency_id).symbol())
+        self._display(history, points, results, currency_id)
         self.ui.ValuationNoteLbl.showGaps(gaps)
 
 
@@ -424,8 +441,9 @@ class NetWorthReportWindow(HistoryReportWindow):
     def _steps(self, history: NetWorthHistory, points: list, currency_id: int, gaps: ValuationGaps) -> tuple:
         return history.values(points, currency_id, gaps), history.work(points)
 
-    def _display(self, points: list, results: list, currency_name: str) -> None:
-        self.model.setHistory(points, results, currency_name)
+    def _display(self, history: NetWorthHistory, points: list, results: list, currency_id: int) -> None:
+        self.model.setHistory(points, results, JalAsset(currency_id).symbol(),
+                              partial(history.traded, currency_id=currency_id))
         self.ui.ShowFilter.set_series(self.model.groups(), self.model.hidden())
 
     @Slot()

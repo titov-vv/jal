@@ -4101,32 +4101,32 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>HistoryReportWindow</name>
     <message>
-        <location filename="../reports/net_worth.py" line="335"/>
+        <location filename="../reports/net_worth.py" line="352"/>
         <source>Day</source>
         <translation>День</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="335"/>
+        <location filename="../reports/net_worth.py" line="352"/>
         <source>Week</source>
         <translation>Неделя</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="335"/>
+        <location filename="../reports/net_worth.py" line="352"/>
         <source>Month</source>
         <translation>Месяц</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="336"/>
+        <location filename="../reports/net_worth.py" line="353"/>
         <source>Quarter</source>
         <translation>Квартал</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="336"/>
+        <location filename="../reports/net_worth.py" line="353"/>
         <source>Year</source>
         <translation>Год</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="340"/>
+        <location filename="../reports/net_worth.py" line="357"/>
         <source>All accounts</source>
         <translation>Все счета</translation>
     </message>
@@ -7300,67 +7300,72 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
 <context>
     <name>NetWorthModel</name>
     <message>
-        <location filename="../reports/net_worth.py" line="172"/>
+        <location filename="../reports/net_worth.py" line="174"/>
         <source>Cash and banks</source>
         <translation>Деньги и банки</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="172"/>
+        <location filename="../reports/net_worth.py" line="174"/>
         <source>Term deposits</source>
         <translation>Вклады</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="173"/>
+        <location filename="../reports/net_worth.py" line="175"/>
         <source>Debts</source>
         <translation>Долги</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="173"/>
+        <location filename="../reports/net_worth.py" line="175"/>
         <source>Other</source>
         <translation>Прочее</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="181"/>
+        <location filename="../reports/net_worth.py" line="183"/>
         <source>No tag</source>
         <translation>Без метки</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="228"/>
+        <location filename="../reports/net_worth.py" line="230"/>
         <source>{} % of all</source>
         <translation>{} % от всего</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="233"/>
+        <location filename="../reports/net_worth.py" line="235"/>
         <source>{} since {}</source>
         <translation>{} с {}</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="236"/>
+        <location filename="../reports/net_worth.py" line="237"/>
+        <source>of it trades {}, prices and other {}</source>
+        <translation>из них сделки {}, цены и прочее {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="241"/>
         <source>Largest accounts:</source>
         <translation>Крупнейшие счета:</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="255"/>
+        <location filename="../reports/net_worth.py" line="272"/>
         <source>Selected</source>
         <translation>Выбрано</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="255"/>
+        <location filename="../reports/net_worth.py" line="272"/>
         <source>Total</source>
         <translation>Итого</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="278"/>
+        <location filename="../reports/net_worth.py" line="295"/>
         <source>Date</source>
         <translation>Дата</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="279"/>
+        <location filename="../reports/net_worth.py" line="296"/>
         <source>Change</source>
         <translation>Изменение</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="280"/>
+        <location filename="../reports/net_worth.py" line="297"/>
         <source>Change, %</source>
         <translation>Изменение, %</translation>
     </message>
@@ -7368,7 +7373,7 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
 <context>
     <name>NetWorthReport</name>
     <message>
-        <location filename="../reports/net_worth.py" line="320"/>
+        <location filename="../reports/net_worth.py" line="337"/>
         <source>&amp;Net worth</source>
         <translation>&amp;Капитал</translation>
     </message>
@@ -7419,32 +7424,32 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
 <context>
     <name>NetWorthReportWindow</name>
     <message>
-        <location filename="../reports/net_worth.py" line="407"/>
+        <location filename="../reports/net_worth.py" line="424"/>
         <source>Net worth</source>
         <translation>Капитал</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="408"/>
+        <location filename="../reports/net_worth.py" line="425"/>
         <source>Asset type</source>
         <translation>Тип актива</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="408"/>
+        <location filename="../reports/net_worth.py" line="425"/>
         <source>Account type</source>
         <translation>Тип счёта</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="409"/>
+        <location filename="../reports/net_worth.py" line="426"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="409"/>
+        <location filename="../reports/net_worth.py" line="426"/>
         <source>Account tag</source>
         <translation>Метка счёта</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="410"/>
+        <location filename="../reports/net_worth.py" line="427"/>
         <source>Account</source>
         <translation>Счёт</translation>
     </message>

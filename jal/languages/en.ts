@@ -4099,32 +4099,32 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>HistoryReportWindow</name>
     <message>
-        <location filename="../reports/net_worth.py" line="335"/>
+        <location filename="../reports/net_worth.py" line="352"/>
         <source>Day</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="335"/>
+        <location filename="../reports/net_worth.py" line="352"/>
         <source>Week</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="335"/>
+        <location filename="../reports/net_worth.py" line="352"/>
         <source>Month</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="336"/>
+        <location filename="../reports/net_worth.py" line="353"/>
         <source>Quarter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="336"/>
+        <location filename="../reports/net_worth.py" line="353"/>
         <source>Year</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="340"/>
+        <location filename="../reports/net_worth.py" line="357"/>
         <source>All accounts</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7285,67 +7285,72 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
 <context>
     <name>NetWorthModel</name>
     <message>
-        <location filename="../reports/net_worth.py" line="172"/>
+        <location filename="../reports/net_worth.py" line="174"/>
         <source>Cash and banks</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="172"/>
+        <location filename="../reports/net_worth.py" line="174"/>
         <source>Term deposits</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="173"/>
+        <location filename="../reports/net_worth.py" line="175"/>
         <source>Debts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="173"/>
+        <location filename="../reports/net_worth.py" line="175"/>
         <source>Other</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="181"/>
+        <location filename="../reports/net_worth.py" line="183"/>
         <source>No tag</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="228"/>
+        <location filename="../reports/net_worth.py" line="230"/>
         <source>{} % of all</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="233"/>
+        <location filename="../reports/net_worth.py" line="235"/>
         <source>{} since {}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="236"/>
+        <location filename="../reports/net_worth.py" line="237"/>
+        <source>of it trades {}, prices and other {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="241"/>
         <source>Largest accounts:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="255"/>
+        <location filename="../reports/net_worth.py" line="272"/>
         <source>Selected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="255"/>
+        <location filename="../reports/net_worth.py" line="272"/>
         <source>Total</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="278"/>
+        <location filename="../reports/net_worth.py" line="295"/>
         <source>Date</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="279"/>
+        <location filename="../reports/net_worth.py" line="296"/>
         <source>Change</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="280"/>
+        <location filename="../reports/net_worth.py" line="297"/>
         <source>Change, %</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7353,7 +7358,7 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
 <context>
     <name>NetWorthReport</name>
     <message>
-        <location filename="../reports/net_worth.py" line="320"/>
+        <location filename="../reports/net_worth.py" line="337"/>
         <source>&amp;Net worth</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7404,32 +7409,32 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
 <context>
     <name>NetWorthReportWindow</name>
     <message>
-        <location filename="../reports/net_worth.py" line="407"/>
+        <location filename="../reports/net_worth.py" line="424"/>
         <source>Net worth</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="408"/>
+        <location filename="../reports/net_worth.py" line="425"/>
         <source>Asset type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="408"/>
+        <location filename="../reports/net_worth.py" line="425"/>
         <source>Account type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="409"/>
+        <location filename="../reports/net_worth.py" line="426"/>
         <source>Currency</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="409"/>
+        <location filename="../reports/net_worth.py" line="426"/>
         <source>Account tag</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="410"/>
+        <location filename="../reports/net_worth.py" line="427"/>
         <source>Account</source>
         <translation type="unfinished"></translation>
     </message>

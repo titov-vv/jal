@@ -11,6 +11,7 @@ from jal.db.asset import JalAsset
 from jal.db.category import JalCategory
 from jal.db.chain_balance import JalChainBalance
 from jal.db.clock import day_finish, local_datetime
+from jal.db.operations import LedgerTransaction
 from jal.db.receivable import JalReceivable
 
 
@@ -109,6 +110,21 @@ class NetWorthHistory(JalDB):
             for (account_id, _), value in values.items():
                 balances[account_id] = balances.get(account_id, Decimal('0')) + value
             yield balances
+
+    # What was bought (+) and sold (-) after 'begin' and up to 'end', by account and asset, at the price of its day
+    def traded(self, begin: int, end: int, currency_id: int) -> dict:
+        rows = self._read_to_list(
+            "SELECT timestamp, account_id, asset_id, amount FROM ledger "
+            f"WHERE timestamp>{int(begin)} AND timestamp<={int(end)} AND book_account={BookAccount.Assets} "
+            f"AND otype IN ({LedgerTransaction.Trade}, {LedgerTransaction.Swap}, {LedgerTransaction.Conversion}) "
+            f"AND {self._accounts_filter()}")
+        traded = {}
+        for timestamp, account_id, asset_id, amount in rows:
+            moment = day_finish(local_datetime(timestamp).date())
+            currency = self._currencies[account_id]
+            value = Decimal(amount) * self._rate(asset_id, currency, moment) * self._rate(currency, currency_id, moment)
+            traded[(account_id, asset_id)] = traded.get((account_id, asset_id), Decimal('0')) + value
+        return traded
 
     # Yields (timestamp, values, costs, note) of every point: what is held and what was paid for it, by account and asset
     # in the currency of the account. Money costs itself. 'note' remembers a missing or an old price in 'gaps'.
