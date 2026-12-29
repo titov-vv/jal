@@ -90,14 +90,14 @@ def test_show_operations_explains_the_cell(prepare_db_ledger, currency):
         for column in range(1, model.columnCount()):
             report.current_index = model.index(row.row(), column, row.parent())
             report.showDetailsReport()
-            assert opened[-1].category_model._total == model.data(report.current_index)
-        assert opened[-1].category_model.rowCount() == listed   # the last column is the total of all dates
+            assert opened[-1].model._total == model.data(report.current_index)
+        assert opened[-1].model.rowCount() == listed   # the last column is the total of all dates
         assert model.data(report.current_index) != 0
     view = opened[-1].ui.ReportTableView
     assert not view.isColumnHidden(3)
     opened[-1].ui.SubcategoriesCheck.setChecked(False)
     assert view.isColumnHidden(3)
-    assert opened[-1].category_model.rowCount() == 0
+    assert opened[-1].model.rowCount() == 0
 
 
 def test_portfolio_review_saves(prepare_db_ledger, monkeypatch, tmp_path):

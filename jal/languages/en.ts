@@ -2139,12 +2139,12 @@
 <context>
     <name>CategoryOperationsModel</name>
     <message>
-        <location filename="../reports/category.py" line="30"/>
+        <location filename="../reports/category.py" line="24"/>
         <source>Total:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/category.py" line="31"/>
+        <location filename="../reports/category.py" line="25"/>
         <source>Total with category </source>
         <translation></translation>
     </message>
@@ -2152,12 +2152,12 @@
 <context>
     <name>CategoryReport</name>
     <message>
-        <location filename="../reports/category.py" line="59"/>
+        <location filename="../reports/category.py" line="42"/>
         <source>&amp;Operations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/category.py" line="60"/>
+        <location filename="../reports/category.py" line="43"/>
         <source>by &amp;category</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2198,7 +2198,7 @@
 <context>
     <name>CategoryReportWindow</name>
     <message>
-        <location filename="../reports/category.py" line="73"/>
+        <location filename="../reports/category.py" line="51"/>
         <source>Operations by category</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8335,7 +8335,7 @@ The old names are kept in the notes of the operations. The merged peers are dele
 <context>
     <name>PeerOperationsModel</name>
     <message>
-        <location filename="../reports/peer.py" line="28"/>
+        <location filename="../reports/peer.py" line="22"/>
         <source>Total with peer </source>
         <translation></translation>
     </message>
@@ -8343,12 +8343,12 @@ The old names are kept in the notes of the operations. The merged peers are dele
 <context>
     <name>PeerReport</name>
     <message>
-        <location filename="../reports/peer.py" line="48"/>
+        <location filename="../reports/peer.py" line="29"/>
         <source>&amp;Operations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/peer.py" line="49"/>
+        <location filename="../reports/peer.py" line="30"/>
         <source>by &amp;peer</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8379,7 +8379,7 @@ The old names are kept in the notes of the operations. The merged peers are dele
 <context>
     <name>PeerReportWindow</name>
     <message>
-        <location filename="../reports/peer.py" line="62"/>
+        <location filename="../reports/peer.py" line="38"/>
         <source>Operations by peer</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10460,42 +10460,42 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>ReportOperationsModel</name>
     <message>
-        <location filename="../reports/operations_base.py" line="24"/>
+        <location filename="../reports/operations_base.py" line="29"/>
         <source>Timestamp</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="24"/>
+        <location filename="../reports/operations_base.py" line="29"/>
         <source>Account</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="24"/>
+        <location filename="../reports/operations_base.py" line="29"/>
         <source>Peer</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="24"/>
+        <location filename="../reports/operations_base.py" line="29"/>
         <source>Category</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="24"/>
+        <location filename="../reports/operations_base.py" line="29"/>
         <source>Tag</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="25"/>
+        <location filename="../reports/operations_base.py" line="30"/>
         <source>Notes</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="25"/>
+        <location filename="../reports/operations_base.py" line="30"/>
         <source>Amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="25"/>
+        <location filename="../reports/operations_base.py" line="30"/>
         <source>Currency</source>
         <translation></translation>
     </message>
@@ -14155,7 +14155,7 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>TagOperationsModel</name>
     <message>
-        <location filename="../reports/tag.py" line="28"/>
+        <location filename="../reports/tag.py" line="22"/>
         <source>Total with tag </source>
         <translation></translation>
     </message>
@@ -14163,12 +14163,12 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>TagReport</name>
     <message>
-        <location filename="../reports/tag.py" line="48"/>
+        <location filename="../reports/tag.py" line="29"/>
         <source>&amp;Operations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../reports/tag.py" line="49"/>
+        <location filename="../reports/tag.py" line="30"/>
         <source>by &amp;tag</source>
         <translation type="unfinished"></translation>
     </message>
@@ -14199,7 +14199,7 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>TagReportWindow</name>
     <message>
-        <location filename="../reports/tag.py" line="62"/>
+        <location filename="../reports/tag.py" line="38"/>
         <source>Operations by tag</source>
         <translation type="unfinished"></translation>
     </message>

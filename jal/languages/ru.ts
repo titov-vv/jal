@@ -2139,12 +2139,12 @@
 <context>
     <name>CategoryOperationsModel</name>
     <message>
-        <location filename="../reports/category.py" line="30"/>
+        <location filename="../reports/category.py" line="24"/>
         <source>Total:</source>
         <translation>Итого:</translation>
     </message>
     <message>
-        <location filename="../reports/category.py" line="31"/>
+        <location filename="../reports/category.py" line="25"/>
         <source>Total with category </source>
         <translation>Итого по категории </translation>
     </message>
@@ -2152,12 +2152,12 @@
 <context>
     <name>CategoryReport</name>
     <message>
-        <location filename="../reports/category.py" line="59"/>
+        <location filename="../reports/category.py" line="42"/>
         <source>&amp;Operations</source>
         <translation>&amp;Операции</translation>
     </message>
     <message>
-        <location filename="../reports/category.py" line="60"/>
+        <location filename="../reports/category.py" line="43"/>
         <source>by &amp;category</source>
         <translation>по &amp;категории</translation>
     </message>
@@ -2198,7 +2198,7 @@
 <context>
     <name>CategoryReportWindow</name>
     <message>
-        <location filename="../reports/category.py" line="73"/>
+        <location filename="../reports/category.py" line="51"/>
         <source>Operations by category</source>
         <translation>Операции по категориям</translation>
     </message>
@@ -8352,7 +8352,7 @@ The old names are kept in the notes of the operations. The merged peers are dele
 <context>
     <name>PeerOperationsModel</name>
     <message>
-        <location filename="../reports/peer.py" line="28"/>
+        <location filename="../reports/peer.py" line="22"/>
         <source>Total with peer </source>
         <translation>Итого по контрагенту </translation>
     </message>
@@ -8360,12 +8360,12 @@ The old names are kept in the notes of the operations. The merged peers are dele
 <context>
     <name>PeerReport</name>
     <message>
-        <location filename="../reports/peer.py" line="48"/>
+        <location filename="../reports/peer.py" line="29"/>
         <source>&amp;Operations</source>
         <translation>&amp;Операции</translation>
     </message>
     <message>
-        <location filename="../reports/peer.py" line="49"/>
+        <location filename="../reports/peer.py" line="30"/>
         <source>by &amp;peer</source>
         <translation>по контр&amp;агенту</translation>
     </message>
@@ -8396,7 +8396,7 @@ The old names are kept in the notes of the operations. The merged peers are dele
 <context>
     <name>PeerReportWindow</name>
     <message>
-        <location filename="../reports/peer.py" line="62"/>
+        <location filename="../reports/peer.py" line="38"/>
         <source>Operations by peer</source>
         <translation>Операции по контрагентам</translation>
     </message>
@@ -10481,42 +10481,42 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>ReportOperationsModel</name>
     <message>
-        <location filename="../reports/operations_base.py" line="24"/>
+        <location filename="../reports/operations_base.py" line="29"/>
         <source>Timestamp</source>
         <translation>Дата/Время</translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="24"/>
+        <location filename="../reports/operations_base.py" line="29"/>
         <source>Account</source>
         <translation>Счет</translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="24"/>
+        <location filename="../reports/operations_base.py" line="29"/>
         <source>Peer</source>
         <translation>Контрагент</translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="24"/>
+        <location filename="../reports/operations_base.py" line="29"/>
         <source>Category</source>
         <translation>Категория</translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="24"/>
+        <location filename="../reports/operations_base.py" line="29"/>
         <source>Tag</source>
         <translation>Метка</translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="25"/>
+        <location filename="../reports/operations_base.py" line="30"/>
         <source>Notes</source>
         <translation>Описание</translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="25"/>
+        <location filename="../reports/operations_base.py" line="30"/>
         <source>Amount</source>
         <translation>Сумма</translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="25"/>
+        <location filename="../reports/operations_base.py" line="30"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>
@@ -14187,7 +14187,7 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>TagOperationsModel</name>
     <message>
-        <location filename="../reports/tag.py" line="28"/>
+        <location filename="../reports/tag.py" line="22"/>
         <source>Total with tag </source>
         <translation>Итого с меткой </translation>
     </message>
@@ -14195,12 +14195,12 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>TagReport</name>
     <message>
-        <location filename="../reports/tag.py" line="48"/>
+        <location filename="../reports/tag.py" line="29"/>
         <source>&amp;Operations</source>
         <translation>&amp;Операции</translation>
     </message>
     <message>
-        <location filename="../reports/tag.py" line="49"/>
+        <location filename="../reports/tag.py" line="30"/>
         <source>by &amp;tag</source>
         <translation>по &amp;метке</translation>
     </message>
@@ -14231,7 +14231,7 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>TagReportWindow</name>
     <message>
-        <location filename="../reports/tag.py" line="62"/>
+        <location filename="../reports/tag.py" line="38"/>
         <source>Operations by tag</source>
         <translation>Операции по тэгам</translation>
     </message>
