@@ -304,6 +304,9 @@ class Ui_TradeOperation(object):
     def retranslateUi(self, TradeOperation):
         TradeOperation.setWindowTitle(QCoreApplication.translate("TradeOperation", u"Form", None))
         self.account_label.setText(QCoreApplication.translate("TradeOperation", u"A&ccount", None))
+#if QT_CONFIG(tooltip)
+        self.main_label.setToolTip(QCoreApplication.translate("TradeOperation", u"A trade: money turns into an asset, or an asset back into money", None))
+#endif // QT_CONFIG(tooltip)
         self.main_label.setText(QCoreApplication.translate("TradeOperation", u"Buy / Sell", None))
 #if QT_CONFIG(tooltip)
         self.buy_button.setToolTip(QCoreApplication.translate("TradeOperation", u"The quantity is bought", None))

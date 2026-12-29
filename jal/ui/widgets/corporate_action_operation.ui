@@ -121,6 +121,9 @@
        <bold>true</bold>
       </font>
      </property>
+     <property name="toolTip">
+      <string>A company changing your shares: a split, a merger, a spin-off</string>
+     </property>
      <property name="text">
       <string>Corporate Action</string>
      </property>

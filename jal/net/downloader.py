@@ -16,6 +16,7 @@ from PySide6.QtWidgets import QDialog, QListWidgetItem
 
 from jal.ui.ui_quotes_update_dlg import Ui_UpdateQuotesDlg
 from jal.constants import AssetLocation, IconOwner, IconSource, PredefinedAsset, SymbolId
+from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.helpers import day_begin, now_ts, remove_exponent
 from jal.db.icon import JalIcons
@@ -171,12 +172,10 @@ class QuotesUpdateDialog(QDialog):
         self._all_sources_state_before_click = Qt.Unchecked
         self.ui.StartDateEdit.setDate(QDate.currentDate().addMonths(-1))
         self.ui.EndDateEdit.setDate(QDate.currentDate())
-        sources = JalAsset.get_sources_list()
-        for source in sources:
-            item = QListWidgetItem(sources[source], self.ui.SourcesList)
-            item.setData(DATA_SOURCE_ROLE, source)
-            item.setCheckState(Qt.Checked)
-            self.ui.SourcesList.addItem(item)
+        self._unticked = set()   # places the user switched off, remembered while the dates change the list
+        self._fill_sources()
+        self.ui.StartDateEdit.dateChanged.connect(self._fill_sources)
+        self.ui.EndDateEdit.dateChanged.connect(self._fill_sources)
         self.ui.SourcesList.itemChanged.connect(self._on_sources_item_changed)
         self.ui.AllSourcesCheck.pressed.connect(self._on_all_sources_pressed)
         self.ui.AllSourcesCheck.clicked.connect(self._on_all_sources_clicked)
@@ -186,6 +185,37 @@ class QuotesUpdateDialog(QDialog):
         x = parent.x() + parent.width() / 2 - self.width() / 2
         y = parent.y() + parent.height() / 2 - self.height() / 2
         self.setGeometry(x, y, self.width(), self.height())
+
+    # Lists exchange rates and the places that have something to download between the chosen dates
+    @Slot()
+    def _fill_sources(self):
+        held = self._places_held()
+        names = {AssetLocation.BANK_ACCOUNT: self.tr("Exchange rates (central banks)")}
+        names.update({x: name for x, name in AssetLocation().get_all_names().items() if x in held and x not in names})
+        self._updating_all_sources = True
+        try:
+            self.ui.SourcesList.clear()
+            for source, name in names.items():
+                item = QListWidgetItem(name)
+                item.setData(DATA_SOURCE_ROLE, source)
+                item.setCheckState(Qt.Unchecked if source in self._unticked else Qt.Checked)
+                self.ui.SourcesList.addItem(item)
+        finally:
+            self._updating_all_sources = False
+        self._sync_all_sources_check()
+
+    # Where the assets of the period are listed, and the chains of the accounts: a chain is asked for balances too
+    def _places_held(self) -> set:
+        places = {x['symbol'].location() for x in JalSymbol.get_active_symbols(self.getStartDate(), self.getEndDate())}
+        return places | {x.chain() for x in JalAccount.get_all_accounts(include_hidden=True) if x.chain()}
+
+    def _remember_unticked(self):
+        for index in range(self.ui.SourcesList.count()):
+            item = self.ui.SourcesList.item(index)
+            if item.checkState() == Qt.Checked:
+                self._unticked.discard(item.data(DATA_SOURCE_ROLE))
+            else:
+                self._unticked.add(item.data(DATA_SOURCE_ROLE))
 
     def getStartDate(self):
         return self.ui.StartDateEdit.dateTime().toSecsSinceEpoch()
@@ -206,6 +236,7 @@ class QuotesUpdateDialog(QDialog):
     def _on_sources_item_changed(self, _item):
         if self._updating_all_sources:
             return
+        self._remember_unticked()
         self._sync_all_sources_check()
 
     @Slot()
@@ -223,6 +254,7 @@ class QuotesUpdateDialog(QDialog):
                 self.ui.SourcesList.item(item_index).setCheckState(target_state)
         finally:
             self._updating_all_sources = False
+        self._remember_unticked()
         self._sync_all_sources_check()
 
     def _sync_all_sources_check(self):

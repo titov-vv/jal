@@ -240,6 +240,9 @@ class Ui_BridgeOperation(object):
     def retranslateUi(self, BridgeOperation):
         BridgeOperation.setWindowTitle(QCoreApplication.translate("BridgeOperation", u"Form", None))
         self.note_label.setText(QCoreApplication.translate("BridgeOperation", u"&Note", None))
+#if QT_CONFIG(tooltip)
+        self.main_label.setToolTip(QCoreApplication.translate("BridgeOperation", u"The same asset moving from one blockchain to another", None))
+#endif // QT_CONFIG(tooltip)
         self.main_label.setText(QCoreApplication.translate("BridgeOperation", u"Bridge", None))
         self.date_label.setText(QCoreApplication.translate("BridgeOperation", u"Date/Time", None))
         self.out_timestamp.setDisplayFormat(QCoreApplication.translate("BridgeOperation", u"dd/MM/yyyy hh:mm:ss", None))

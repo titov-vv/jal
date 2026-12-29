@@ -152,6 +152,9 @@
        <bold>true</bold>
       </font>
      </property>
+     <property name="toolTip">
+      <string>Money paid on account of an asset: a dividend, a bond coupon, a fee or tax it carries</string>
+     </property>
      <property name="text">
       <string>Asset Payment</string>
      </property>

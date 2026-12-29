@@ -21,6 +21,9 @@
        <bold>true</bold>
       </font>
      </property>
+     <property name="toolTip">
+      <string>One asset becoming another, its cost carried over and no profit booked: a deposit into a protocol and back</string>
+     </property>
      <property name="text">
       <string>Wrapping</string>
      </property>

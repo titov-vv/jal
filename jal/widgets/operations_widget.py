@@ -105,9 +105,11 @@ class OperationsWidget(MdiWidget):
         self.connect_signals_and_slots()
 
         self.NewOperationMenu = QMenu()
+        self.NewOperationMenu.setToolTipsVisible(True)
         self.ui.OperationsTabs.dbUpdated.connect(self.dbUpdated)
         for key, name in self.ui.OperationsTabs.get_operations_list().items():
-            self.NewOperationMenu.addAction(name, partial(self.create_operation, key))
+            action = self.NewOperationMenu.addAction(name, partial(self.create_operation, key))
+            action.setToolTip(self.ui.OperationsTabs.operation_hint(key))
         self.ui.NewOperationBtn.setMenu(self.NewOperationMenu)
         self._statement_menu = parent.ui.menuStatement if parent is not None and hasattr(parent, 'ui') else None
         self.ui.ImportStatementBtn.setMenu(self._statement_menu)

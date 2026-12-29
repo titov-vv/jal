@@ -776,61 +776,66 @@
     </message>
     <message>
         <location filename="../ui/widgets/asset_income_operation.ui" line="153"/>
+        <source>The asset itself arriving: a stock dividend, vested shares, a staking reward</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/asset_income_operation.ui" line="156"/>
         <source>Asset Income</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_income_operation.ui" line="173"/>
+        <location filename="../ui/widgets/asset_income_operation.ui" line="176"/>
         <source>unknown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_income_operation.ui" line="190"/>
+        <location filename="../ui/widgets/asset_income_operation.ui" line="193"/>
         <source>dd/MM/yyyy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_income_operation.ui" line="209"/>
+        <location filename="../ui/widgets/asset_income_operation.ui" line="212"/>
         <source>&amp;Fee</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_income_operation.ui" line="222"/>
+        <location filename="../ui/widgets/asset_income_operation.ui" line="225"/>
         <source>&amp;Note</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_income_operation.ui" line="235"/>
+        <location filename="../ui/widgets/asset_income_operation.ui" line="238"/>
         <source>A&amp;ccount</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_income_operation.ui" line="248"/>
+        <location filename="../ui/widgets/asset_income_operation.ui" line="251"/>
         <source>Ex-Date</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_income_operation.ui" line="264"/>
+        <location filename="../ui/widgets/asset_income_operation.ui" line="267"/>
         <source>Cancel changes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_income_operation.ui" line="274"/>
+        <location filename="../ui/widgets/asset_income_operation.ui" line="277"/>
         <source>Recei&amp;ved</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_income_operation.ui" line="297"/>
+        <location filename="../ui/widgets/asset_income_operation.ui" line="300"/>
         <source>dd/MM/yyyy hh:mm:ss</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_income_operation.ui" line="310"/>
+        <location filename="../ui/widgets/asset_income_operation.ui" line="313"/>
         <source>&amp;Price</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_income_operation.ui" line="392"/>
+        <location filename="../ui/widgets/asset_income_operation.ui" line="395"/>
         <source>CUR</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1044,32 +1049,32 @@
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_payment_operation.ui" line="156"/>
+        <location filename="../ui/widgets/asset_payment_operation.ui" line="159"/>
         <source>Asset Payment</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_payment_operation.ui" line="225"/>
+        <location filename="../ui/widgets/asset_payment_operation.ui" line="228"/>
         <source>&amp;Note</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_payment_operation.ui" line="238"/>
+        <location filename="../ui/widgets/asset_payment_operation.ui" line="241"/>
         <source>A&amp;ccount</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_payment_operation.ui" line="277"/>
+        <location filename="../ui/widgets/asset_payment_operation.ui" line="280"/>
         <source>Di&amp;vidend</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_payment_operation.ui" line="385"/>
+        <location filename="../ui/widgets/asset_payment_operation.ui" line="388"/>
         <source>CUR</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_payment_operation.ui" line="176"/>
+        <location filename="../ui/widgets/asset_payment_operation.ui" line="179"/>
         <source>unknown</source>
         <translation></translation>
     </message>
@@ -1099,27 +1104,32 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_payment_operation.ui" line="193"/>
+        <location filename="../ui/widgets/asset_payment_operation.ui" line="156"/>
+        <source>Money paid on account of an asset: a dividend, a bond coupon, a fee or tax it carries</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/asset_payment_operation.ui" line="196"/>
         <source>dd/MM/yyyy</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_payment_operation.ui" line="212"/>
+        <location filename="../ui/widgets/asset_payment_operation.ui" line="215"/>
         <source>&amp;Fee</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_payment_operation.ui" line="251"/>
+        <location filename="../ui/widgets/asset_payment_operation.ui" line="254"/>
         <source>Ex-Date</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_payment_operation.ui" line="267"/>
+        <location filename="../ui/widgets/asset_payment_operation.ui" line="270"/>
         <source>Cancel changes</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/asset_payment_operation.ui" line="300"/>
+        <location filename="../ui/widgets/asset_payment_operation.ui" line="303"/>
         <source>dd/MM/yyyy hh:mm:ss</source>
         <translation></translation>
     </message>
@@ -1662,48 +1672,53 @@
     </message>
     <message>
         <location filename="../ui/widgets/bridge_operation.ui" line="38"/>
+        <source>The same asset moving from one blockchain to another</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/bridge_operation.ui" line="41"/>
         <source>Bridge</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="259"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="262"/>
         <source>Tax treatment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="281"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="284"/>
         <source>Commit changes</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="231"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="234"/>
         <source>Cancel changes</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="45"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="48"/>
         <source>Date/Time</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="160"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="163"/>
         <source>Fr&amp;om</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="68"/>
-        <location filename="../ui/widgets/bridge_operation.ui" line="212"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="71"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="215"/>
         <source>Copy value</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="71"/>
-        <location filename="../ui/widgets/bridge_operation.ui" line="215"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="74"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="218"/>
         <source>↓</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="192"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="195"/>
         <source>&amp;Fee</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1713,33 +1728,33 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="131"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="134"/>
         <source>Account</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="291"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="294"/>
         <source>Amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="81"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="84"/>
         <source>Symbol</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="205"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="208"/>
         <source>Tx hash</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="52"/>
-        <location filename="../ui/widgets/bridge_operation.ui" line="98"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="55"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="101"/>
         <source>dd/MM/yyyy hh:mm:ss</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/bridge_operation.ui" line="147"/>
+        <location filename="../ui/widgets/bridge_operation.ui" line="150"/>
         <source>To</source>
         <translation></translation>
     </message>
@@ -2190,66 +2205,71 @@ To move them, open the list of categories from the &apos;Data&apos; menu, right-
     </message>
     <message>
         <location filename="../ui/widgets/chain_action_operation.ui" line="25"/>
+        <source>A blockchain transaction that moved nothing but still cost gas: an approval, a failed call</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/chain_action_operation.ui" line="28"/>
         <source>Action</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/chain_action_operation.ui" line="47"/>
+        <location filename="../ui/widgets/chain_action_operation.ui" line="50"/>
         <source>Tax treatment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/chain_action_operation.ui" line="69"/>
+        <location filename="../ui/widgets/chain_action_operation.ui" line="72"/>
         <source>Commit changes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/chain_action_operation.ui" line="85"/>
+        <location filename="../ui/widgets/chain_action_operation.ui" line="88"/>
         <source>Cancel changes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/chain_action_operation.ui" line="95"/>
+        <location filename="../ui/widgets/chain_action_operation.ui" line="98"/>
         <source>D&amp;ate/Time</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/chain_action_operation.ui" line="108"/>
+        <location filename="../ui/widgets/chain_action_operation.ui" line="111"/>
         <source>dd/MM/yyyy hh:mm:ss</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/chain_action_operation.ui" line="121"/>
+        <location filename="../ui/widgets/chain_action_operation.ui" line="124"/>
         <source>E&amp;vent</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/chain_action_operation.ui" line="137"/>
+        <location filename="../ui/widgets/chain_action_operation.ui" line="140"/>
         <source>T&amp;x hash</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/chain_action_operation.ui" line="153"/>
+        <location filename="../ui/widgets/chain_action_operation.ui" line="156"/>
         <source>A&amp;ccount</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/chain_action_operation.ui" line="172"/>
+        <location filename="../ui/widgets/chain_action_operation.ui" line="175"/>
         <source>Su&amp;bject</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/chain_action_operation.ui" line="169"/>
+        <location filename="../ui/widgets/chain_action_operation.ui" line="172"/>
         <source>What the event was about - the token approved, for example. Left empty when it is not an asset JAL knows.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/chain_action_operation.ui" line="188"/>
+        <location filename="../ui/widgets/chain_action_operation.ui" line="191"/>
         <source>C&amp;ost</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/chain_action_operation.ui" line="204"/>
+        <location filename="../ui/widgets/chain_action_operation.ui" line="207"/>
         <source>&amp;Note</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2825,67 +2845,72 @@ To move them, open the list of categories from the &apos;Data&apos; menu, right-
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/conversion_operation.ui" line="47"/>
+        <location filename="../ui/widgets/conversion_operation.ui" line="25"/>
+        <source>One asset becoming another, its cost carried over and no profit booked: a deposit into a protocol and back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/conversion_operation.ui" line="50"/>
         <source>Tax treatment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/conversion_operation.ui" line="69"/>
+        <location filename="../ui/widgets/conversion_operation.ui" line="72"/>
         <source>Commit changes</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/conversion_operation.ui" line="85"/>
+        <location filename="../ui/widgets/conversion_operation.ui" line="88"/>
         <source>Cancel changes</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/conversion_operation.ui" line="95"/>
+        <location filename="../ui/widgets/conversion_operation.ui" line="98"/>
         <source>D&amp;ate/Time</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/conversion_operation.ui" line="121"/>
+        <location filename="../ui/widgets/conversion_operation.ui" line="124"/>
         <source>A&amp;ccount</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/conversion_operation.ui" line="137"/>
+        <location filename="../ui/widgets/conversion_operation.ui" line="140"/>
         <source>T&amp;x hash</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/conversion_operation.ui" line="153"/>
+        <location filename="../ui/widgets/conversion_operation.ui" line="156"/>
         <source>C&amp;onverted</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/conversion_operation.ui" line="195"/>
+        <location filename="../ui/widgets/conversion_operation.ui" line="198"/>
         <source>R&amp;eceived</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/conversion_operation.ui" line="247"/>
+        <location filename="../ui/widgets/conversion_operation.ui" line="250"/>
         <source>&amp;Fee</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/conversion_operation.ui" line="260"/>
+        <location filename="../ui/widgets/conversion_operation.ui" line="263"/>
         <source>&amp;Note</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/conversion_operation.ui" line="108"/>
+        <location filename="../ui/widgets/conversion_operation.ui" line="111"/>
         <source>dd/MM/yyyy hh:mm:ss</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/conversion_operation.ui" line="25"/>
+        <location filename="../ui/widgets/conversion_operation.ui" line="28"/>
         <source>Wrapping</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/conversion_operation.ui" line="237"/>
+        <location filename="../ui/widgets/conversion_operation.ui" line="240"/>
         <source>Cost basis is carried over - no profit or loss is realized</source>
         <translation></translation>
     </message>
@@ -2931,27 +2956,27 @@ To move them, open the list of categories from the &apos;Data&apos; menu, right-
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/corporate_action_operation.ui" line="142"/>
+        <location filename="../ui/widgets/corporate_action_operation.ui" line="145"/>
         <source>dd/MM/yyyy hh:mm:ss</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/corporate_action_operation.ui" line="155"/>
+        <location filename="../ui/widgets/corporate_action_operation.ui" line="158"/>
         <source> - </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/corporate_action_operation.ui" line="190"/>
+        <location filename="../ui/widgets/corporate_action_operation.ui" line="193"/>
         <source>Cancel changes</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/corporate_action_operation.ui" line="216"/>
+        <location filename="../ui/widgets/corporate_action_operation.ui" line="219"/>
         <source>Remove asset</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/corporate_action_operation.ui" line="226"/>
+        <location filename="../ui/widgets/corporate_action_operation.ui" line="229"/>
         <source>#</source>
         <translation></translation>
     </message>
@@ -2987,16 +3012,21 @@ To move them, open the list of categories from the &apos;Data&apos; menu, right-
     </message>
     <message>
         <location filename="../ui/widgets/corporate_action_operation.ui" line="125"/>
+        <source>A company changing your shares: a split, a merger, a spin-off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/corporate_action_operation.ui" line="128"/>
         <source>Corporate Action</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/corporate_action_operation.ui" line="132"/>
+        <location filename="../ui/widgets/corporate_action_operation.ui" line="135"/>
         <source>Dat&amp;e/Time</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/corporate_action_operation.ui" line="162"/>
+        <location filename="../ui/widgets/corporate_action_operation.ui" line="165"/>
         <source>T&amp;ype</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3253,27 +3283,27 @@ one for ParentCo and second for Subsidiary</source>
     <name>DateRangeSelector</name>
     <message>
         <location filename="../widgets/custom/date_range_selector.py" line="28"/>
-        <source>Since last week</source>
+        <source>Previous and this week</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../widgets/custom/date_range_selector.py" line="29"/>
-        <source>Since last month</source>
+        <source>Previous and this month</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../widgets/custom/date_range_selector.py" line="30"/>
-        <source>Since last quarter</source>
+        <source>Previous and this quarter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../widgets/custom/date_range_selector.py" line="31"/>
-        <source>Since last year</source>
+        <source>Previous and this year</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../widgets/custom/date_range_selector.py" line="32"/>
-        <source>Since 3 years ago</source>
+        <source>Previous 3 years and this</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5029,12 +5059,12 @@ one for ParentCo and second for Subsidiary</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/income_spending_operation.ui" line="204"/>
+        <location filename="../ui/widgets/income_spending_operation.ui" line="207"/>
         <source>Income / Spending</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/income_spending_operation.ui" line="224"/>
+        <location filename="../ui/widgets/income_spending_operation.ui" line="227"/>
         <source>Cancel changes</source>
         <translation></translation>
     </message>
@@ -5084,7 +5114,12 @@ one for ParentCo and second for Subsidiary</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/income_spending_operation.ui" line="211"/>
+        <location filename="../ui/widgets/income_spending_operation.ui" line="204"/>
+        <source>Money arriving from, or going to, the outside world: a salary, a purchase, a bill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/income_spending_operation.ui" line="214"/>
         <source>Details</source>
         <translation></translation>
     </message>
@@ -5564,42 +5599,42 @@ Application will be terminated now</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="591"/>
+        <location filename="../db/asset.py" line="586"/>
         <source>Quotations were updated: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="723"/>
+        <location filename="../db/asset.py" line="718"/>
         <source>Assets merged: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="732"/>
+        <location filename="../db/asset.py" line="727"/>
         <source>one of the assets doesn&apos;t exist</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="734"/>
+        <location filename="../db/asset.py" line="729"/>
         <source>an asset can&apos;t be merged into itself</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="737"/>
+        <location filename="../db/asset.py" line="732"/>
         <source>the asset to merge into doesn&apos;t exist</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="742"/>
+        <location filename="../db/asset.py" line="737"/>
         <source>a currency can&apos;t be merged</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="744"/>
+        <location filename="../db/asset.py" line="739"/>
         <source>the two are assets of different types</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/asset.py" line="762"/>
+        <location filename="../db/asset.py" line="757"/>
         <source>Country updated for </source>
         <translation type="unfinished"></translation>
     </message>
@@ -5707,12 +5742,12 @@ Application will be terminated now</source>
 <context>
     <name>JalOperationsTabs</name>
     <message>
-        <location filename="../widgets/operations_tabs.py" line="84"/>
+        <location filename="../widgets/operations_tabs.py" line="88"/>
         <source>You have unsaved changes</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_tabs.py" line="86"/>
+        <location filename="../widgets/operations_tabs.py" line="90"/>
         <source> has unsaved changes,
 do you want to save them?</source>
         <translation type="unfinished"></translation>
@@ -7599,67 +7634,72 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
     </message>
     <message>
         <location filename="../ui/widgets/opening_balance_operation.ui" line="25"/>
+        <source>What you already owned when you began with JAL: money, or shares with their cost</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/opening_balance_operation.ui" line="28"/>
         <source>Opening Balance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/opening_balance_operation.ui" line="47"/>
+        <location filename="../ui/widgets/opening_balance_operation.ui" line="50"/>
         <source>Tax treatment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/opening_balance_operation.ui" line="69"/>
+        <location filename="../ui/widgets/opening_balance_operation.ui" line="72"/>
         <source>Commit changes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/opening_balance_operation.ui" line="85"/>
+        <location filename="../ui/widgets/opening_balance_operation.ui" line="88"/>
         <source>Cancel changes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/opening_balance_operation.ui" line="95"/>
+        <location filename="../ui/widgets/opening_balance_operation.ui" line="98"/>
         <source>D&amp;ate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/opening_balance_operation.ui" line="122"/>
+        <location filename="../ui/widgets/opening_balance_operation.ui" line="125"/>
         <source>dd/MM/yyyy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/opening_balance_operation.ui" line="135"/>
+        <location filename="../ui/widgets/opening_balance_operation.ui" line="138"/>
         <source>T&amp;ype</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/opening_balance_operation.ui" line="151"/>
+        <location filename="../ui/widgets/opening_balance_operation.ui" line="154"/>
         <source>A&amp;ccount</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/opening_balance_operation.ui" line="183"/>
+        <location filename="../ui/widgets/opening_balance_operation.ui" line="186"/>
         <source>&amp;Balance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/opening_balance_operation.ui" line="220"/>
-        <location filename="../ui/widgets/opening_balance_operation.ui" line="295"/>
+        <location filename="../ui/widgets/opening_balance_operation.ui" line="223"/>
+        <location filename="../ui/widgets/opening_balance_operation.ui" line="298"/>
         <source>CUR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/opening_balance_operation.ui" line="242"/>
+        <location filename="../ui/widgets/opening_balance_operation.ui" line="245"/>
         <source>Ass&amp;et</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/opening_balance_operation.ui" line="258"/>
+        <location filename="../ui/widgets/opening_balance_operation.ui" line="261"/>
         <source>Cost per &amp;unit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/opening_balance_operation.ui" line="304"/>
+        <location filename="../ui/widgets/opening_balance_operation.ui" line="307"/>
         <source>&amp;Note</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7758,133 +7798,133 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
 <context>
     <name>OperationsWidget</name>
     <message>
-        <location filename="../widgets/operations_widget.py" line="391"/>
+        <location filename="../widgets/operations_widget.py" line="393"/>
         <source>Reconcile</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="393"/>
+        <location filename="../widgets/operations_widget.py" line="395"/>
         <source>Assign tag</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="397"/>
+        <location filename="../widgets/operations_widget.py" line="399"/>
         <source>Copy</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="399"/>
+        <location filename="../widgets/operations_widget.py" line="401"/>
         <source>Delete</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="286"/>
-        <location filename="../widgets/operations_widget.py" line="579"/>
+        <location filename="../widgets/operations_widget.py" line="288"/>
+        <location filename="../widgets/operations_widget.py" line="581"/>
         <source>Confirmation</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="177"/>
+        <location filename="../widgets/operations_widget.py" line="179"/>
         <source>Balances on {}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="209"/>
+        <location filename="../widgets/operations_widget.py" line="211"/>
         <source>Show operations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="211"/>
+        <location filename="../widgets/operations_widget.py" line="213"/>
         <source>Show positions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="285"/>
+        <location filename="../widgets/operations_widget.py" line="287"/>
         <source>These tax decisions will be deleted with them:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="395"/>
+        <location filename="../widgets/operations_widget.py" line="397"/>
         <source>Tax treatment…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="401"/>
+        <location filename="../widgets/operations_widget.py" line="403"/>
         <source>Match cross-chain legs…</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="434"/>
+        <location filename="../widgets/operations_widget.py" line="436"/>
         <source>Assign an account…</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="435"/>
+        <location filename="../widgets/operations_widget.py" line="437"/>
         <source>Match with another leg…</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="436"/>
+        <location filename="../widgets/operations_widget.py" line="438"/>
         <source>Convert into a swap…</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="437"/>
+        <location filename="../widgets/operations_widget.py" line="439"/>
         <source>Convert into a bridge…</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="438"/>
+        <location filename="../widgets/operations_widget.py" line="440"/>
         <source>Record as failed and refunded…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="440"/>
+        <location filename="../widgets/operations_widget.py" line="442"/>
         <source>Record as a spending or an income…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="525"/>
+        <location filename="../widgets/operations_widget.py" line="527"/>
         <source>Choose account...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="530"/>
+        <location filename="../widgets/operations_widget.py" line="532"/>
         <source>Show accounts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="540"/>
+        <location filename="../widgets/operations_widget.py" line="542"/>
         <source>Use credit limits</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="545"/>
+        <location filename="../widgets/operations_widget.py" line="547"/>
         <source>Group by tag</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="551"/>
+        <location filename="../widgets/operations_widget.py" line="553"/>
         <source>Balance history chart</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="559"/>
+        <location filename="../widgets/operations_widget.py" line="561"/>
         <source>Expand all</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="562"/>
+        <location filename="../widgets/operations_widget.py" line="564"/>
         <source>Collapse all</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="602"/>
+        <location filename="../widgets/operations_widget.py" line="604"/>
         <source>Please select tag</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="603"/>
+        <location filename="../widgets/operations_widget.py" line="605"/>
         <source>Choose tag to be assigned to selected operations:</source>
         <translation></translation>
     </message>
@@ -7910,7 +7950,7 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
     </message>
     <message>
         <location filename="../ui/operations_widget.ui" line="257"/>
-        <location filename="../widgets/operations_widget.py" line="210"/>
+        <location filename="../widgets/operations_widget.py" line="212"/>
         <source>Hide positions</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7961,7 +8001,7 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
     </message>
     <message>
         <location filename="../ui/operations_widget.ui" line="564"/>
-        <location filename="../widgets/operations_widget.py" line="212"/>
+        <location filename="../widgets/operations_widget.py" line="214"/>
         <source>Hide operations</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7986,13 +8026,13 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="576"/>
+        <location filename="../widgets/operations_widget.py" line="578"/>
         <source>Account &apos;{}&apos; is already reconciled up to {}.
 Do you want to move this date back to {}?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../widgets/operations_widget.py" line="282"/>
+        <location filename="../widgets/operations_widget.py" line="284"/>
         <source>Delete the selected operations (total: {})?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9629,112 +9669,112 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>QuoteDownloader</name>
     <message>
-        <location filename="../net/downloader.py" line="287"/>
+        <location filename="../net/downloader.py" line="319"/>
         <source>Interrupted by user</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="291"/>
+        <location filename="../net/downloader.py" line="323"/>
         <source>Download completed</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="312"/>
+        <location filename="../net/downloader.py" line="344"/>
         <source>Failed to read on-chain balances: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="315"/>
+        <location filename="../net/downloader.py" line="347"/>
         <source>On-chain balances read: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="349"/>
+        <location filename="../net/downloader.py" line="381"/>
         <source>Loading currency rates for </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="359"/>
+        <location filename="../net/downloader.py" line="391"/>
         <source>No rates were downloaded for </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="382"/>
+        <location filename="../net/downloader.py" line="414"/>
         <source>Loading assets prices</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="390"/>
+        <location filename="../net/downloader.py" line="422"/>
         <source>No quotes were downloaded for </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="406"/>
+        <location filename="../net/downloader.py" line="438"/>
         <source>Loading asset icons</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="413"/>
+        <location filename="../net/downloader.py" line="445"/>
         <source>There is no icon available for </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="450"/>
+        <location filename="../net/downloader.py" line="482"/>
         <source>No coin logos were resolved: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="497"/>
+        <location filename="../net/downloader.py" line="529"/>
         <source>There are no CBR data for: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="638"/>
+        <location filename="../net/downloader.py" line="670"/>
         <source>Yahoo returned and error: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="641"/>
+        <location filename="../net/downloader.py" line="673"/>
         <source>Yahoo returned more then one result: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="733"/>
+        <location filename="../net/downloader.py" line="765"/>
         <source>Can&apos;t parse data for TSX quotes: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="763"/>
+        <location filename="../net/downloader.py" line="795"/>
         <source>Package pypdf not found for PDF parsing.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="774"/>
+        <location filename="../net/downloader.py" line="806"/>
         <source>Can&apos;t parse server response as pdf: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="777"/>
+        <location filename="../net/downloader.py" line="809"/>
         <source>Unexpected number of pages in Victoria Seguros document: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="805"/>
+        <location filename="../net/downloader.py" line="837"/>
         <source>Can&apos;t parse date from Victoria Seguros file</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="825"/>
+        <location filename="../net/downloader.py" line="857"/>
         <source>Can&apos;t identify crypto asset to download quotes: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="834"/>
+        <location filename="../net/downloader.py" line="866"/>
         <source>No quotes were received from DeFiLlama for </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../net/downloader.py" line="751"/>
+        <location filename="../net/downloader.py" line="783"/>
         <source>Can&apos;t find quote for Victoria Seguros fund: </source>
         <translation></translation>
     </message>
@@ -9768,6 +9808,14 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <location filename="../db/common_models.py" line="299"/>
         <source>Quote</source>
         <translation></translation>
+    </message>
+</context>
+<context>
+    <name>QuotesUpdateDialog</name>
+    <message>
+        <location filename="../net/downloader.py" line="193"/>
+        <source>Exchange rates (central banks)</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -13401,22 +13449,27 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/swap_operation.ui" line="321"/>
+        <location filename="../ui/widgets/swap_operation.ui" line="278"/>
+        <source>One asset exchanged for another</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/swap_operation.ui" line="324"/>
         <source>&amp;Fee</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/swap_operation.ui" line="349"/>
+        <location filename="../ui/widgets/swap_operation.ui" line="352"/>
         <source>Tax treatment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/swap_operation.ui" line="278"/>
+        <location filename="../ui/widgets/swap_operation.ui" line="281"/>
         <source>S&amp;wap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/swap_operation.ui" line="288"/>
+        <location filename="../ui/widgets/swap_operation.ui" line="291"/>
         <source>Fro&amp;m</source>
         <translation type="unfinished"></translation>
     </message>
@@ -13426,7 +13479,7 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/swap_operation.ui" line="311"/>
+        <location filename="../ui/widgets/swap_operation.ui" line="314"/>
         <source>Commit changes</source>
         <translation></translation>
     </message>
@@ -14675,32 +14728,32 @@ Do you want to delete the tag anyway?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="104"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="107"/>
         <source>Tax treatment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="126"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="129"/>
         <source>Commit changes</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="230"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="233"/>
         <source>D&amp;ate/Time</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="298"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="301"/>
         <source>Ass&amp;et</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="207"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="210"/>
         <source>Settle&amp;ment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="217"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="220"/>
         <source>&amp;Note</source>
         <translation type="unfinished"></translation>
     </message>
@@ -14710,89 +14763,94 @@ Do you want to delete the tag anyway?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="136"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="139"/>
         <source>&amp;Fee</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="311"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="314"/>
         <source>&amp;Qty</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="155"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="158"/>
         <source>Cancel changes</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="165"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="168"/>
         <source>dd/MM/yyyy hh:mm:ss</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="43"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="46"/>
         <source>Buy / Sell</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="53"/>
-        <source>The quantity is bought</source>
+        <location filename="../ui/widgets/trade_operation.ui" line="43"/>
+        <source>A trade: money turns into an asset, or an asset back into money</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../ui/widgets/trade_operation.ui" line="56"/>
+        <source>The quantity is bought</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/trade_operation.ui" line="59"/>
         <source>Buy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="75"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="78"/>
         <source>The quantity is sold</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="78"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="81"/>
         <source>Sell</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="348"/>
-        <location filename="../ui/widgets/trade_operation.ui" line="397"/>
-        <location filename="../ui/widgets/trade_operation.ui" line="449"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="351"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="400"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="452"/>
         <source>CUR</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="357"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="360"/>
         <source>T&amp;otal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="387"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="390"/>
         <source>Quantity multiplied by price, without the fee. Type it to have the price calculated</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="406"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="409"/>
         <source>With fee</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="436"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="439"/>
         <source>What the account pays for a purchase or receives for a sale</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="474"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="477"/>
         <source>#</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="269"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="272"/>
         <source>dd/MM/yyyy</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/trade_operation.ui" line="259"/>
+        <location filename="../ui/widgets/trade_operation.ui" line="262"/>
         <source>Price</source>
         <translation></translation>
     </message>
@@ -15047,12 +15105,17 @@ Do you want to delete the tag anyway?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/transfer_operation.ui" line="407"/>
+        <location filename="../ui/widgets/transfer_operation.ui" line="381"/>
+        <source>Money or assets moving between two of your own accounts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/transfer_operation.ui" line="410"/>
         <source>F&amp;ee</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/transfer_operation.ui" line="391"/>
+        <location filename="../ui/widgets/transfer_operation.ui" line="394"/>
         <source>&amp;From</source>
         <translation type="unfinished"></translation>
     </message>
@@ -15127,7 +15190,7 @@ Do you want to delete the tag anyway?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/transfer_operation.ui" line="381"/>
+        <location filename="../ui/widgets/transfer_operation.ui" line="384"/>
         <source>Transfer</source>
         <translation></translation>
     </message>

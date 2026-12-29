@@ -179,6 +179,9 @@ class Ui_ChainActionOperation(object):
 
     def retranslateUi(self, ChainActionOperation):
         ChainActionOperation.setWindowTitle(QCoreApplication.translate("ChainActionOperation", u"Form", None))
+#if QT_CONFIG(tooltip)
+        self.main_label.setToolTip(QCoreApplication.translate("ChainActionOperation", u"A blockchain transaction that moved nothing but still cost gas: an approval, a failed call", None))
+#endif // QT_CONFIG(tooltip)
         self.main_label.setText(QCoreApplication.translate("ChainActionOperation", u"Action", None))
 #if QT_CONFIG(tooltip)
         self.tax_icon.setToolTip(QCoreApplication.translate("ChainActionOperation", u"Tax treatment", None))

@@ -34,6 +34,9 @@
        <bold>true</bold>
       </font>
      </property>
+     <property name="toolTip">
+      <string>The same asset moving from one blockchain to another</string>
+     </property>
      <property name="text">
       <string>Bridge</string>
      </property>

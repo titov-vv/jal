@@ -21,6 +21,9 @@
        <bold>true</bold>
       </font>
      </property>
+     <property name="toolTip">
+      <string>A blockchain transaction that moved nothing but still cost gas: an approval, a failed call</string>
+     </property>
      <property name="text">
       <string>Action</string>
      </property>

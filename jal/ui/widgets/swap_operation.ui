@@ -274,6 +274,9 @@
        <bold>true</bold>
       </font>
      </property>
+     <property name="toolTip">
+      <string>One asset exchanged for another</string>
+     </property>
      <property name="text">
       <string>S&amp;wap</string>
      </property>

@@ -25,11 +25,11 @@ class DateRangeSelector(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent=parent)
         self.report_ranges = {
-            'week': (self.tr("Since last week"), ManipulateDate.PreviousWeek),
-            'month': (self.tr("Since last month"), ManipulateDate.PreviousMonth),
-            'quarter': (self.tr("Since last quarter"), ManipulateDate.PreviousQuarter),
-            'year': (self.tr("Since last year"), ManipulateDate.PreviousYear),
-            'years3': (self.tr("Since 3 years ago"), ManipulateDate.PreviousYears3),
+            'week': (self.tr("Previous and this week"), ManipulateDate.PreviousWeek),
+            'month': (self.tr("Previous and this month"), ManipulateDate.PreviousMonth),
+            'quarter': (self.tr("Previous and this quarter"), ManipulateDate.PreviousQuarter),
+            'year': (self.tr("Previous and this year"), ManipulateDate.PreviousYear),
+            'years3': (self.tr("Previous 3 years and this"), ManipulateDate.PreviousYears3),
             'QTD': (self.tr("3 months"), ManipulateDate.QuarterToDate),
             'YTD': (self.tr("12 months"), ManipulateDate.YearToDate),
             'this_year': (self.tr("This year"), ManipulateDate.ThisYear),

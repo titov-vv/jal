@@ -72,6 +72,10 @@ class JalOperationsTabs(QStackedWidget):
                 operations[key] = widget.name
         return operations
 
+    # What an operation of the given type records, in one line
+    def operation_hint(self, operation_type: int) -> str:
+        return self.widgets[operation_type].ui.main_label.toolTip()
+
     # Asks what to do with any operation that still has unsaved changes before the view moves off it.
     # Returns False when it must not move: either the user asked to stay, or a save was asked for and refused
     # (saveChanges() runs the widget's own validation, which reports its complaint and leaves the edits pending).

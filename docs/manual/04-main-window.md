@@ -30,12 +30,13 @@ windows of their own instead of as tabs.
 
 A single row of controls above both panels:
 
-* **Period** — a preset (*Since last week*, *Since last month*, *Since last quarter*, *Since last year*,
-  *All dates*) plus a **From** and **To** date you can set by hand. The presets count backwards from
-  today; the dates are yours to override, and both days are included. A date set by hand switches the
-  preset to *Custom*.
+* **Period** — a preset (*Previous and this week*, *Previous and this month*, *Previous and this
+  quarter*, *Previous and this year*, *All dates*) plus a **From** and **To** date you can set by hand.
+  *Previous and this month* starts on the first day of the previous month and ends today, and the others
+  work alike; the dates are yours to override, and both days are included. A date set by hand switches
+  the preset to *Custom*.
 * **◀ ▶** — step to the previous or next period. After a preset they move by its whole calendar unit:
-  from *Since last quarter* to the quarter before it, then the one before that; a period set by hand
+  from *Previous and this quarter* to the quarter before it, then the one before that; a period set by hand
   moves by its own length. They are off for *All dates*.
 * **Currency** — what the converted columns of Balances and of the positions list are in. It starts at
   your reporting currency.

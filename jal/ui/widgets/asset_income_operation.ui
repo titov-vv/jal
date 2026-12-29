@@ -149,6 +149,9 @@
        <bold>true</bold>
       </font>
      </property>
+     <property name="toolTip">
+      <string>The asset itself arriving: a stock dividend, vested shares, a staking reward</string>
+     </property>
      <property name="text">
       <string>Asset Income</string>
      </property>

@@ -237,7 +237,9 @@ JAL cannot value anything it has no price for. Prices come from **Import → Dow
 
 ![The quote download dialog](img/dlg_update_quotes.png)
 
-Pick a date range, tick the sources you want, press **OK**. JAL then fetches:
+Pick a date range, untick the sources you don't want, press **OK**. The list holds the exchange rates and
+the places where your assets of that period are listed, so it may change with the dates; the blockchains
+of your wallets are always there. JAL then fetches:
 
 * **exchange rates** for your currencies — from the European Central Bank and, for roubles, the
   Central Bank of Russia;

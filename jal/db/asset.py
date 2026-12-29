@@ -564,11 +564,6 @@ class JalAsset(JalDB):
                                  [(":asset", self._id), (":currency", currency_id)])
         return location_id
 
-    # Returns a dict (ID-Name) of all available locations
-    @classmethod
-    def get_sources_list(cls) -> dict:
-        return AssetLocation().get_all_names()
-
     # Set quotations for given currency_id. Quotations is a list of {'timestamp':int, 'quote':Decimal} values
     def set_quotes(self, quotations: list, currency_id: int) -> None:
         data = [x for x in quotations if x['timestamp'] is not None and x['quote'] is not None]  # Drop Nones

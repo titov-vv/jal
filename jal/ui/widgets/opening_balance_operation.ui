@@ -21,6 +21,9 @@
        <bold>true</bold>
       </font>
      </property>
+     <property name="toolTip">
+      <string>What you already owned when you began with JAL: money, or shares with their cost</string>
+     </property>
      <property name="text">
       <string>Opening Balance</string>
      </property>

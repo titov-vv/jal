@@ -38,6 +38,7 @@ def test_operations_tabs_include_conversion(accounts):
     assert isinstance(tabs.widgets[LedgerTransaction.Conversion], ConversionWidget)
     assert tabs.indexOf(tabs.widgets[LedgerTransaction.Conversion]) >= 0
     assert tabs.get_operations_list()[LedgerTransaction.Conversion] == "Wrapping"
+    assert all(tabs.operation_hint(x) for x in tabs.get_operations_list())   # every operation says what it records
 
     widget = ConversionWidget()
     widget.prepareNew(1)

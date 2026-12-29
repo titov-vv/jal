@@ -39,6 +39,9 @@
          <bold>true</bold>
         </font>
        </property>
+       <property name="toolTip">
+        <string>A trade: money turns into an asset, or an asset back into money</string>
+       </property>
        <property name="text">
         <string>Buy / Sell</string>
        </property>

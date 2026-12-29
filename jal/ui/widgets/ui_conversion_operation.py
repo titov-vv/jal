@@ -217,6 +217,9 @@ class Ui_ConversionOperation(object):
 
     def retranslateUi(self, ConversionOperation):
         ConversionOperation.setWindowTitle(QCoreApplication.translate("ConversionOperation", u"Form", None))
+#if QT_CONFIG(tooltip)
+        self.main_label.setToolTip(QCoreApplication.translate("ConversionOperation", u"One asset becoming another, its cost carried over and no profit booked: a deposit into a protocol and back", None))
+#endif // QT_CONFIG(tooltip)
         self.main_label.setText(QCoreApplication.translate("ConversionOperation", u"Wrapping", None))
 #if QT_CONFIG(tooltip)
         self.tax_icon.setToolTip(QCoreApplication.translate("ConversionOperation", u"Tax treatment", None))

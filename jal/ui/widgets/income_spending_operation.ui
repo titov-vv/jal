@@ -200,6 +200,9 @@
        <bold>true</bold>
       </font>
      </property>
+     <property name="toolTip">
+      <string>Money arriving from, or going to, the outside world: a salary, a purchase, a bill</string>
+     </property>
      <property name="text">
       <string>Income / Spending</string>
      </property>

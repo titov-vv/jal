@@ -218,6 +218,9 @@ class Ui_OpeningBalanceOperation(object):
 
     def retranslateUi(self, OpeningBalanceOperation):
         OpeningBalanceOperation.setWindowTitle(QCoreApplication.translate("OpeningBalanceOperation", u"Form", None))
+#if QT_CONFIG(tooltip)
+        self.main_label.setToolTip(QCoreApplication.translate("OpeningBalanceOperation", u"What you already owned when you began with JAL: money, or shares with their cost", None))
+#endif // QT_CONFIG(tooltip)
         self.main_label.setText(QCoreApplication.translate("OpeningBalanceOperation", u"Opening Balance", None))
 #if QT_CONFIG(tooltip)
         self.tax_icon.setToolTip(QCoreApplication.translate("OpeningBalanceOperation", u"Tax treatment", None))

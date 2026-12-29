@@ -377,6 +377,9 @@
        <bold>true</bold>
       </font>
      </property>
+     <property name="toolTip">
+      <string>Money or assets moving between two of your own accounts</string>
+     </property>
      <property name="text">
       <string>Transfer</string>
      </property>
