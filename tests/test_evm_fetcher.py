@@ -1481,7 +1481,7 @@ def test_a_ccip_arrival_is_an_unmarked_incoming_transfer(eth_wallet, monkeypatch
 # can never catch: they replace _get_pages outright, so the parameters it builds are never looked at - and a wrong
 # 'endblock' does not fail, it returns an EMPTY answer that reads exactly like an exhausted history.
 def _capture_query(monkeypatch, answer):
-    from jal.net.chain_fetchers import evm as evm_module
+    from jal.net.chain_fetchers import evm_api as evm_module
     captured = []
 
     class _FakeRequest:
@@ -1496,8 +1496,8 @@ def _capture_query(monkeypatch, answer):
             return json.dumps(answer)
 
     monkeypatch.setattr(evm_module, "WebRequest", _FakeRequest)
-    monkeypatch.setattr(evm_module.EVMFetcher, "_wait_for", staticmethod(lambda request: None))
-    monkeypatch.setattr(evm_module.EVMFetcher, "_report_page", lambda self: None)
+    monkeypatch.setattr(evm_module.EvmApi, "_wait_for", staticmethod(lambda request: None))
+    monkeypatch.setattr(evm_module.EvmApi, "_report_page", lambda self: None)
     return captured
 
 

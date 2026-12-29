@@ -1,47 +1,31 @@
 import json
 import logging
-from decimal import Decimal
 from collections import defaultdict
+from dataclasses import dataclass
+from decimal import Decimal
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP
 
 from jal.constants import AssetLocation, AccountData, PredefinedAccountType
 from jal.data_import.statement import Statement_ImportError, JSF
 from jal.data_import.token_filter import TokenCandidate
-from jal.db.helpers import remove_exponent
 from jal.db.account import JalAccount
-from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingsRegistry, SettingDescriptor
 from jal.db.symbol import JalSymbol
 from jal.db.address_match import impersonated_target
 from jal.db.token_blacklist import normalize_address, is_evm_address
-from jal.net.chain_fetchers.fetcher import ChainFetcher
 from jal.db.protocols import protocol_category, protocol_name, ProtocolCategory
-from jal.net.web_request import WebRequest
-from jal.net import aave, benqi, fluid, lido, stakelink
+from jal.net import benqi, lido, stakelink
+from jal.net.chain_fetchers.evm_protocols import EvmProtocols, _HaltImport
 
 # This module has no JAL_FETCHER_CLASS on purpose: it is the shared base of the EVM chains, not a selectable chain
 # itself. Each concrete chain (Ethereum, Arbitrum, Avalanche, ...) is a thin subclass in its own module that only
 # sets the 'chainid', the native coin and - where the chain isn't served by Etherscan - the endpoint to read it from.
 # See ethereum.py / arbitrum.py / avalanche.py.
+#
+# It is built in three layers: evm_api.py reads the chain, evm_protocols.py knows single protocols, and this module
+# classifies the transactions.
 
-# Etherscan moved to a single V2 endpoint that serves every chain it supports through one 'chainid' parameter and
-# one API key. So every chain Etherscan serves shares this root and the same 'ApiKey_Etherscan' key; a chain it
-# doesn't (Avalanche, which it serves on a paid tier only) is read from another provider offering the same
-# 'module'/'action' surface - see the api_* class attributes below and avalanche.py.
-_ETHERSCAN_API_ROOT = "https://api.etherscan.io/v2/api"
-_WEI = Decimal('10') ** 18        # 1 coin = 10^18 wei, the unit every native amount is returned in
-_NO_TRANSACTIONS = "No transactions found"   # status=0 message that means "empty history", not an error
-
-# Upper end of the block window every 'account' query asks for - i.e. "no upper end at all". It has to stay above the
-# height of EVERY chain this fetcher reads, and that is not a formality: the provider enforces 'endblock', and a value
-# a chain has already passed closes the window BELOW the sync cursor. The query then answers
-# _NO_TRANSACTIONS, which is indistinguishable from an exhausted history - so the fetch reports success, imports
-# nothing and leaves the cursor where it was, silently, for as long as the account exists.
-_MAX_BLOCK = 999999999999
-
-_ZERO_ADDRESS = '0x' + '0' * 40    # a token is minted from it and burnt to it
-_EXECUTION_REVERTED = 3            # JSON-RPC error code of an 'eth_call' the contract reverted
 _METHOD_APPROVE = '0x095ea7b3'    # approve(address,uint256) selector, the one gas-only call worth naming apart
 _TOKEN_SEND_METHODS = ('0xa9059cbb', '0x23b872dd')    # transfer(address,uint256), transferFrom(address,address,uint256)
 
@@ -64,13 +48,29 @@ _CALL_EVENTS = {
 }
 
 
-# Raised by the classifier for a transaction whose shape it does not (yet) support - an unregistered exchange, a
-# lending/bridge operation, an unfamiliar multi-asset shape. It stops the import at that transaction rather than
-# guessing: see _fetch for the halt-and-checkpoint that imports every earlier block and re-tries this one next time.
-class _HaltImport(Exception):
-    def __init__(self, reason: str):
-        super().__init__(reason)
-        self.reason = reason
+# What a transaction did to the wallet, and the protocol it went through
+@dataclass
+class _Movement:
+    tx: dict
+    timestamp: int
+    tx_hash: str
+    own_record: dict | None    # the wallet's own record, None if it didn't sign the transaction
+    gas: Decimal               # paid by the wallet
+    is_error: bool
+    deltas: dict               # {asset_id: net movement}, see _wallet_deltas()
+    outs: dict                 # the part of deltas that left the wallet
+    ins: dict                  # the part of deltas that arrived
+    contract: str              # that the wallet called, '' if it didn't sign the transaction
+    category: str | None       # ProtocolCategory of the contract
+    protocol: str              # its name
+
+    @property
+    def own(self) -> bool:
+        return self.own_record is not None
+
+    @property
+    def is_exchange(self) -> bool:
+        return len(self.outs) == 1 and len(self.ins) == 1
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -84,21 +84,8 @@ class _HaltImport(Exception):
 # fee, a reward), rather than each leg becoming its own transfer. A one-asset-out one-asset-in transaction is a swap
 # only when it goes through a known swap router (see the protocol registry); an unknown or deferred shape halts the
 # import at that transaction (_fetch) instead of being booked as something misleading.
-class EVMFetcher(ChainFetcher):
-    chain_id = 0                  # Etherscan V2 'chainid' of this chain
+class EVMFetcher(EvmProtocols):
     icon_name = ''
-    # Where the history is read from, and under which name a failure is reported. Etherscan's V2 API is the default
-    # because it serves most of the chains JAL supports through one root and one key; a chain read from a different
-    # provider overrides these three, and that provider's quirks belong to the subclass and must not leak back here.
-    api_root = _ETHERSCAN_API_ROOT
-    api_name = "Etherscan"
-    api_key_setting = "ApiKey_Etherscan"
-    # Result paging. 'page_size' is the 'offset' asked for and 'max_pages' bounds a runaway loop on an address with a
-    # very long history - but their PRODUCT matters too: a provider may cap how deep a single query may be paged
-    # (Routescan refuses page x offset above 10000), so a chain with such a cap sets both together. Running the
-    # budget out costs no data, only another fetch - see _note_window_limit().
-    page_size = 10000
-    max_pages = 20
     # Dust threshold is shared by every EVM chain this fetcher backs whose native coin is ETH (Ethereum, Arbitrum,
     # ...). A chain with a native coin of its own (Avalanche) is worth a different amount per unit and overrides it.
     native_dust_threshold = '0.0000001'
@@ -106,95 +93,7 @@ class EVMFetcher(ChainFetcher):
     def __init__(self):
         super().__init__()
         self._new_cursor = ''
-        # Block from which this fetch could no longer read the history, see _note_window_limit(). None = it read
-        # everything the chain had.
-        self._window_limit = None
         self._supplied = None    # {"<container>:<token>": principal held by a DEPOSIT protocol}, loaded by _fetch
-        self._aave_tokens = {}   # {contract: True if it is a new aToken}, see _is_new_aave_token()
-        self._fluid_tokens = None   # fTokens the Fluid factory lists, loaded once by _is_fluid_token()
-        self._fluid_names = {}      # {fToken: protocol name}, see _protocol_name()
-
-    # ------------------------------------------------------------------------------------------------------------------
-    def _api_key(self) -> str:
-        key = JalSettings().getStr(self.api_key_setting).strip()
-        if not key:
-            raise Statement_ImportError(
-                self.tr("API key isn't set - fill it in Settings/Preferences/Blockchain: ") + self.api_name)
-        return key
-
-    # The wallet address, lower-cased the way every EVM address is stored and the way Etherscan returns 'from'/'to',
-    # so a direct string comparison decides the direction of a transfer.
-    def _address(self) -> str:
-        return normalize_address(self.location_id, self._account.address())
-
-    def _norm(self, address: str) -> str:
-        return normalize_address(self.location_id, address)
-
-    # Executes one paged GET against an 'account' action and returns the 'result' list. Paging is by page number
-    # (the API caps 'offset' at page_size), and a short page means the history is exhausted.
-    def _get_pages(self, action: str, start_block: int) -> list:
-        records = []
-        for page in range(1, self.max_pages + 1):
-            params = {"chainid": self.chain_id, "module": "account", "action": action,
-                      "address": self._account.address(), "startblock": start_block, "endblock": _MAX_BLOCK,
-                      "page": page, "offset": self.page_size, "sort": "asc", "apikey": self._api_key()}
-            request = WebRequest(WebRequest.GET, self.api_root, params=params)
-            self._wait_for(request)
-            answer = request.json()
-            if answer is None:
-                raise Statement_ImportError(self.tr("Unexpected answer from the blockchain API: ")
-                                            + f"{self.api_name}: {request.data()}")
-            result = answer.get('result', [])
-            # status=0 is both "no transactions" (an ordinary empty history) and a real error (a bad key, a rate
-            # limit); the two are told apart by the message, since only the error carries a string result.
-            if str(answer.get('status', '0')) != '1':
-                if answer.get('message', '') == _NO_TRANSACTIONS:
-                    break
-                raise Statement_ImportError(self.tr("Blockchain API request failed: ")
-                                            + f"{self.api_name}: {result or answer}")
-            records += result
-            self._report_page()
-            if len(result) < self.page_size:
-                break
-        else:
-            self._note_window_limit(action, records)
-        return records
-
-    # Called when an endpoint used up its whole page budget while its pages were still full: whatever comes after the
-    # last record it returned could not be read in THIS fetch, because the provider caps how deep one query may be
-    # paged and/or because max_pages stopped the loop.
-    #
-    # Nothing is lost by that - the cap is per query and 'startblock' opens a fresh window, so the next fetch reads on
-    # from where this one stopped. What WOULD lose data is letting the cursor past the point where reading stopped:
-    # the three endpoints are paged independently and run out at different blocks, and a cursor taken from the one
-    # that reached furthest would jump over records another one never delivered, never to be asked for again. So the
-    # lowest block at which any endpoint stopped is remembered and _fetch() imports strictly below it.
-    #
-    # That block is itself the limit rather than the one after it: reading stopped in the middle of it, so part of it
-    # may be missing. (A single block holding a whole budget's worth of records for one address would therefore make
-    # no progress at all - it is logged as the incomplete fetch it is, and no cursor is stored.)
-    def _note_window_limit(self, action: str, records: list) -> None:
-        logging.warning(self.tr("Too many pages returned, the rest is left for the next fetch: ")
-                        + f"{self.api_name}/{action}")
-        if not records:
-            return
-        block = self._block_of(records[-1])
-        self._window_limit = block if self._window_limit is None else min(self._window_limit, block)
-
-    # Drops the transactions at or above the block where reading stopped (see _note_window_limit), so that the cursor
-    # this fetch returns can never point past a transaction it hasn't seen. They are reported as skipped rather than
-    # dropped silently, and the next fetch starts at exactly that block.
-    def _within_window(self, transactions: list) -> list:
-        if self._window_limit is None:
-            return transactions
-        kept = []
-        for tx in transactions:
-            if tx['block'] < self._window_limit:
-                kept.append(tx)
-            else:
-                self._skip(self.tr("beyond what one fetch can read - it will be fetched next time"), tx['hash'],
-                           tx['timestamp'], self._transaction_details(tx))
-        return kept
 
     # The cursor is the block number of the last imported transaction; the next fetch starts at the following block.
     # A block is immutable once mined, so everything up to and including the cursor block was already seen in full.
@@ -245,28 +144,6 @@ class EVMFetcher(ChainFetcher):
         latest = current_block if current_block is not None else start_block - 1
         return str(latest) if latest >= start_block else ''
 
-    # Groups the three endpoints' records by transaction hash and returns them ordered by (block, position-in-block),
-    # so classification sees whole transactions in the exact order they were mined.
-    def _group_by_transaction(self, native: list, tokens: list, internal: list) -> list:
-        transactions = {}
-
-        def bucket(record: dict, leg: str) -> None:
-            tx_hash = record.get('hash', '')
-            tx = transactions.get(tx_hash)
-            if tx is None:
-                tx = {'hash': tx_hash, 'block': self._block_of(record), 'order': self._index_of(record),
-                      'timestamp': self._timestamp_of(record), 'native': [], 'tokens': [], 'internal': []}
-                transactions[tx_hash] = tx
-            tx[leg].append(record)
-
-        for record in native:
-            bucket(record, 'native')
-        for record in tokens:
-            bucket(record, 'tokens')
-        for record in internal:
-            bucket(record, 'internal')
-        return sorted(transactions.values(), key=lambda t: (t['block'], t['order'], t['hash']))
-
     # Snapshot of how many operations (and assets) each JSF section holds, used to roll a partially-built block back.
     def _checkpoint(self) -> dict:
         return {section: len(self._data.get(section, [])) for section in
@@ -283,12 +160,33 @@ class EVMFetcher(ChainFetcher):
     # Classifies a whole transaction into one operation. The wallet's asset movements are netted per asset first, then
     # the shape (what left, what arrived) plus the contract the wallet interacted with decide the operation.
     def _classify_transaction(self, tx: dict) -> None:
+        m = self._measure(tx)
+        # Nothing moved: an approval, a reverted transaction, or a contract call whose only effect was spam we
+        # filtered out. If it was the wallet's own transaction the event itself is recorded, with its gas as the cost.
+        if not m.outs and not m.ins:
+            self._book_gas(m.timestamp, m.tx_hash, m.gas, m.own_record, m.is_error)
+            return
+        if m.category is None:
+            self._check_hub(m)
+        m.contract, m.category, m.protocol = self._forwarded_protocol(m.own, m.outs, m.ins,
+                                                                      m.contract, m.category, m.protocol)
+        process = {
+            ProtocolCategory.LENDING: self._process_lending,
+            ProtocolCategory.BRIDGE: self._process_cross_chain,
+            ProtocolCategory.REWARD: self._process_reward,
+            ProtocolCategory.CUSTODY: self._process_custody,
+            ProtocolCategory.DEPOSIT: self._process_deposit,
+            ProtocolCategory.SWAP: self._process_swap,
+            ProtocolCategory.AGGREGATOR: self._process_aggregator
+        }.get(m.category, self._process_unregistered)
+        process(m)
+
+    # Nets what the transaction moved and finds the protocol the wallet called. Interest and dust are booked here, as
+    # they are no part of what is classified, so a transaction may be measured only once.
+    def _measure(self, tx: dict) -> _Movement:
         own_record = self._own_record(tx)
         own = own_record is not None
-        gas = self._gas_of(own_record) if own else Decimal('0')
-        is_error = own and own_record.get('isError', '0') == '1'
         timestamp = tx['timestamp']
-
         self._extract_lending_interest(tx, timestamp)
         deltas = self._wallet_deltas(tx)
         # Address-poisoning dust is pulled out before anything below looks at 'deltas': it is never part of a
@@ -305,80 +203,103 @@ class EVMFetcher(ChainFetcher):
             category = ProtocolCategory.LENDING
         if category is not None and self._is_token_send(own_record, contract, outs, ins):
             category, protocol = None, ''    # a registered contract that is also a token (stETH) only being sent
+        return _Movement(tx=tx, timestamp=timestamp, tx_hash=tx['hash'], own_record=own_record,
+                         gas=self._gas_of(own_record) if own else Decimal('0'),
+                         is_error=own and own_record.get('isError', '0') == '1',
+                         deltas=deltas, outs=outs, ins=ins, contract=contract, category=category, protocol=protocol)
 
-        # Nothing moved: an approval, a reverted transaction, or a contract call whose only effect was spam we
-        # filtered out. If it was the wallet's own transaction the event itself is recorded, with its gas as the cost.
-        if not outs and not ins:
-            if own and gas > Decimal('0'):
-                subject = self._gas_subject(own_record)
-                self._add_payment(JSF.PAYMENT_GAS_FEE, timestamp, self._native_asset_id(), gas, tx['hash'],
-                                  note=self._call_note(own_record, subject),
-                                  event=self._gas_event(own_record, is_error), subject_asset_id=subject)
+    # Halts on an asset that moved with the hub of a protocol through a contract that isn't registered
+    def _check_hub(self, m: _Movement) -> None:
+        hub = self._hub_moved_with(m.deltas)
+        if hub:
+            # Naming both lets the user register the contract (and add it to the readers of the hub's positions)
+            raise _HaltImport(protocol_name(self.location_id, hub)
+                              + self.tr(" reached through an unregistered contract ") + m.contract)
+
+    def _process_lending(self, m: _Movement) -> None:
+        if m.contract == benqi.SAVAX.get(self.location_id) and not self._is_benqi_stake(m.outs, m.ins):
+            self._emit_benqi_unstake(m.timestamp, m.outs, m.ins, m.tx_hash, m.gas, m.contract)
             return
-        if category is None:
-            hub = self._hub_moved_with(deltas)
-            if hub:
-                # Naming both lets the user register the contract (and add it to the readers of the hub's positions)
-                raise _HaltImport(protocol_name(self.location_id, hub)
-                                  + self.tr(" reached through an unregistered contract ") + contract)
-        contract, category, protocol = self._forwarded_protocol(own, outs, ins, contract, category, protocol)
+        # One asset in, one out - supplying to (or withdrawing from) a lending protocol, wrapping a coin, or
+        # staking it: the position is kept, only its shape changes, so it is a basis-preserving Conversion.
+        if m.is_exchange:
+            self._emit_conversion(m.timestamp, m.outs, m.ins, m.tx_hash, m.gas, m.protocol)
+            return
+        # A withdrawal of no more than the interest accrued burns nothing, so nothing leaves the wallet
+        a_token = self._settled_rebasing_token(m.tx)
+        if a_token is not None and not m.outs and len(m.ins) - (a_token in m.ins) == 1:
+            self._emit_withdrawal_of_interest(m.timestamp, a_token, m.ins, m.tx_hash, m.gas, m.protocol)
+            return
+        # A protocol may also just pay out - a reward accrued on the supplied position, delivered with nothing
+        # going the other way. That is a real inflow with no counterpart, which is what a StakingReward is.
+        if m.ins and not m.outs:
+            self._emit_rewards(m.timestamp, m.ins, m.tx_hash, m.gas, m.protocol)
+            return
+        raise _HaltImport(self.tr("unrecognized lending/wrap shape"))
 
-        if category == ProtocolCategory.LENDING:
-            if contract == benqi.SAVAX.get(self.location_id) and not self._is_benqi_stake(outs, ins):
-                return self._emit_benqi_unstake(timestamp, outs, ins, tx['hash'], gas, contract)
-            # One asset in, one out - supplying to (or withdrawing from) a lending protocol, wrapping a coin, or
-            # staking it: the position is kept, only its shape changes, so it is a basis-preserving Conversion.
-            if len(outs) == 1 and len(ins) == 1:
-                return self._emit_conversion(timestamp, outs, ins, tx['hash'], gas, protocol)
-            # A withdrawal of no more than the interest accrued burns nothing, so nothing leaves the wallet
-            a_token = self._settled_rebasing_token(tx)
-            if a_token is not None and not outs and len(ins) - (a_token in ins) == 1:
-                return self._emit_withdrawal_of_interest(timestamp, a_token, ins, tx['hash'], gas, protocol)
-            # A protocol may also just pay out - a reward accrued on the supplied position, delivered with nothing
-            # going the other way. That is a real inflow with no counterpart, which is what a StakingReward is.
-            if ins and not outs:
-                return self._emit_rewards(timestamp, ins, tx['hash'], gas, protocol)
-            raise _HaltImport(self.tr("unrecognized lending/wrap shape"))
-        if category == ProtocolCategory.BRIDGE:
-            return self._emit_cross_chain_leg(timestamp, deltas, outs, ins, tx['hash'], gas, own_record, is_error,
-                                              protocol, contract)
-        if category == ProtocolCategory.REWARD:
-            if ins and not outs:
-                return self._emit_rewards(timestamp, ins, tx['hash'], gas, protocol)
+    def _process_cross_chain(self, m: _Movement) -> None:
+        self._emit_cross_chain_leg(m.timestamp, m.deltas, m.outs, m.ins, m.tx_hash, m.gas, m.own_record, m.is_error,
+                                   m.protocol, m.contract)
+
+    def _process_reward(self, m: _Movement) -> None:
+        if m.outs or not m.ins:
             raise _HaltImport(self.tr("unrecognized reward-claim shape"))
-        if category == ProtocolCategory.CUSTODY and contract == lido.WITHDRAWAL_QUEUE.get(self.location_id):
-            return self._emit_lido_queue(timestamp, outs, ins, tx['hash'], gas, contract)
-        if category == ProtocolCategory.CUSTODY and contract == stakelink.PRIORITY_POOL \
-                and self._emit_stakelink(timestamp, outs, ins, tx['hash'], gas):
+        self._emit_rewards(m.timestamp, m.ins, m.tx_hash, m.gas, m.protocol)
+
+    # The contract keeps the asset on the wallet's behalf and hands back no receipt token, so nothing about
+    # the position changes hands: what leaves is still owned, what comes back was owned all along. Both
+    # directions are therefore plain transfers - never income (which is what REWARD would make of a return of
+    # the wallet's own money) and never a disposal. The counterparty is an address JAL doesn't know, so the
+    # import asks which account it stands for, and the balance lives on in that account. Anything the position
+    # earned inside the container is invisible here and stays unrecognized until it is actually claimed.
+    def _process_custody(self, m: _Movement) -> None:
+        if m.contract == lido.WITHDRAWAL_QUEUE.get(self.location_id):
+            self._emit_lido_queue(m.timestamp, m.outs, m.ins, m.tx_hash, m.gas, m.contract)
             return
-        if category in (ProtocolCategory.CUSTODY, ProtocolCategory.DEPOSIT):
-            # The contract keeps the asset on the wallet's behalf and hands back no receipt token, so nothing about
-            # the position changes hands: what leaves is still owned, what comes back was owned all along. Both
-            # directions are therefore plain transfers - never income (which is what REWARD would make of a return of
-            # the wallet's own money) and never a disposal. The counterparty is an address JAL doesn't know, so the
-            # import asks which account it stands for, and the balance lives on in that account. Anything the position
-            # earned inside the container is invisible here and stays unrecognized until it is actually claimed.
-            if outs and ins:   # something was given back in exchange - that is not custody, don't guess at it
-                raise _HaltImport(self.tr("unrecognized custody shape"))
-            if category == ProtocolCategory.DEPOSIT:
-                gas = self._split_deposit_interest(timestamp, deltas, tx['hash'], gas, protocol)
-                if not deltas:
-                    return
-            return self._emit_transfers(timestamp, deltas, tx['hash'], gas, own_record, is_error,
-                                        mark=self._custody_mark(protocol))
+        if m.contract == stakelink.PRIORITY_POOL \
+                and self._emit_stakelink(m.timestamp, m.outs, m.ins, m.tx_hash, m.gas):
+            return
+        self._check_custody_shape(m)
+        self._emit_custody_transfers(m)
 
-        swap_shape = len(outs) == 1 and len(ins) == 1
-        if category == ProtocolCategory.SWAP:
-            if swap_shape:
-                return self._emit_swap(timestamp, outs, ins, tx['hash'], gas, protocol)
+    # The same, but what comes back above everything supplied is interest
+    def _process_deposit(self, m: _Movement) -> None:
+        self._check_custody_shape(m)
+        m.gas = self._split_deposit_interest(m.timestamp, m.deltas, m.tx_hash, m.gas, m.protocol)
+        if m.deltas:
+            self._emit_custody_transfers(m)
+
+    def _check_custody_shape(self, m: _Movement) -> None:
+        if m.outs and m.ins:   # something was given back in exchange - that is not custody, don't guess at it
+            raise _HaltImport(self.tr("unrecognized custody shape"))
+
+    def _emit_custody_transfers(self, m: _Movement) -> None:
+        self._emit_transfers(m.timestamp, m.deltas, m.tx_hash, m.gas, m.own_record, m.is_error,
+                             mark=self._custody_mark(m.protocol))
+
+    def _process_swap(self, m: _Movement) -> None:
+        if not m.is_exchange:
             raise _HaltImport(self.tr("unrecognized swap shape"))
-        if category == ProtocolCategory.AGGREGATOR:
-            if swap_shape:                                 # both legs on this chain -> a same-chain swap
-                return self._emit_swap(timestamp, outs, ins, tx['hash'], gas, protocol)
-            # a single leg -> one side of a cross-chain move, whose counterpart lives on another chain
-            return self._emit_cross_chain_leg(timestamp, deltas, outs, ins, tx['hash'], gas, own_record, is_error,
-                                              protocol, contract)
+        self._emit_swap(m.timestamp, m.outs, m.ins, m.tx_hash, m.gas, m.protocol)
 
+    def _process_aggregator(self, m: _Movement) -> None:
+        if m.is_exchange:                              # both legs on this chain -> a same-chain swap
+            self._process_swap(m)
+        else:   # a single leg -> one side of a cross-chain move, whose counterpart lives on another chain
+            self._process_cross_chain(m)
+
+    # The contract (if any) is unregistered. What is neither settled for the wallet nor an exchange is a plain transfer:
+    # assets sent out (a payment, a deposit to an exchange) or received from the outside world (an ordinary receive, an
+    # airdrop that passed the spam filter).
+    def _process_unregistered(self, m: _Movement) -> None:
+        if m.own:
+            self._check_not_an_exchange(m)
+        elif self._process_unsigned(m):
+            return
+        self._emit_transfers(m.timestamp, m.deltas, m.tx_hash, m.gas, m.own_record, m.is_error)
+
+    # Books what a protocol did for the wallet in a transaction somebody else signed, False if it is nothing of the kind
+    def _process_unsigned(self, m: _Movement) -> bool:
         # A swap the wallet never signed. An intent-based DEX (CoW Protocol, and the same way 1inch Fusion, UniswapX
         # or 0x Settler work) is gasless for the user: the order is signed off-chain and a SOLVER submits the batch
         # that settles it, so the wallet is neither the 'from' nor the 'to' of the transaction and appears only in its
@@ -388,9 +309,10 @@ class EVMFetcher(ChainFetcher):
         # moved with that same one: that is what makes the pair one exchange rather than two movements that happen to
         # share a hash. The fee is not lost by taking gas as zero - the wallet paid none, and the protocol's own fee
         # is already inside the amounts the chain reports.
-        settled_by = self._settling_swap_protocol(outs, ins) if not own and swap_shape else ''
+        settled_by = self._settling_swap_protocol(m.outs, m.ins) if m.is_exchange else ''
         if settled_by:
-            return self._emit_swap(timestamp, outs, ins, tx['hash'], Decimal('0'), settled_by)
+            self._emit_swap(m.timestamp, m.outs, m.ins, m.tx_hash, Decimal('0'), settled_by)
+            return True
 
         # ... and a reward CLAIMED FOR this wallet rather than BY it. Merkl and the other distributors let anyone
         # submit the claim on a recipient's behalf, so the beneficiary may sign nothing and pay no gas: the wallet
@@ -406,25 +328,24 @@ class EVMFetcher(ChainFetcher):
         # and this one is neither.
         #
         # Gas is taken as zero because the wallet paid none; whoever signed the claim books it on their own account.
-        claimed_from = self._claimed_reward_protocol(ins) if not own and ins and not outs else ''
+        claimed_from = self._claimed_reward_protocol(m.ins) if m.ins and not m.outs else ''
         if claimed_from:
-            return self._emit_rewards(timestamp, ins, tx['hash'], Decimal('0'), claimed_from)
+            self._emit_rewards(m.timestamp, m.ins, m.tx_hash, Decimal('0'), claimed_from)
+            return True
+        return False
 
-        # From here the contract (if any) is unregistered. A transaction the wallet signed that both spends and
-        # receives an asset is a swap/lending/bridge through an unknown contract - it must never be guessed at
-        # (reconciliation (a)); likewise an unfamiliar multi-asset shape or an own-initiated pure acquisition (a
-        # claim whose cost basis we can't establish) halts, to be revisited once the registry knows the contract.
-        if own and swap_shape:
+    # A transaction the wallet signed that both spends and receives an asset is a swap/lending/bridge through an unknown
+    # contract - it must never be guessed at; likewise an unfamiliar multi-asset shape or an own-initiated pure
+    # acquisition (a claim whose cost basis we can't establish) halts, to be revisited once the registry knows the
+    # contract.
+    def _check_not_an_exchange(self, m: _Movement) -> None:
+        if m.is_exchange:
             # Naming the contract lets the user add it to the protocol registry with the right category and re-fetch.
-            raise _HaltImport(self.tr("asset exchange through an unregistered contract ") + contract)
-        if own and outs and ins:
+            raise _HaltImport(self.tr("asset exchange through an unregistered contract ") + m.contract)
+        if m.outs and m.ins:
             raise _HaltImport(self.tr("unrecognized multi-asset transaction"))
-        if own and ins and not outs:
+        if m.ins:
             raise _HaltImport(self.tr("incoming asset through an unregistered contract"))
-
-        # What is left is a plain transfer: assets sent out (a payment, a deposit to an exchange) or received from the
-        # outside world (an ordinary receive, an airdrop that passed the spam filter).
-        self._emit_transfers(timestamp, deltas, tx['hash'], gas, own_record, is_error)
 
     # Emits the wallet's movements as plain transfers, one per asset. The gas rides one of them the way a broker's
     # transfer fee does - the outgoing leg where there is one, and otherwise the first leg by asset id, which is the
@@ -444,11 +365,17 @@ class EVMFetcher(ChainFetcher):
                                note=self._joined_note(mark, data['note']),
                                fee=fee, fee_asset_id=self._native_asset_id() if fee > Decimal('0') else None,
                                counterparty=data['counterparty'] or '')
-        if own_record is not None and carrier is None and gas > Decimal('0'):
-            subject = self._gas_subject(own_record)
-            self._add_payment(JSF.PAYMENT_GAS_FEE, timestamp, self._native_asset_id(), gas, tx_hash,
-                              note=self._call_note(own_record, subject),
-                              event=self._gas_event(own_record, is_error), subject_asset_id=subject)
+        if carrier is None:
+            self._book_gas(timestamp, tx_hash, gas, own_record, is_error)
+
+    # Records a call of the wallet's own as an event with its gas as the cost
+    def _book_gas(self, timestamp: int, tx_hash: str, gas: Decimal, own_record, is_error: bool) -> None:
+        if own_record is None or gas <= Decimal('0'):
+            return
+        subject = self._gas_subject(own_record)
+        self._add_payment(JSF.PAYMENT_GAS_FEE, timestamp, self._native_asset_id(), gas, tx_hash,
+                          note=self._call_note(own_record, subject),
+                          event=self._gas_event(own_record, is_error), subject_asset_id=subject)
 
     # Address of a ProtocolCategory.HUB that any of the wallet's movements was with, '' when there is none
     def _hub_moved_with(self, deltas: dict) -> str:
@@ -492,13 +419,6 @@ class EVMFetcher(ChainFetcher):
                               fee=carried, fee_asset_id=self._native_asset_id() if carried > Decimal('0') else None)
             gas -= carried
         return gas
-
-    # Contract address of a statement asset, '' for the native coin
-    def _asset_address(self, asset_id: int) -> str:
-        for asset in self._data[JSF.ASSETS]:
-            if asset['id'] == asset_id:
-                return asset[JSF.SYMBOLS][0].get('address', '')
-        return ''
 
     def _load_supplied(self) -> dict:
         stored = self._account.get_data(AccountData.StakeAccounts) or ''
@@ -584,139 +504,6 @@ class EVMFetcher(ChainFetcher):
                 self._merge_counterparty(entry, counterparty, signed)
         return {asset_id: data for asset_id, data in deltas.items() if data['amount'] != Decimal('0')}
 
-    # Takes the interest a rebasing receipt token settled out of the transaction and records it as a LendingInterest
-    # payment of its own. An aToken that is TRANSFERRED - swapped, moved, paid out as a reward - mints what the
-    # holder accrued in a separate event of the same transaction, and netted with the movement it would understate
-    # what left the wallet or overstate what arrived.
-    # It is a mint only beside another leg of the same token with a real counterparty: a supply mints with the
-    # interest welded into its one event, which split_welded_interest() reads at import.
-    def _extract_lending_interest(self, tx: dict, timestamp: int) -> None:
-        interest, protocols = defaultdict(Decimal), {}
-        for record in list(tx['tokens']):
-            minted = self._norm(record.get('from', '')) == _ZERO_ADDRESS
-            if not minted or self._norm(record.get('to', '')) != self._address():
-                continue
-            contract = self._norm(record.get('contractAddress', ''))
-            if not self._moved_with_a_counterparty(tx, contract):   # checked first: the next one may ask the chain
-                continue
-            protocol = self._rebasing_protocol(contract)
-            if protocol is None:
-                continue
-            # Not through the spam filter: the token is marked, and a small mint from the zero address in
-            # a claim somebody else sent is exactly what the filter would quarantine - blacklisting the token.
-            amount = self._token_amount(record)
-            tx['tokens'].remove(record)
-            if amount is not None:
-                asset_id = self._token_asset_id(record.get('tokenSymbol', ''), record.get('tokenName', ''),
-                                                address=contract)
-                interest[asset_id] += amount
-                protocols[asset_id] = protocol
-        for asset_id, amount in sorted(interest.items()):
-            # One second earlier: an outgoing movement surrenders the interest, so it has to be on the books by then
-            self._add_payment(JSF.PAYMENT_LENDING_INTEREST, timestamp - 1, asset_id, amount, tx['hash'],
-                              note=protocols[asset_id])
-
-    # True if the transaction moves this token between the wallet and anyone but the zero address
-    def _moved_with_a_counterparty(self, tx: dict, contract: str) -> bool:
-        return any(self._norm(record.get('contractAddress', '')) == contract
-                   and self._norm(self._counterparty_of(record)) != _ZERO_ADDRESS for record in tx['tokens'])
-
-    # The protocol name of a rebasing token ('' if it has none), None for a token that isn't rebasing. A stored token
-    # answers with the mark it has (see AssetData.Rebasing), one JAL doesn't hold yet is checked with the chain.
-    def _rebasing_protocol(self, contract: str):
-        symbol = JalSymbol.find_by_identifier(AssetLocation.address_id_of(self.location_id), contract)
-        if symbol.id():
-            return symbol.asset().protocol() if symbol.asset().rebasing() else None
-        marks = self._receipt_marks(contract)
-        if marks is not None:
-            return marks[1] if marks[0] else None
-        return aave.V3_PROTOCOL if self._is_new_aave_token(contract) else None
-
-    # True for a token JAL doesn't hold yet that the Aave v3 Pool of this chain names as the aToken of the underlying
-    # the token reports - the Pool is asked and a name is never read. Asked once per contract in a fetch.
-    def _is_new_aave_token(self, contract: str) -> bool:
-        pool = aave.V3_POOLS.get(self.location_id)
-        if not pool or not is_evm_address(contract):
-            return False
-        if contract not in self._aave_tokens:
-            stored = JalSymbol.find_by_identifier(AssetLocation.address_id_of(self.location_id), contract).id()
-            self._aave_tokens[contract] = not stored and self._pool_names_token(pool, contract)
-        return self._aave_tokens[contract]
-
-    def _pool_names_token(self, pool: str, contract: str) -> bool:
-        underlying = aave.address_answer(self._eth_call(contract, aave.SELECTOR_UNDERLYING))
-        if not underlying:
-            return False
-        named = self._eth_call(pool, aave.call_data(aave.SELECTOR_RESERVE_ATOKEN, underlying))
-        return aave.address_answer(named) == contract
-
-    # True for a contract the Fluid LendingFactory of this chain lists as its fToken; the list is read once per fetch
-    def _is_fluid_token(self, contract: str) -> bool:
-        factory = fluid.LENDING_FACTORIES.get(self.location_id)
-        if not factory or not is_evm_address(contract):
-            return False
-        if self._fluid_tokens is None:
-            self._fluid_tokens = fluid.tokens_answer(self._eth_call(factory, fluid.SELECTOR_ALL_TOKENS))
-        return contract in self._fluid_tokens
-
-    def _is_new_fluid_token(self, contract: str) -> bool:
-        stored = JalSymbol.find_by_identifier(AssetLocation.address_id_of(self.location_id), contract).id()
-        return not stored and self._is_fluid_token(contract)
-
-    # Registry name of a contract, or 'Fluid <symbol>@<chain>' for an fToken; '' for an unknown one
-    def _protocol_name(self, contract: str) -> str:
-        name = protocol_name(self.location_id, contract)
-        if name or not contract or not self._is_fluid_token(contract):
-            return name
-        if contract not in self._fluid_names:
-            symbol = fluid.text_answer(self._eth_call(contract, fluid.SELECTOR_SYMBOL))
-            self._fluid_names[contract] = fluid.vault_name(symbol, self.display_symbol) if symbol else fluid.PROTOCOL
-        return self._fluid_names[contract]
-
-    # One 'eth_call' on a contract: the hex it answered with, '' when the call reverted. Any other answer (a rate
-    # limit, a bad key) stops the fetch - read as "no" it would leave an aToken unmarked in silence.
-    def _eth_call(self, contract: str, data: str) -> str:
-        params = {"chainid": self.chain_id, "module": "proxy", "action": "eth_call", "to": contract, "data": data,
-                  "tag": "latest", "apikey": self._api_key()}
-        request = WebRequest(WebRequest.GET, self.api_root, params=params)
-        self._wait_for(request)
-        answer = request.json()
-        if isinstance(answer, dict):
-            result, error = answer.get('result'), answer.get('error')
-            if isinstance(result, str) and result.startswith('0x'):
-                return result
-            if isinstance(error, dict) and error.get('code') == _EXECUTION_REVERTED:
-                return ''
-        raise Statement_ImportError(self.tr("Blockchain API request failed: ") + f"{self.api_name}: {answer}")
-
-    # A token met for the first time is marked when it is an aToken or a staking receipt, so its first import is right
-    def _token_asset_id(self, symbol: str, name: str, address: str = '') -> int:
-        asset_id = super()._token_asset_id(symbol, name, address=address)
-        marks = self._receipt_marks(address)
-        if marks is None and address and self._is_new_aave_token(address):
-            marks = True, aave.V3_PROTOCOL
-        if marks is None and address and self._is_new_fluid_token(address):
-            marks = False, fluid.PROTOCOL
-        if marks is not None:
-            asset = next(x for x in self._data[JSF.ASSETS] if x['id'] == asset_id)
-            if marks[0]:
-                asset['rebasing'] = True
-            asset['protocol'] = marks[1]
-        return asset_id
-
-    # (rebasing, protocol) of a liquid staking receipt token known by its address, None for any other contract
-    def _receipt_marks(self, contract: str):
-        for module in (lido, stakelink, benqi):
-            marks = module.receipt_marks(self.location_id, contract)
-            if marks is not None:
-                return marks
-        return None
-
-    # True for a BENQI submit(): the native coin out, sAVAX in; the unstake queue shares its contract
-    def _is_benqi_stake(self, outs: dict, ins: dict) -> bool:
-        return len(outs) == 1 and len(ins) == 1 and next(iter(outs)) == self._native_asset_id() \
-            and self._asset_address(next(iter(ins))) == benqi.SAVAX[self.location_id]
-
     # Pulls the native coin's entry out of 'deltas' and records it as a DustAttack payment instead, when it is
     # incoming, below the chain's threshold, and not from a wallet of the user's own - address-poisoning dust, the
     # same shape tron.py and solana.py record. It is still real coin that changed the wallet's balance - unlike a
@@ -774,22 +561,6 @@ class EVMFetcher(ChainFetcher):
         elif entry['counterparty'] != counterparty:
             entry['counterparty'] = ''
 
-    # Signed native amount of a single txlist/internal record for the wallet (+ received, - sent, 0 if unrelated or
-    # reverted). Dust is not judged per record - several tiny legs of one transaction could net into a real amount,
-    # or vice versa - the net total _wallet_deltas() builds from these is what _extract_native_dust() judges.
-    def _native_signed_amount(self, record: dict) -> Decimal:
-        if record.get('isError', '0') == '1':
-            return Decimal('0')
-        amount = self._wei(record.get('value', '0'))
-        if amount <= Decimal('0'):
-            return Decimal('0')
-        address = self._address()
-        if self._norm(record.get('to', '')) == address:
-            return amount
-        if self._norm(record.get('from', '')) == address:
-            return -amount
-        return Decimal('0')
-
     # One token leg as (asset_id, signed_amount, note, counterparty), or None when the leg carries nothing importable
     # (a malformed contract, a zero-value event, or a token the spam filter quarantined). The spam policy is unchanged
     # from the per-leg version: provenance decides trust - only a transaction the wallet itself signed is user-driven, so any
@@ -797,8 +568,8 @@ class EVMFetcher(ChainFetcher):
     # sails in, because the shared filter never treats an outgoing transfer as dust).
     #
     # Signing the transaction is not the only proof the user chose the token, though: a leg that moved with a
-    # REGISTERED swap protocol was chosen too, even when a solver submitted the settlement (see the gasless-swap
-    # branch of _classify_transaction - without this a legitimate swap into a thinly-priced token has one of its two
+    # REGISTERED swap protocol was chosen too, even when a solver submitted the settlement (see the gasless swaps
+    # of _process_unsigned() - without this a legitimate swap into a thinly-priced token has one of its two
     # legs quarantined as spam, and what is left of the exchange is a lone transfer). A REWARD payer counts for the
     # same reason and would otherwise break the same way: a reward CLAIMED FOR the wallet by somebody else is signed
     # by nobody the filter can see, so a thinly-priced reward token would be quarantined and the claim would come out
@@ -832,22 +603,6 @@ class EVMFetcher(ChainFetcher):
             return None
         asset_id = self._token_asset_id(symbol, name, address=address)
         return asset_id, (amount if incoming else -amount), self._counterparty_note(record), counterparty
-
-    # The quantity a token record moved, or None (and a skip noted) when it states none that can be used
-    def _token_amount(self, record: dict):
-        tx_hash = record.get('hash', '')
-        try:
-            decimals = int(record.get('tokenDecimal', '0'))
-            amount = Decimal(record.get('value', '0')) / (Decimal('10') ** decimals)
-        except (ValueError, ArithmeticError):
-            self._skip(self.tr("token transfer with an unreadable amount"), tx_hash,
-                       self._timestamp_of(record), self._token_details(record))
-            return None
-        if amount <= Decimal('0'):
-            self._skip(self.tr("zero-amount token transfer"), tx_hash, self._timestamp_of(record),
-                       self._token_details(record))
-            return None
-        return amount
 
     # The name of the swap protocol that moved BOTH sides of a transaction the wallet did not sign, or '' when there
     # is none - see the call site for what it is for.
@@ -966,157 +721,6 @@ class EVMFetcher(ChainFetcher):
                              note=protocol,
                              fee=gas, fee_asset_id=self._native_asset_id() if gas > Decimal('0') else None)
 
-    # stake.link's PriorityPool handing stLINK back, False for any other shape (left to the custody rules).
-    # A deposit it stakes at once returns stLINK 1:1 for the staked part - a Conversion - and the rest stays queued.
-    # A claim pays stLINK for queued LINK staked since: that LINK returns from the box and is converted, and the
-    # stLINK above it, which the pool's event tells apart, is the staking reward.
-    def _emit_stakelink(self, timestamp: int, outs: dict, ins: dict, tx_hash: str, gas: Decimal) -> bool:
-        if len(ins) != 1 or self._asset_address(next(iter(ins))) != stakelink.STLINK:
-            return False
-        stlink, received = next(iter(ins.items()))
-        protocol = protocol_name(self.location_id, stakelink.PRIORITY_POOL)
-        mark = self._custody_mark(protocol)
-        fee_asset_id = self._native_asset_id() if gas > Decimal('0') else None
-        if outs:
-            link, sent = next(iter(outs.items()))
-            if len(outs) != 1 or self._asset_address(link) != stakelink.LINK:
-                return False
-            queued = abs(sent['amount']) - received['amount']
-            if queued < Decimal('0'):
-                raise _HaltImport(self.tr("stake.link deposit returned more stLINK than it took LINK"))
-            self._add_conversion(timestamp, link, received['amount'], stlink, received['amount'], tx_hash,
-                                 note=protocol, fee=gas, fee_asset_id=fee_asset_id)
-            if queued > Decimal('0'):
-                self._add_transfer(timestamp, link, queued, False, tx_hash,
-                                   note=self._joined_note(mark, sent['note']), counterparty=stakelink.PRIORITY_POOL)
-            return True
-        claim = stakelink.claimed(self._receipt_logs(tx_hash))
-        if claim is None:
-            raise _HaltImport(self.tr("stake.link claim without a readable ClaimLSDTokens event"))
-        principal, paid = Decimal(claim[0]) / _WEI, Decimal(claim[1]) / _WEI     # LINK and stLINK, 18 decimals both
-        if paid != received['amount'] or principal > paid:
-            raise _HaltImport(self.tr("stake.link claim that disagrees with its ClaimLSDTokens event"))
-        link = self._token_asset_id('LINK', 'ChainLink Token', address=stakelink.LINK)
-        # One second earlier: the conversion takes this LINK
-        self._add_transfer(timestamp - 1, link, principal, True, tx_hash,
-                           note=self._joined_note(mark, received['note']), counterparty=stakelink.PRIORITY_POOL)
-        self._add_conversion(timestamp, link, principal, stlink, principal, tx_hash, note=protocol,
-                             fee=gas, fee_asset_id=fee_asset_id)
-        if paid > principal:
-            self._add_payment(JSF.PAYMENT_STAKING_REWARD, timestamp, stlink, paid - principal, tx_hash, note=protocol)
-        return True
-
-    # Lido withdrawal queue. A request parks the stETH in the wallet's box (an exit that realizes its accrual); a claim
-    # returns the claimed requests' stETH from the box and converts it into the ETH paid, as a stake.link claim does.
-    def _emit_lido_queue(self, timestamp: int, outs: dict, ins: dict, tx_hash: str, gas: Decimal,
-                         queue: str) -> None:
-        protocol = protocol_name(self.location_id, queue)
-        steth = lido.STETH[self.location_id]
-        native = self._native_asset_id()
-        fee_asset_id = native if gas > Decimal('0') else None
-        box_name = self._account.name() + ": " + self.tr("Lido withdrawals")
-        if outs and not ins:
-            asset_id, sent = next(iter(outs.items()))
-            if len(outs) != 1 or self._asset_address(asset_id) != steth:
-                raise _HaltImport(self.tr("Lido withdrawal request of anything but stETH"))
-            box = self._wallet_box_account(protocol, box_name, filling=True)
-            if not box:
-                raise _HaltImport(self.tr("no account to hold a Lido withdrawal request: ") + box_name)
-            self._add_transfer(timestamp, asset_id, abs(sent['amount']), False, tx_hash, note=protocol,
-                               fee=gas, fee_asset_id=fee_asset_id, far_side=box)
-            return
-        if outs or list(ins) != [native]:
-            raise _HaltImport(self.tr("unrecognized Lido withdrawal queue shape"))
-        received = ins[native]['amount']
-        claimed = lido.claimed_requests(self._receipt_logs(tx_hash), queue, self._address())
-        if not claimed or Decimal(sum(claimed.values())) / _WEI != received:
-            raise _HaltImport(self.tr("Lido claim that disagrees with its WithdrawalClaimed events"))
-        ids = sorted(claimed)
-        requested = lido.requested_steth(self._eth_call(queue, lido.status_call(ids)), len(ids), self._address())
-        if requested is None:
-            raise _HaltImport(self.tr("Lido claim whose requests can't be read"))
-        box = self._wallet_box_account(protocol, box_name, filling=False)
-        if not box:
-            raise _HaltImport(self.tr("Lido claim whose request JAL never saw"))
-        steth_id = self._token_asset_id('stETH', 'Liquid staked Ether 2.0', address=steth)
-        principal = Decimal(sum(requested)) / _WEI
-        # One second earlier: the conversion takes this stETH
-        self._add_transfer(timestamp - 1, steth_id, principal, True, tx_hash, note=protocol, far_side=box)
-        self._add_conversion(timestamp, steth_id, principal, native, received, tx_hash, note=protocol,
-                             fee=gas, fee_asset_id=fee_asset_id)
-
-    # BENQI unstake queue, the shape of the Lido one: a request parks the sAVAX (burnt on chain) in the wallet's box,
-    # a redeem returns the sAVAX of the redeemed requests from the box and converts it into the AVAX paid.
-    def _emit_benqi_unstake(self, timestamp: int, outs: dict, ins: dict, tx_hash: str, gas: Decimal,
-                            contract: str) -> None:
-        protocol = protocol_name(self.location_id, contract)
-        native = self._native_asset_id()
-        fee_asset_id = native if gas > Decimal('0') else None
-        box_name = self._account.name() + ": " + self.tr("BENQI unlocks")
-        if len(outs) == 1 and not ins and self._asset_address(next(iter(outs))) == contract:
-            savax, sent = next(iter(outs.items()))
-            box = self._wallet_box_account(protocol, box_name, filling=True)
-            if not box:
-                raise _HaltImport(self.tr("no account to hold a BENQI unlock request: ") + box_name)
-            self._add_transfer(timestamp, savax, abs(sent['amount']), False, tx_hash, note=protocol,
-                               fee=gas, fee_asset_id=fee_asset_id, far_side=box)
-            return
-        if outs or list(ins) != [native]:
-            raise _HaltImport(self.tr("unrecognized BENQI unstaking shape"))
-        received = ins[native]['amount']
-        redeemed = benqi.redeemed(self._receipt_logs(tx_hash), contract, self._address())
-        if redeemed is None or Decimal(redeemed[1]) / _WEI != received:
-            raise _HaltImport(self.tr("BENQI redeem that disagrees with its Redeem events"))
-        box = self._wallet_box_account(protocol, box_name, filling=False)
-        if not box:
-            raise _HaltImport(self.tr("BENQI redeem whose request JAL never saw"))
-        savax = self._token_asset_id('sAVAX', 'Staked AVAX', address=contract)
-        shares = Decimal(redeemed[0]) / _WEI
-        # One second earlier: the conversion takes this sAVAX
-        self._add_transfer(timestamp - 1, savax, shares, True, tx_hash, note=protocol, far_side=box)
-        self._add_conversion(timestamp, savax, shares, native, received, tx_hash, note=protocol,
-                             fee=gas, fee_asset_id=fee_asset_id)
-
-    # Logs of a transaction's receipt; an unreadable answer stops the fetch, as a failed 'eth_call' does
-    def _receipt_logs(self, tx_hash: str) -> list:
-        params = {"chainid": self.chain_id, "module": "proxy", "action": "eth_getTransactionReceipt",
-                  "txhash": tx_hash, "apikey": self._api_key()}
-        request = WebRequest(WebRequest.GET, self.api_root, params=params)
-        self._wait_for(request)
-        answer = request.json()
-        result = answer.get('result') if isinstance(answer, dict) else None
-        if isinstance(result, dict) and isinstance(result.get('logs'), list):
-            return result['logs']
-        raise Statement_ImportError(self.tr("Blockchain API request failed: ") + f"{self.api_name}: {answer}")
-
-    # The rebasing token whose interest this transaction settled with no burn, or None. An aToken burns
-    # 'amount - accrued' on a withdrawal, and when the interest is the larger of the two it MINTS the difference
-    # instead - or burns a zero amount when they are equal.
-    def _settled_rebasing_token(self, tx: dict):
-        for record in tx['tokens']:
-            sender, receiver = self._norm(record.get('from', '')), self._norm(record.get('to', ''))
-            minted = sender == _ZERO_ADDRESS and receiver == self._address()
-            burnt_nothing = sender == self._address() and receiver == _ZERO_ADDRESS \
-                and not str(record.get('value', '')).strip('0')
-            contract = self._norm(record.get('contractAddress', ''))
-            if (minted or burnt_nothing) and self._rebasing_protocol(contract) is not None:
-                return self._token_asset_id(record.get('tokenSymbol', ''), record.get('tokenName', ''),
-                                            address=contract)
-        return None
-
-    # Emits a withdrawal that took out no more than the interest the position had accrued: the interest is all of
-    # what was minted plus all of what was withdrawn, and the withdrawn part is then converted into the underlying.
-    def _emit_withdrawal_of_interest(self, timestamp: int, a_token: int, ins: dict, tx_hash: str, gas: Decimal,
-                                     protocol: str = '') -> None:
-        minted = ins[a_token]['amount'] if a_token in ins else Decimal('0')
-        underlying, withdrawn = next((asset_id, data['amount']) for asset_id, data in ins.items()
-                                     if asset_id != a_token)
-        # One second earlier: the conversion surrenders part of the interest, so it has to be on the books by then
-        self._add_payment(JSF.PAYMENT_LENDING_INTEREST, timestamp - 1, a_token, minted + withdrawn, tx_hash,
-                          note=protocol)
-        self._add_conversion(timestamp, a_token, withdrawn, underlying, withdrawn, tx_hash, note=protocol,
-                             fee=gas, fee_asset_id=self._native_asset_id() if gas > Decimal('0') else None)
-
     # Emits claimed rewards as StakingReward payments (each opens a zero-cost lot). One claim can pay out in SEVERAL
     # assets at once - a single Merkl claim delivered stkGHO and aEthUSDG together - so each received asset gets a
     # payment of its own, and the gas of the claim rides the FIRST of them by asset id. Arbitrary and deliberate: the
@@ -1128,34 +732,6 @@ class EVMFetcher(ChainFetcher):
             self._add_payment(JSF.PAYMENT_STAKING_REWARD, timestamp, asset_id, data['amount'], tx_hash,
                               note=protocol, fee=carried,
                               fee_asset_id=self._native_asset_id() if carried > Decimal('0') else None)
-
-    # The wallet's own top-level record of the transaction (from == wallet), or None when the wallet only received or
-    # was merely named by an event it never signed. Its presence is what "the wallet initiated this" means, and it
-    # carries the gas, the interacted-with contract ('to') and the method selector.
-    def _own_record(self, tx: dict):
-        for record in tx['native']:
-            if self._norm(record.get('from', '')) == self._address():
-                return record
-        return None
-
-    # Gas the wallet paid for a transaction it initiated: gasUsed * gasPrice, in the native coin.
-    def _gas_of(self, record: dict) -> Decimal:
-        try:
-            return Decimal(record.get('gasUsed', '0')) * Decimal(record.get('gasPrice', '0')) / _WEI
-        except (ArithmeticError, TypeError):
-            return Decimal('0')
-
-    def _wei(self, value) -> Decimal:
-        try:
-            return Decimal(value) / _WEI
-        except (ArithmeticError, TypeError):
-            return Decimal('0')
-
-    def _index_of(self, record: dict) -> int:
-        try:
-            return int(record.get('transactionIndex', 0))
-        except (TypeError, ValueError):
-            return 0
 
     # The call the gas paid for, written the way the chain states it: "approve(Aave v3 Pool)", "cooldown() @ Aave
     # Safety Module (stkGHO)". Untranslated on purpose - a method and a protocol are proper names, and WHAT KIND of
@@ -1189,13 +765,6 @@ class EVMFetcher(ChainFetcher):
         where = self._protocol_name(contract) or contract
         return f"{call} @ {where}" if call else where
 
-    # The method name out of the signature the provider decoded from the contract's ABI ("supply(address asset, ...)"
-    # -> "supply"), or '' when the contract isn't verified. Accepted only as the identifier it has to be: the field
-    # is free text from outside, and it goes into a note and decides an event.
-    def _method_name(self, record: dict) -> str:
-        name = (record.get('functionName') or '').split('(')[0].strip()
-        return name if name.isascii() and name.isidentifier() else ''
-
     # What happened, as a STORED value rather than as a sentence. A revert is what the transaction IS, whatever it
     # was trying to do, so it is asked first; the approve selector next, because it holds with no ABI at all; and the
     # method name last, through the curated table. A name the table doesn't hold keeps EVENT_CONTRACT_CALL, which
@@ -1219,7 +788,6 @@ class EVMFetcher(ChainFetcher):
             return None
         return self._token_asset_id(symbol.symbol(), symbol.asset().name(), address=address)
 
-
     # ------------------------------------------------------------------------------------------------------------------
     # Value of the transfer in the account currency, or None when the token can't be priced. A token JAL already
     # holds is priced from its stored quotes; a token seen for the first time has none, and None is what tells the
@@ -1232,32 +800,6 @@ class EVMFetcher(ChainFetcher):
         rate = symbol.asset().quote(timestamp, self._account.currency())[1]
         return amount * rate if rate else None
 
-    def _block_of(self, record: dict) -> int:
-        try:
-            return int(record.get('blockNumber', 0))
-        except (TypeError, ValueError):
-            return 0
-
-    def _timestamp_of(self, record: dict) -> int:
-        try:
-            return int(record.get('timeStamp', 0))    # Etherscan reports the seconds of true UTC that JAL stores
-        except (TypeError, ValueError):
-            return 0
-
-    # What a skipped token record was, for the log: "<amount> <symbol>, <sender> → <receiver>"
-    @staticmethod
-    def _token_details(record: dict, amount: Decimal = None) -> str:
-        token = record.get('tokenSymbol', '')
-        if amount is not None:
-            token = f"{remove_exponent(amount)} {token}"
-        return f"{token}, {record.get('from', '')} → {record.get('to', '')}"
-
-    # The same for a whole transaction: the called function, if any, and the addresses of its first record
-    def _transaction_details(self, tx: dict) -> str:
-        record = self._own_record(tx) or (tx['native'] + tx['tokens'] + tx['internal'])[0]
-        called = (record.get('functionName') or '').split('(')[0]
-        return ', '.join(filter(None, [called, f"{record.get('from', '')} → {record.get('to', '')}"]))
-
     # The counterparty addresses are put in the note only when the other side is NOT an account JAL already knows:
     # a transfer between two of the user's own wallets needs no address note, while an outside address is worth
     # recording so the user can identify (or later name) the counterparty. Sender is shown first.
@@ -1266,11 +808,6 @@ class EVMFetcher(ChainFetcher):
         if self._is_known_account(self._counterparty_of(record)):
             return ''
         return f"{sender} → {receiver}"
-
-    # The far side of a record: whichever of its two addresses is not the wallet being fetched
-    def _counterparty_of(self, record: dict) -> str:
-        sender, receiver = record.get('from', ''), record.get('to', '')
-        return sender if self._norm(receiver) == self._address() else receiver
 
     # True if the address belongs to any wallet account JAL holds (on any chain - an EVM address is shared across
     # EVM chains, and addresses of different chains never collide, so a cross-chain check is safe). That breadth

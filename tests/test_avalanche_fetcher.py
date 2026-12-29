@@ -89,7 +89,7 @@ def _fake_api(monkeypatch, history: dict) -> list:
         def data(self):
             return json.dumps({"status": "1", "message": "OK", "result": self._result})
 
-    monkeypatch.setattr("jal.net.chain_fetchers.evm.WebRequest", FakeRequest)
+    monkeypatch.setattr("jal.net.chain_fetchers.evm_api.WebRequest", FakeRequest)
     return sent
 
 
