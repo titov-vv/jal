@@ -269,7 +269,7 @@ class BalancesModel(ReportTreeModel):
                     "value": value + account.credit_limit() if self._use_credit else value,
                     "value_common": value * rate,
                     "credit_limit": account.credit_limit(),
-                    "unreconciled": (account.last_operation_date() - account.reconciled_at())/86400,
+                    "unreconciled": account.days_unreconciled(),
                     "status": account.status(),
                     "font": 'normal' if foreground else 'italic'
                 })

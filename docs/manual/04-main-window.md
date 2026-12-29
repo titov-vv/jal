@@ -79,6 +79,8 @@ The **Balance** cell is coloured when the account has not been checked against r
 | yellow | more than a week of operations since the last check |
 | red | more than a fortnight |
 
+An account that was never reconciled is counted from its first operation.
+
 This is a reminder, not an error: it says *"nobody has confirmed these numbers lately"*. See
 [*Reconciling*](05-everyday-money.md#reconciling-checking-jal-against-reality) in the next chapter.
 In the picture above, the trading account is red because it was last checked in March.

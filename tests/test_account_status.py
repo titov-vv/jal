@@ -485,3 +485,36 @@ def test_the_portfolio_opens_grouped_by_status(prepare_db):
     column = model.fieldIndex('header')
     assert [model.data(model.index(row, column, root), Qt.DisplayRole) for row in range(model.rowCount(root))] \
            == ['Active', 'Background']
+
+
+# The reminder to reconcile counts days with operations not checked. A new account that was never reconciled has only
+# the days since its first operation, not all of them since 1970.
+def test_a_never_reconciled_account_is_counted_from_its_first_operation(prepare_db):
+    account = JalAccountCreator(currency_id=2, number='U1', name='Broker').commit()
+    parent = QWidget()
+
+    def colour():
+        Ledger().rebuild(from_timestamp=0)
+        model = _balances(parent)
+        model.prepareData()
+        row = model.index(0, 0)
+        while model.rowCount(row):
+            row = model.index(0, 0, row)
+        return model.data(row.siblingAtColumn(1), Qt.BackgroundRole)
+
+    def spend(day):
+        create_actions([(day, account.id(), 1, [(PredefinedCategory.Fees, -10.0)])])
+
+    assert account.days_unreconciled() == 0   # no operations yet
+    spend(d2t(240101))
+    assert colour() is None and account.days_unreconciled() == 0
+    spend(d2t(240108))
+    assert colour() is None and account.days_unreconciled() == 7
+    spend(d2t(240110))
+    yellow = colour()
+    assert yellow is not None and account.days_unreconciled() == 9
+    spend(d2t(240117))
+    assert colour() not in (None, yellow) and account.days_unreconciled() == 16
+
+    account.reconcile(d2t(240110))   # from here on it is the date of the check that counts
+    assert colour() is None and JalAccount(account.id()).days_unreconciled() == 7

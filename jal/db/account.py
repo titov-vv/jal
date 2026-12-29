@@ -506,6 +506,15 @@ class JalAccount(JalDB):
         last_timestamp = 0 if last_timestamp == '' else last_timestamp
         return last_timestamp
 
+    # Days between the last reconciliation and the last operation of the account.
+    # An account that was never reconciled is counted from its first operation.
+    def days_unreconciled(self) -> float:
+        since = self.reconciled_at()
+        if not since:
+            since = self._read("SELECT MIN(timestamp) FROM ledger_sequence WHERE account_id=:account_id",
+                               [(":account_id", self._id)]) or 0
+        return (self.last_operation_date() - since) / 86400
+
     # Returns a list of dictionaries {"asset" JalAsset object, "amount": qty of asset, "value" initial asset value}
     # corresponding to assets present on account at given timestamp
     def assets_list(self, timestamp: int) -> list:
