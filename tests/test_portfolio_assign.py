@@ -9,7 +9,7 @@ from tests.helpers import d2t, create_stocks, create_trades, create_quotes, crea
 from jal.db.db import JalDB
 from jal.db.ledger import Ledger
 from jal.db.operations import LedgerTransaction
-from jal.db.operations_model import OperationsModel
+from jal.models.operations_model import OperationsModel
 from jal.db.portfolio import JalPortfolio
 from jal.widgets.delegates import PORTFOLIO_ROLE, TransactionTieDelegate
 from jal.widgets.position_details import PositionDetails, LotsModel

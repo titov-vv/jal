@@ -711,7 +711,7 @@ def test_the_balances_tree_ignores_a_claim_dated_after_the_report(eth_wallet):
 # zero, so this is what makes an otherwise empty wallet visible.
 def test_a_wallet_holding_only_a_claim_appears_in_the_tree(eth_wallet):
     from PySide6.QtWidgets import QWidget
-    from jal.db.balances_model import BalancesModel
+    from jal.models.balances_model import BalancesModel
     from jal.widgets.custom.treeview_with_footer import TreeViewWithFooter
     _claim('12.5')
     parent = QWidget()   # a view built without one aborts the process from the cyclic collector
@@ -748,7 +748,7 @@ def test_a_claim_is_invisible_to_an_account_that_holds_nothing_else(eth_wallet):
 
 def test_a_claim_does_not_reach_the_asset_portfolio(eth_wallet):
     from PySide6.QtWidgets import QTreeView
-    from jal.db.holdings_model import HoldingsModel
+    from jal.models.holdings_model import HoldingsModel
     create_trades(WALLET, [(d2t(260101), d2t(260101), GHO, Decimal('100'), Decimal('1'), Decimal('0'))])
     Ledger().rebuild(from_timestamp=0)
     model = HoldingsModel(QTreeView())

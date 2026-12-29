@@ -7,7 +7,7 @@ from jal.widgets.mdi import MdiWidget
 from jal.widgets.delegates import set_grids_metrics
 from jal.widgets.account_dialog import AccountListDialog
 from jal.db.common_models import AccountListModel
-from jal.db.trades_model import ClosedTradesModel
+from jal.models.trades_model import ClosedTradesModel
 from jal.widgets.custom.portfolio_combo import PortfolioCombo
 
 JAL_REPORT_CLASS = "DealsReport"

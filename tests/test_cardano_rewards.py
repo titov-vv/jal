@@ -10,7 +10,7 @@ from tests.test_cardano_classifier import OWN_STAKE, ada_wallet, fetch, transact
 from jal.constants import AccountData, AssetLocation, PredefinedAsset
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
-from jal.db.holdings_model import AccountHoldingsModel
+from jal.models.holdings_model import AccountHoldingsModel
 from jal.db.ledger import Ledger
 from jal.db.receivable import JalReceivable
 from jal.net import chain_balances

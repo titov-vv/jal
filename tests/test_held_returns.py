@@ -12,7 +12,7 @@ from jal.db.account import JalAccountCreator
 from jal.db.clock import day_finish, local_datetime
 from jal.db.db import JalDB
 from jal.db.held_returns import HeldReturns
-from jal.db.holdings_model import HoldingsModel
+from jal.models.holdings_model import HoldingsModel
 from jal.db.ledger import Ledger
 from jal.db.operations import AssetIncome, CorporateAction
 from jal.db.portfolio import JalPortfolio, PortfolioLots

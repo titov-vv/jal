@@ -347,32 +347,32 @@
 <context>
     <name>AccountHoldingsModel</name>
     <message>
-        <location filename="../db/holdings_model.py" line="565"/>
+        <location filename="../models/holdings_model.py" line="565"/>
         <source>Asset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="623"/>
+        <location filename="../models/holdings_model.py" line="623"/>
         <source>N/A</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="685"/>
+        <location filename="../models/holdings_model.py" line="685"/>
         <source>Claimable (earned, not yet paid)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="688"/>
+        <location filename="../models/holdings_model.py" line="688"/>
         <source>On this account (equals Balance)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="691"/>
+        <location filename="../models/holdings_model.py" line="691"/>
         <source>Staked from this account (separate accounts, not in Balance)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="695"/>
+        <location filename="../models/holdings_model.py" line="695"/>
         <source>Including staked</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1393,52 +1393,52 @@
 <context>
     <name>BalancesModel</name>
     <message>
-        <location filename="../db/balances_model.py" line="84"/>
+        <location filename="../models/balances_model.py" line="84"/>
         <source>Account</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/balances_model.py" line="85"/>
+        <location filename="../models/balances_model.py" line="85"/>
         <source>Balance</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/balances_model.py" line="86"/>
+        <location filename="../models/balances_model.py" line="86"/>
         <source> </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/balances_model.py" line="87"/>
+        <location filename="../models/balances_model.py" line="87"/>
         <source>Balance, </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/balances_model.py" line="131"/>
+        <location filename="../models/balances_model.py" line="131"/>
         <source>Credit limit: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/balances_model.py" line="140"/>
+        <location filename="../models/balances_model.py" line="140"/>
         <source>Differed from the blockchain at the last fetch, </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/balances_model.py" line="142"/>
+        <location filename="../models/balances_model.py" line="142"/>
         <source>in JAL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/balances_model.py" line="143"/>
+        <location filename="../models/balances_model.py" line="143"/>
         <source>on the blockchain</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/balances_model.py" line="149"/>
+        <location filename="../models/balances_model.py" line="149"/>
         <source>Total:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/balances_model.py" line="269"/>
+        <location filename="../models/balances_model.py" line="269"/>
         <source>Background</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2830,72 +2830,72 @@ To move them, open the list of categories from the &apos;Data&apos; menu, right-
 <context>
     <name>ClosedTradesModel</name>
     <message>
-        <location filename="../db/trades_model.py" line="98"/>
+        <location filename="../models/trades_model.py" line="98"/>
         <source>Asset</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="99"/>
+        <location filename="../models/trades_model.py" line="99"/>
         <source>Open Date/Time</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="100"/>
+        <location filename="../models/trades_model.py" line="100"/>
         <source>Open Date</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="101"/>
+        <location filename="../models/trades_model.py" line="101"/>
         <source>Close Date/Time</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="102"/>
+        <location filename="../models/trades_model.py" line="102"/>
         <source>Close Date</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="103"/>
+        <location filename="../models/trades_model.py" line="103"/>
         <source>Open Price</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="104"/>
+        <location filename="../models/trades_model.py" line="104"/>
         <source>Close Price</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="105"/>
+        <location filename="../models/trades_model.py" line="105"/>
         <source>Qty</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="106"/>
+        <location filename="../models/trades_model.py" line="106"/>
         <source>Fee</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="107"/>
+        <location filename="../models/trades_model.py" line="107"/>
         <source>P/L after fees</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="108"/>
+        <location filename="../models/trades_model.py" line="108"/>
         <source>P/L, %</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="109"/>
+        <location filename="../models/trades_model.py" line="109"/>
         <source>Note</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="132"/>
+        <location filename="../models/trades_model.py" line="132"/>
         <source>Total:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/trades_model.py" line="138"/>
+        <location filename="../models/trades_model.py" line="138"/>
         <source>Portfolio deals are for management only, tax reports are unaffected</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4256,165 +4256,165 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>HoldingsModel</name>
     <message>
-        <location filename="../db/holdings_model.py" line="150"/>
+        <location filename="../models/holdings_model.py" line="150"/>
         <source>Qty</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="151"/>
+        <location filename="../models/holdings_model.py" line="151"/>
         <source>Since</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="152"/>
+        <location filename="../models/holdings_model.py" line="152"/>
         <source>Open</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="153"/>
+        <location filename="../models/holdings_model.py" line="153"/>
         <source>Last</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="154"/>
+        <location filename="../models/holdings_model.py" line="154"/>
         <source>Share, %</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="155"/>
+        <location filename="../models/holdings_model.py" line="155"/>
         <source>P/L, %</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="156"/>
+        <location filename="../models/holdings_model.py" line="156"/>
         <source>P/L</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="157"/>
+        <location filename="../models/holdings_model.py" line="157"/>
         <source>Paid</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="158"/>
+        <location filename="../models/holdings_model.py" line="158"/>
         <source>Value</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="159"/>
+        <location filename="../models/holdings_model.py" line="159"/>
         <source>P/L, </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="160"/>
+        <location filename="../models/holdings_model.py" line="160"/>
         <source>Value, </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="161"/>
+        <location filename="../models/holdings_model.py" line="161"/>
         <source>% a year, </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="169"/>
+        <location filename="../models/holdings_model.py" line="169"/>
         <source>Yearly return of what you hold now, since it was bought: price, payments, fees and taxes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="171"/>
+        <location filename="../models/holdings_model.py" line="171"/>
         <source>Value now less what was paid at the rates of that time. Point at a figure to see what the price and the currency did</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="185"/>
+        <location filename="../models/holdings_model.py" line="185"/>
         <source>No yearly return, as it cost nothing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="186"/>
+        <location filename="../models/holdings_model.py" line="186"/>
         <source>The money was in for too short a time to tell a yearly rate, or no rate fits it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="237"/>
+        <location filename="../models/holdings_model.py" line="237"/>
         <source>Last quote date: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="239"/>
+        <location filename="../models/holdings_model.py" line="239"/>
         <source>On-chain balance as of: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="247"/>
+        <location filename="../models/holdings_model.py" line="247"/>
         <source>The rate at the time of the purchase isn&apos;t known</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="254"/>
+        <location filename="../models/holdings_model.py" line="254"/>
         <source> ({} on {})</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="255"/>
+        <location filename="../models/holdings_model.py" line="255"/>
         <source> (average rate {})</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="257"/>
+        <location filename="../models/holdings_model.py" line="257"/>
         <source> ({} now)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="259"/>
+        <location filename="../models/holdings_model.py" line="259"/>
         <source>Received: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="259"/>
+        <location filename="../models/holdings_model.py" line="259"/>
         <source>Paid: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="261"/>
+        <location filename="../models/holdings_model.py" line="261"/>
         <source>Price: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="262"/>
+        <location filename="../models/holdings_model.py" line="262"/>
         <source>Currency: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="327"/>
+        <location filename="../models/holdings_model.py" line="327"/>
         <source>Open position was expected but not found for (account-asset-date): </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="398"/>
-        <location filename="../db/holdings_model.py" line="435"/>
+        <location filename="../models/holdings_model.py" line="398"/>
+        <location filename="../models/holdings_model.py" line="435"/>
         <source>N/A</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="414"/>
-        <location filename="../db/holdings_model.py" line="450"/>
-        <location filename="../db/holdings_model.py" line="481"/>
+        <location filename="../models/holdings_model.py" line="414"/>
+        <location filename="../models/holdings_model.py" line="450"/>
+        <location filename="../models/holdings_model.py" line="481"/>
         <source>Unassigned</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="148"/>
+        <location filename="../models/holdings_model.py" line="148"/>
         <source>Currency/Account/Asset</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="149"/>
+        <location filename="../models/holdings_model.py" line="149"/>
         <source>Asset Name</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/holdings_model.py" line="382"/>
+        <location filename="../models/holdings_model.py" line="382"/>
         <source>Exp:</source>
         <translation></translation>
     </message>
@@ -7900,42 +7900,42 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
 <context>
     <name>OperationsModel</name>
     <message>
-        <location filename="../db/operations_model.py" line="41"/>
+        <location filename="../models/operations_model.py" line="41"/>
         <source>Timestamp</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="41"/>
+        <location filename="../models/operations_model.py" line="41"/>
         <source>Account</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="41"/>
+        <location filename="../models/operations_model.py" line="41"/>
         <source>Notes</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="42"/>
+        <location filename="../models/operations_model.py" line="42"/>
         <source>Amount</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="42"/>
+        <location filename="../models/operations_model.py" line="42"/>
         <source>Balance</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="42"/>
+        <location filename="../models/operations_model.py" line="42"/>
         <source>Currency</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="125"/>
+        <location filename="../models/operations_model.py" line="125"/>
         <source>Tax treatment:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="127"/>
+        <location filename="../models/operations_model.py" line="127"/>
         <source>Portfolio: </source>
         <translation type="unfinished"></translation>
     </message>
@@ -8443,310 +8443,310 @@ To move them, open the list of peers from the &apos;Data&apos; menu, right-click
 <context>
     <name>PendingTransfersModel</name>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="130"/>
-        <location filename="../db/pending_transfers_model.py" line="148"/>
+        <location filename="../models/pending_transfers_model.py" line="130"/>
+        <location filename="../models/pending_transfers_model.py" line="148"/>
         <source>Account</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="130"/>
-        <location filename="../db/pending_transfers_model.py" line="155"/>
+        <location filename="../models/pending_transfers_model.py" line="130"/>
+        <location filename="../models/pending_transfers_model.py" line="155"/>
         <source>Asset</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="131"/>
-        <location filename="../db/pending_transfers_model.py" line="169"/>
+        <location filename="../models/pending_transfers_model.py" line="131"/>
+        <location filename="../models/pending_transfers_model.py" line="169"/>
         <source>Protocol</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="131"/>
+        <location filename="../models/pending_transfers_model.py" line="131"/>
         <source>Transaction</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="132"/>
-        <location filename="../db/pending_transfers_model.py" line="170"/>
+        <location filename="../models/pending_transfers_model.py" line="132"/>
+        <location filename="../models/pending_transfers_model.py" line="170"/>
         <source>Action</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="150"/>
+        <location filename="../models/pending_transfers_model.py" line="150"/>
         <source>Date</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="154"/>
+        <location filename="../models/pending_transfers_model.py" line="154"/>
         <source>Age, days</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="147"/>
+        <location filename="../models/pending_transfers_model.py" line="147"/>
         <source>From</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="147"/>
+        <location filename="../models/pending_transfers_model.py" line="147"/>
         <source>To</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="160"/>
+        <location filename="../models/pending_transfers_model.py" line="160"/>
         <source>Chain</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="161"/>
+        <location filename="../models/pending_transfers_model.py" line="161"/>
         <source>Qty</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="162"/>
+        <location filename="../models/pending_transfers_model.py" line="162"/>
         <source>In transit, </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="162"/>
+        <location filename="../models/pending_transfers_model.py" line="162"/>
         <source>Value, </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="165"/>
+        <location filename="../models/pending_transfers_model.py" line="165"/>
         <source>Difference</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="166"/>
+        <location filename="../models/pending_transfers_model.py" line="166"/>
         <source>Fits</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="171"/>
+        <location filename="../models/pending_transfers_model.py" line="171"/>
         <source>Suggested</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="172"/>
+        <location filename="../models/pending_transfers_model.py" line="172"/>
         <source>Counterparty</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="173"/>
+        <location filename="../models/pending_transfers_model.py" line="173"/>
         <source>Reference</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="174"/>
+        <location filename="../models/pending_transfers_model.py" line="174"/>
         <source>Note</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="214"/>
+        <location filename="../models/pending_transfers_model.py" line="214"/>
         <source>Can&apos;t be paired with the selected leg:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="225"/>
+        <location filename="../models/pending_transfers_model.py" line="225"/>
         <source>already arrived</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="227"/>
+        <location filename="../models/pending_transfers_model.py" line="227"/>
         <source>settled</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="228"/>
+        <location filename="../models/pending_transfers_model.py" line="228"/>
         <source>Not in transit: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="240"/>
+        <location filename="../models/pending_transfers_model.py" line="240"/>
         <source>(none)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="254"/>
+        <location filename="../models/pending_transfers_model.py" line="254"/>
         <source>Already in accounts:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="255"/>
+        <location filename="../models/pending_transfers_model.py" line="255"/>
         <source>Total in transit:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="378"/>
+        <location filename="../models/pending_transfers_model.py" line="378"/>
         <source>Sent - left the account, destination not yet known</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="379"/>
+        <location filename="../models/pending_transfers_model.py" line="379"/>
         <source>Arrived - already counted, source not yet known</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="380"/>
+        <location filename="../models/pending_transfers_model.py" line="380"/>
         <source>Bridge - crossed chains, arrival not yet matched</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="381"/>
+        <location filename="../models/pending_transfers_model.py" line="381"/>
         <source>Settled, but opened at a cost basis of zero</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="382"/>
+        <location filename="../models/pending_transfers_model.py" line="382"/>
         <source>Paired, but crosses currencies - Match to state the cost basis</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="383"/>
+        <location filename="../models/pending_transfers_model.py" line="383"/>
         <source>Address poisoning - write off as dust</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="384"/>
+        <location filename="../models/pending_transfers_model.py" line="384"/>
         <source>Suspected airdrop - unsolicited arrival</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="399"/>
-        <location filename="../db/pending_transfers_model.py" line="559"/>
+        <location filename="../models/pending_transfers_model.py" line="399"/>
+        <location filename="../models/pending_transfers_model.py" line="559"/>
         <source>(unknown)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="405"/>
+        <location filename="../models/pending_transfers_model.py" line="405"/>
         <source>Sent, but the account it arrived at isn&apos;t known yet</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="407"/>
+        <location filename="../models/pending_transfers_model.py" line="407"/>
         <source>Arrived, but the account it was sent from isn&apos;t known yet. It is already counted in </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="408"/>
+        <location filename="../models/pending_transfers_model.py" line="408"/>
         <source>, at a cost basis of zero until the transfer is settled.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="415"/>
+        <location filename="../models/pending_transfers_model.py" line="415"/>
         <source>
 The address it names belongs to </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="416"/>
+        <location filename="../models/pending_transfers_model.py" line="416"/>
         <source> - assign that account to settle the transfer.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="421"/>
+        <location filename="../models/pending_transfers_model.py" line="421"/>
         <source>
 One transaction moved this exact quantity as </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="422"/>
+        <location filename="../models/pending_transfers_model.py" line="422"/>
         <source> and as </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="423"/>
+        <location filename="../models/pending_transfers_model.py" line="423"/>
         <source>, which is one movement recorded under two assets. If they are the same coin, merge them in the Assets dialog and the two legs settle by themselves.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="434"/>
+        <location filename="../models/pending_transfers_model.py" line="434"/>
         <source>
 Its other record is found by the transaction, but the two accounts are kept in different currencies - Match the two legs and state what the asset cost.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="518"/>
+        <location filename="../models/pending_transfers_model.py" line="518"/>
         <source>Dust</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="520"/>
+        <location filename="../models/pending_transfers_model.py" line="520"/>
         <source>Match</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="522"/>
+        <location filename="../models/pending_transfers_model.py" line="522"/>
         <source>Assign...</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="524"/>
+        <location filename="../models/pending_transfers_model.py" line="524"/>
         <source>Merge the assets</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="525"/>
+        <location filename="../models/pending_transfers_model.py" line="525"/>
         <source>Pair</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="575"/>
+        <location filename="../models/pending_transfers_model.py" line="575"/>
         <source>Sent across chains, and what arrived for it isn&apos;t known yet. Select its arrival on the other side and press Bridge - or press Bridge alone to look for it, asking whoever routed it too.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="620"/>
+        <location filename="../models/pending_transfers_model.py" line="620"/>
         <source>: the two accounts are kept in different currencies and nothing stated what the asset had cost. A zero may be right - if it isn&apos;t, it is taxed as a gain when the asset is sold. To fix it, open the transfer in the operations list and state the amount it arrived for, in the currency of the receiving account.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="717"/>
+        <location filename="../models/pending_transfers_model.py" line="717"/>
         <source>Settled already</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="726"/>
+        <location filename="../models/pending_transfers_model.py" line="726"/>
         <source>days</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="537"/>
+        <location filename="../models/pending_transfers_model.py" line="537"/>
         <source>ADDRESS POISONING. It came from an address built to be mistaken for the one of </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="540"/>
+        <location filename="../models/pending_transfers_model.py" line="540"/>
         <source>ADDRESS POISONING. It came from an address built to be mistaken for the contract of </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="543"/>
+        <location filename="../models/pending_transfers_model.py" line="543"/>
         <source> - the two match at both ends, which is what you see when an address is abbreviated. Never copy this address out of your history: money sent to it is gone. Nobody is waiting to be paired with this, so write it off with Dust.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="546"/>
+        <location filename="../models/pending_transfers_model.py" line="546"/>
         <source>Nothing else in this wallet has ever dealt in </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="547"/>
+        <location filename="../models/pending_transfers_model.py" line="547"/>
         <source> - this arrival is the only operation in it, which is what an unsolicited airdrop looks like. If it is one, write it off with Dust; if you really acquired it, settle it as usual.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="567"/>
+        <location filename="../models/pending_transfers_model.py" line="567"/>
         <source>Match cross-chain legs...</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="603"/>
+        <location filename="../models/pending_transfers_model.py" line="603"/>
         <source>Check the cost basis</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../db/pending_transfers_model.py" line="618"/>
+        <location filename="../models/pending_transfers_model.py" line="618"/>
         <source>Settled, but the asset opened at a cost basis of zero in </source>
         <translation></translation>
     </message>

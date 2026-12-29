@@ -17,7 +17,7 @@ from tests.helpers import d2t, create_stocks, create_trades, create_quotes, crea
 from jal.db.ledger import Ledger
 from jal.db.account import JalAccountCreator
 from jal.db.operations import LedgerTransaction, AssetPayment, ChainAction, Swap, Conversion, Transfer, Bridge
-from jal.db.operations_model import OperationsModel, group_operation_parts
+from jal.models.operations_model import OperationsModel, group_operation_parts
 from jal.widgets.delegates import transaction_link, FEE_VALUE_ROLE
 
 

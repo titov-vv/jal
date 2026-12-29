@@ -11,7 +11,7 @@ from tests.helpers import d2t, create_trades
 from jal.constants import AccountData, AssetLocation, PredefinedAccountType, PredefinedAsset, SymbolId
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.asset import JalAsset, JalAssetCreator
-from jal.db.balances_model import BalancesModel
+from jal.models.balances_model import BalancesModel
 from jal.db.db import JalDB
 from jal.db.ledger import Ledger
 from jal.db.settings import JalSettings

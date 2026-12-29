@@ -2,7 +2,7 @@ from __future__ import annotations
 from decimal import Decimal
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
-from jal.db.tree_model import AbstractTreeItem, ReportTreeModel
+from jal.models.tree_model import AbstractTreeItem, ReportTreeModel
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.helpers import localize_decimal

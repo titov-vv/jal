@@ -18,7 +18,7 @@ from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.helpers import now_ts
 from jal.db.ledger import Ledger
 from jal.db.operations import LedgerTransaction
-from jal.db.pending_transfers_model import PendingTransfersModel
+from jal.models.pending_transfers_model import PendingTransfersModel
 from jal.widgets.operations_widget import OperationsWidget
 from jal.widgets.trade_widget import TradeWidget
 from jal.widgets.custom.log_viewer import LogViewer

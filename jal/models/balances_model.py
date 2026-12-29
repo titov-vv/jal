@@ -7,7 +7,7 @@ from PySide6.QtGui import QBrush, QFont
 from PySide6.QtWidgets import QHeaderView
 from jal.constants import AccountStatus
 from jal.db.helpers import localize_decimal
-from jal.db.tree_model import AbstractTreeItem, ReportTreeModel
+from jal.models.tree_model import AbstractTreeItem, ReportTreeModel
 from jal.db.settings import JalSettings
 from jal.db.clock import day_finish, today_finish
 from jal.db.asset import JalAsset

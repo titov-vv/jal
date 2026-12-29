@@ -11,9 +11,9 @@ from tests.helpers import d2t, create_assets, create_quotes, create_trades
 from jal.constants import AssetData, PredefinedAsset, PredefinedAccountType, AccountStatus
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.asset import JalAsset
-from jal.db.balances_model import BalancesModel
+from jal.models.balances_model import BalancesModel
 from jal.db.db import JalDB
-from jal.db.holdings_model import HoldingsModel
+from jal.models.holdings_model import HoldingsModel
 from jal.db.ledger import Ledger
 from jal.db.valuation import ValuationGaps
 from jal.widgets.custom.treeview_with_footer import TreeViewWithFooter

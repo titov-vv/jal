@@ -18,7 +18,7 @@ from jal.db.helpers import localize_decimal
 from jal.db.symbol import JalSymbol
 from jal.db.operations import AssetPayment, ChainAction, FeeKind, LedgerTransaction, Transfer, AssetIncome
 from jal.db.ledger import Ledger
-from jal.db.pending_transfers_model import PendingTransfersModel
+from jal.models.pending_transfers_model import PendingTransfersModel
 from jal.db.transfer_settlement import TransferSettlement
 from jal.widgets.custom.treeview_with_footer import TreeViewWithFooter
 from jal.widgets.bridge_convert_dialog import BridgeConvertDialog

@@ -21,9 +21,9 @@ from jal.db.account import JalAccount
 from jal.db.clock import now_dt
 from jal.db.ledger import Ledger
 from jal.db.asset import JalAsset
-from jal.db.balances_model import BalancesModel
-from jal.db.holdings_model import AccountHoldingsModel
-from jal.db.operations_model import OperationsModel, OperationsFilterModel
+from jal.models.balances_model import BalancesModel
+from jal.models.holdings_model import AccountHoldingsModel
+from jal.models.operations_model import OperationsModel, OperationsFilterModel
 from jal.db.common_models import TagTreeModel
 from jal.db.operations import LedgerTransaction
 from jal.db.tax_override import JalTaxOverride

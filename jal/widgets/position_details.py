@@ -10,7 +10,7 @@ from jal.db.asset import JalAsset
 from jal.db.common_models import TagTreeModel
 from jal.db.portfolio import JalPortfolio
 from jal.db.tag import JalTag
-from jal.db.trades_model import ClosedTradesModel
+from jal.models.trades_model import ClosedTradesModel
 from jal.db.country import JalCountry
 from jal.db.helpers import localize_decimal
 from jal.db.residence import JalResidence

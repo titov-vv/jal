@@ -8,7 +8,7 @@ from jal.reports.reports import Reports, ReportSection
 from jal.constants import AccountStatus
 from jal.db.clock import now_dt
 from jal.db.asset import JalAsset
-from jal.db.holdings_model import HoldingsModel
+from jal.models.holdings_model import HoldingsModel
 from jal.widgets.custom.portfolio_combo import PortfolioCombo
 from jal.widgets.mdi import MdiWidget
 from jal.widgets.holdings_menu import HoldingsMenu

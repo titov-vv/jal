@@ -239,7 +239,7 @@ def test_operation_icons_name_real_listings(prepare_db):
 # group row is an account TYPE and keeps the glyph of that type, the accounts under it wear their own logo.
 def test_balances_tree_shows_glyphs_on_groups_and_logos_on_accounts(prepare_db):
     from jal.widgets.custom.treeview_with_footer import TreeViewWithFooter
-    from jal.db.balances_model import BalancesModel
+    from jal.models.balances_model import BalancesModel
     from jal.db.ledger import Ledger
 
     with_logo, _ = _accounts()
@@ -268,7 +268,7 @@ def test_balances_tree_shows_glyphs_on_groups_and_logos_on_accounts(prepare_db):
 # A holding wears the logo of the listing its ticker came from, and a group wears whatever it groups by
 def test_portfolio_rows_wear_the_icon_of_their_listing(prepare_db):
     from PySide6.QtWidgets import QTreeView
-    from jal.db.holdings_model import HoldingsModel
+    from jal.models.holdings_model import HoldingsModel
     from jal.db.ledger import Ledger
     from jal.widgets.icons import JalIcon
 
@@ -574,7 +574,7 @@ def test_an_account_row_falls_back_to_its_chain(prepare_db):
 def test_the_balances_tree_marks_a_wallet_with_its_chain(prepare_db):
     from jal.widgets.custom.treeview_with_footer import TreeViewWithFooter
     from jal.constants import AssetLocation, PredefinedAccountType, PredefinedCategory
-    from jal.db.balances_model import BalancesModel
+    from jal.models.balances_model import BalancesModel
     from jal.db.common_models import chain_icon
     from jal.db.ledger import Ledger
     from jal.widgets.icons import JalIcon
@@ -1026,7 +1026,7 @@ def test_a_tag_without_a_picture_marks_nothing(prepare_db):
 def test_the_balances_tree_answers_the_tag_mark_beside_the_chain(prepare_db):
     from jal.widgets.custom.treeview_with_footer import TreeViewWithFooter
     from jal.constants import AssetLocation, PredefinedCategory
-    from jal.db.balances_model import BalancesModel
+    from jal.models.balances_model import BalancesModel
     from jal.db.common_models import chain_icon
     from jal.db.ledger import Ledger
     from jal.widgets.delegates import TAG_ICON_ROLE
@@ -1161,7 +1161,7 @@ def test_the_mark_fades_when_the_view_is_disabled(prepare_db):
 def test_the_balances_tree_clusters_the_accounts_of_one_tag(prepare_db):
     from jal.widgets.custom.treeview_with_footer import TreeViewWithFooter
     from jal.constants import PredefinedCategory
-    from jal.db.balances_model import BalancesModel
+    from jal.models.balances_model import BalancesModel
     from jal.db.ledger import Ledger
     from jal.db.settings import JalSettings
 
@@ -1202,7 +1202,7 @@ def test_the_balances_tree_clusters_the_accounts_of_one_tag(prepare_db):
 def test_the_portfolio_can_group_accounts_by_their_tag(prepare_db):
     from PySide6.QtWidgets import QTreeView
     from jal.constants import PredefinedCategory
-    from jal.db.holdings_model import HoldingsModel
+    from jal.models.holdings_model import HoldingsModel
     from jal.db.ledger import Ledger
     from jal.db.clock import now_dt
     from jal.widgets.delegates import TAG_ICON_ROLE

@@ -13,7 +13,7 @@ from jal.constants import AccountStatus, AccountData, PredefinedAccountType, Pre
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.db import JalDB
 from jal.db.ledger import Ledger
-from jal.db.balances_model import BalancesModel
+from jal.models.balances_model import BalancesModel
 from jal.db.common_models import AccountListModel, AccountRecordModel
 from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.custom.treeview_with_footer import TreeViewWithFooter
@@ -306,7 +306,7 @@ def test_no_background_group_when_the_view_does_not_reach_it(prepare_db):
 def test_the_portfolio_folds_the_background_group(prepare_db):
     from PySide6.QtWidgets import QTreeView
     from jal.db.clock import now_dt
-    from jal.db.holdings_model import HoldingsModel
+    from jal.models.holdings_model import HoldingsModel
 
     ts = d2t(210101)
     daily = JalAccountCreator(currency_id=2, number='U1', name='Daily', investing=1, organization=1).commit()
@@ -472,7 +472,7 @@ def test_the_portfolio_opens_grouped_by_status(prepare_db):
 
     from PySide6.QtWidgets import QTreeView
     from jal.db.clock import now_dt
-    from jal.db.holdings_model import HoldingsModel
+    from jal.models.holdings_model import HoldingsModel
     parent = QWidget()
     view = QTreeView(parent)
     model = HoldingsModel(view)

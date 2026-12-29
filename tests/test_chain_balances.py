@@ -527,7 +527,7 @@ def test_assigning_the_leg_restores_the_accrual_without_a_new_measurement(hl_wal
 # accrual on a position nobody traded.
 # The prepared rows live in the report tree rather than in a list, so the leaves are collected back out of it.
 def _portfolio_rows():
-    from jal.db.holdings_model import HoldingsModel
+    from jal.models.holdings_model import HoldingsModel
     from PySide6.QtWidgets import QTreeView
     model = HoldingsModel(QTreeView())
     model._currency = USD
@@ -561,7 +561,7 @@ def test_the_portfolio_raises_quantity_but_never_the_cost_basis(hl_wallet):
 # The tooltip says when a measured quantity was taken. It is not a warning like the stale-quote line - a chain
 # balance is a "now" value with no history behind it, so its date is part of reading the row.
 def test_the_tooltip_dates_a_measured_quantity(hl_wallet):
-    from jal.db.holdings_model import HoldingsModel
+    from jal.models.holdings_model import HoldingsModel
     from PySide6.QtWidgets import QTreeView
     model = HoldingsModel(QTreeView())
 

@@ -9,7 +9,7 @@ from tests.helpers import d2t, create_stocks, create_trades, create_dividends, c
 from jal.constants import AccountStatus, PredefinedAgents
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.asset import JalAsset
-from jal.db.holdings_model import HoldingsModel
+from jal.models.holdings_model import HoldingsModel
 from jal.db.ledger import Ledger
 from jal.db.peer import JalPeer
 

@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QHeaderView
 from jal.constants import IconOwner, AccountStatus, Setup
 from jal.db.clock import day_finish, local_reading, today_finish
 from jal.db.helpers import localize_decimal, now_ts
-from jal.db.tree_model import AbstractTreeItem, ReportTreeModel
+from jal.models.tree_model import AbstractTreeItem, ReportTreeModel
 from jal.db.account import JalAccount
 from jal.db.common_models import account_row_icon, account_tag_icon
 from jal.db.asset import JalAsset

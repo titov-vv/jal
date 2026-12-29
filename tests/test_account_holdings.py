@@ -15,7 +15,7 @@ from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.asset import JalAsset
 from jal.db.chain_balance import JalChainBalance
 from jal.db.db import JalDB
-from jal.db.holdings_model import HoldingsModel, AccountHoldingsModel
+from jal.models.holdings_model import HoldingsModel, AccountHoldingsModel
 from jal.db.ledger import Ledger
 from jal.db.operations import LedgerTransaction, AssetIncome
 from jal.db.receivable import JalReceivable
@@ -138,7 +138,7 @@ def test_portfolio_keeps_all_its_columns(wallet):
 # ----------------------------------------------------------------------------------------------------------------------
 # The account view
 def _account_view(account_id=WALLET, date=DATE):
-    from jal.db.holdings_model import AccountHoldingsModel
+    from jal.models.holdings_model import AccountHoldingsModel
     model = AccountHoldingsModel(QTreeView())
     model.showAccount(account_id, EUR, date)
     return model
@@ -259,7 +259,7 @@ def test_the_portfolio_groups_a_box_under_its_wallet_tag(wallet):
 
 
 def test_the_balances_list_marks_a_box_with_its_wallet_tag(wallet):
-    from jal.db.balances_model import BalancesModel
+    from jal.models.balances_model import BalancesModel
     from jal.widgets.custom.treeview_with_footer import TreeViewWithFooter
     box = _stake()
     crypto = _new_tag('Crypto')
@@ -411,7 +411,7 @@ def test_account_view_still_fits_its_columns(holder):
 
 # The NEAR case: a priced lot used up by FIFO leaves its lot-price rounding as the cost of a zero-cost remainder
 def test_a_rounding_residue_of_cost_shows_no_profit_percent():
-    from jal.db.holdings_model import AssetTreeItem
+    from jal.models.holdings_model import AssetTreeItem
     position = {'header': '', 'currency': 'USD', 'account': 'NEAR wallet', 'asset': 'NEAR', 'country': '',
                 'tag': '', 'account_tag': '', 'asset_name': 'NEAR', 'asset_is_currency': False, 'since': 0,
                 'qty': Decimal('0.6370375702794606'), 'quote': Decimal('1.5'), 'quote_a': Decimal('1.5'),

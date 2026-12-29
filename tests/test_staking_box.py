@@ -159,7 +159,7 @@ def test_staked_asset_stays_in_the_portfolio(wallet):
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PySide6.QtCore import QDate
     from PySide6.QtWidgets import QTreeView
-    from jal.db.holdings_model import HoldingsModel
+    from jal.models.holdings_model import HoldingsModel
 
     box = JalStakingBox.create(JalAccount(WALLET), "stake.link", chain=AssetLocation.ETH_BLOCKCHAIN, address=POOL)
     _pending_leg(WALLET, None, 60, d2t(210201), HASH_OUT, address=POOL)

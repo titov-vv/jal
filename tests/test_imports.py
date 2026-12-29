@@ -9,7 +9,7 @@ from os.path import dirname, abspath, join
 # the 'jal' directory itself is on sys.path; run.py and the tests import "from jal.db.xxx ..." instead.
 JAL_SUBMODULES = {
     'compile_ui', 'constants', 'create_pro', 'data_export', 'data_import', 'db',
-    'img', 'languages', 'net', 'reports', 'run_designer', 'ui',
+    'img', 'languages', 'models', 'net', 'reports', 'run_designer', 'ui',
     'updates', 'widgets',
 }
 
@@ -72,7 +72,7 @@ sys.exit(1 if failed else 0)
 """
 
 
-@pytest.mark.parametrize("package", ["jal.db", "jal.db.operations", "jal.widgets"])
+@pytest.mark.parametrize("package", ["jal.db", "jal.db.operations", "jal.models", "jal.widgets"])
 def test_modules_import_in_any_order(package):
     env = dict(os.environ)
     env['QT_QPA_PLATFORM'] = 'offscreen'

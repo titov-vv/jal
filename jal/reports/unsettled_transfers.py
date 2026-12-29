@@ -8,7 +8,7 @@ from jal.db.bridge_matcher import BridgeMatcher
 from jal.db.clock import now_dt
 from jal.db.asset import JalAsset
 from jal.db.operations import Transfer
-from jal.db.pending_transfers_model import PendingTransfersModel
+from jal.models.pending_transfers_model import PendingTransfersModel
 from jal.db.transfer_settlement import TransferSettlement
 from jal.widgets.bridge_match_dialog import BridgeMatchDialog
 from jal.widgets.leg_pairing import (TransferPairing, SwapPairing, BridgePairing, RefundPairing, HalfBridgePairing,

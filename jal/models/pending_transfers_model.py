@@ -5,7 +5,7 @@ from PySide6.QtGui import QFont, QBrush
 from PySide6.QtWidgets import QHeaderView
 from jal.constants import AssetLocation
 from jal.db import address_match
-from jal.db.tree_model import AbstractTreeItem, ReportTreeModel
+from jal.models.tree_model import AbstractTreeItem, ReportTreeModel
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.clock import day_finish, today_finish

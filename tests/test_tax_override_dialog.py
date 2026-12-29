@@ -5,7 +5,7 @@ from tests.fixtures import project_root, data_path, prepare_db, prepare_db_taxes
 from tests.helpers import d2t, create_stocks, create_trades, create_dividends, create_corporate_actions, operation_id
 from jal.db.country import JalCountry
 from jal.db.ledger import Ledger
-from jal.db.operations_model import OperationsModel
+from jal.models.operations_model import OperationsModel
 from jal.widgets.delegates import TAX_OVERRIDE_ROLE
 from jal.db.operations import LedgerTransaction, CorporateAction
 from jal.db.tax_override import JalTaxOverride, TaxOverride
