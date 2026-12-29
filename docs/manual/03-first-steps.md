@@ -116,8 +116,8 @@ the window:
 ![A spending operation with two lines](img/op_income_spending.png)
 
 * **Date/Time** — when it happened.
-* **Peer** — the shop, employer or person on the other side. Type a new name and JAL offers to
-  create it.
+* **Peer** — the shop, employer or person on the other side. Type any part of the name: the ones used
+  most recently are offered first. Type a new name and JAL offers to create it.
 * The table — one line per thing you are recording. Each line has a **Category**, an optional
   **Tag**, an optional **Note** and an **Amount**. **Money going out is negative**; money coming in
   is positive. A supermarket bill split into *Groceries* and *Household* is two lines on one

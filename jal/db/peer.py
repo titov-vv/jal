@@ -101,6 +101,12 @@ class JalPeer(JalDB):
                                  "WHERE peer_id>0 GROUP BY peer_id")
         return {peer_id: (int(count), int(last)) for peer_id, count, last in rows}
 
+    # Returns {peer_id: timestamp of the last income or spending with it}
+    @classmethod
+    def last_used(cls) -> dict:
+        rows = cls._read_to_list("SELECT peer_id, MAX(timestamp) FROM actions GROUP BY peer_id")
+        return {peer_id: int(timestamp) for peer_id, timestamp in rows}
+
     # Returns ids of the peers that have at most the given number of operations and none of them since the timestamp.
     # Groups, banks of accounts and predefined peers aren't among them.
     @classmethod

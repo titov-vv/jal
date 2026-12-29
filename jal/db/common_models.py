@@ -192,6 +192,8 @@ class AccountDataModel(AttributeListModel):
 
 # ----------------------------------------------------------------------------------------------------------------------
 class PeerTreeModel(SqlTreeModel):
+    _last_used = JalPeer.last_used
+
     def __init__(self, parent=None):
         columns = [
             CmColumn("name", self.tr("Name"), sort=True, width=CmWidth.WIDTH_STRETCH, delegate_type=CmDelegate.GRID),

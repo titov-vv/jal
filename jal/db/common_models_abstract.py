@@ -14,6 +14,8 @@ from jal.constants import Setup, CmColumn, YesNo
 
 # ----------------------------------------------------------------------------------------------------------------------
 class BaseReferenceModelMixin:
+    _last_used = None   # function that returns {id: timestamp}, for a completer that begins with names used recently
+
     # BaseReferenceModelMixin must never define __init__ (otherwise it breaks multiple inheritance)
     def _init_base(self, table, columns, parent=None):
         self._table = table
@@ -42,7 +44,8 @@ class BaseReferenceModelMixin:
         self._completion_model.setTable(self._table)
         self._completion_model.select()
         # Completer is used in widgets after call to bind_completer()
-        self._completer = NameCompleter(self._completion_model, self._completion_model.fieldIndex(self._default_name))
+        self._completer = NameCompleter(self._completion_model, self._completion_model.fieldIndex(self._default_name),
+                                        last_used=self._last_used)
 
     # Returns columns metadata
     def column_meta(self) -> list[CmColumn]:

@@ -7,7 +7,8 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 
 from tests.fixtures import project_root, data_path, prepare_db, prepare_db_fifo
-from tests.helpers import create_stocks
+from tests.helpers import create_actions, create_stocks, d2t
+from jal.constants import PredefinedCategory
 from jal.db.asset_models import SymbolsListModel
 from jal.db.common_models import PeerTreeModel
 from jal.db.db import JalDB
@@ -81,10 +82,33 @@ def test_the_picked_name_is_the_selected_one(peers):
     window.close()
 
 
-# A name added while the field is on screen is offered after the list is read again
-def test_a_new_name_is_offered_after_a_refresh(peers):
-    model = PeerTreeModel()
-    assert _found(model._completer, 'florist') == []
+# A name added, renamed or merged while the field is on screen
+def test_the_names_follow_the_database(peers):
+    completer = PeerTreeModel()._completer
+    assert _found(completer, 'florist') == []
+    florist = JalPeer(data={'name': 'The Florist', 'parent': 0}, create=True)
+    assert _found(completer, 'florist') == ['The Florist']
+    florist.replace_with(1)
+    assert _found(completer, 'florist') == []
+
+
+# The first text is typed long after the field was made
+def test_a_change_before_the_first_text_is_noticed(peers):
+    completer = PeerTreeModel()._completer
     JalPeer(data={'name': 'The Florist', 'parent': 0}, create=True)
-    model.completion_model.select()
-    assert _found(model._completer, 'florist') == ['The Florist']
+    assert _found(completer, 'florist') == ['The Florist']
+
+
+# Used peers go first, the latest of them at the top, but still after the names that start with the text
+def test_recently_used_peers_go_first(peers):
+    ids = {name: JalPeer(data={'name': name}, search=True).id() for name in NAMES}
+    completer = PeerTreeModel()._completer
+    assert _found(completer, 'market') == ['market hall', 'Marketing Ltd', 'Super Market', 'Zoo Market']
+
+    def spend(day, name):
+        create_actions([(d2t(day), 1, ids[name], [(PredefinedCategory.Fees, -1.0)])])
+    spend(260101, 'Zoo Market')
+    assert _found(completer, 'market') == ['market hall', 'Marketing Ltd', 'Zoo Market', 'Super Market']
+    spend(250101, 'market hall')
+    spend(260102, 'Marketing Ltd')
+    assert _found(completer, 'market') == ['Marketing Ltd', 'market hall', 'Zoo Market', 'Super Market']
