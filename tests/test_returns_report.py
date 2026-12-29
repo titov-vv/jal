@@ -322,3 +322,29 @@ def test_report_follows_a_rebuild(investments):
     create_quotes(LINK, USD, [(d2t(220201), D(20))])
     window.refresh()
     assert _rows(window.model)[0][5] == 817
+
+
+def test_compared_with_a_deposit(investments):
+    window = _window()
+    window.resize(1100, 650)
+    window.show()
+    model, chart = window.model, window.ui.ChartView
+    assert window.ui.DepositSpin.text() == 'No' and model.deposit_summary() == ''
+    assert not window.ui.DepositSummaryLbl.isVisible() and len(chart.chart().series()) == 3
+    window.ui.DepositSpin.setValue(5)
+    assert len(chart.chart().series()) == 4
+    deposit = model.deposit()
+    assert len(deposit) == model.points_count() and deposit[0] == 200
+    earned = deposit[-1] - 2600       # 2,600 dollars were put in and 3,217 are there now
+    assert 100 < earned < 150
+    text = f"5.00 % would have earned {earned:.0f} USD: you are {617 - earned:.0f} ahead"
+    assert text in model.deposit_summary() and text in window.ui.DepositSummaryLbl.text()
+    assert window.ui.DepositSummaryLbl.isVisible()
+    assert model.tooltip(0).endswith('In a deposit: 200.00')
+    window.ui.DepositSpin.setValue(90)
+    assert model.deposit_summary().endswith('behind')
+    window.ui.ReportTableView.selectRow(2)     # another row has its own money
+    assert model.deposit() != deposit and 'would have earned' in window.ui.DepositSummaryLbl.text()
+    window.ui.DepositSpin.setValue(0)
+    assert model.deposit() == [] and not window.ui.DepositSummaryLbl.isVisible()
+    assert len(chart.chart().series()) == 3

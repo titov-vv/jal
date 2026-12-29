@@ -302,6 +302,10 @@ def capture_reports(window):
                 QApplication.processEvents()
         save(report, name)
         if window_class == "ReturnsReportWindow":
+            report.ui.DepositSpin.setValue(3)
+            QApplication.processEvents()
+            save(report, "report_returns_deposit")
+            report.ui.DepositSpin.setValue(0)
             report.ui.ShowCombo.setCurrentIndex(1)
             report.ui.StepsButton.click()
             QApplication.processEvents()

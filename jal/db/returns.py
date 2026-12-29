@@ -86,6 +86,22 @@ class Return:
         return self._money_time >= self.most_money * YEAR \
             or (lasted >= YEAR - DAY and self._money_time * 2 >= self.most_money * lasted)
 
+    # What a deposit at the yearly 'rate' (0.03 is 3 %) would have at every one of 'moments' (in ascending order) if the
+    # same money came and went on the same days. It gets below zero if more was taken out than the deposit had.
+    def deposit(self, rate: Decimal, moments: list) -> list:
+        balances, balance, i = [], Decimal('0'), 0
+        since = self._begin
+        for moment in moments:
+            while i < len(self._flows) and self._flows[i][0] <= moment:
+                timestamp, amount = self._flows[i]
+                balance = balance * (1 + rate) ** (Decimal(timestamp - since) / YEAR) + amount
+                since = timestamp
+                i += 1
+            balance *= (1 + rate) ** (Decimal(moment - since) / YEAR)
+            since = moment
+            balances.append(balance)
+        return balances
+
     # The most money that was in at once, and money multiplied by the time it was in
     def _measure(self) -> tuple:
         money = most = money_time = Decimal('0')

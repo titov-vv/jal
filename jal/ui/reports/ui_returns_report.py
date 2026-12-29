@@ -16,9 +16,10 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox,
-    QFrame, QHBoxLayout, QHeaderView, QLabel,
-    QPushButton, QSizePolicy, QSpacerItem, QSplitter,
-    QStackedWidget, QTableView, QVBoxLayout, QWidget)
+    QDoubleSpinBox, QFrame, QHBoxLayout, QHeaderView,
+    QLabel, QPushButton, QSizePolicy, QSpacerItem,
+    QSplitter, QStackedWidget, QTableView, QVBoxLayout,
+    QWidget)
 
 from jal.widgets.account_select import CurrencyComboBox
 from jal.widgets.custom.date_range_selector import DateRangeSelector
@@ -54,6 +55,20 @@ class Ui_ReturnsReportWidget(object):
         self.CurrencyCombo.setObjectName(u"CurrencyCombo")
 
         self.rangeLayout.addWidget(self.CurrencyCombo)
+
+        self.DepositLbl = QLabel(self.ReportParamsFrame)
+        self.DepositLbl.setObjectName(u"DepositLbl")
+
+        self.rangeLayout.addWidget(self.DepositLbl)
+
+        self.DepositSpin = QDoubleSpinBox(self.ReportParamsFrame)
+        self.DepositSpin.setObjectName(u"DepositSpin")
+        self.DepositSpin.setKeyboardTracking(False)
+        self.DepositSpin.setSuffix(u" %")
+        self.DepositSpin.setMaximum(100.000000000000000)
+        self.DepositSpin.setSingleStep(0.500000000000000)
+
+        self.rangeLayout.addWidget(self.DepositSpin)
 
         self.RangeSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
@@ -161,6 +176,14 @@ class Ui_ReturnsReportWidget(object):
 
         self.reportLayout.addWidget(self.SummaryLbl)
 
+        self.DepositSummaryLbl = QLabel(ReturnsReportWidget)
+        self.DepositSummaryLbl.setObjectName(u"DepositSummaryLbl")
+        self.DepositSummaryLbl.setVisible(False)
+        self.DepositSummaryLbl.setTextFormat(Qt.TextFormat.RichText)
+        self.DepositSummaryLbl.setWordWrap(True)
+
+        self.reportLayout.addWidget(self.DepositSummaryLbl)
+
         self.ReportSplitter = QSplitter(ReturnsReportWidget)
         self.ReportSplitter.setObjectName(u"ReportSplitter")
         sizePolicy = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
@@ -229,13 +252,15 @@ class Ui_ReturnsReportWidget(object):
 
 #if QT_CONFIG(shortcut)
         self.CurrencyLbl.setBuddy(self.CurrencyCombo)
+        self.DepositLbl.setBuddy(self.DepositSpin)
         self.StepLbl.setBuddy(self.StepCombo)
         self.GroupLbl.setBuddy(self.GroupCombo)
         self.ShowLbl.setBuddy(self.ShowCombo)
         self.CountLbl.setBuddy(self.CountCombo)
 #endif // QT_CONFIG(shortcut)
         QWidget.setTabOrder(self.ReportRange, self.CurrencyCombo)
-        QWidget.setTabOrder(self.CurrencyCombo, self.SaveChartButton)
+        QWidget.setTabOrder(self.CurrencyCombo, self.DepositSpin)
+        QWidget.setTabOrder(self.DepositSpin, self.SaveChartButton)
         QWidget.setTabOrder(self.SaveChartButton, self.SaveButton)
         QWidget.setTabOrder(self.SaveButton, self.WholeButton)
         QWidget.setTabOrder(self.WholeButton, self.StepsButton)
@@ -259,6 +284,11 @@ class Ui_ReturnsReportWidget(object):
     def retranslateUi(self, ReturnsReportWidget):
         ReturnsReportWidget.setWindowTitle(QCoreApplication.translate("ReturnsReportWidget", u"Returns", None))
         self.CurrencyLbl.setText(QCoreApplication.translate("ReturnsReportWidget", u"&Currency:", None))
+        self.DepositLbl.setText(QCoreApplication.translate("ReturnsReportWidget", u"Com&pare with deposit:", None))
+#if QT_CONFIG(tooltip)
+        self.DepositSpin.setToolTip(QCoreApplication.translate("ReturnsReportWidget", u"Yearly rate of a deposit in the chosen currency that takes the same money on the same days", None))
+#endif // QT_CONFIG(tooltip)
+        self.DepositSpin.setSpecialValueText(QCoreApplication.translate("ReturnsReportWidget", u"No", None))
         self.SaveChartButton.setText(QCoreApplication.translate("ReturnsReportWidget", u"Save chart...", None))
         self.SaveButton.setText(QCoreApplication.translate("ReturnsReportWidget", u"Save...", None))
         self.WholeButton.setText(QCoreApplication.translate("ReturnsReportWidget", u"Whole period", None))

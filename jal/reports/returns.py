@@ -1,6 +1,7 @@
 from __future__ import annotations
 from collections import namedtuple
 from decimal import Decimal
+from html import escape
 
 from PySide6.QtCore import Qt, Signal, Slot, QObject, QAbstractTableModel
 from PySide6.QtGui import QFont
@@ -152,6 +153,8 @@ class ReturnsModel(ReturnsTableModel):
         self._group_by = GroupBy.Account
         self._chosen = 0        # number of the row in the chart
         self._history = []      # (value, money put in) of the chosen row at every point of the chart
+        self._deposit_rate = Decimal('0')   # of the deposit to compare with, 0 - there is none
+        self._deposit = []      # what the deposit would have at the same points
 
     # 'returns' are calculated for 'accounts' at 'points', of them 'charted' are drawn
     def setReturns(self, returns: InvestmentReturns, points: list, charted: list, accounts: list, currency_name: str) -> None:
@@ -213,6 +216,23 @@ class ReturnsModel(ReturnsTableModel):
     def _load_history(self) -> None:
         history = self._returns.history(self._rows[self._chosen].owner_ids) if self._rows else []
         self._history = [history[x] for x in self._charted] if history else []
+        self._load_deposit()
+
+    # Compares with a deposit at the yearly 'rate' (0.03 is 3 %), 0 stops it
+    def setDepositRate(self, rate: Decimal) -> None:
+        self._deposit_rate = rate
+        self._load_deposit()
+        self.historyChanged.emit()
+
+    def _load_deposit(self) -> None:
+        self._deposit = []
+        if self._history and self._deposit_rate:
+            points = [self._points[x] for x in self._charted]
+            self._deposit = self._rows[self._chosen].result.deposit(self._deposit_rate, points)
+
+    # What a deposit would have at every point of the chart, empty if there is nothing to compare with
+    def deposit(self) -> list:
+        return self._deposit
 
     # What the chart draws: (value, money put in) of every point, what was there at the start is money put in
     def history(self) -> list:
@@ -220,6 +240,10 @@ class ReturnsModel(ReturnsTableModel):
 
     def line_colors(self) -> tuple:
         return Theme.series(0), Theme.text(Meaning.MUTED)
+
+    @staticmethod
+    def deposit_color():
+        return Theme.series(1)
 
     def points_count(self) -> int:
         return len(self._history)
@@ -229,10 +253,13 @@ class ReturnsModel(ReturnsTableModel):
 
     def tooltip(self, point: int, _key=None) -> str:
         value, money = self._history[point]
-        return '\n'.join([f"{self.subject()}, {self.date(point)}",
-                          self.tr("Value: {} {}").format(localize_decimal(value, 2), self._currency_name),
-                          self.tr("Money put in: {}").format(localize_decimal(money, 2)),
-                          self.tr("Earned since {}: {}").format(self.date(0), localize_decimal(value - money, 2, sign=True))])
+        lines = [f"{self.subject()}, {self.date(point)}",
+                 self.tr("Value: {} {}").format(localize_decimal(value, 2), self._currency_name),
+                 self.tr("Money put in: {}").format(localize_decimal(money, 2)),
+                 self.tr("Earned since {}: {}").format(self.date(0), localize_decimal(value - money, 2, sign=True))]
+        if self._deposit:
+            lines.append(self.tr("In a deposit: {}").format(localize_decimal(self._deposit[point], 2)))
+        return '\n'.join(lines)
 
     # ------------------------------------------------------------------------------------------------------------------
     # The answer in one sentence, and where it comes from in another one
@@ -253,6 +280,17 @@ class ReturnsModel(ReturnsTableModel):
         if result.start_value:
             moved = self.tr("{} at the start").format(rounded(result.start_value)) + ", " + moved
         return headline, moved
+
+    # What the same money would have earned in the deposit, '' if there is nothing to compare with
+    def deposit_summary(self) -> str:
+        if not self._deposit:
+            return ''
+        result = self._rows[self._chosen].result
+        ahead = result.end_value - self._deposit[-1]
+        text = self.tr("The same money in a deposit at {} % would have earned {} {}: you are {} ahead") if ahead >= 0 \
+            else self.tr("The same money in a deposit at {} % would have earned {} {}: you are {} behind")
+        return text.format(localize_decimal(self._deposit_rate, 2, percent=True), rounded(result.earned - ahead),
+                           self._currency_name, rounded(abs(ahead)))
 
     def subject(self) -> str:
         row = self._rows[self._chosen]
@@ -380,6 +418,7 @@ class ReturnsReportWindow(MdiWidget):
         self.ui.GroupCombo.currentIndexChanged.connect(self.onGroupChange)
         self.ui.CountCombo.currentIndexChanged.connect(self.updateView)
         self.ui.BeforeTaxesCheck.toggled.connect(self.updateView)
+        self.ui.DepositSpin.valueChanged.connect(self.onDepositChange)
         self.ui.ReportTableView.selectionModel().currentRowChanged.connect(self.onRowChange)
         self.ui.ReportTableView.doubleClicked.connect(self.ui.StepsButton.click)
         self.ui.ShowCombo.currentIndexChanged.connect(self.onShowChange)
@@ -458,7 +497,20 @@ class ReturnsReportWindow(MdiWidget):
         headline, moved = self.model.summary()
         self.ui.HeadlineLbl.setText(headline)
         self.ui.SummaryLbl.setText(moved)
+        self._show_deposit()
         self._show_steps()
+
+    @Slot()
+    def onDepositChange(self, percent: float):
+        self.model.setDepositRate(Decimal(str(percent)) / 100)
+        self._show_deposit()
+
+    # The mark has the color of the line in the chart
+    def _show_deposit(self) -> None:
+        text = self.model.deposit_summary()
+        self.ui.DepositSummaryLbl.setText(
+            f'<span style="color:{self.model.deposit_color().name()}">&#9632;</span> {escape(text)}' if text else '')
+        self.ui.DepositSummaryLbl.setVisible(bool(text))
 
     @Slot()
     def onViewChange(self, by_step: bool):

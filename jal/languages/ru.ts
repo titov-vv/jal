@@ -10442,27 +10442,27 @@ Unchecked: it is acquired on the date of this corporate action.</source>
 <context>
     <name>ReturnStepsModel</name>
     <message>
-        <location filename="../reports/returns.py" line="302"/>
+        <location filename="../reports/returns.py" line="340"/>
         <source>Whole period</source>
         <translation>Весь период</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="324"/>
+        <location filename="../reports/returns.py" line="362"/>
         <source>{} to {}</source>
         <translation>с {} по {}</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="325"/>
+        <location filename="../reports/returns.py" line="363"/>
         <source>Earned: {} {}</source>
         <translation>Заработано: {} {}</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="327"/>
+        <location filename="../reports/returns.py" line="365"/>
         <source>{} % of the money in</source>
         <translation>{} % от вложенного</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="332"/>
+        <location filename="../reports/returns.py" line="370"/>
         <source>Date</source>
         <translation>Дата</translation>
     </message>
@@ -10470,87 +10470,102 @@ Unchecked: it is acquired on the date of this corporate action.</source>
 <context>
     <name>ReturnsModel</name>
     <message>
-        <location filename="../reports/returns.py" line="182"/>
+        <location filename="../reports/returns.py" line="185"/>
         <source>No tag</source>
         <translation>Без метки</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="172"/>
+        <location filename="../reports/returns.py" line="175"/>
         <source>Total</source>
         <translation>Итого</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="190"/>
+        <location filename="../reports/returns.py" line="193"/>
         <source>Unassigned</source>
         <translation>Без портфеля</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="233"/>
+        <location filename="../reports/returns.py" line="257"/>
         <source>Value: {} {}</source>
         <translation>Стоимость: {} {}</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="234"/>
+        <location filename="../reports/returns.py" line="258"/>
         <source>Money put in: {}</source>
         <translation>Вложено денег: {}</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="235"/>
+        <location filename="../reports/returns.py" line="259"/>
         <source>Earned since {}: {}</source>
         <translation>Заработано с {}: {}</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="241"/>
+        <location filename="../reports/returns.py" line="261"/>
+        <source>In a deposit: {}</source>
+        <translation>На вкладе: {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="268"/>
         <source>There were no investments in this period</source>
         <translation>В этом периоде не было инвестиций</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="244"/>
+        <location filename="../reports/returns.py" line="271"/>
         <source>{}: earned {} {} from {} to {}</source>
         <translation>{}: заработано {} {} с {} по {}</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="244"/>
+        <location filename="../reports/returns.py" line="271"/>
         <source>{}: lost {} {} from {} to {}</source>
         <translation>{}: потеряно {} {} с {} по {}</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="248"/>
+        <location filename="../reports/returns.py" line="275"/>
         <source>{} % a year</source>
         <translation>{} % годовых</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="250"/>
+        <location filename="../reports/returns.py" line="277"/>
         <source>{} % of the money in</source>
         <translation>{} % от вложенного</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="251"/>
+        <location filename="../reports/returns.py" line="278"/>
         <source>{} put in, {} taken out, {} at the end</source>
         <translation>внесено {}, выведено {}, в конце {}</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="254"/>
+        <location filename="../reports/returns.py" line="281"/>
         <source>{} at the start</source>
         <translation>в начале {}</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="260"/>
+        <location filename="../reports/returns.py" line="290"/>
+        <source>The same money in a deposit at {} % would have earned {} {}: you are {} ahead</source>
+        <translation>Те же деньги на вкладе под {} % принесли бы {} {}: ваш результат лучше на {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="291"/>
+        <source>The same money in a deposit at {} % would have earned {} {}: you are {} behind</source>
+        <translation>Те же деньги на вкладе под {} % принесли бы {} {}: ваш результат хуже на {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/returns.py" line="298"/>
         <source>All securities</source>
         <translation>Все ценные бумаги</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="260"/>
+        <location filename="../reports/returns.py" line="298"/>
         <source>All investing accounts</source>
         <translation>Все инвестиционные счета</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="263"/>
+        <location filename="../reports/returns.py" line="301"/>
         <source>{}, securities only</source>
         <translation>{}, только ценные бумаги</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="276"/>
+        <location filename="../reports/returns.py" line="314"/>
         <source>Lots that have no portfolio, and payments for what was in no lot</source>
         <translation>Лоты без портфеля и выплаты по тому, чего не было ни в одном лоте</translation>
     </message>
@@ -10558,7 +10573,7 @@ Unchecked: it is acquired on the date of this corporate action.</source>
 <context>
     <name>ReturnsReport</name>
     <message>
-        <location filename="../reports/returns.py" line="343"/>
+        <location filename="../reports/returns.py" line="381"/>
         <source>&amp;Returns</source>
         <translation>До&amp;ходность</translation>
     </message>
@@ -10576,52 +10591,67 @@ Unchecked: it is acquired on the date of this corporate action.</source>
         <translation>&amp;Валюта:</translation>
     </message>
     <message>
+        <location filename="../ui/reports/returns_report.ui" line="48"/>
+        <source>Com&amp;pare with deposit:</source>
+        <translation>Сравнить со в&amp;кладом:</translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/returns_report.ui" line="58"/>
+        <source>Yearly rate of a deposit in the chosen currency that takes the same money on the same days</source>
+        <translation>Годовая ставка вклада в выбранной валюте, на который те же деньги вносятся в те же дни</translation>
+    </message>
+    <message>
         <location filename="../ui/reports/returns_report.ui" line="61"/>
+        <source>No</source>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/returns_report.ui" line="93"/>
         <source>Save chart...</source>
         <translation>Сохранить график...</translation>
     </message>
     <message>
-        <location filename="../ui/reports/returns_report.ui" line="68"/>
+        <location filename="../ui/reports/returns_report.ui" line="100"/>
         <source>Save...</source>
         <translation>Сохранить...</translation>
     </message>
     <message>
-        <location filename="../ui/reports/returns_report.ui" line="79"/>
+        <location filename="../ui/reports/returns_report.ui" line="111"/>
         <source>Whole period</source>
         <translation>Весь период</translation>
     </message>
     <message>
-        <location filename="../ui/reports/returns_report.ui" line="95"/>
+        <location filename="../ui/reports/returns_report.ui" line="127"/>
         <source>By step</source>
         <translation>По шагам</translation>
     </message>
     <message>
-        <location filename="../ui/reports/returns_report.ui" line="111"/>
+        <location filename="../ui/reports/returns_report.ui" line="143"/>
         <source>St&amp;ep:</source>
         <translation>&amp;Шаг:</translation>
     </message>
     <message>
-        <location filename="../ui/reports/returns_report.ui" line="128"/>
+        <location filename="../ui/reports/returns_report.ui" line="160"/>
         <source>&amp;Group by:</source>
         <translation>&amp;Группировать по:</translation>
     </message>
     <message>
-        <location filename="../ui/reports/returns_report.ui" line="141"/>
+        <location filename="../ui/reports/returns_report.ui" line="173"/>
         <source>Sho&amp;w:</source>
         <translation>&amp;Показать:</translation>
     </message>
     <message>
-        <location filename="../ui/reports/returns_report.ui" line="154"/>
+        <location filename="../ui/reports/returns_report.ui" line="186"/>
         <source>C&amp;ount:</source>
         <translation>С&amp;читать:</translation>
     </message>
     <message>
-        <location filename="../ui/reports/returns_report.ui" line="167"/>
+        <location filename="../ui/reports/returns_report.ui" line="199"/>
         <source>Leaves out taxes, as if they were spent outside: to compare with figures that don&apos;t have them</source>
         <translation>Не учитывать налоги, как если бы они были уплачены со стороны: для сравнения с показателями без налогов</translation>
     </message>
     <message>
-        <location filename="../ui/reports/returns_report.ui" line="170"/>
+        <location filename="../ui/reports/returns_report.ui" line="202"/>
         <source>&amp;Before taxes</source>
         <translation>До н&amp;алогов</translation>
     </message>
@@ -10629,32 +10659,32 @@ Unchecked: it is acquired on the date of this corporate action.</source>
 <context>
     <name>ReturnsReportWindow</name>
     <message>
-        <location filename="../reports/returns.py" line="355"/>
+        <location filename="../reports/returns.py" line="393"/>
         <source>Returns</source>
         <translation>Доходность</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="363"/>
+        <location filename="../reports/returns.py" line="401"/>
         <source>Whole accounts</source>
         <translation>Счета целиком</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="364"/>
+        <location filename="../reports/returns.py" line="402"/>
         <source>Securities only</source>
         <translation>Только ценные бумаги</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="365"/>
+        <location filename="../reports/returns.py" line="403"/>
         <source>Month</source>
         <translation>Месяц</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="365"/>
+        <location filename="../reports/returns.py" line="403"/>
         <source>Quarter</source>
         <translation>Квартал</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="365"/>
+        <location filename="../reports/returns.py" line="403"/>
         <source>Year</source>
         <translation>Год</translation>
     </message>
@@ -10662,92 +10692,92 @@ Unchecked: it is acquired on the date of this corporate action.</source>
 <context>
     <name>ReturnsTableModel</name>
     <message>
-        <location filename="../reports/returns.py" line="81"/>
+        <location filename="../reports/returns.py" line="82"/>
         <source>At start</source>
         <translation>В начале</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="81"/>
+        <location filename="../reports/returns.py" line="82"/>
         <source>Put in</source>
         <translation>Внесено</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="81"/>
+        <location filename="../reports/returns.py" line="82"/>
         <source>Taken out</source>
         <translation>Выведено</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="82"/>
+        <location filename="../reports/returns.py" line="83"/>
         <source>At end</source>
         <translation>В конце</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="82"/>
+        <location filename="../reports/returns.py" line="83"/>
         <source>Earned</source>
         <translation>Заработано</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="82"/>
+        <location filename="../reports/returns.py" line="83"/>
         <source>Earned, % of money in</source>
         <translation>Заработано, % от вложенного</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="83"/>
+        <location filename="../reports/returns.py" line="84"/>
         <source>Return, % a year</source>
         <translation>Доходность, % годовых</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="88"/>
+        <location filename="../reports/returns.py" line="89"/>
         <source>Cost of what was bought or moved in, with fees</source>
         <translation>Стоимость купленного и переведённого сюда, с комиссиями</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="89"/>
+        <location filename="../reports/returns.py" line="90"/>
         <source>Money and assets that came from outside, pay among them</source>
         <translation>Деньги и активы, пришедшие извне, в том числе зарплата</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="91"/>
+        <location filename="../reports/returns.py" line="92"/>
         <source>Proceeds of sales, dividends and interest, and assets moved out</source>
         <translation>Выручка от продаж, дивиденды и проценты, а также выведенные активы</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="92"/>
+        <location filename="../reports/returns.py" line="93"/>
         <source>Money and assets that went outside, spending among them</source>
         <translation>Деньги и активы, ушедшие вовне, в том числе расходы</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="94"/>
+        <location filename="../reports/returns.py" line="95"/>
         <source>What is at the end and was taken out, less what was at the start and was put in</source>
         <translation>То, что есть в конце и было выведено, за вычетом того, что было в начале и было внесено</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="95"/>
+        <location filename="../reports/returns.py" line="96"/>
         <source>What was earned to the most money that was in at once</source>
         <translation>Заработанное по отношению к наибольшей сумме, вложенной одновременно</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="96"/>
+        <location filename="../reports/returns.py" line="97"/>
         <source>The yearly interest that would give the same on the same money and dates (XIRR)</source>
         <translation>Годовой процент, который дал бы тот же результат на те же суммы и даты (XIRR, ЧИСТВНДОХ)</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="119"/>
+        <location filename="../reports/returns.py" line="120"/>
         <source>Currencies exchanged between the accounts count at the rate really paid, not at the official one: {} {}</source>
         <translation>Обмен валют между счетами учтён по фактическому курсу, а не по официальному: {} {}</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="122"/>
+        <location filename="../reports/returns.py" line="123"/>
         <source>No single yearly rate fits this money</source>
         <translation>Для этих сумм нет единственной годовой ставки</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="123"/>
+        <location filename="../reports/returns.py" line="124"/>
         <source>The money was in for too short a time to tell a yearly rate</source>
         <translation>Деньги были вложены слишком недолго, чтобы судить о годовой ставке</translation>
     </message>
     <message>
-        <location filename="../reports/returns.py" line="125"/>
+        <location filename="../reports/returns.py" line="126"/>
         <source>The most money that was in at once: {} {}</source>
         <translation>Наибольшая сумма, вложенная одновременно: {} {}</translation>
     </message>

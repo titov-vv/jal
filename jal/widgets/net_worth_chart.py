@@ -249,7 +249,8 @@ class ReasonsChart(ReportChart):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Value of investments and the money that was put into them (dashed): what is between the lines was earned or lost
+# Value of investments and the money that was put into them (dashed): what is between the lines was earned or lost. The
+# same money in a deposit is a line of its own, if there is one to compare with.
 class ReturnsChart(DatesChart):
     MAX_MARKED = 60       # more points than this aren't marked on the lines
 
@@ -282,12 +283,20 @@ class ReturnsChart(DatesChart):
         shade.setAlphaF(0.2)
         earned.setColor(shade)
         earned.setPen(QPen(Qt.NoPen))
-        for series in [earned, *self._lines]:
+        deposit = [float(x) for x in self._model.deposit()]
+        for series in [earned, *self._lines] + ([self._deposit_line(deposit)] if deposit else []):
             self.chart().addSeries(series)
         self._show_dates(len(history))
-        amounts = [float(x) for point in history for x in point]
+        amounts = [float(x) for point in history for x in point] + deposit
         self._fit_amounts(min(0.0, *amounts), max(0.0, *amounts))
         self._attach_axes()
+
+    def _deposit_line(self, balances: list) -> QLineSeries:
+        line = QLineSeries(self)
+        for point, balance in enumerate(balances):
+            line.append(point, balance)
+        line.setPen(QPen(self._model.deposit_color(), 2))
+        return line
 
     def item_at(self, position) -> tuple:
         place = self._place(position, self._lines[0]) if self._lines else None

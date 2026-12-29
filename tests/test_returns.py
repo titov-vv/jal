@@ -258,3 +258,15 @@ def test_swap_between_chains(wallet):
 
 def test_no_accounts(wallet):
     assert _figures(_returns([]).result([])) == [0, 0, 0, 0, 0]
+
+
+# The deposit has the same flows, so at the yearly rate of the investments it ends with the same value
+def test_deposit(year):
+    result = _return(1000, 1600, [(_t(2020, 7, 1), 500), (_t(2021, 3, 1), -200)])
+    assert result.deposit(result.yearly(), [_t(2022, 1, 1)])[0] == pytest.approx(D(1600), abs=D('1e-6'))
+    before, after, end = result.deposit(D('0.1'), [_t(2020, 6, 30), _t(2020, 7, 1), _t(2022, 1, 1)])
+    assert before == pytest.approx(1000 * D('1.1') ** (D(181) / 365))      # money that comes later isn't there yet
+    assert after == pytest.approx(1000 * D('1.1') ** (D(182) / 365) + 500)
+    assert end == pytest.approx(1000 * D('1.1') ** (D(731) / 365) + 500 * D('1.1') ** (D(549) / 365)
+                                - 200 * D('1.1') ** (D(306) / 365))
+    assert _return(0, 0).deposit(D('0.1'), [_t(2022, 1, 1)]) == [0]

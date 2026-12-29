@@ -123,6 +123,7 @@ the money that was put in; what is between them was earned, or lost when the das
 | **Show** | Which of the rows the sentence and the chart are about, the same as a click on it |
 | **Count** | *Whole accounts* or *Securities only*, see below |
 | **Before taxes** | Leaves taxes out, as if you paid them from another pocket. Otherwise they lower the return, as fees always do |
+| **Compare with deposit** | The yearly rate of a deposit to compare with, *No* at first: see [below](#compared-with-a-deposit) |
 
 **Whole accounts** counts everything in an account, idle money included. What comes from outside is *put in*: transfers,
 pay, opening balances. What goes outside is *taken out*: transfers and spending. Transfers between your investing accounts
@@ -145,6 +146,19 @@ Money exchanged between your accounts counts at the rate you really paid, not at
 *Put in* and *Taken out* name the difference, if there is any.
 
 Term deposits aren't included. A note below the table names the assets that had no price: their return can't be trusted.
+
+### Compared with a deposit
+
+Was it worth the risk? Type a yearly rate in *Compare with deposit*, and a line below the summary tells what the same money
+would have earned in a deposit at this rate, and how far ahead or behind you are. The chart gets a line of the deposit, in
+the color of the mark beside that text:
+
+![Returns compared with a deposit](img/report_returns_deposit.png)
+
+The deposit gets what you put in and gives what you took out on the same days, in the currency of the report. Interest is
+added to it all the time and isn't taxed: type a lower rate to count a tax. At a rate equal to your *Return, % a year* it
+ends with exactly what you have. If you took out more than the deposit would have, it goes below zero, as if you
+borrowed the rest at the same rate.
 
 ### Returns month by month
 
