@@ -211,6 +211,7 @@ def test_unsupported_record_halts_and_keeps_everything_before_it(fetcher, hl_acc
     # The fixture ends with a vault deposit, which this fetcher has no model for. It must stop there instead of
     # guessing, keeping every earlier record, and say so.
     assert any('vaultDeposit' in reason for reason in fetcher.skipped())
+    assert not fetcher.complete()
     assert len(_swaps(data)) == 4
     assert _bridges(data)                       # the records before the halt are all there
     cursor = json.loads(fetcher._new_cursor)

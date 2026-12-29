@@ -1,3 +1,4 @@
+import json
 import re
 from decimal import Decimal
 from types import SimpleNamespace
@@ -431,6 +432,15 @@ class JalAccount(JalDB):
         _ = self._exec("UPDATE accounts SET reconciled_on=:timestamp WHERE id = :account_id",
                        [(":timestamp", timestamp), (":account_id", self._id)])
         self._record = self.db_cache.update_data(self._load_account_data, (self._id,))
+
+    # What the blockchain held differently at the last fetch, or {} if nothing did or the account was reconciled since.
+    # For the format see AccountData.BalanceCheck.
+    def chain_differences(self) -> dict:
+        try:
+            check = json.loads(self.get_data(AccountData.BalanceCheck) or '{}')
+        except json.JSONDecodeError:
+            return {}
+        return check if check.get('timestamp', 0) > self.reconciled_at() else {}
 
     def precision(self) -> int:
         return self._record.precision

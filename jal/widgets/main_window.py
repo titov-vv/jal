@@ -159,6 +159,7 @@ class MainWindow(QMainWindow):
         self.ledger.update_progress.connect(self.onUpdatePorgressDisplay)
         self.statements.load_completed.connect(self.onStatementImport)
         self.chain_fetchers.load_completed.connect(self.onStatementImport)
+        self.chain_fetchers.balances_checked.connect(self.updateWidgets)
         self.chain_fetchers.show_progress.connect(self.onToggleProgressDisplay)
         self.chain_fetchers.update_progress.connect(self.onUpdatePorgressDisplay)
         self.chain_fetchers.update_progress_text.connect(self.onUpdateProgressText)

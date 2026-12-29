@@ -264,6 +264,7 @@ def test_coinbase_halts_the_import(fetcher, btc_wallet, fixture_data):
     data = fetcher.fetch(btc_wallet)
     assert not _transfers(data)                                 # the coinbase is the oldest, so nothing follows it
     assert any("coinbase" in reason for reason in fetcher.skipped())
+    assert not fetcher.complete()
     assert json.loads(fetcher._new_cursor)['addresses'] == {}    # ... and no cursor moved past it
 
 

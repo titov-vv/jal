@@ -327,6 +327,7 @@ def test_halt_rolls_back_only_the_offending_transaction(fetcher, sol_wallet, mon
     assert 'HaltingSignature' not in booked            # the offending transaction is rolled back
     assert recorded[1]['signature'] not in booked      # and so is everything after it
     assert any("unrecognized program" in reason for reason in fetcher.skipped())
+    assert not fetcher.complete()
     # The cursor parks on the last transaction that did import, so the halting one is retried next time
     fetcher.import_fetched()
     assert JalAccount(1).get_data(AccountData.SyncCursor) == recorded[0]['signature']

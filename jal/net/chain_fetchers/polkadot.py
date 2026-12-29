@@ -33,7 +33,7 @@ query($address: String!, $floor: Int!, $top: Int!, $first: Int!, $offset: Int!) 
 }"""
 _INDEXED_QUERY = "{ _metadata { lastProcessedHeight } }"
 # Storage key prefixes: twox128(pallet) + twox128(item), see docs.polkadot.com "storage keys"
-_SYSTEM_ACCOUNT = "26aa394eea5630e07c48ae0c9558cef7" "b99d880ec681799c0cf30e8886371da9"
+SYSTEM_ACCOUNT = "26aa394eea5630e07c48ae0c9558cef7" "b99d880ec681799c0cf30e8886371da9"
 _POOL_MEMBERS = "7a6d38deaa01cb6e76ee69889f169627" "3c5f69e270d5b7a07f9996fe9e4e0488"
 _POOL_METADATA = "7a6d38deaa01cb6e76ee69889f169627" "b5f3822e35ca2f31ce3526eab1363fd2"
 _SS58_PREFIX = 0
@@ -162,7 +162,7 @@ class PolkadotFetcher(ChainFetcher):
 
     # (free, reserved) plancks of the wallet at the block; a pool bond is held in 'reserved' (delegated staking)
     def _balances(self, height: int) -> tuple:
-        value = self._storage(_SYSTEM_ACCOUNT + self._blake2_128_concat(self._account_id()), height)
+        value = self._storage(SYSTEM_ACCOUNT + self._blake2_128_concat(self._account_id()), height)
         if value is None:
             return 0, 0
         if len(value) < 48:
@@ -210,6 +210,7 @@ class PolkadotFetcher(ChainFetcher):
                     checked.add(extrinsic['height'])
                 self._classify(extrinsic)
             except _HaltImport as halt:
+                self._complete = False
                 self._skip(self.tr("import stopped at an unsupported transaction (") + halt.reason
                            + self.tr("); it will be retried next time"), extrinsic['hash'], extrinsic['timestamp'])
                 break

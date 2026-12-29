@@ -190,10 +190,10 @@ def node_fetcher(dot_wallet):
 
 
 def test_balances_free_and_held(node_fetcher):
-    fetcher = node_fetcher({polkadot._SYSTEM_ACCOUNT: ACCOUNT})
+    fetcher = node_fetcher({polkadot.SYSTEM_ACCOUNT: ACCOUNT})
     assert fetcher._balances(600) == (10737974851, 210000000000)
     method, params = fetcher.node.asked[-1]
-    assert params == ["0x" + polkadot._SYSTEM_ACCOUNT + fetcher._blake2_128_concat(bytes(range(32))), "0xblock600"]
+    assert params == ["0x" + polkadot.SYSTEM_ACCOUNT + fetcher._blake2_128_concat(bytes(range(32))), "0xblock600"]
     assert node_fetcher({})._balances(600) == (0, 0)
 
 

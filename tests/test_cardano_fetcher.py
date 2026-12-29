@@ -118,6 +118,7 @@ def test_halt_keeps_the_cursor_before_it(make_fetcher, ada_wallet):
     assert fetcher.classified == [tx_hash(1), tx_hash(2)]
     assert cursor == {'height': 20, 'hashes': [tx_hash(2)]}
     assert any("unsupported transaction" in reason for reason in fetcher.skipped())
+    assert not fetcher.complete()
     retry = make_fetcher(FakeKoios(chain))                 # the next fetch starts at the halted transaction
     run(retry, ada_wallet)
     assert retry.classified == [tx_hash(3), tx_hash(4)]
@@ -130,6 +131,7 @@ def test_recent_transactions_wait(make_fetcher, ada_wallet):
     assert fetcher.classified == [tx_hash(1)]
     assert cursor['height'] == TIP - _CONFIRMATIONS
     assert any("too recent" in reason for reason in fetcher.skipped())
+    assert not fetcher.complete()
 
 
 def test_long_history_is_paged_and_batched(make_fetcher, ada_wallet, monkeypatch):

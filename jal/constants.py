@@ -512,12 +512,14 @@ class AccountData(PredefinedList, QObject):
     CloseDate = 14     # Date the account was closed (timestamp). Optional.
     CardDigits = 15    # Last 4 digits of the payment cards of the account, as receipts print them: '1234 5678'
     ImportId = 16      # The statement product imported into the account, stored as one of ImportIdentity
+    BalanceCheck = 17  # What the last fetch found to differ from the blockchain, see net/wallet_balances.py. As JSON:
+                       # {"timestamp": time of the check, "assets": [[ticker, amount in JAL, amount on the chain], ..]}
 
     # Attributes that the application maintains itself and that must never be typed in by hand: they are kept
     # out of the attribute selector and their rows are not editable in the account details grid. A wrong sync
     # cursor doesn't look like an error - it silently skips the transactions that are not fetched because of it,
     # and a wrong staking state silently mis-splits a withdrawal between returned principal and earned yield.
-    _INTERNAL = [SyncCursor, StakeAccounts]
+    _INTERNAL = [SyncCursor, StakeAccounts, BalanceCheck]
 
     def __init__(self):
         super().__init__()
@@ -537,7 +539,8 @@ class AccountData(PredefinedList, QObject):
             self.OpenDate: self.tr("Opened on"),
             self.CloseDate: self.tr("Closed on"),
             self.CardDigits: self.tr("Card (last 4 digits)"),
-            self.ImportId: self.tr("Import ID")
+            self.ImportId: self.tr("Import ID"),
+            self.BalanceCheck: self.tr("Differs from the blockchain")
         }
         self._types = {
             self.Number: "str",
@@ -555,7 +558,8 @@ class AccountData(PredefinedList, QObject):
             self.OpenDate: "date",
             self.CloseDate: "date",
             self.CardDigits: "str",
-            self.ImportId: "import_id"
+            self.ImportId: "import_id",
+            self.BalanceCheck: "str"
         }
 
     def get_type(self, type_id, default='') -> str:

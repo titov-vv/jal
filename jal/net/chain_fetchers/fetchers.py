@@ -17,6 +17,7 @@ from jal.widgets.custom.check_tree import CheckTree
 from jal.widgets.helpers import menu_label, sort_menu_items, ts2dt
 from jal.data_import.statement import Statement_ImportError, ImportQuestions, SkippedRecord
 from jal.net.arrival_reconciler import ArrivalReconciler, log_findings
+from jal.net.wallet_balances import WalletBalanceCheck
 
 # Highest swap oid that was already checked against the route it came from - see ChainFetchers._audit_swaps(). It is
 # a position, not a result, so it is kept in the settings the way a fetcher's sync cursor is kept on its account.
@@ -58,6 +59,7 @@ class WalletSelectDialog(QDialog):
 class ChainFetchers(QObject):
     load_completed = Signal(int, dict)
     load_failed = Signal()
+    balances_checked = Signal()      # Signal is emitted when wallets were compared with the blockchain
     show_progress = Signal(bool)     # Signal is emitted when the fetch wants to start or stop display of progress
     update_progress = Signal(float)  # Signal is emitted to report the share of wallets fetched so far, in percent
     # Signal is emitted to report the status text shown next to the progress bar - see _on_page_fetched(). A wallet's
@@ -130,6 +132,7 @@ class ChainFetchers(QObject):
         failed = []
         quarantined = []
         imported_any = False
+        caught_up = []   # (account, dust threshold) of the wallets that may be compared with the blockchain
         label = fetcher_class.display_symbol or descriptor['name']
         self._cancelled = False
         self.show_progress.emit(True)
@@ -157,6 +160,8 @@ class ChainFetchers(QObject):
                     quarantined += fetcher.quarantined()
                     self.update_progress.emit(100.0 * (i + 1) / len(accounts))
                 imported_any = True
+                if fetcher.complete():
+                    caught_up.append((account, fetcher.native_dust()))
                 for reason, count in fetcher.skipped().items():
                     skipped[reason] = skipped.get(reason, 0) + count
                 records += [(descriptor['name'], account.name(), record) for record in fetcher.skipped_records()]
@@ -174,14 +179,15 @@ class ChainFetchers(QObject):
             self._report_skipped(skipped, records)
             self._report_quarantined(descriptor['name'], quarantined)
             self._report_failures(failed)
-            # The three checks below refine what was just imported and each of them costs network requests of its
-            # own, so a run the user stopped does not go on to spend them. Nothing is lost by that: all three are
-            # idempotent and pick up whatever they skipped at the next fetch (the swap audit remembers how far it has
-            # looked, the other two find their own work in the database each time).
+            # The checks below refine what was just imported and each of them costs network requests of its own, so a
+            # run the user stopped does not go on to spend them. Nothing is lost by that: all are idempotent and pick
+            # up whatever they skipped at the next fetch (the swap audit remembers how far it has looked, the others
+            # find their own work each time). Balances go last, as the first two may still correct the books.
             if imported_any and not self._cancelled:
                 self._settle_transfers()
                 self._absorb_rebase_residue()
                 self._audit_swaps()
+                self._check_balances(caught_up)
         finally:
             self.show_progress.emit(False)
         if not imported_any:
@@ -264,6 +270,33 @@ class ChainFetchers(QObject):
                                       "about them is wrong:")
                               + "\n\n" + "\n\n".join(findings), QMessageBox.Ok)
 
+    # Compares the wallets that were read to the end with what the blockchain says they hold, and reconciles those that
+    # agree: a missed, doubled or misread transaction is seen here.
+    def _check_balances(self, wallets: list) -> None:
+        if self._cancelled or not wallets:
+            return
+        checker = WalletBalanceCheck(cancelled=lambda: self._cancelled)
+        mismatches = []
+        self.show_progress.emit(True)
+        try:
+            mismatches = checker.run(wallets, progress=self._on_balance_checked)
+        except KeyboardInterrupt:
+            logging.warning(self.tr("Check of balances was interrupted by user"))
+        except Exception as error:   # as above: the import has succeeded and must not be taken for failed
+            logging.warning(self.tr("Balances could not be compared with the blockchain: ") + f"{error}")
+        finally:
+            self.show_progress.emit(False)
+        self.balances_checked.emit()
+        if not mismatches:
+            return
+        details = "\n".join(checker.describe(x) for x in mismatches)
+        logging.warning(self.tr("Balances differ from the blockchain:") + "\n" + details)
+        QMessageBox().warning(None, self.tr("Balances differ from the blockchain"),
+                              self.tr("These balances in JAL aren't what the blockchain holds. An operation may be "
+                                      "missing, doubled or booked with a wrong amount, or a transaction arrived after "
+                                      "the fetch - then the next fetch puts it right:")
+                              + "\n\n" + details, QMessageBox.Ok)
+
     # Relays one wallet's page_fetched into the status text shown next to the progress bar.
     def _on_page_fetched(self, label: str, page: int) -> None:
         self.update_progress_text.emit(f"{label}: " + self.tr("fetching page") + f" {page}...")
@@ -277,6 +310,10 @@ class ChainFetchers(QObject):
     # ... and the same for the pending transfer legs, which are asked about one network request at a time as well
     def _on_leg_checked(self, checked: int, total: int) -> None:
         self.update_progress_text.emit(self.tr("settling transfers") + f" {checked + 1}/{total}...")
+        self.update_progress.emit(100.0 * checked / total if total else 100.0)
+
+    def _on_balance_checked(self, checked: int, total: int) -> None:
+        self.update_progress_text.emit(self.tr("checking balances") + f" {checked + 1}/{total}...")
         self.update_progress.emit(100.0 * checked / total if total else 100.0)
 
     # Token allow-/block-lists back the spam filter that decides which fetched tokens are real. Against an empty

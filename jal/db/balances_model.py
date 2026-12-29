@@ -16,6 +16,7 @@ from jal.db.staking import JalStakingBox
 from jal.db.icon import JalIcons
 from jal.db.valuation import ValuationGaps
 from jal.widgets.delegates import GridLinesDelegate, FloatDelegate, TaggedIconDelegate, TAG_ICON_ROLE
+from jal.widgets.helpers import ts2dt
 from jal.widgets.icons import JalIcon
 from jal.widgets.theme import Theme, Meaning
 
@@ -121,6 +122,8 @@ class BalancesModel(ReportTreeModel):
                 if item.isGroup():
                     return None
                 return account_tag_icon(item.details().get('tag_id', 0))
+            if role == Qt.ToolTipRole and item.details().get('chain_differences'):
+                return self._chain_tooltip(item.details()['chain_differences'])
             if self._use_credit and index.column() == self.fieldIndex('value') and item.details()['credit_limit']:
                 if role == Qt.DecorationRole:
                     return JalIcon[JalIcon.WITH_CREDIT]
@@ -131,6 +134,13 @@ class BalancesModel(ReportTreeModel):
             return None
         except Exception as e:
             print(e)
+
+    def _chain_tooltip(self, check: dict) -> str:
+        lines = [self.tr("Differed from the blockchain at the last fetch, ") + ts2dt(check['timestamp'])]
+        for symbol, booked, chain in check['assets']:
+            lines.append(f"{symbol}: {localize_decimal(Decimal(booked))} " + self.tr("in JAL")
+                         + f", {localize_decimal(Decimal(chain))} " + self.tr("on the blockchain"))
+        return "\n".join(lines)
 
     def footerData(self, section, role=Qt.DisplayRole):
         if role == Qt.DisplayRole:
@@ -270,6 +280,7 @@ class BalancesModel(ReportTreeModel):
                     "value_common": value * rate,
                     "credit_limit": account.credit_limit(),
                     "unreconciled": account.days_unreconciled(),
+                    "chain_differences": account.chain_differences(),
                     "status": account.status(),
                     "font": 'normal' if foreground else 'italic'
                 })

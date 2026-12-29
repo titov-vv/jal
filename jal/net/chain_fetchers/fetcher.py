@@ -58,6 +58,7 @@ class ChainFetcher(Statement):
         self._filter = TokenFilter()
         self._counterparty_accounts = {}   # db account id -> statement account id of counterparty accounts
         self._page_count = 0         # pages read from the API so far during the current fetch(), see _report_page()
+        self._complete = True        # Cleared by a fetch that left transactions for the next time, see complete()
         self._cancelled = False      # Set by cancel() when the user presses 'Stop' - see _wait_for()
         self._box_account = 0        # statement account of the wallet's box, see _wallet_box_account()
         self._box_to_create = 0      # the same, when the box doesn't exist yet and import_fetched() creates it
@@ -97,6 +98,7 @@ class ChainFetcher(Statement):
         self._skipped_records = []
         self._counterparty_accounts = {}
         self._page_count = 0
+        self._complete = True
         self._box_account = 0
         self._box_to_create = 0
         self._data = {JSF.ACCOUNTS: [], JSF.ASSETS: [], JSF.TRANSFERS: [], JSF.ASSET_PAYMENTS: []}
@@ -126,6 +128,15 @@ class ChainFetcher(Statement):
             self._store_cursor(self._new_cursor)
         self._commit_state()
         return totals
+
+    # False if the fetch knows that it left something out: it stopped at an unsupported transaction or found one that is
+    # too recent. The balance of the wallet can't agree with the blockchain then.
+    def complete(self) -> bool:
+        return self._complete
+
+    # Amount of the native coin that the import may have left out as dust
+    def native_dust(self) -> Decimal:
+        return self._native_dust_threshold()
 
     # Tokens this fetcher has blacklisted as dust/spam - written at fetch(), so they stand even if the import fails
     def quarantined(self) -> list:

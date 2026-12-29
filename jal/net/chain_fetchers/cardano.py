@@ -152,6 +152,7 @@ class CardanoFetcher(ChainFetcher):
                   if not (x['block_height'] == self._state['height'] and x['tx_hash'] in self._state['hashes'])]
         recent = [x for x in listed if x['block_height'] > confirmed]
         for transaction in recent:
+            self._complete = False
             self._skip(self.tr("transaction is too recent, it will be imported next time"), transaction['tx_hash'],
                        int(transaction.get('block_time') or 0))
         listed = [x for x in listed if x['block_height'] <= confirmed]
@@ -160,6 +161,7 @@ class CardanoFetcher(ChainFetcher):
                 try:
                     self._classify(transaction)
                 except _HaltImport as halt:
+                    self._complete = False
                     self._skip(self.tr("import stopped at an unsupported transaction (") + halt.reason
                                + self.tr("); it will be retried next time"), transaction['tx_hash'],
                                int(transaction.get('tx_timestamp') or 0))

@@ -98,6 +98,27 @@ Tokens that were refused are listed in **Data → Token blacklist**, with the ch
 whether JAL blacklisted it by itself. Delete a row there and the next fetch will import that token
 after all.
 
+### The check against the blockchain
+
+After a fetch JAL asks the blockchain what each fetched wallet holds now and compares it with its own
+figures. If everything agrees, the wallet is [reconciled](05-everyday-money.md#reconciling-checking-jal-against-reality)
+automatically, and so are the staking boxes filled from it that JAL can read.
+
+If something differs, a message names the wallet, the asset and both amounts, and the wallet stays
+unreconciled. The same lines are in the tooltip of its row in the **Balances** panel until a later
+fetch agrees or you reconcile the wallet by hand. Usually an operation is missing, doubled or booked
+with a wrong amount. A transaction that arrived just after the fetch looks the same; the next fetch
+puts that right.
+
+What does not count as a difference:
+
+* tokens that only the blockchain knows about — they are the spam JAL refused to import;
+* a little more of the native coin than JAL has, up to the amount treated as dust;
+* more of a token that grows by itself, such as stETH, or more in a staking box: that is its reward.
+
+A wallet whose fetch stopped at a transaction, or left a very recent one for the next time, is not
+compared. A balance that could not be read is named in the log, and the wallet is left as it was.
+
 ### Transactions that were not imported
 
 After a fetch JAL may say that some transactions were recognized but not imported, with a count for

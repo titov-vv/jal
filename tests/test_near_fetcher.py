@@ -112,6 +112,7 @@ def test_recent_transaction_waits(make_fetcher, near_wallet):
     assert run(fetcher, near_wallet) == {'height': MATURE, 'hashes': ['old']}
     assert [x['hash'] for x in fetcher.classified] == ["old"]
     assert list(fetcher._skipped) and "too recent" in list(fetcher._skipped)[0]
+    assert not fetcher.complete()
     fetcher = make_fetcher(nearblocks, final=FINAL + 1)
     assert run(fetcher, near_wallet) == {'height': MATURE + 1, 'hashes': ['new']}
     assert [x['hash'] for x in fetcher.classified] == ["new"]

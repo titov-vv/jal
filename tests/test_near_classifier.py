@@ -67,7 +67,9 @@ def payments(data, payment_type) -> list:
 
 
 def halted(fetcher) -> bool:
-    return any("import stopped" in x for x in fetcher.skipped())
+    stopped = any("import stopped" in x for x in fetcher.skipped())
+    assert not (stopped and fetcher.complete())
+    return stopped
 
 
 # ----------------------------------------------------------------------------------------------------------------------

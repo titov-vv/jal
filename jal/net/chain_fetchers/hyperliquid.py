@@ -169,6 +169,7 @@ class HyperliquidFetcher(ChainFetcher):
             try:
                 self._classify(record)
             except _HaltImport as halt:
+                self._complete = False
                 self._restore(checkpoint)
                 self._staked = staked
                 self._skip(self.tr("import stopped at an unsupported record (") + halt.reason

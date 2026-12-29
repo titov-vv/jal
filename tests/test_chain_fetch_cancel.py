@@ -93,6 +93,8 @@ def registry(wallets, monkeypatch):
     fetchers.checks = []
     for check in ('_settle_transfers', '_absorb_rebase_residue', '_audit_swaps'):
         monkeypatch.setattr(fetchers, check, lambda name=check: fetchers.checks.append(name))
+    fetchers.compared = []      # names of the wallets given to the comparison with the blockchain
+    monkeypatch.setattr(fetchers, '_check_balances', lambda found: fetchers.compared.extend(x.name() for x, _ in found))
     yield fetchers
 
 
@@ -114,6 +116,14 @@ def test_a_fetch_that_is_not_stopped_reads_every_wallet(registry, wallets):
     assert _cursor(wallets[0]) == 'cursor-BTC wallet 1'
     assert _cursor(wallets[1]) == 'cursor-BTC wallet 2'
     assert registry.checks == ['_settle_transfers', '_absorb_rebase_residue', '_audit_swaps']
+    assert registry.compared == ['BTC wallet 1', 'BTC wallet 2']
+
+
+# A fetch that stopped halfway knows that the balance can't agree yet
+def test_a_wallet_that_was_not_read_to_the_end_is_not_compared(registry, monkeypatch):
+    monkeypatch.setattr(_FakeFetcher, 'complete', lambda self: self._account.name() != 'BTC wallet 1')
+    _load(registry)
+    assert registry.compared == ['BTC wallet 2']
 
 
 # The run counts as running through its reports and checks too, and ends with nothing left running
@@ -122,11 +132,12 @@ def test_a_run_is_running_until_its_reports_and_checks_are_over(registry, monkey
     registry.show_progress.connect(lambda visible: running.append(1 if visible else -1))
     depth_at = {}
     for step in ('_report_skipped', '_report_quarantined', '_report_failures',
-                 '_settle_transfers', '_absorb_rebase_residue', '_audit_swaps'):
+                 '_settle_transfers', '_absorb_rebase_residue', '_audit_swaps', '_check_balances'):
         monkeypatch.setattr(registry, step, lambda *args, name=step: depth_at.update({name: sum(running)}))
     _load(registry)
     assert depth_at == {'_report_skipped': 1, '_report_quarantined': 1, '_report_failures': 1,
-                        '_settle_transfers': 1, '_absorb_rebase_residue': 1, '_audit_swaps': 1}
+                        '_settle_transfers': 1, '_absorb_rebase_residue': 1, '_audit_swaps': 1,
+                        '_check_balances': 1}
     assert sum(running) == 0
 
 

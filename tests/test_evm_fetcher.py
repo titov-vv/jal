@@ -527,6 +527,7 @@ def test_import_halts_and_checkpoints_at_an_unregistered_exchange(eth_wallet, mo
     # block is rolled back - no partial swap, no stray transfer.
     assert len(_transfers(data)) == 1 and _transfers(data)[0]['number'] == a1
     assert _swaps(data) == []
+    assert not fetcher.complete()
     assert not any(s.get('address') == unknown for a in data[JSF.ASSETS] for s in a[JSF.SYMBOLS])
     assert any('stopped' in reason for reason in fetcher.skipped())
     # The cursor is parked before the halting block, so a later fetch re-tries it once the registry catches up.

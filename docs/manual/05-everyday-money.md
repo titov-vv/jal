@@ -178,7 +178,8 @@ the last check.
 
 > When you import a broker statement, JAL compares the statement's closing balance to its own
 > figure, and reconciles the account automatically when the two agree. If they disagree, it says so
-> in the log and leaves the account unreconciled. See [chapter 9](09-importing.md).
+> in the log and leaves the account unreconciled. See [chapter 9](09-importing.md). A crypto wallet is
+> compared with its blockchain after every fetch, see [chapter 8](08-crypto.md#the-check-against-the-blockchain).
 
 ## Accounts you no longer use
 

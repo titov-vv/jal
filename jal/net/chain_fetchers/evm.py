@@ -236,6 +236,7 @@ class EVMFetcher(ChainFetcher):
             try:
                 self._classify_transaction(tx)
             except _HaltImport as halt:
+                self._complete = False
                 self._restore(checkpoint)   # drop this block's partial operations - it is retried next fetch
                 self._supplied = supplied
                 self._skip(self.tr("import stopped at an unsupported transaction (") + halt.reason

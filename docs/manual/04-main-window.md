@@ -76,7 +76,7 @@ The **Balance** cell is coloured when the account has not been checked against r
 
 | Colour | Meaning |
 |---|---|
-| no colour | reconciled recently — JAL's figure was confirmed against a statement |
+| no colour | reconciled recently — JAL's figure was confirmed against a statement or the blockchain |
 | yellow | more than a week of operations since the last check |
 | red | more than a fortnight |
 

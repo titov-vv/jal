@@ -127,6 +127,7 @@ class NearFetcher(ChainFetcher):
         listed = [x for x in transactions if self._is_new(x)]
         for transaction in listed:
             if transaction['height'] > final - _REFUND_WAIT:
+                self._complete = False
                 self._skip(self.tr("transaction is too recent, it will be imported next time"), transaction['hash'],
                            transaction['timestamp'], self._parties(transaction))
         for transaction in [x for x in listed if x['height'] <= final - _REFUND_WAIT]:
@@ -134,6 +135,7 @@ class NearFetcher(ChainFetcher):
             try:
                 self._classify(transaction)
             except _HaltImport as halt:
+                self._complete = False
                 self._stakes = stakes
                 self._skip(self.tr("import stopped at an unsupported transaction (") + halt.reason
                            + self.tr("); it will be retried next time"), transaction['hash'],

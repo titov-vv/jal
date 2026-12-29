@@ -234,6 +234,7 @@ class SolanaFetcher(ChainFetcher):
             try:
                 self._classify_transaction(tx)
             except _HaltImport as halt:
+                self._complete = False
                 self._restore(checkpoint)
                 self._stakes = stakes
                 self._skip(self.tr("import stopped at an unsupported transaction (") + halt.reason

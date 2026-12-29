@@ -285,6 +285,7 @@ class BitcoinFetcher(ChainFetcher):
             try:
                 self._classify(transaction, own)
             except _HaltImport as halt:
+                self._complete = False
                 self._skip(self.tr("import stopped at an unsupported transaction (") + halt.reason
                            + self.tr("); it will be retried next time"), tx_hash,
                            int(transaction.get('status', {}).get('block_time', 0)))
