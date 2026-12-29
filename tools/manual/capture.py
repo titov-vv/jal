@@ -255,6 +255,7 @@ def capture_reports(window):
                ("ProfitLossReportWindow", "report_profit_loss", 4, (1340, 580)),
                ("DepositsReportWindow", "report_deposits", None, (1120, 330)),
                ("NetWorthReportWindow", "report_net_worth", None, (1180, 680)),
+               ("WhatChangedReportWindow", "report_what_changed", None, (1180, 680)),
                ("AssetsPaymentsReportWindow", "report_payments", 4, (1120, 260)),
                ("CategoryReportWindow", "report_by_category", None, (1120, 420)),
                ("TagReportWindow", "report_by_tag", None, (1120, 420)),

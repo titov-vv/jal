@@ -4099,6 +4099,39 @@ one for ParentCo and second for Subsidiary</source>
     </message>
 </context>
 <context>
+    <name>HistoryReportWindow</name>
+    <message>
+        <location filename="../reports/net_worth.py" line="335"/>
+        <source>Day</source>
+        <translation>День</translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="335"/>
+        <source>Week</source>
+        <translation>Неделя</translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="335"/>
+        <source>Month</source>
+        <translation>Месяц</translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="336"/>
+        <source>Quarter</source>
+        <translation>Квартал</translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="336"/>
+        <source>Year</source>
+        <translation>Год</translation>
+    </message>
+    <message>
+        <location filename="../reports/net_worth.py" line="340"/>
+        <source>All accounts</source>
+        <translation>Все счета</translation>
+    </message>
+</context>
+<context>
     <name>HoldingsMenu</name>
     <message>
         <location filename="../widgets/holdings_menu.py" line="31"/>
@@ -7386,64 +7419,34 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
 <context>
     <name>NetWorthReportWindow</name>
     <message>
-        <location filename="../reports/net_worth.py" line="334"/>
+        <location filename="../reports/net_worth.py" line="407"/>
         <source>Net worth</source>
         <translation>Капитал</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="336"/>
-        <source>Day</source>
-        <translation>День</translation>
-    </message>
-    <message>
-        <location filename="../reports/net_worth.py" line="336"/>
-        <source>Week</source>
-        <translation>Неделя</translation>
-    </message>
-    <message>
-        <location filename="../reports/net_worth.py" line="336"/>
-        <source>Month</source>
-        <translation>Месяц</translation>
-    </message>
-    <message>
-        <location filename="../reports/net_worth.py" line="337"/>
-        <source>Quarter</source>
-        <translation>Квартал</translation>
-    </message>
-    <message>
-        <location filename="../reports/net_worth.py" line="337"/>
-        <source>Year</source>
-        <translation>Год</translation>
-    </message>
-    <message>
-        <location filename="../reports/net_worth.py" line="339"/>
+        <location filename="../reports/net_worth.py" line="408"/>
         <source>Asset type</source>
         <translation>Тип актива</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="339"/>
+        <location filename="../reports/net_worth.py" line="408"/>
         <source>Account type</source>
         <translation>Тип счёта</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="340"/>
+        <location filename="../reports/net_worth.py" line="409"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="340"/>
+        <location filename="../reports/net_worth.py" line="409"/>
         <source>Account tag</source>
         <translation>Метка счёта</translation>
     </message>
     <message>
-        <location filename="../reports/net_worth.py" line="341"/>
+        <location filename="../reports/net_worth.py" line="410"/>
         <source>Account</source>
         <translation>Счёт</translation>
-    </message>
-    <message>
-        <location filename="../reports/net_worth.py" line="345"/>
-        <source>All accounts</source>
-        <translation>Все счета</translation>
     </message>
 </context>
 <context>
@@ -15937,6 +15940,304 @@ The asset stays in the account it arrived on, at a cost basis of zero, and the l
         <location filename="../net/web_request.py" line="118"/>
         <source>Rate limit reached, retrying in</source>
         <translation>Превышен лимит запросов, повтор через</translation>
+    </message>
+</context>
+<context>
+    <name>WhatChangedModel</name>
+    <message>
+        <location filename="../reports/what_changed.py" line="101"/>
+        <source>Saved</source>
+        <translation>Накоплено</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="102"/>
+        <source>Income</source>
+        <translation>Доходы</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="103"/>
+        <source>Spending</source>
+        <translation>Расходы</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="104"/>
+        <source>Dividends, interest</source>
+        <translation>Дивиденды, проценты</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="105"/>
+        <source>Gains</source>
+        <translation>Сделки</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="106"/>
+        <source>Prices</source>
+        <translation>Цены</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="107"/>
+        <source>Currency rates</source>
+        <translation>Курсы валют</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="108"/>
+        <source>Fees and taxes</source>
+        <translation>Комиссии и налоги</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="109"/>
+        <source>Transfers</source>
+        <translation>Переводы</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="110"/>
+        <source>Opening balances</source>
+        <translation>Начальные остатки</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="111"/>
+        <source>Other</source>
+        <translation>Прочее</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="120"/>
+        <source>Income less spending</source>
+        <translation>Доходы минус расходы</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="121"/>
+        <source>What was earned, without dividends and interest</source>
+        <translation>Что заработано, без дивидендов и процентов</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="122"/>
+        <source>What was spent, without fees and taxes</source>
+        <translation>Что потрачено, без комиссий и налогов</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="123"/>
+        <source>Dividends and interest that were booked</source>
+        <translation>Учтённые дивиденды и проценты</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="124"/>
+        <source>Profit and loss of the deals that were closed</source>
+        <translation>Прибыль и убыток закрытых сделок</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="125"/>
+        <source>Change of the profit in what is held, with crypto rewards and yield not sold yet</source>
+        <translation>Изменение прибыли в том, чем вы владеете, вместе с ещё не проданными криптонаградами и доходностью</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="126"/>
+        <source>Rates of the currencies of accounts</source>
+        <translation>Курсы валют счетов</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="127"/>
+        <source>Fees and taxes that were paid</source>
+        <translation>Уплаченные комиссии и налоги</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="128"/>
+        <source>Money and assets moved in or out, on their way, or lost in an exchange</source>
+        <translation>Деньги и активы, которые пришли, ушли, ещё в пути или потеряны при обмене</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="129"/>
+        <source>What was owned when the records began</source>
+        <translation>Что было на начало учёта</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="130"/>
+        <source>Write-offs and what has no other reason</source>
+        <translation>Списания и то, для чего нет другой причины</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="137"/>
+        <source>There is nothing in this period</source>
+        <translation>За этот период ничего нет</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="144"/>
+        <source>From {} to {} you have {} more{}: {} → {}</source>
+        <translation>С {} по {} у вас стало на {} больше{}: {} → {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="145"/>
+        <source>From {} to {} you have {} less{}: {} → {}</source>
+        <translation>С {} по {} у вас стало на {} меньше{}: {} → {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="154"/>
+        <source>you kept {} of what you earned</source>
+        <translation>из заработанного вы сохранили {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="154"/>
+        <source>you spent {} more than you earned</source>
+        <translation>вы потратили на {} больше, чем заработали</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="155"/>
+        <source>dividends and interest gave {}</source>
+        <translation>дивиденды и проценты дали {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="155"/>
+        <source>dividends and interest took {}</source>
+        <translation>дивиденды и проценты забрали {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="156"/>
+        <source>closed deals gave {}</source>
+        <translation>закрытые сделки дали {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="156"/>
+        <source>closed deals lost {}</source>
+        <translation>закрытые сделки потеряли {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="157"/>
+        <source>prices of what you hold added {}</source>
+        <translation>цены ваших активов добавили {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="157"/>
+        <source>prices of what you hold took {}</source>
+        <translation>цены ваших активов забрали {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="158"/>
+        <source>currency rates added {}</source>
+        <translation>курсы валют добавили {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="158"/>
+        <source>currency rates took {}</source>
+        <translation>курсы валют забрали {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="159"/>
+        <source>fees and taxes gave back {}</source>
+        <translation>комиссии и налоги вернули {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="159"/>
+        <source>fees and taxes took {}</source>
+        <translation>комиссии и налоги забрали {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="160"/>
+        <source>transfers brought {}</source>
+        <translation>переводы принесли {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="160"/>
+        <source>transfers took {}</source>
+        <translation>переводы забрали {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="161"/>
+        <source>opening balances added {}</source>
+        <translation>начальные остатки добавили {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="161"/>
+        <source>opening balances took {}</source>
+        <translation>начальные остатки забрали {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="162"/>
+        <source>other reasons added {}</source>
+        <translation>прочие причины добавили {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="162"/>
+        <source>other reasons took {}</source>
+        <translation>прочие причины забрали {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="172"/>
+        <location filename="../reports/what_changed.py" line="238"/>
+        <source>Change</source>
+        <translation>Изменение</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="181"/>
+        <source>A sale moves profit from Prices to Gains, together they are {}</source>
+        <translation>Продажа переносит прибыль из «Цены» в «Сделки», вместе они дают {}</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="237"/>
+        <source>Date</source>
+        <translation>Дата</translation>
+    </message>
+    <message>
+        <location filename="../reports/what_changed.py" line="250"/>
+        <source>Whole period</source>
+        <translation>Весь период</translation>
+    </message>
+</context>
+<context>
+    <name>WhatChangedReport</name>
+    <message>
+        <location filename="../reports/what_changed.py" line="271"/>
+        <source>&amp;What changed</source>
+        <translation>&amp;Что изменилось</translation>
+    </message>
+</context>
+<context>
+    <name>WhatChangedReportWidget</name>
+    <message>
+        <location filename="../ui/reports/what_changed_report.ui" line="14"/>
+        <source>What changed</source>
+        <translation>Что изменилось</translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/what_changed_report.ui" line="35"/>
+        <source>St&amp;ep:</source>
+        <translation>&amp;Шаг:</translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/what_changed_report.ui" line="48"/>
+        <source>&amp;Currency:</source>
+        <translation>&amp;Валюта:</translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/what_changed_report.ui" line="74"/>
+        <source>Save chart...</source>
+        <translation>Сохранить график...</translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/what_changed_report.ui" line="81"/>
+        <source>Save...</source>
+        <translation>Сохранить...</translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/what_changed_report.ui" line="92"/>
+        <source>Whole period</source>
+        <translation>Весь период</translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/what_changed_report.ui" line="108"/>
+        <source>By step</source>
+        <translation>По шагам</translation>
+    </message>
+    <message>
+        <location filename="../ui/reports/what_changed_report.ui" line="124"/>
+        <source>&amp;Account:</source>
+        <translation>&amp;Счет:</translation>
+    </message>
+</context>
+<context>
+    <name>WhatChangedReportWindow</name>
+    <message>
+        <location filename="../reports/what_changed.py" line="279"/>
+        <source>What changed</source>
+        <translation>Что изменилось</translation>
     </message>
 </context>
 <context>

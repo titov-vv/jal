@@ -70,6 +70,39 @@ the table names the assets that had no price, or have only an old one at the las
 
 *Balance history chart* in the menu of an account opens this report for that account, by day and in its own currency.
 
+## What changed
+
+Why your [net worth](#net-worth) isn't what it was:
+
+![The what changed report](img/report_what_changed.png)
+
+Two sentences at the top give the answer in short. *Whole period* shows the reasons as bars, the largest first; *By step*
+shows them for every day, week, month, quarter or year. The table has the whole period in its first row and the steps
+below it. In every row the reasons add up exactly to the change.
+
+| Reason | What it holds |
+|---|---|
+| **Income**, **Spending** | What you earned and spent, without what has a line of its own below. The charts show their difference as *Saved* |
+| **Dividends, interest** | Dividends and interest that were booked |
+| **Gains** | Profit and loss of the deals you closed |
+| **Prices** | Change of the profit in what you still hold |
+| **Currency rates** | Accounts in other currencies became worth more or less |
+| **Fees and taxes** | What you paid of both |
+| **Transfers** | Transfers with one side missing, and what an exchange cost against the official rate. With one account chosen, also what moved in and out of it |
+| **Opening balances**, **Other** | What you owned when the records began, and write-offs. Shown only when there are any |
+
+Point at a bar or a cell to see what the reason means and the categories, assets or accounts it comes from.
+
+**A sale moves profit from Prices to Gains.** A share that earned 500 over the years and is sold this month adds 500 to
+*Gains* and takes 500 from *Prices*: nothing fell, the profit only changed its place. When you sold something, look at the
+sum of the two; it is in their tooltips.
+
+**Crypto rewards are in Prices.** JAL books staking rewards and airdrops at no cost, so their whole value is profit you
+hold, until you sell them. Yield that is earned but not booked yet is there too.
+
+Money is converted at the rate of the day it moved, prices at the rate at the end of the step. So with another step a
+little may move between *Prices* and *Currency rates*; the total change stays the same.
+
 ## Asset portfolio
 
 What you own, on a chosen date:

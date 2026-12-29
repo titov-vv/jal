@@ -2,41 +2,28 @@ from math import floor, log10
 from PySide6.QtCore import Qt, Slot, QEvent, QMargins
 from PySide6.QtGui import QPainter, QPen
 from PySide6.QtWidgets import QApplication, QToolTip
-from PySide6.QtCharts import QAreaSeries, QBarSet, QCategoryAxis, QChart, QChartView, QLineSeries, QStackedBarSeries, \
-    QValueAxis
-from jal.widgets.theme import is_dark_theme
+from PySide6.QtCharts import QAreaSeries, QBarCategoryAxis, QBarSet, QCategoryAxis, QChart, QChartView, \
+    QHorizontalStackedBarSeries, QLineSeries, QStackedBarSeries, QValueAxis
+from jal.widgets.theme import Theme, Meaning, is_dark_theme
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Groups of NetWorthModel stacked on each other, debts below zero, and the line of their total. A few points are drawn as
-# bars, many as areas. The points are numbered along the X axis, the dates are its labels.
-class NetWorthChart(QChartView):
-    MAX_BARS = 60
-    MAX_LABELS = 24
-
+# A chart of a report model: it follows the colors of the application, is redrawn with the model and has no legend, as
+# the model's header or the axis names what is drawn. item_at() of a descendant tells what a tooltip is about.
+class ReportChart(QChartView):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._model = None
-        self._total_line = None
-        self._lines = []       # bounds of the areas, a chart doesn't own them
         self.setRenderHint(QPainter.Antialiasing)
         self.setViewportMargins(0, 0, 0, 0)
-        self.chart().legend().hide()      # the model's header and the filter are the legend
+        self.chart().legend().hide()
         self.chart().layout().setContentsMargins(0, 0, 0, 0)
         self.chart().setBackgroundRoundness(0)
         self.chart().setMargins(QMargins(0, 0, 0, 0))
-        # The axes live as long as the chart: one that is removed while the chart is on the screen stays painted
-        self._dates = QCategoryAxis(self)
-        self._dates.setLabelsPosition(QCategoryAxis.AxisLabelsPositionOnValue)
-        self._dates.setStartValue(-1)
-        self._dates.setGridLineVisible(False)
-        self._dates.setLabelsAngle(-90)
         self._amounts = QValueAxis(self)
         self._amounts.setTickType(QValueAxis.TicksDynamic)
         self._amounts.setTickAnchor(0)
         self._amounts.setLabelFormat("%.0f")
-        self.chart().addAxis(self._dates, Qt.AlignBottom)
-        self.chart().addAxis(self._amounts, Qt.AlignLeft)
 
     def setModel(self, model) -> None:
         self._model = model
@@ -44,11 +31,64 @@ class NetWorthChart(QChartView):
 
     @Slot()
     def updateView(self):
+        raise NotImplementedError
+
+    def item_at(self, position) -> tuple:
+        raise NotImplementedError
+
+    def _clear(self) -> None:
+        self.chart().removeAllSeries()
+        self.chart().setTheme(QChart.ChartTheme.ChartThemeDark if is_dark_theme() else QChart.ChartTheme.ChartThemeLight)
+        self.chart().setBackgroundBrush(QApplication.palette().base())
+
+    # Fits the axis to the amounts from 'lowest' (not above zero) to 'highest' (not below it)
+    def _fit_amounts(self, lowest: float, highest: float) -> None:
+        margin = (highest - lowest) * 0.03 or 1
+        self._amounts.setTickInterval(self._tick_interval(highest - lowest))
+        self._amounts.setRange(lowest - margin if lowest else 0, highest + margin if highest or not lowest else 0)
+
+    # 1, 2 or 5 with zeros, for 4 to 10 ticks in the given span
+    @staticmethod
+    def _tick_interval(span: float) -> float:
+        if not span:
+            return 1
+        power = 10 ** floor(log10(span / 4))
+        return max(x * power for x in (1, 2, 5) if x * power <= span / 4)
+
+    def viewportEvent(self, event):
+        if event.type() == QEvent.ToolTip:
+            point, key = self.item_at(event.pos())
+            QToolTip.showText(event.globalPos(), '' if point is None else self._model.tooltip(point, key), self)
+            return True
+        return super().viewportEvent(event)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Groups of the model stacked on each other, those below zero downwards, and the line of their total. A few points are
+# drawn as bars, many as areas. The points are numbered along the X axis, the dates are its labels.
+class NetWorthChart(ReportChart):
+    MAX_BARS = 60
+    MAX_LABELS = 24
+    MAX_BORDERED = 60    # more bars than this are too thin to have a gap between their parts
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._total_line = None
+        self._lines = []       # bounds of the areas, a chart doesn't own them
+        # The axes live as long as the chart: one that is removed while the chart is on the screen stays painted
+        self._dates = QCategoryAxis(self)
+        self._dates.setLabelsPosition(QCategoryAxis.AxisLabelsPositionOnValue)
+        self._dates.setStartValue(-1)
+        self._dates.setGridLineVisible(False)
+        self._dates.setLabelsAngle(-90)
+        self.chart().addAxis(self._dates, Qt.AlignBottom)
+        self.chart().addAxis(self._amounts, Qt.AlignLeft)
+
+    @Slot()
+    def updateView(self):
+        self._clear()
         chart = self.chart()
-        chart.removeAllSeries()
         self._total_line, self._lines = None, []
-        chart.setTheme(QChart.ChartTheme.ChartThemeDark if is_dark_theme() else QChart.ChartTheme.ChartThemeLight)
-        chart.setBackgroundBrush(QApplication.palette().base())
         count = self._model.points_count()
         has_data = bool(count and self._model.shown_groups())
         self._dates.setVisible(has_data)
@@ -76,7 +116,10 @@ class NetWorthChart(QChartView):
             values = QBarSet('')
             values.append([float(self._model.value(point, key)) for point in range(count)])
             values.setColor(self._model.color(key))
-            values.setBorderColor(QApplication.palette().base().color())
+            if count <= self.MAX_BORDERED:
+                values.setBorderColor(QApplication.palette().base().color())
+            else:
+                values.setPen(QPen(Qt.NoPen))
             bars.append(values)
         self.chart().addSeries(bars)
 
@@ -106,18 +149,7 @@ class NetWorthChart(QChartView):
             self._dates.append(self._model.date(point), point)
         self._dates.setRange(-0.5, count - 0.5)
         stacks = [self._stack(point) for point in range(count)]
-        lowest, highest = min(x[0] for x in stacks), max(x[1] for x in stacks)
-        margin = (highest - lowest) * 0.03 or 1
-        self._amounts.setTickInterval(self._tick_interval(highest - lowest))
-        self._amounts.setRange(lowest - margin if lowest else 0, highest + margin)
-
-    # 1, 2 or 5 with zeros, for 4 to 10 ticks in the given span
-    @staticmethod
-    def _tick_interval(span: float) -> float:
-        if not span:
-            return 1
-        power = 10 ** floor(log10(span / 4))
-        return max(x * power for x in (1, 2, 5) if x * power <= span / 4)
+        self._fit_amounts(min(x[0] for x in stacks), max(x[1] for x in stacks))
 
     # How far the values of the point reach below and above zero
     def _stack(self, point: int) -> tuple:
@@ -142,9 +174,54 @@ class NetWorthChart(QChartView):
                     return point, key
         return point, None
 
-    def viewportEvent(self, event):
-        if event.type() == QEvent.ToolTip:
-            point, key = self.item_at(event.pos())
-            QToolTip.showText(event.globalPos(), '' if point is None else self._model.tooltip(point, key), self)
-            return True
-        return super().viewportEvent(event)
+
+# ----------------------------------------------------------------------------------------------------------------------
+# What changed at every step. A change jumps from step to step, so areas are left for steps thinner than a few pixels.
+class ChangesChart(NetWorthChart):
+    MAX_BARS = 400
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Reasons of the change over the whole period, the largest at the top, as bars that go from zero to the left or right
+class ReasonsChart(ReportChart):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._reasons = []
+        self._bars = None
+        self._names = QBarCategoryAxis(self)
+        self._names.setGridLineVisible(False)
+        self.chart().addAxis(self._names, Qt.AlignLeft)
+        self.chart().addAxis(self._amounts, Qt.AlignBottom)
+
+    @Slot()
+    def updateView(self):
+        self._clear()
+        self._bars = None
+        self._reasons = self._model.reasons_by_size()[::-1]     # the axis goes upwards
+        self._names.setVisible(bool(self._reasons))
+        self._amounts.setVisible(bool(self._reasons))
+        if not self._reasons:
+            return
+        amounts = [float(self._model.total(self._model.WHOLE, x)) for x in self._reasons]
+        self._bars = QHorizontalStackedBarSeries()
+        self._bars.setBarWidth(0.6)
+        for sign, meaning in ((1, Meaning.POSITIVE), (-1, Meaning.NEGATIVE)):
+            values = QBarSet('')
+            values.append([x if x * sign > 0 else 0.0 for x in amounts])
+            values.setColor(Theme.text(meaning))
+            values.setPen(QPen(Qt.NoPen))
+            self._bars.append(values)
+        self.chart().addSeries(self._bars)
+        self._names.setCategories([self._model.label(x) for x in self._reasons])
+        self._fit_amounts(min(0.0, *amounts), max(0.0, *amounts))
+        self._bars.attachAxis(self._names)
+        self._bars.attachAxis(self._amounts)
+
+    # Anywhere in the row of a reason counts, as its bar may be too short to point at
+    def item_at(self, position) -> tuple:
+        in_chart = self.chart().mapFromScene(self.mapToScene(position))
+        area = self.chart().plotArea()
+        if self._bars is None or not area.top() <= in_chart.y() < area.bottom():
+            return None, None
+        row = int((area.bottom() - in_chart.y()) / area.height() * len(self._reasons))
+        return self._model.WHOLE, self._reasons[min(row, len(self._reasons) - 1)]

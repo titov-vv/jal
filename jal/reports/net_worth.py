@@ -322,50 +322,43 @@ class NetWorthReport(QObject):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-class NetWorthReportWindow(MdiWidget):
-    # 'settings' open the window on one account, by day and in its currency
-    def __init__(self, parent: Reports, settings: dict = None):
+# A window with the history of one account or of all of them: its form has ReportRange, StepCombo, CurrencyCombo,
+# ReportAccountEdit and ValuationNoteLbl. A descendant gives the form, calculates the history and displays it.
+class HistoryReportWindow(MdiWidget):
+    def __init__(self, parent: Reports, form):
         super().__init__(parent.mdi_area())
-        self.ui = Ui_NetWorthReportWidget()
+        self.ui = form
         self.ui.setupUi(self)
         set_grids_metrics(self)
         self._parent = parent
         self._shown = None        # values of the controls the displayed history was calculated with
-        self.name = self.tr("Net worth")
-
         for name, step in [(self.tr("Day"), Step.Day), (self.tr("Week"), Step.Week), (self.tr("Month"), Step.Month),
                            (self.tr("Quarter"), Step.Quarter), (self.tr("Year"), Step.Year)]:
             self.ui.StepCombo.addItem(name, step)
-        for name, group_by in [(self.tr("Asset type"), GroupBy.AssetType), (self.tr("Account type"), GroupBy.AccountType),
-                               (self.tr("Currency"), GroupBy.Currency), (self.tr("Account tag"), GroupBy.Tag),
-                               (self.tr("Account"), GroupBy.Account)]:
-            self.ui.GroupCombo.addItem(name, group_by)
         self.ui.ReportAccountEdit.setup_selector(AccountListModel, AccountListDialog, self)
         self.ui.ReportAccountEdit.setValidation(False)
         self.ui.ReportAccountEdit.name.setPlaceholderText(self.tr("All accounts"))
 
-        self.model = NetWorthModel(self.ui.ReportTableView)
-        self.ui.ReportTableView.setModel(self.model)
-        self.ui.ChartView.setModel(self.model)
+    # Steps of the calculation and the work each of them takes, see Reports.calculate()
+    def _steps(self, history: NetWorthHistory, points: list, currency_id: int, gaps: ValuationGaps) -> tuple:
+        raise NotImplementedError
 
+    def _display(self, points: list, results: list, currency_name: str) -> None:
+        raise NotImplementedError
+
+    # Shows the first history. 'settings' choose one account, by day and in its currency
+    def _start(self, settings: dict = None) -> None:
         begin, end = self.ui.ReportRange.getRange()
         if settings is None:
             self._set_controls((begin, end, Step.Month, 0, JalAsset.get_base_currency()))
         else:
             account = JalAccount(settings['account_id'])
             self._set_controls((settings['begin_ts'], settings['end_ts'], Step.Day, account.id(), account.currency()))
-        self.connect_signals_and_slots()
-        self.updateReport()
-
-    def connect_signals_and_slots(self):
         self.ui.ReportRange.changed.connect(self.updateReport)
         self.ui.StepCombo.currentIndexChanged.connect(self.updateReport)
         self.ui.ReportAccountEdit.changed.connect(self.updateReport)
         self.ui.CurrencyCombo.changed.connect(self.updateReport)
-        self.ui.GroupCombo.currentIndexChanged.connect(self.onGroupChange)
-        self.ui.ShowFilter.changed.connect(self.onFilterChange)
-        self.ui.SaveButton.pressed.connect(partial(self._parent.save_report, self.name, self.model))
-        self.ui.SaveChartButton.pressed.connect(partial(self._parent.save_chart, self.ui.ChartView))
+        self.updateReport()
 
     def refresh(self):
         self.refresh_when_shown(self.updateReport)
@@ -396,15 +389,44 @@ class NetWorthReportWindow(MdiWidget):
         first = history.start()
         points = history_points(begin, min(end, today_finish()), first, step) if first else []
         gaps = ValuationGaps()
-        cells = self._parent.calculate(history.values(points, currency_id, gaps), history.work(points))
-        if cells is None:     # given up by the user: what is displayed stays, and the controls go back to it
+        results = self._parent.calculate(*self._steps(history, points, currency_id, gaps))
+        if results is None:     # given up by the user: what is displayed stays, and the controls go back to it
             if self._shown is not None:
                 self._set_controls(self._shown)
             return
         self._shown = self._controls()
-        self.model.setHistory(points, cells, JalAsset(currency_id).symbol())
-        self.ui.ShowFilter.set_series(self.model.groups(), self.model.hidden())
+        self._display(points, results, JalAsset(currency_id).symbol())
         self.ui.ValuationNoteLbl.showGaps(gaps)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+class NetWorthReportWindow(HistoryReportWindow):
+    # 'settings' open the window on one account
+    def __init__(self, parent: Reports, settings: dict = None):
+        super().__init__(parent, Ui_NetWorthReportWidget())
+        self.name = self.tr("Net worth")
+        for name, group_by in [(self.tr("Asset type"), GroupBy.AssetType), (self.tr("Account type"), GroupBy.AccountType),
+                               (self.tr("Currency"), GroupBy.Currency), (self.tr("Account tag"), GroupBy.Tag),
+                               (self.tr("Account"), GroupBy.Account)]:
+            self.ui.GroupCombo.addItem(name, group_by)
+        self.model = NetWorthModel(self.ui.ReportTableView)
+        self.ui.ReportTableView.setModel(self.model)
+        self.ui.ChartView.setModel(self.model)
+        self.connect_signals_and_slots()
+        self._start(settings)
+
+    def connect_signals_and_slots(self):
+        self.ui.GroupCombo.currentIndexChanged.connect(self.onGroupChange)
+        self.ui.ShowFilter.changed.connect(self.onFilterChange)
+        self.ui.SaveButton.pressed.connect(partial(self._parent.save_report, self.name, self.model))
+        self.ui.SaveChartButton.pressed.connect(partial(self._parent.save_chart, self.ui.ChartView))
+
+    def _steps(self, history: NetWorthHistory, points: list, currency_id: int, gaps: ValuationGaps) -> tuple:
+        return history.values(points, currency_id, gaps), history.work(points)
+
+    def _display(self, points: list, results: list, currency_name: str) -> None:
+        self.model.setHistory(points, results, currency_name)
+        self.ui.ShowFilter.set_series(self.model.groups(), self.model.hidden())
 
     @Slot()
     def onGroupChange(self):
