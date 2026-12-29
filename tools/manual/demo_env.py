@@ -1,6 +1,6 @@
 # Points a standalone jal process at the throw-away demo database instead of the user's real ledger.
-# JalDB.get_db_path() honours JAL_TEST_PATH only under pytest, so the redirection has to go through
-# the jal.ini that it reads from QStandardPaths.ConfigLocation - hence the private XDG_CONFIG_HOME.
+# The redirection goes through the jal.ini that JalDB reads from QStandardPaths.ConfigLocation - hence the private
+# XDG_CONFIG_HOME.
 import os
 import sys
 

@@ -2,7 +2,6 @@ from typing import Union
 from decimal import Decimal, InvalidOperation
 from enum import auto
 import os
-import sys
 import re
 import logging
 import functools
@@ -77,7 +76,7 @@ class JalSqlError:
         return QApplication.translate("JalSqlError", text)
 
     def show(self):
-        if "pytest" in sys.modules:  # Throw exception if we are in test mode or handle it if we are live
+        if JalDB.raise_errors:
             raise JalQueryError(self._message)
         QMessageBox().warning(None, self.tr("Database error"), self._message, QMessageBox.Ok)
 
@@ -115,6 +114,8 @@ class JalDB:
         "UNION ALL SELECT in_symbol_id, COALESCE(in_account_id, out_account_id), COALESCE(in_timestamp, out_timestamp) FROM bridges " \
         "UNION ALL SELECT f.symbol_id, f.account_id, o.timestamp FROM fees AS f " \
         "LEFT JOIN operations AS o ON o.id=f.operation_id"
+    raise_errors = False      # True raises the errors that a user gets in a message or in the log: for tests
+    db_folder = ''            # folder of the database, if not the one the application finds itself: for tests and tools
     _tables = []
     _sql_call_count = 0
     _trace_sql_requests = os.environ.get('TRACE_SQL', '').upper() == 'YES'
@@ -189,8 +190,8 @@ class JalDB:
 
     @staticmethod
     def get_db_path() -> str:
-        if "pytest" in sys.modules:
-            return os.environ['JAL_TEST_PATH'] + os.sep + Setup.DB_PATH  # Use custom path if in test environment
+        if JalDB.db_folder:
+            return os.path.join(JalDB.db_folder, Setup.DB_PATH)
         return JalDB._find_db_path()
 
     # A ledger that is in the package folder already stays in use, and a source tree keeps its own one there
@@ -339,11 +340,11 @@ class JalDB:
         if not query.exec():
             if key:
                 del JalDB._statements[key]
-            error = JalSqlError(query.lastError().text())
-            if error.custom():
+            error_text = query.lastError().databaseText()   # text() would add the words of the driver to it
+            logging.error(f"SQL failure: '{error_text}' for query '{sql_text}' with params '{params}'")
+            error = JalSqlError(error_text)
+            if error.custom() and not sql_text.lstrip().upper().startswith("INSERT"):   # it explains why a row stays
                 error.show()
-            else:
-                logging.error(f"SQL failure: '{error.message()}' for query '{sql_text}' with params '{params}'")
             raise JalQueryError(error.message())
         if commit and not JalDB._transaction_depth:
             db.commit()

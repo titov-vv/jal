@@ -73,7 +73,6 @@ def delete_windows():
 @pytest.fixture
 def prepare_db(project_root, tmp_path, data_path):
     # Prepare environment
-    os.environ['JAL_TEST_PATH'] = str(tmp_path)
     src_path = project_root + os.sep + 'jal' + os.sep + Setup.INIT_SCRIPT_PATH
     target_path = str(tmp_path) + os.sep + Setup.INIT_SCRIPT_PATH
     copyfile(src_path, target_path)

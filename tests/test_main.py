@@ -126,7 +126,6 @@ def test_helpers():
 # ----------------------------------------------------------------------------------------------------------------------
 def test_db_creation(tmp_path, project_root):
     # Prepare environment
-    os.environ['JAL_TEST_PATH'] = str(tmp_path)
     src_path = project_root + os.sep + 'jal' + os.sep + Setup.INIT_SCRIPT_PATH
     target_path = str(tmp_path) + os.sep + Setup.INIT_SCRIPT_PATH
     copyfile(src_path, target_path)
@@ -169,7 +168,6 @@ def test_ini_file(tmp_path, monkeypatch):
 
 def test_invalid_backup(tmp_path, project_root):
     # Prepare environment
-    os.environ['JAL_TEST_PATH'] = str(tmp_path)
     src_path = project_root + os.sep + 'jal' + os.sep + Setup.INIT_SCRIPT_PATH
     target_path = str(tmp_path) + os.sep + Setup.INIT_SCRIPT_PATH
     copyfile(src_path, target_path)
@@ -187,7 +185,6 @@ def test_invalid_backup(tmp_path, project_root):
 
 def test_backup_load(tmp_path, project_root):
     # Prepare environment
-    os.environ['JAL_TEST_PATH'] = str(tmp_path)
     src_path = project_root + os.sep + 'jal' + os.sep + Setup.INIT_SCRIPT_PATH
     target_path = str(tmp_path) + os.sep + Setup.INIT_SCRIPT_PATH
     copyfile(src_path, target_path)
@@ -246,7 +243,6 @@ _DB = (Setup.DB_PATH, 'file', b"SQLite format 3\x00" + b"\x00" * 84)
     [_LABEL],
 ], ids=["symlink+file", "symlink", "hardlink", "directory", "duplicate", "extra", "not-sqlite", "no-db"])
 def test_malicious_backup(tmp_path, monkeypatch, bad_members):
-    os.environ['JAL_TEST_PATH'] = str(tmp_path)
     # Emulate Python <= 3.13 where tarfile extracts links without any filter
     if hasattr(tarfile, 'fully_trusted_filter'):
         monkeypatch.setattr(tarfile.TarFile, 'extraction_filter', staticmethod(tarfile.fully_trusted_filter), raising=False)
@@ -268,7 +264,6 @@ def test_malicious_backup(tmp_path, monkeypatch, bad_members):
 
 
 def test_backup_restore_roundtrip(tmp_path):
-    os.environ['JAL_TEST_PATH'] = str(tmp_path)
     _make_backup(tmp_path / "good.tgz", [_LABEL, _DB])
     backup = JalBackup(None)
     backup.backup_name = str(tmp_path / "good.tgz")

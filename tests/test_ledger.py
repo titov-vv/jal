@@ -656,7 +656,7 @@ def test_a_vesting_without_a_price_stops_the_rebuild_recoverably(prepare_db_fifo
                 [(":oid", operation_id(LedgerTransaction.AssetIncome))])
 
     ledger = Ledger()
-    with pytest.raises(LedgerError):      # re-raised under pytest, reported to the user in the running application
+    with pytest.raises(LedgerError):      # reported to the user in the running application
         ledger.rebuild(from_timestamp=0)
 
     assert ledger.stopped_by is not None

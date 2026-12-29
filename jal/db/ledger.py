@@ -1,5 +1,4 @@
 import os
-import sys
 import logging
 import traceback
 from collections import defaultdict
@@ -365,13 +364,13 @@ class Ledger(QObject, JalDB):
                 # an operation, a setting that isn't filled in, ...). The ledger simply ends earlier than it might, so
                 # the user gets the reason and what to do about it - not a traceback of a crash.
                 self.stopped_by = e
-                if "pytest" in sys.modules:  # Throw exception if we are in test mode or handle it if we are live
-                    raise e
+                if self.raise_errors:
+                    raise
                 incomplete_reason = str(e)
-            except Exception as e:
+            except Exception:
                 crashed = exception_happened = True
-                if "pytest" in sys.modules:  # Throw exception if we are in test mode or handle it if we are live
-                    raise e
+                if self.raise_errors:
+                    raise
                 logging.error(f"{traceback.format_exc()}")  # Full log for anything unexpected
             finally:
                 self.show_progress.emit(False)
@@ -387,7 +386,7 @@ class Ledger(QObject, JalDB):
                     "WHERE id IN (SELECT MAX(id) FROM ledger WHERE timestamp >= :frontier "
                     "GROUP BY otype, oid, book_account, account_id, asset_id)", [(":frontier", frontier)])
                 JalSettings().setValue('RebuildDB', 0)
-        except LedgerError:   # re-raised in test mode only; it keeps what was written
+        except LedgerError:   # re-raised by 'raise_errors' only; it keeps what was written
             raise
         except BaseException:
             crashed = True
@@ -535,7 +534,7 @@ class Ledger(QObject, JalDB):
             try:
                 self.rebuild()
             except LedgerError:
-                pass          # under pytest rebuild() re-raises what it stopped on; 'stopped_by' is set either way
+                pass          # 'raise_errors' makes rebuild() raise what it stopped on; 'stopped_by' is set either way
             except Exception as error:   # a failure here must not fail whatever asked for the rebuild
                 logging.warning(self.tr("Rebase residue could not be checked: ") + f"{error}")
                 return absorbed
