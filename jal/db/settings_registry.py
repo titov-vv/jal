@@ -34,15 +34,12 @@ class TickItem:
     locked: bool = False     # the tick can't be changed
 
 
-# Describes one setting that the user may edit in the preferences dialog. The 'settings' table also holds values
-# that are none of the user's business - the schema version, the rebuild flags, window geometry and view states.
-# Those are simply never registered here, which is what keeps them out of the dialog: the dialog can only show
-# what the registry knows, so there is no way to corrupt the database by editing a value that was never meant
-# to be edited.
+# Describes one setting that the user may edit in the preferences dialog. Other values of the 'settings' table - the
+# schema version, the rebuild flags, window geometry - must not be registered: the dialog shows whatever is.
 #
-# 'page' and 'label' are stored untranslated and are translated when they are displayed - a descriptor is created
-# at import time, long before the translator is installed. Wrap the literals in QT_TRANSLATE_NOOP("Preferences", ...)
-# at the registration site so that they are collected into the translation files.
+# 'page' and 'label' are stored untranslated and are translated when they are displayed - a descriptor is created at
+# import time, long before the translator is installed. Wrap the literals in QT_TRANSLATE_NOOP("Preferences", ...) at
+# the registration site so that they are collected into the translation files.
 @dataclass
 class SettingDescriptor:
     key: str                             # Name of the row in the 'settings' table

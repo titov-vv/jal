@@ -95,19 +95,14 @@ class EvmApi(ChainFetcher):
             self._note_window_limit(action, records)
         return records
 
-    # Called when an endpoint used up its whole page budget while its pages were still full: whatever comes after the
-    # last record it returned could not be read in THIS fetch, because the provider caps how deep one query may be
-    # paged and/or because max_pages stopped the loop.
-    #
-    # Nothing is lost by that - the cap is per query and 'startblock' opens a fresh window, so the next fetch reads on
-    # from where this one stopped. What WOULD lose data is letting the cursor past the point where reading stopped:
-    # the three endpoints are paged independently and run out at different blocks, and a cursor taken from the one
-    # that reached furthest would jump over records another one never delivered, never to be asked for again. So the
-    # lowest block at which any endpoint stopped is remembered and _fetch() imports strictly below it.
-    #
-    # That block is itself the limit rather than the one after it: reading stopped in the middle of it, so part of it
-    # may be missing. (A single block holding a whole budget's worth of records for one address would therefore make
-    # no progress at all - it is logged as the incomplete fetch it is, and no cursor is stored.)
+    # Called when an endpoint used up its whole page budget while its pages were still full: the provider caps how deep
+    # one query may be paged, so what comes after the last record is left for the next fetch, which opens a fresh window
+    # with 'startblock'.
+    # The three endpoints stop at different blocks, and a cursor past any of them would lose records for good. So the
+    # lowest block at which one stopped is remembered, and _fetch() imports strictly below it: that block itself may be
+    # incomplete.
+    # (A single block with more records than the whole budget would make no progress: it is logged as an incomplete
+    # fetch, and no cursor is stored.)
     def _note_window_limit(self, action: str, records: list) -> None:
         logging.warning(self.tr("Too many pages returned, the rest is left for the next fetch: ")
                         + f"{self.api_name}/{action}")

@@ -8,17 +8,12 @@ from jal.db.operations.fees import FeeKind, FeeCarrier
 
 # ----------------------------------------------------------------------------------------------------------------------
 # An on-chain event that moved no value at all: a token approval, a transaction that reverted, a command to a position,
-# a call that asked for nothing. Gas is spent by an EVENT, so the operation is the event and the gas is a fee of it -
-# these were stored the other way round until now, as a payment whose amount was the coin burned and whose description
-# was a translated sentence about what had happened, so nothing about the event could be counted or queried.
-#
-# It has no value leg. Its base part posts NOTHING to the ledger and is kept all the same: it gives the event a line
-# of its own to be named on, with its cost beneath it, and it lets the sequence, the editors and the reports treat a
-# chain action like any other operation instead of special-casing a one-part one.
-#
+# a call that asked for nothing. The operation is the event and the gas is a fee of it.
+# Its base part posts NOTHING to the ledger, but is kept in the sequence so that the event has a line of its own and is
+# treated as any other operation.
 # 'symbol_id' is the SUBJECT - the token an approval was granted for - and not the coin that was spent, which is named
-# by the fee row. It is NULL whenever JAL doesn't already know that asset: a wallet phished into approving a scam token
-# keeps a full record of what happened (the address goes into the note) without the token entering the asset list.
+# by the fee row. It is NULL if JAL doesn't know that asset, so a scam token doesn't enter the asset list: its address
+# goes into the note.
 class ChainAction(FeeCarrier, LedgerTransaction):
     Authorization = 1      # A right was granted to a contract - an ERC-20 'approve', an operator toggled on
     FailedTransaction = 2  # It reverted: the only one of these where the gas bought nothing at all

@@ -11,19 +11,14 @@ from jal.db.operations.fees import FeeCarrier
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# A same-account exchange of one asset into another that PRESERVES THE COST BASIS and recognizes no income.
-# It covers wrapping (ETH -> WETH), supplying to and withdrawing from a lending protocol (USDG -> aEthUSDG) and
-# liquid staking: the wallet keeps the same economic position, only in the shape of a receipt token, so - unlike a
-# Swap - nothing is disposed of at market value and no profit or loss is realized.
+# A same-account exchange of one asset into another that PRESERVES THE COST BASIS and recognizes no income: wrapping
+# (ETH -> WETH), lending (USDG -> aEthUSDG) and liquid staking. The wallet keeps the same economic position in the shape
+# of a receipt token, so - unlike a Swap - no profit or loss is realized.
 #
-# The quantity is free to change while the basis is not. A rebasing receipt token folds the yield accrued since the
-# last interaction into the amount it mints or burns (Aave: supply 30.854731 USDG -> receive 37.110840 aEthUSDG),
-# while a share-based one shows no such difference at all and carries the same yield in its redemption rate (Fluid's
-# ERC-4626 fTokens). Booking that difference as income would therefore report income for one protocol and nothing for
-# the other though they are economically identical, so a conversion recognizes nothing: the yield rides along as an
-# unrealized gain in the position and realizes only when the underlying is finally disposed of. Rewards that arrive
-# as a separate inflow with no counterpart (Merkl claims, staking payouts) are a different thing and stay
-# StakingReward payments.
+# The quantity may change while the basis doesn't. A rebasing token folds the accrued yield into the amount it mints or
+# burns (Aave), while a share-based one carries the same yield in its rate (Fluid's fTokens), so income booked here
+# would depend on the protocol and not on what was earned. The yield stays an unrealized gain of the position. Rewards
+# that arrive as a separate inflow (Merkl claims, staking payouts) are StakingReward payments.
 class Conversion(FeeCarrier, LedgerTransaction):
     Whole = 0   # The conversion itself: the position leaves one asset and enters another at the same instant
     Fee = 2     # The gas paid for it - a row of its own, as it is for a transfer, a swap and a bridge

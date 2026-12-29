@@ -11,18 +11,16 @@ from jal.db.operations.fees import FeeCarrier
 
 # ----------------------------------------------------------------------------------------------------------------------
 # A cross-chain move of ONE asset between two accounts (its per-chain listing differs, its cost basis is carried).
-# A bridge is seen on-chain as two independent transactions - a send on the source chain and a receive on the
-# destination chain - which JAL imports in separate runs. Only the send is recognizable as part of a bridge (it is the
-# wallet's own transaction into a known bridge/aggregator); the arrival looks like any other receipt and is imported
-# as a plain transfer, which the user later adopts into this operation (jal/db/bridge_matcher.py). A Bridge therefore
-# always knows its sending leg, and only the receiving one may be missing:
+# The send and the arrival are two independent transactions that JAL imports in separate runs. The arrival looks like
+# any other receipt and is imported as a plain transfer, which the user later adopts into this operation
+# (jal/db/bridge_matcher.py), so only the receiving leg may be missing:
 #   * both legs present -> a complete bridge: the send parks the disposed value in the Transfers book, the receive
 #     drains it and re-opens the lots on the destination (cost basis carried, FX-adjusted when the accounts differ in
 #     currency). An in-kind fee (in_qty < out_qty) is disposed to Costs at basis.
-#   * send only (in_* NULL) -> a "pending half-bridge": the value is parked in the Transfers book and stays in transit
-#     until the arrival is matched in.
-# Gas and in-kind fees are disposed at cost basis (like the Swap gas fee) - realizing market P&L on them is a
-# crypto-tax refinement deferred until crypto tax treatment is designed. Same-account bridges are forbidden.
+#   * send only (in_* NULL) -> a "pending half-bridge": the value stays in the Transfers book until the arrival is
+#     matched in.
+# Gas and in-kind fees are disposed at cost basis, no profit or loss is realized on them. Same-account bridges are
+# forbidden.
 class Bridge(FeeCarrier, LedgerTransaction):
     Fee = 0
     Outgoing = -1

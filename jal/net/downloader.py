@@ -330,15 +330,11 @@ class QuoteDownloader(QObject):
         if not self._cancelled:
             logging.info(self.tr("Download completed"))
 
-    # The third part of an update, beside currency rates and asset prices: what the chain says a position REALLY
-    # holds, for the positions whose quantity can grow without any transaction behind it (a staking box that accrues
-    # inside the container, a rebasing receipt token), and what a distributor owes a wallet and hasn't paid yet. It
-    # belongs here rather than in a corner of its own because it is the same kind of thing as a quote - a dated
-    # measurement of value that no operation produced.
-    #
-    # It deliberately IGNORES the dialog's date range. A balance is a "now" value and no API offers it for a past
-    # date, so there is no history to request and a date range would only suggest one exists. Nothing is back-dated:
-    # the reading is stored under the moment it was taken and the reports decide what to do with it.
+    # The third part of an update, beside currency rates and asset prices: what the chain says a position REALLY holds,
+    # where the quantity can grow without any transaction (a staking box, a rebasing receipt token), and what a
+    # distributor owes a wallet and hasn't paid yet.
+    # It IGNORES the dialog's date range: no API offers a balance for a past date. The reading is stored under the
+    # moment it was taken.
     def download_chain_balances(self, sources_list) -> None:
         timestamp = now_ts()
         try:
@@ -867,15 +863,11 @@ class QuoteDownloader(QObject):
         return None
 
     # Every DeFiLlama key that may answer for the asset behind the given listing, that listing's own keys first.
-    # A crypto asset is downloaded as a single series shared by all of its listings (see _quote_series), so which
-    # listing represents the series is a matter of row order - while the key is not: the same token deployed on
-    # several chains may be indexed by the source on one of them only. Offering the keys of the sibling listings
-    # too makes the download independent of that order.
-    #
-    # This is right for a token that is the same value on every chain and wrong for one that isn't - a vault share
-    # such as Fluid's fUSDT accrues at its own rate per chain, and a sibling key would price one chain's holding
-    # with another chain's rate. Nothing here can tell the two apart, so the guard sits where the two deployments
-    # are put under one asset in the first place: see Statement._cross_chain_merge_targets().
+    # All listings of a crypto asset share one series (see _quote_series), but the source may index the token on one
+    # chain only, so the keys of the sibling listings are offered too.
+    # It would be wrong for a token whose value differs between chains - a vault share such as Fluid's fUSDT accrues at
+    # its own rate on each. Such deployments must not be put under one asset: see
+    # Statement._cross_chain_merge_targets().
     @staticmethod
     def _asset_coin_keys(symbol: JalSymbol) -> list:
         keys = list(llama_coin_keys(symbol))

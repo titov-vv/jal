@@ -132,14 +132,9 @@ class TronFetcher(ChainFetcher):
         return gas
 
     # The gas of a transaction that hasn't been charged yet, which taking it here spends.
-    #
-    # Tron reports the fee PER TRANSACTION, not per leg, and a transaction may hold several legs: two token
-    # transfers of a multisend, or a token transfer plus the contract call that carried it. Every one of them reads
-    # the same number out of the fee dictionary, so a fee that is read without being consumed is charged as many
-    # times as the transaction has legs - burning TRX that never left the wallet. It belongs to the transaction, so
-    # it is spent once, by whichever leg reaches it first. This is what the EVM and Solana fetchers do with
-    # 'remaining_gas' inside _emit_transfers(); on Tron the legs arrive from two different endpoints in two separate
-    # loops, so the state has to outlive them both.
+    # Tron reports the fee PER TRANSACTION, and a transaction may hold several legs (a multisend, or a token transfer
+    # plus the contract call that carried it), so it must be charged once, by whichever leg comes first. The legs arrive
+    # from two endpoints in two separate loops, so the state has to outlive them both.
     def _take_gas(self, tx_hash: str) -> Decimal:
         fee = self._unspent_gas.get(tx_hash, Decimal('0'))
         self._unspent_gas[tx_hash] = Decimal('0')

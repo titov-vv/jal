@@ -52,24 +52,21 @@ class _HaltImport(Exception):
 # ----------------------------------------------------------------------------------------------------------------------
 # Fetches the transaction history of a Bitcoin wallet from Esplora and turns it into JSF.
 #
-# Bitcoin is a UTXO chain, and that is the one thing that makes this fetcher different from the account-based ones:
-# a transaction has no "from" and no "to". It consumes outputs (its inputs) and creates new ones, several of which
-# routinely belong to the wallet itself - the change of a payment comes straight back. So what a transaction did to
-# the wallet is decided ONLY by the wallet's own net balance delta across it:
+# Bitcoin is a UTXO chain: a transaction has no "from" and no "to", it consumes outputs (its inputs) and creates new
+# ones, some of which belong to the wallet itself as the change. So what a transaction did to the wallet is decided ONLY
+# by the wallet's own net balance delta across it:
 #
 #     delta = SUM(outputs paying an address of the wallet) - SUM(inputs spending one)
 #
-# and the shapes follow from it:
 #   - the wallet spent nothing (no input of its own)  ->  incoming transfer of the delta; the sender paid the fee
 #   - the wallet funded the transaction               ->  outgoing transfer of (-delta - fee), the fee being its own
 #   - ... and that amount comes out zero              ->  a move between the wallet's own addresses: only the miner
 #                                                         was paid, so it is a chain action and no transfer at all
 #
-# The wallet's addresses are the second half of the problem. A modern wallet is a key tree, not an address: the
-# account holds the extended public key of an HD account and every address of it is derived locally (hd_wallet.py),
-# both branches scanned until _GAP_LIMIT consecutive unused addresses. A single plain address is supported as well -
-# it is the same code with a one-address set - but it is faithful only for a wallet that never spends, since the
-# change of the first payment lands on an address it doesn't know.
+# A modern wallet is a key tree and not an address: the account holds the extended public key of an HD account and its
+# addresses are derived locally (hd_wallet.py), both branches scanned until _GAP_LIMIT consecutive unused addresses. A
+# single plain address works too, but only for a wallet that never spends: the change of the first payment lands on an
+# address it doesn't know.
 class BitcoinFetcher(ChainFetcher):
     location_id = AssetLocation.BTC_BLOCKCHAIN
     native_symbol = 'BTC'
@@ -181,15 +178,12 @@ class BitcoinFetcher(ChainFetcher):
         self._import_transactions(transactions, own)
         return json.dumps(self._state)
 
-    # The script type the extended key's addresses are in, confirmed against the chain rather than taken from the
-    # key's own prefix.
-    #
-    # SLIP-132 lets an exporter say the script type in the four version bytes of the key (xpub/ypub/zpub), but
-    # exporters disagree: a BIP84 account is commonly handed out as a plain 'xpub', whose prefix then claims legacy
-    # '1...' addresses while every address of the account is 'bc1q...'. Deriving the wrong form produces perfectly
-    # valid addresses belonging to nobody, and the wallet looks empty instead of wrong - so the prefix only decides
-    # which form to try FIRST, and the chain decides which one is right. The answer is kept in the sync state, so
-    # this costs a few probes once in the wallet's life.
+    # The script type of the extended key's addresses, confirmed against the chain and not taken from the key's own
+    # prefix.
+    # SLIP-132 states it in the version bytes of the key (xpub/ypub/zpub), but a BIP84 account is commonly exported as a
+    # plain 'xpub', which claims legacy addresses. The wrong form gives valid addresses that belong to nobody, and the
+    # wallet looks empty instead of wrong. So the prefix only decides which form to try FIRST. The answer is kept in the
+    # sync state.
     def _script_type(self, wallet: HDAccount) -> str:
         stored = self._state.get('script', '')
         if stored in ScriptType.ALL:
@@ -206,17 +200,15 @@ class BitcoinFetcher(ChainFetcher):
         logging.info(self.tr("This wallet has no transactions yet, its address type could not be confirmed"))
         return preferred
 
-    # Walks both branches of the HD account and returns everything they hold: {txid: transaction} and the set of the
-    # wallet's own addresses that are in use - which is what the balance delta of each transaction is computed
-    # against. Transactions are collected in a dictionary because one of them commonly touches several addresses of
-    # the same wallet (it spends a receive address and pays the change to another), and it must be classified once,
-    # as a whole.
+    # Walks both branches of the HD account and returns ({txid: transaction}, the set of the wallet's own addresses in
+    # use), which the balance delta of each transaction is computed against. A transaction may touch several addresses
+    # of the wallet and must be classified once, hence the dictionary.
     #
     # An address counts as used if the cursor knows it, if it appears in a transaction already fetched, or - receive
     # branch, and change branch on a cold scan - if the API says so. Change is paid only by the wallet's own spends,
-    # which the fetched history of the spent address already holds, so the change branch costs no probes once the
-    # cursor exists. Branches are walked again until no new address turns up: a fetched transaction can reveal an
-    # address that an earlier walk passed by.
+    # which the fetched history already holds, so the change branch costs no probes once the cursor exists. Branches are
+    # walked again until no new address turns up: a fetched transaction can reveal an address that an earlier walk
+    # passed by.
     def _scan_wallet(self, wallet: HDAccount) -> tuple:
         script_type = self._script_type(wallet)
         gap_limit = max(1, JalSettings().getInt(_GAP_SETTING, _GAP_LIMIT))

@@ -152,13 +152,11 @@ class JalAccount(JalDB):
 
     # Method returns a list of JalAccount objects with given filters (combined with AND):
     # investing_only - return only investing accounts (false by default)
-    # min_status - the lowest AccountStatus to return, i.e. the widest view is AccountStatus.Closed. The default
-    #              keeps out what has been closed and returns everything still in use, which is what 'active_only'
-    #              meant when the status was a boolean.
+    # min_status - the lowest AccountStatus to return: the default leaves out the closed accounts, AccountStatus.Closed
+    # returns all
     # currency_id - return only accounts with given currency (or all if 0)
-    # include_hidden - also return accounts of the types the user never sees (PredefinedAccountType._HIDDEN, i.e.
-    #                  deposit boxes). It is False by default so that a caller which doesn't know about them - and
-    #                  every caller written before they existed - keeps behaving exactly as it did.
+    # include_hidden - also return accounts of the types the user never sees (PredefinedAccountType._HIDDEN, deposit and
+    # staking boxes)
     @classmethod
     def get_all_accounts(cls, investing_only: bool = False, min_status: int = AccountStatus.Background,
                          currency_id: int = 0, include_hidden: bool = False) -> list:
@@ -187,15 +185,11 @@ class JalAccount(JalDB):
     def name_exists(cls, name: str) -> bool:
         return cls._read("SELECT id FROM accounts WHERE name=:name", [(":name", name)]) is not None
 
-    # The account that holds 'address' on the given chain, or None when there is no single such account.
-    # Both the chain and the address must match: one address is commonly registered once per chain, and the assets a
-    # movement carries stay on the chain they moved on. An address matching several accounts of one chain is left
-    # unresolved - nothing here can tell which of them a movement belongs to, and guessing books money into the wrong
-    # account (ChainFetcher._own_wallet refuses it the same way while a statement is being built).
-    #
-    # Hidden accounts are searched too: a staking box is hidden from every picker precisely because it is not an
-    # account the user handles by hand, and yet it is the one thing an address may resolve to besides a wallet -
-    # which is what settles a stake or an unstake without asking anybody (see _ADDRESSED_TYPES).
+    # The account that holds 'address' on the given chain, or None if there is none or several.
+    # Both the chain and the address must match: one address is commonly registered once per chain, and assets stay on
+    # the chain they moved on. Several accounts of one chain are left unresolved, as a guess would book money into the
+    # wrong one.
+    # Hidden accounts are searched too: a movement to the address of a staking box is a stake (see _ADDRESSED_TYPES).
     @classmethod
     def at_address(cls, location_id: int, address: str):
         address = normalize_address(location_id, address)
@@ -554,8 +548,7 @@ class JalAccount(JalDB):
                                 [(":account_id", self._id), (":category", category_id), (":begin", begin), (":end", end)])
 
     # Returns a list of JalClosedTrade objects recorded for the account which represents normally closed trades
-    # 'close_otypes' selects which kinds of closing operation to include; it defaults to Trade only, so tax reports
-    # (which don't pass it) stay unchanged. The Deals report passes (Trade, Swap) to also show swap-realized deals.
+    # 'close_otypes' selects which kinds of closing operation to include; it defaults to Trade only
     def closed_trades_list(self, asset=None, close_otypes=None, store=None, realized=False) -> list:
         if close_otypes is None:
             close_otypes = (jal.db.operations.LedgerTransaction.Trade,)

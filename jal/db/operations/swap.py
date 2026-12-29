@@ -16,19 +16,15 @@ from jal.db.operations.fees import FeeCarrier
 #     the in asset is opened as a brand new lot at that same market value;
 #   * a CONVERSION carries the investment over, as a wrapping (Conversion) does: the out lots close at their own basis,
 #     with no result, and re-open on the in asset keeping their opening operation, cost and acquisition date.
-# The swap-closed deals are kept out of tax reports until crypto tax treatment is designed
-# (see JalAccount.closed_trades_list(close_otypes=...)).
+# A same-chain swap has a single part (Swap.Whole).
 #
-# A CROSS-CHAIN swap (an asset-changing exchange through a bridge/aggregator: A on chain X becomes B on chain Y) is the
-# same disposal spread over two accounts and two moments in time, so it processes as two parts:
-#   * Swap.Outgoing - disposes the out asset on the source account at its market value, realizes the profit/loss and
-#     parks the proceeds in the Transfers book (they are in transit while the exchange is in flight); gas rides here.
+# A CROSS-CHAIN swap (A on chain X becomes B on chain Y) is spread over two accounts and two moments, so it has two
+# parts:
+#   * Swap.Outgoing - disposes the out asset on the source account at its market value, realizes the whole profit/loss
+#     and parks the proceeds in the Transfers book; gas rides here.
 #   * Swap.Incoming - drains those proceeds on the destination account (converted with the FX rate of the arrival date
-#     if the two accounts differ in currency, as for a bridge) and opens the acquired asset as a new lot at that value.
-# So nothing is gained or lost between sending and receiving: the whole result of the exchange is realized at the
-# moment of disposal, exactly as in the same-chain case. A conversion parks the basis instead, and the receiving leg
-# re-opens the lots the sending one closed. A same-chain swap keeps a single part (Swap.Whole) and is
-# processed by the simpler code path below - no value travels through the Transfers book.
+#     if the accounts differ in currency) and opens the acquired asset as a new lot at that value.
+# A cross-chain conversion parks the basis instead, and the receiving leg re-opens the lots the sending one closed.
 class Swap(FeeCarrier, LedgerTransaction):
     Whole = 0       # A same-chain swap: disposal and acquisition happen at once, on one account
     Outgoing = -1   # Cross-chain: the disposal leg (source account, source chain)

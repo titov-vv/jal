@@ -7,22 +7,20 @@ from jal.constants import AssetLocation
 
 # ----------------------------------------------------------------------------------------------------------------------
 # How stake.link reports what it holds for an account, and nothing else - the module knows the protocol, not JAL's
-# accounts. It exists because stake.link's LINK position is the one staking container so far whose size cannot be
-# read from the chain alone: the amount is split between an on-chain queue and an OFF-CHAIN merkle distribution, of
-# which only the root and an IPFS hash are published.
+# accounts.
 #
-# The PriorityPool (an ERC1967 proxy, see the note in db/protocols.py) takes LINK into a queue for
-# Chainlink's native staking pool. When the queued LINK is finally staked, the pool mints stLINK for itself and
-# credits the account a number of SHARES through a merkle tree it publishes to IPFS; the stLINK stays inside the
-# pool until the account calls claimLSDTokens(). stLINK is a rebasing token, so the yield lives entirely in the
-# share -> token rate and NOTHING is emitted when it grows - which is exactly the case chain_balances.py exists for.
+# The PriorityPool (an ERC1967 proxy, see the note in db/protocols.py) takes LINK into a queue for Chainlink's native
+# staking pool. When the queued LINK is staked, the pool mints stLINK for itself and credits the account a number of
+# SHARES through a merkle tree it publishes to IPFS, of which only the root and the hash are on-chain. The stLINK stays
+# inside the pool until the account calls claimLSDTokens(). It is a rebasing token, so the yield lives in the share ->
+# token rate and NOTHING is emitted when it grows.
 #
 # So an account's whole position, valued in LINK, is
 #     getQueuedTokens(account, amount)      LINK still waiting in the queue (amount = the tree's entry for it)
 #   + getLSDTokens(account, sharesAmount)   = getStakeByShares(sharesAmount - alreadyClaimedShares), i.e. the
 #                                            unclaimed stLINK WITH the yield it has accrued
-# and both parameters come from the account's entry in the tree. Neither half may be dropped: everything deposited
-# since the last distribution is still in the queue, and everything distributed is in the second half only.
+# and both parameters come from the account's entry in the tree. Neither half may be dropped: everything deposited since
+# the last distribution is only in the first one, and everything distributed only in the second.
 
 # Contract of the LINK PriorityPool on Ethereum mainnet, normalized. It is the address a stake.link staking box
 # carries, which is what chooses the balance reader - see EvmReader.reads().

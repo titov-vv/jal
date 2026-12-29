@@ -69,17 +69,14 @@ class _HaltImport(Exception):
 # ----------------------------------------------------------------------------------------------------------------------
 # Fetches the transaction history of a Solana wallet from Helius and turns it into JSF.
 #
-# Helius labels every transaction with a semantic 'type' (TRANSFER, SWAP, STAKE_SOL, ...) and a 'source' (JUPITER,
-# MAYAN_SWIFT_BRIDGE, ...). Those labels are NOT what this fetcher classifies on, because they describe what the
-# transaction did as a whole and not what it did to this wallet - a Jupiter swap routed past the wallet arrives as
-# type 'UNKNOWN', a token that lands in a newly created account as 'INITIALIZE_ACCOUNT', and a bridge delivery as
-# 'SETTLE'. What is authoritative is the same thing evm.py classifies on: the wallet's own NET BALANCE CHANGE across
-# the transaction, taken from 'accountData' (its native balance, plus every token account it owns). A transaction
-# that moves nothing of the wallet's is skipped no matter how interesting its label is.
+# Helius labels every transaction with a 'type' (TRANSFER, SWAP, STAKE_SOL, ...) and a 'source' (JUPITER, ...). They are
+# NOT what this fetcher classifies on, as they describe the transaction as a whole and not what it did to this wallet: a
+# token that lands in a new account arrives as 'INITIALIZE_ACCOUNT', a bridge delivery as 'SETTLE'. What is
+# authoritative is the wallet's own NET BALANCE CHANGE, taken from 'accountData' (its native balance, plus every token
+# account it owns). A transaction that moves nothing of the wallet's is skipped.
 #
-# Solana makes two things easier than EVM does. The fee is charged to a named 'feePayer', so gas is attributed to the
-# wallet only when the wallet really paid it; and one API record is one complete transaction, so a halt rolls back a
-# single transaction rather than a whole block.
+# The fee is charged to a named 'feePayer', so gas is taken only when the wallet really paid it. One API record is one
+# complete transaction, so a halt rolls back a single transaction and not a whole block.
 class SolanaFetcher(ChainFetcher):
     location_id = AssetLocation.SOL_BLOCKCHAIN
     native_symbol = 'SOL'
@@ -592,19 +589,13 @@ class SolanaFetcher(ChainFetcher):
                           fee=gas, fee_asset_id=self._native_asset_id() if gas > Decimal('0') else None)
 
     # ------------------------------------------------------------------------------------------------------------------
-    # Native staking. A stake account is an address of its own that holds the wallet's lamports while they earn: the
-    # wallet keeps the withdraw authority throughout, so nothing is bought, sold or converted - the coins simply sit
-    # somewhere else for a while. That is the container pattern, so both directions are plain
-    # transfers whose counterparty JAL doesn't know, and the import asks which account the stake account stands for.
-    #
-    # A withdrawal returns MORE than was staked, the difference being the yield earned inside the container. The
-    # amount staked into each stake account is therefore remembered between fetches (see _load_stakes), which lets
-    # the withdrawal be split into the principal - a transfer back out of the box - and a StakingReward for the rest.
-    #
-    # The stake account is recorded as the leg's COUNTERPARTY and not only named in its description: an address is
-    # what settles a leg without anybody being asked, so a staking box holding that address adopts every further
-    # stake and withdrawal of that validator by itself (JalAccount.at_address / TransferSettlement.settle_by_address),
-    # while free text in a note can be matched against nothing.
+    # Native staking. A stake account is an address of its own that holds the wallet's lamports while they earn, and the
+    # wallet keeps the withdraw authority. So both directions are plain transfers, and the import asks which account the
+    # stake account stands for.
+    # A withdrawal returns MORE than was staked. The amount staked into each stake account is remembered between fetches
+    # (see _load_stakes), so the withdrawal is split into the principal and a StakingReward for the rest.
+    # The stake account is recorded as the leg's COUNTERPARTY and not only in its description: a staking box with that
+    # address then takes every further stake and withdrawal by itself (TransferSettlement.settle_by_address).
     def _process_stake(self, tx: dict, timestamp: int, signature: str, gas: Decimal) -> bool:
         if not self._invokes(tx, _STAKE_PROGRAM):
             return False
@@ -996,18 +987,13 @@ class SolanaFetcher(ChainFetcher):
                 return transfer.get('toUserAccount', '') or ''
         return ''
 
-    # Whether the address the native coin moved with is a TOKEN ACCOUNT of this transaction, which is what makes the
-    # movement a rent rather than a payment to anybody.
-    #
-    # A token on Solana lives in an account of its own, and that account must hold the rent-exempt minimum to exist -
-    # so sending a token to an address that has no account for it creates one and charges the SENDER its rent. The
-    # coin does not reach the recipient's balance: a token account is a separate account, its lamports are not part
-    # of its owner's balance, and closing it later pays them to the owner rather than back to whoever funded it.
-    #
-    # It is recognized by what the transaction itself shows: the address is one whose TOKEN balance changed here,
-    # which no ordinary wallet address ever does (a wallet owns token accounts, it is not one). That is a fact of the
-    # transaction and needs no lamport constant - the rent-exempt minimum differs between a standard token account
-    # and a Token-2022 one with extensions, so matching on 2 039 280 would recognize only the common case.
+    # Whether the address the native coin moved with is a TOKEN ACCOUNT of this transaction, which makes the movement a
+    # rent and not a payment.
+    # A token on Solana lives in an account of its own that must hold the rent-exempt minimum, so sending a token to an
+    # address without such an account creates one at the SENDER's cost. This coin is not part of the recipient's
+    # balance, and closing the account later pays it to the owner and not to the sender.
+    # It is recognized by a TOKEN balance that changed on the address, which never happens to an ordinary wallet
+    # address. The size of the rent is no criterion: it differs for a Token-2022 account with extensions.
     @staticmethod
     def _is_token_account(tx: dict, address: str) -> bool:
         if not address:

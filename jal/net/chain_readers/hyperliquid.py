@@ -9,14 +9,9 @@ from jal.net.chain_readers.reader import ChainReader
 _HL_API_URL = "https://api.hyperliquid.xyz/info"
 
 # The three pots a Hyperliquid staking balance is spread over, and the balance of the box is their SUM.
-#
-# Reading 'delegated' alone would be wrong in a way that only shows up at the worst moment: undelegating moves HYPE
-# to 'undelegated', and withdrawing from the staking balance puts it into a ~7-day queue as 'totalPendingWithdrawal'.
-# In both states the coins are still in the box and JAL's ledger still holds them - so a reader that watched
-# 'delegated' would show the box collapsing to nothing the instant an unstake began.
-# Measured against the real account twice: for ~110 seconds on 2026-08-03 the whole position sat in 'undelegated',
-# and on 2026-08-04 it moved wholly into 'totalPendingWithdrawal' with 'delegated' and 'delegations[]' both empty.
-# Only the three-field sum read either of them correctly.
+# Undelegating moves HYPE from 'delegated' to 'undelegated', and withdrawing puts it into a ~7-day queue as
+# 'totalPendingWithdrawal'. In both states the coins are still in the box by JAL's ledger, so 'delegated' alone would
+# show an empty box as soon as an unstake began.
 _HL_BALANCE_FIELDS = ('delegated', 'undelegated', 'totalPendingWithdrawal')
 
 # Hyperliquid stakes one coin and only one. The reader refuses a box holding anything else rather than attributing

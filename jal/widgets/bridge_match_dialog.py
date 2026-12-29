@@ -10,27 +10,21 @@ from jal.db.display_format import ts2dt
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Lets the user complete a pending half-bridge, whose arriving leg is otherwise unrecognizable: it looks like any other
-# receipt and is imported as a plain transfer. The dialog lists the transfers that could be that arrival and says what
-# accepting each one will create: a Bridge when it carries the same asset, or a cross-chain Swap when the asset changed
-# on the way (BridgeMatcher decides).
+# Lets the user complete a pending half-bridge, whose arriving leg was imported as a plain transfer. The dialog lists
+# the transfers that could be that arrival and says what accepting each one will create: a Bridge or a cross-chain Swap
+# (BridgeMatcher decides).
 #
-# Whoever routed the move is asked as well (jal/net/arrival_reconciler.py), because they recorded both ends and JAL
-# saw only one. What they answer is used in whichever of three ways fits:
-#   * it names one of the listed transfers as the arrival -> that transfer is marked and offered first, and it is what
-#     the user should accept: adopting the real transfer consumes it, while booking a leg beside it would leave the
-#     same movement in the ledger twice;
-#   * no transfer matches, but the arrival can be placed -> it is offered as a leg of its own, which is the only way to
-#     complete a move whose destination chain JAL has not fetched (or has no fetcher for at all);
-#   * the arrival is known but cannot be placed -> what stands in the way is shown, since it names exactly what the
-#     user has to create.
-# Nothing is ever accepted automatically: a wrong counter-leg mis-books money as badly as a missing one, so the choice
-# stays the user's. The caller emits its dbUpdated to rebuild the ledger.
+# Whoever routed the move is asked as well (jal/net/arrival_reconciler.py). The answer is used in one of three ways:
+#   * it names one of the listed transfers as the arrival -> that transfer is marked and offered first, and no leg is
+#     offered beside it, as it would leave the same movement in the ledger twice;
+#   * no transfer matches, but the arrival can be placed -> it is offered as a leg of its own, the only way to complete
+#     a move whose destination chain JAL has not fetched;
+#   * the arrival is known but cannot be placed -> what stands in the way is shown, as it names what the user has to
+#     create.
+# Nothing is ever accepted automatically, as a wrong counter-leg mis-books money. The caller emits its dbUpdated to
+# rebuild the ledger.
 #
-# The reconciler is passed in rather than built here. Which sources exist, in what order they are asked and how far
-# each may be believed is not the dialog's business (jal/net/route_resolvers.py decides it, for the pending transfer
-# legs just as much as for this), and a caller that has already asked hands over what it holds rather than paying
-# for the same lookup twice - a reconciler caches its answers for as long as it lives.
+# A caller that has already asked passes its reconciler in, as it caches the answers.
 class BridgeMatchDialog(QDialog):
     TRANSFER = 'transfer'   # the option adopts an existing transfer, which is consumed by the match
     LEG = 'leg'             # ... or books the arriving leg from what the aggregator reported

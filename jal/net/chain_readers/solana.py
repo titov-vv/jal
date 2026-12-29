@@ -52,21 +52,10 @@ class SolanaReader(ChainReader):
                                                _SOL_REWARD_SOURCE: self._jito_rewards}}
 
     # Solana native staking: one 'getAccountInfo' on the stake account, whose lamports ARE the position.
-    #
-    # This is the same mechanic as Hyperliquid's and the reader is a great deal simpler, because a Solana box knows
-    # its own address - a stake account is a real account on the chain, unlike a venue's internal balance. Three
-    # consequences follow, and each is the opposite of the Hyperliquid case:
-    #  - no wallet has to be resolved: the box's own address is what is asked about;
-    #  - no "several boxes share one figure" guard is needed or wanted. Every stake account has its own address and
-    #    its own balance, so several Solana boxes on one wallet are perfectly normal - a wallet may stake to as many
-    #    validators as it likes, and the new-box dialog already refuses a duplicate address;
-    #  - the validator is visible in the answer but is not read: it is an attribute of the position, not a place the
-    #    assets live, and the box balance is the whole account either way.
-    #
-    # The rent-exempt reserve inside those lamports is deliberately NOT deducted. It looks like something that should
-    # be corrected for, and correcting it would be a bug: the fetcher books the whole native delta when the stake is
-    # made (solana.py, _process_stake), so the recorded principal contains the reserve too and the two figures are
-    # already comparable. Subtracting it here would invent a shortfall of ~0.00228 SOL on every Solana box.
+    # A Solana box knows its own address, unlike a Hyperliquid one, so no wallet has to be resolved, and several boxes
+    # of one wallet are normal: each has its own balance. The validator is an attribute of the position and is not read.
+    # The rent-exempt reserve inside those lamports must NOT be deducted: the fetcher books the whole native delta of
+    # the stake (solana.py, _process_stake), so the recorded principal contains the reserve too.
     def box_balance(self, box: JalStakingBox, timestamp: int):
         address = box.address()
         if not address:

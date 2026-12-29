@@ -7,22 +7,18 @@ from jal.db.tag import JalTag
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# A staking box is an account of the hidden PredefinedAccountType.Staking type - the container an asset was staked
-# into, kept as an account of its own. It is the deposit box (see jal/db/deposit.py)
-# applied to the case the custody classification produces: a validator's stake account, a venue's staking balance or
-# a protocol contract that issues no receipt token holds coins that are still the user's, so what moved is a transfer
-# and the box is the end it moved to.
+# A staking box is an account of the hidden PredefinedAccountType.Staking type - the container an asset was staked into:
+# a validator's stake account, a venue's staking balance or a protocol contract that issues no receipt token. The coins
+# are still the user's, so what moved is a transfer and the box is the end it moved to.
 #
-# It differs from a term deposit in what it holds and in where its yield appears:
-#   * a deposit holds MONEY in the account's own currency; a box holds ASSETS, and its currency only says what its
-#     value is measured in, so every figure here is per asset;
-#   * a deposit's interest is booked INSIDE the box as an income operation; staking yield reaches the WALLET as a
-#     StakingReward payment (the fetchers split it off a withdrawal, or a claim pays it out on its own), so a box
-#     never sees it and nothing here reports "what this box earned" - a wallet may stake into several containers and
-#     nothing records which of them a reward came from, so a figure here would be a guess rather than a gap.
+# It differs from a deposit box (see jal/db/deposit.py):
+#   * a deposit holds MONEY in the account's own currency; a box holds ASSETS, and its currency only says what its value
+#     is measured in, so every figure here is per asset;
+#   * a deposit's interest is booked INSIDE the box; staking yield reaches the WALLET as a StakingReward payment, and
+#     nothing records which container it came from, so nothing here reports "what this box earned".
 #
 # Like a deposit box it is never created by hand, is filtered out of every account picker (AccountListModel) and is
-# deactivated once it is emptied, so unstaked positions don't pile up in the application.
+# deactivated once it is emptied.
 class JalStakingBox(JalDB):
     def __init__(self, account_id: int = 0):
         super().__init__()
@@ -39,16 +35,11 @@ class JalStakingBox(JalDB):
     # address at all - a centralized venue's staking balance is internal to the venue and names nothing on a chain.
     def create(cls, source: JalAccount, name: str, protocol: str = '',
                chain: int = AssetLocation.UNDEFINED, address: str = '') -> "JalStakingBox":
-        # Currency and PRECISION are taken from the account the asset comes from, and neither is cosmetic. The
-        # ledger rounds every amount it books to the precision of the account it books it on (Ledger.
-        # appendTransaction), so a box left at the default of 2 decimals turns 15.10216183332242345 staked LINK into
-        # 15.10 - and the unstaking of what was really put in then asks the box for more than it holds and stops the
-        # ledger rebuild dead. The currency does the same job for the cost basis: an asset moving between two
-        # currencies needs its basis restated, and nothing about a stake could state it.
-        #
-        # Created through JalAccountCreator rather than by an INSERT of its own (which is what a deposit box does):
-        # the address has to be validated and normalized before it is stored, or a lookup by the very same address
-        # would fail to find the box back.
+        # Currency and PRECISION must be those of the account the asset comes from. The ledger rounds amounts to the
+        # precision of their account, so with the default of 2 decimals the unstaking would ask the box for more than it
+        # holds and stop the rebuild. In another currency the cost basis would have to be restated.
+        # JalAccountCreator is used as it validates and normalizes the address, otherwise a lookup would not find the
+        # box.
         creator = JalAccountCreator(currency_id=source.currency(), number='', name=name, investing=1,
                                     precision=source.precision(), account_type=PredefinedAccountType.Staking,
                                     address=address, chain=chain)

@@ -420,26 +420,20 @@ class AssetData(PredefinedList, QObject):
     # exchange balance is fungible across chains and sits on none the user controls) or the native coin of a chain
     # JAL doesn't support (DOT, ALGO, ...). A price source is asked for it by this id.
     CoinGeckoId = 4
-    # Marks a REBASING receipt token - one whose on-chain balance grows on its own, with no transfer and no event
-    # behind it (an Aave aToken: balance = scaledBalance * the reserve's liquidityIndex, and the index rises every
-    # block). A fetcher can only book the movements a chain announces, so the ledger of such a token is structurally
-    # short of its real balance, and only an out-of-band balance read can say by how much.
-    # It is set BY HAND and never inferred from a ticker: an 'aEth...' prefix is a naming convention, not a property,
-    # and a wrongly flagged asset would have an invented quantity added to it. The one exception asks the protocol
-    # itself: a new token the Aave v3 Pool names as its aToken is marked at import (see _is_new_aave_token()). Share tokens (Fluid's fTokens,
-    # stkAAVE) must NOT carry it - their quantity is fixed and it is the price that accrues, which the quote source
-    # already reports correctly. Stored as 0/1.
+    # Marks a REBASING receipt token - one whose on-chain balance grows on its own, with no transfer and no event behind
+    # it (an Aave aToken: balance = scaledBalance * the reserve's liquidityIndex). The ledger is short of its real
+    # balance, and only a balance read can say by how much.
+    # It is set BY HAND and never inferred from a ticker: a wrongly flagged asset would have an invented quantity added
+    # to it. The one exception asks the protocol itself: a new token the Aave v3 Pool names as its aToken is marked at
+    # import (see _is_new_aave_token()).
+    # Share tokens (Fluid's fTokens, stkAAVE) must NOT carry it: their quantity is fixed and it is the price that
+    # accrues. Stored as 0/1.
     Rebasing = 5
-    # Number of decimal places a token's on-chain integer amount carries (an ERC-20 'decimals()'). It is NOT needed to
-    # import a transfer - every history endpoint reports the decimals alongside the amount - but a BALANCE query
-    # answers with a bare integer and nothing else, so without this a balance cannot be turned into a quantity at all.
-    #
-    # Recorded on the ASSET rather than on each listing. Decimals belong to a contract in principle, so a token
-    # deployed on two chains could in principle disagree with itself; in practice it does not, and it was checked
-    # rather than assumed - every multi-chain asset in the author's database (USDT, USDC, GHO, FLUID) reports the
-    # same value on every chain it is deployed on. Should a token ever be met that does disagree, this has to move to
-    # 'asset_symbol'.
-    #
+    # Number of decimal places a token's on-chain integer amount carries (an ERC-20 'decimals()'). It is needed for a
+    # BALANCE query, which answers with a bare integer, while a history endpoint reports the decimals alongside the
+    # amount.
+    # It is recorded on the ASSET, as no token was met that has different decimals on different chains. Should there be
+    # one, this has to move to 'asset_symbol'.
     # It is filled in on demand, by the first balance read that needs it, and never by hand.
     Decimals = 6
     # The protocol or venue whose receipt token this is, named as a human calls it ('Aave v3', 'Fluid',

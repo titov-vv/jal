@@ -20,17 +20,14 @@ JAL_STATEMENT_CLASS = "StatementRevolut"
 # ----------------------------------------------------------------------------------------------------------------------
 # Revolut hands its history over as a single flat CSV: a header line and one row per event. One file covers SEVERAL
 # accounts - the 'Product' column tells the current account from the savings pocket - and both ends of a movement
-# between them are in it, which is what lets such a movement be stored as one transfer.
+# between them are in it, so it is stored as one transfer.
 #
-# The file is written in the language chosen for the export. Only the header, the 'Product', the 'Type' and the 'State'
-# are localized; everything the module decides is decided from
-# those, never from a description. Revolut writes descriptions in a mixture of languages within one and the same
-# file ("Transferência para ..." next to "From Flexible Cash Funds"), so a description is shown to the user and is
-# never read by the code.
+# The file is written in the language chosen for the export: the header, the 'Product', the 'Type' and the 'State' are
+# localized, and everything is decided from them. Descriptions come in a mixture of languages within one file, so they
+# are shown to the user and never read by the code.
 #
-# Money whose other end the file doesn't name - a top-up, a transfer to a person or to a pocket that isn't one of the
-# two accounts above - is stored as a transfer with that end unknown, to be completed in the unsettled transfers
-# list. See _add_pending_transfer().
+# Money whose other end the file doesn't name - a top-up, a transfer to a person or to another pocket - is stored as a
+# transfer with that end unknown, to be completed in the unsettled transfers list. See _add_pending_transfer().
 class StatementRevolut(Statement):
     # Revolut writes its timestamps on the wall clock of the account's country, not in UTC: matching four years of
     # this ledger against the file shows an offset of exactly zero from November to March and exactly one hour from

@@ -80,17 +80,10 @@ class EvmReader(ChainReader):
         if isinstance(answer, dict) and str(answer.get('status', '')) == '0' and isinstance(answer.get('result'), str):
             logging.warning(self.tr("Blockchain API refused the request: ") + f"{chain.api_name}: {answer['result']}")
 
-    # Decimals of a token, asked of the contract once and remembered for good (AssetData.Decimals).
-    #
-    # A history endpoint reports the decimals beside every amount, which is why importing transfers never needed
-    # this; a BALANCE answers with a bare integer and nothing else, so the scale has to come from somewhere and the
-    # contract is the only authority on it. Asking on demand rather than recording it at import time is what makes
-    # tokens JAL already holds work: a value written only by new imports would leave every existing position unable
-    # to be read until it happened to move again.
-    #
-    # A value outside the plausible range is refused rather than stored. Decimals is a uint8 and an answer of, say,
-    # 200 would not be a token with 200 decimal places - it would be a call that returned something else entirely,
-    # and using it would divide a balance into nothing.
+    # Decimals of a token, asked of the contract once and remembered for good (AssetData.Decimals). A BALANCE is a bare
+    # integer, unlike a record of a history endpoint, which states the decimals beside the amount.
+    # A value outside the plausible range is refused: it means that the call returned something else, and a balance
+    # divided by it would be nothing.
     def _token_decimals(self, asset: JalAsset, chain, contract: str, api_key: str):
         known = asset.decimals()
         if known is not None:
@@ -173,20 +166,14 @@ class EvmReader(ChainReader):
             logging.warning(self.tr("Unreadable balance of ") + f"{asset.symbol()} @ {account.name()}")
             return None
 
-    # The asset a reward is paid in and the scale of its amounts, as (asset, decimals) - created if JAL has never
-    # seen the token and there is something to record. None when the token can't be read, or when nothing is owed in
-    # a token JAL doesn't know.
-    #
-    # Creating it is the deliberate choice here, and it is the opposite of what the balance readers do - they
-    # start from an asset the account already holds and refuse to invent one. A reward is different precisely because
-    # the account holds NONE of it: refusing an unknown token would make the whole feature silent for exactly the
-    # campaigns it exists to catch, which is a reward in a coin that has never arrived. What is left behind if the
-    # campaign is never claimed is an asset with no operations and no quote - visible, harmless and removable.
-    #
-    # 'symbol' and 'decimals' are what the SOURCE said about the token, for a source that says anything at all: an
-    # API reports both beside every reward, while a contract view answers with a bare integer. What is missing is
-    # asked of the token itself, and only where it is really needed - a token JAL already knows carries its own
-    # decimals, and a ticker is needed only to create one.
+    # The asset a reward is paid in and the scale of its amounts, as (asset, decimals) - created if JAL has never seen
+    # the token and there is something to record. None when the token can't be read, or when nothing is owed in a token
+    # JAL doesn't know.
+    # Unlike the balance readers this one creates assets, as a reward is commonly paid in a coin the account has never
+    # held. If it is never claimed, an asset with no operations is left, which the user can remove.
+    # 'symbol' and 'decimals' are what the SOURCE said about the token, if it says anything. What is missing is asked of
+    # the token itself, and only where it is needed: a known token has its own decimals, and a ticker is needed only to
+    # create one.
     def _reward_asset(self, chain, account: JalAccount, contract: str, api_key: str, symbol: str = '',
                       decimals: int = None, create: bool = True):
         location = account.chain()

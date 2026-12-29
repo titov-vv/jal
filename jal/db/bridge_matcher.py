@@ -13,19 +13,17 @@ class BridgeMatchError(Exception):
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Completes a cross-chain move from its two legs, which reach JAL as two unrelated operations.
-# Only the SENDING leg is recognizable at import time - it is the wallet's own transaction into a known
-# bridge/aggregator - and it waits as a "pending half-bridge" (a 'bridges' row with its in_* leg still NULL). The
-# ARRIVING leg is not recognizable: whoever delivers it, it looks exactly like any other incoming transfer, and
-# nothing in it says what was sent for it, so it is imported as a plain transfer. Matching therefore always pairs one
-# pending half with one existing transfer, and the user decides the pair - see match_with_transfer().
+# Only the SENDING leg is recognizable at import: it is the wallet's own transaction into a known bridge/aggregator. It
+# waits as a "pending half-bridge" (a 'bridges' row with its in_* leg still NULL). The ARRIVING leg looks like any other
+# incoming transfer and is imported as one.
 #
-# What the pair moves decides which operation it becomes, and this is the only place that can tell:
-#   * the SAME asset (one JAL asset_id - cross-chain token unification already merges a token's per-chain listings)
-#     -> a Bridge: the arriving leg is filled in on the pending row, the cost basis is carried and nothing realized;
-#   * a DIFFERENT asset -> a cross-chain Swap: a genuine disposal of what was sent, realized at market value, with
-#     the proceeds opening the arrived asset on the destination account. The pending half is consumed by it.
-# Nothing is ever paired automatically: an arriving transfer of the right asset and size may just as well be an
-# unrelated receipt, and a wrong pairing mis-books money - so the choice is always the user's.
+# What the pair moves decides which operation it becomes:
+#   * the SAME asset -> a Bridge: the arriving leg is filled in on the pending row, the cost basis is carried and
+#     nothing is realized;
+#   * a DIFFERENT asset -> a cross-chain Swap that replaces the pending half: what was sent is disposed of at market
+#     value and the proceeds open the arrived asset on the destination account.
+# Nothing is ever paired automatically: an arriving transfer of the right asset and size may be an unrelated receipt,
+# and a wrong pair mis-books money.
 class BridgeMatcher(JalDB):
     BRIDGE = 'bridge'   # what a matched pair becomes: the same asset moved across chains
     SWAP = 'swap'       # ... or an asset-changing exchange, i.e. a cross-chain swap
@@ -74,15 +72,11 @@ class BridgeMatcher(JalDB):
             return BridgeMatcher.SWAP
         return BridgeMatcher.BRIDGE if in_h['qty'] <= out_h['qty'] else None   # can't receive more than was sent
 
-    # Whether the two legs are two records of ONE transaction, which is what makes their disagreement about the
-    # moment a disagreement of two clocks rather than of two events. The same rule TransferSettlement uses, for the
-    # same reason (see its _one_transaction) - and it happens on a crossing whenever one side is a venue that
-    # reports its own ledger rather than a block: a withdrawal from Hyperliquid names the ARBITRUM transaction that
-    # released the coins on both sides, while the moment it carries is the moment HL's books recorded it, which is
-    # 8-22 seconds AFTER that block on every movement of the wallet this was built from - in both directions.
-    #
-    # The hash is compared as it is stored, without case folding, exactly as everywhere else here: chains disagree on
-    # the case of a hash and a wrong pair is worse than a missed one.
+    # Whether the two legs are two records of ONE transaction, so that their different moments are two clocks and not
+    # two events (the rule of TransferSettlement._one_transaction). It happens when one side is a venue that reports its
+    # own ledger: a withdrawal from Hyperliquid names the Arbitrum transaction, but is stamped 8-22 seconds after its
+    # block.
+    # The hash is compared as it is stored, without case folding, as chains disagree on the case of a hash.
     @staticmethod
     def _one_transaction(out_h, in_h) -> bool:
         return bool(out_h.get('tx_hash')) and out_h.get('tx_hash') == in_h.get('tx_hash')
@@ -144,13 +138,8 @@ class BridgeMatcher(JalDB):
 
     # The inverse question of transfer_candidates(): the oids of the pending half-bridges that could claim the given
     # arriving transfer leg, closest in time first.
-    #
-    # Asked where a transfer leg is about to be consumed by something ELSE (the conversion of two pending legs into
-    # one bridge or swap, from the unsettled-transfers report). Both mechanisms end at the same operation and the
-    # same leg can serve either, but only one of them: converting a pair takes an arrival that a half-bridge may have
-    # been waiting for, and the half is then left with nothing to complete it while the send it holds stays on the
-    # books - the same movement recorded twice. Nothing here decides anything, since a half may equally well be an
-    # unrelated move; it is what lets the chooser say so before the user commits.
+    # It lets the unsettled-transfers report warn before that leg is converted together with another pending one: the
+    # half would be left with nothing to complete it, and the same movement would be recorded twice.
     def halves_claiming(self, transfer_oid) -> list:
         arrival = self.arrival_of_transfer(transfer_oid)
         if arrival is None:
@@ -177,13 +166,11 @@ class BridgeMatcher(JalDB):
         self._exec("DELETE FROM transfers WHERE oid=:oid", [(":oid", transfer_oid)], commit=True)
         return oid
 
-    # Completes a pending half-bridge from an arriving leg that is DESCRIBED rather than already stored as a transfer:
-    # 'arrival' holds account_id / asset_id / symbol_id / qty / timestamp / tx_hash, the same shape arrival_of_transfer()
-    # returns. It is the path for an arrival JAL has not fetched (and may never be able to fetch: the destination chain
-    # can be one JAL has no fetcher for), whose facts come from the aggregator that routed the move - see
-    # jal/net/arrival_reconciler.py. Nothing distinguishes the operation it produces from one matched by hand; what
-    # differs is only where the arriving leg's numbers came from, and the leg carries the destination transaction hash,
-    # which is what lets a later fetch of that chain recognize the arrival as already booked (see reconcile_arrival()).
+    # Completes a pending half-bridge from an arriving leg that is DESCRIBED rather than stored as a transfer: an
+    # arrival JAL has not fetched, reported by the aggregator that routed the move (see jal/net/arrival_reconciler.py).
+    # 'arrival' holds account_id / asset_id / symbol_id / qty / timestamp / tx_hash, the same shape
+    # arrival_of_transfer() returns. The hash lets a later fetch of that chain recognize the arrival as already booked
+    # (see reconcile_arrival()).
     # Raises BridgeMatchError on the same terms as match_with_transfer(); returns the oid of the resulting operation.
     def match_with_leg(self, half_oid, arrival: dict) -> int:
         half = self._find(self._pending_halves(), half_oid)

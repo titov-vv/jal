@@ -71,18 +71,12 @@ class ChainReader(JalDB):
         return wallets[0]
 
     # Every staking box that was ever filled from this wallet.
-    #
-    # The direction of this query is the whole point, and an earlier draft of the plan had it backwards. Asking a BOX
-    # for its wallets catches nothing: the shape that breaks an account-level reading is N BOXES for ONE wallet, and
-    # in that shape every box still answers with exactly one wallet, so such a guard passes while the reader writes
-    # the same account-level total into all N - each box then measures it against its own partial ledger and the
-    # displayed accrual multiplies by N.
-    #
-    # Nothing in the application prevents that shape: the new-box dialog rejects only a duplicate ADDRESS, and a venue
-    # box is address-less by design, so its uniqueness check never runs. Four validators in one Hyperliquid staking
-    # balance makes per-validator boxes an obvious thing to reach for, which is what moves this from theoretical to
-    # likely - and JAL deliberately does not model a validator as a location (it is a risk attribute of one staking
-    # balance, not a place assets live), so one box per venue wallet is the design and not merely the common case.
+    # Note the direction: a figure of the whole wallet is wrong when there are N BOXES for ONE wallet, as each of them
+    # would get the same total and the accrual would multiply by N. Asking a box for its wallets can't reveal that, as
+    # every box answers with exactly one.
+    # Nothing in the application prevents it: the new-box dialog rejects only a duplicate ADDRESS, and a box of a venue
+    # has none. The user may create a box per validator, although one box per venue wallet is the design: a validator is
+    # an attribute of the staking balance and not a place assets live.
     def _boxes_of_wallet(self, wallet_id: int) -> list:
         box_ids = self._read_to_list(
             "SELECT DISTINCT t.deposit_account FROM transfers t JOIN accounts a ON a.id=t.deposit_account "
@@ -91,15 +85,11 @@ class ChainReader(JalDB):
         return [JalStakingBox(int(box_id)) for box_id in box_ids]
 
     # True when the account-level figure of a venue may be attributed to this box alone: it is the only box of its
-    # wallet that still holds anything AND that the same reading would land on. Anything else is refused and said out
-    # loud - an aggregate that cannot be split must never be distributed across the boxes that share it, and a
-    # silently multiplied accrual is exactly the kind of wrong number this whole feature exists to avoid producing.
-    #
-    # What "the same reading" means is (chain, address), because that pair is the whole of what a reader asks about:
-    # two boxes of one wallet on the same venue get the identical figure, while a wallet that stakes into two
-    # DIFFERENT protocols gets two figures that have nothing to do with each other. A guard that looked at every
-    # sibling regardless would refuse the second case too - and one wallet holding both a stake.link LINK position
-    # and a stake.link SDL one is the ordinary shape, not a corner case.
+    # wallet that still holds anything AND that the same reading would land on. Otherwise it is refused with a message,
+    # as an aggregate can't be split between the boxes.
+    # "The same reading" is the same (chain, address), as this is what a reader asks about. A wallet that stakes into
+    # two DIFFERENT protocols gets two unrelated figures (a stake.link LINK position and an SDL one, for example), so
+    # such boxes don't block each other.
     def _box_may_take_account_total(self, box: JalStakingBox, wallet: JalAccount, timestamp: int) -> bool:
         siblings = [x for x in self._boxes_of_wallet(wallet.id())
                     if x.id() != box.id() and x.chain() == box.chain() and x.address() == box.address()

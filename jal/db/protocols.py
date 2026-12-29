@@ -4,14 +4,10 @@ from jal.db.token_blacklist import normalize_address
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Registry that maps a DeFi contract address (the "Interacted With / To" of a wallet-initiated transaction) to the kind
-# of operation it performs. The EVM per-transaction classifier uses it to tell a swap from a lending deposit or a
-# bridge when a single transaction moves one asset out and another in - the leg shapes alone can't distinguish them,
-# and an on-chain contract never says what it is, so the mapping is curated knowledge.
-#
-# It is deliberately NOT self-populating (unlike the cross-chain token unification): a wrong entry here would
-# mis-book a financial operation, so every address is human-verified before it lands. Addresses are stored normalized
-# (EVM = lower-case) and keyed per chain, because a protocol may deploy at a different address on each chain (and some,
-# like the LI.FI diamond, reuse one address everywhere - listed under each chain it is used on all the same).
+# of operation it performs. The leg shapes alone can't tell a swap from a lending deposit or a bridge.
+# It is filled by hand and every address is verified before it lands, as a wrong entry would mis-book operations.
+# Addresses are normalized (EVM = lower-case) and keyed per chain; one that is the same everywhere is listed under each
+# chain it is used on.
 class ProtocolCategory:
     SWAP = 'swap'             # same-chain DEX / swap router: one asset out, one in -> Swap operation
     AGGREGATOR = 'aggregator'  # does BOTH same-chain swaps and cross-chain bridges - the leg shape decides which
@@ -99,20 +95,15 @@ _REGISTRY = {
     },
 }
 
-# Why stake.link's PriorityPool is CUSTODY and not LENDING or REWARD (verified on-chain, 2026-07-22; it is the first
-# real sighting of the "container that issues no receipt token" case):
+# Why stake.link's PriorityPool is CUSTODY and not LENDING or REWARD (verified on-chain, 2026-07-22):
 #   0xddc796a6... is an ERC1967Proxy over `PriorityPool`. It takes LINK into a queue for Chainlink's native staking
-#   pool, which is usually full. When the queued LINK is finally staked, the pool does NOT send a receipt token back:
-#   it credits the account a number of SHARES through a merkle tree published to IPFS (`merkleRoot()` / `ipfsHash()`),
-#   and holds the resulting stLINK inside itself until the account calls `claimLSDTokens(amount, shares, proof)`.
-#   So a wallet can have its whole balance staked and still show a zero stLINK ERC-20 balance and no stLINK transfer
-#   in its token history - there is nothing on-chain in the wallet to convert into.
-#   Neither of the neighbouring categories can express that: as LENDING every deposit would halt (one asset out, none
-#   in), and as REWARD the LINK the pool gives back - which `unqueueTokens` returns to the wallet unstaked, to the wei
-#   it was queued with - would be booked as income the account never earned.
-#   As CUSTODY both directions become plain transfers with an unknown counterparty, which the import asks the user to
-#   map to an account of their own - the account-as-a-box pattern the term deposits use. The yield accruing inside the
-#   pool stays unrecognized until it is claimed, exactly as an Aave position's does between interactions.
+#     pool. When the queued LINK is staked, the pool sends no receipt token: it credits the account a number of SHARES
+#     through a merkle tree published to IPFS (`merkleRoot()` / `ipfsHash()`) and holds the stLINK inside itself until
+#     the account calls `claimLSDTokens(amount, shares, proof)`. So a wallet with everything staked has no stLINK
+#     balance and no stLINK transfer.
+#   As LENDING every deposit would halt (one asset out, none in), and as REWARD the LINK that `unqueueTokens` returns
+#     unstaked would be booked as income. As CUSTODY both directions are plain transfers to an account of the user, and
+#     the yield inside the pool stays unrecognized until it is claimed.
 
 # The registry entry of a contract on the given chain as a (category, name) tuple, or None when the address is not a
 # known protocol. The address is normalized before the lookup, so the caller may pass it in whatever case the chain
@@ -139,18 +130,11 @@ def protocol_name(location_id: int, address: str) -> str:
 
 
 # Every name the registry knows, longest first.
-#
-# It is what lets an operation be traced back to the protocol it went through AFTER it was imported. The name is the
-# only part of that which is recorded: an import writes it into the operation's description, and nothing else about
-# the contract survives - the address in a transfer is the one the asset moved with (a bridge's token pool), not the
-# contract the wallet called. So a reader that wants the protocol looks for these names in the description.
-#
-# Longest first because the names overlap by design - 'USDT0 OFT' is the whole of 'USDT0 OFT Adapter', which is a
-# different contract on a different chain - and the first match found must be the more specific one.
-#
-# Reading the names rather than the text around them is what makes this survive translation: an operation carries
-# the bare name, while a transfer that still has to be acted on carries a localized mark around it ("[bridge] X:
-# ..." on an arriving leg) - and the name itself is data, written the same way in both.
+# An import writes the name into the operation's description and records nothing else about the contract - the address
+# in a transfer is the one the asset moved with - so a reader finds the protocol by looking for these names there. The
+# names aren't translated, unlike the text around them.
+# Longest first because the names overlap ('USDT0 OFT' and 'USDT0 OFT Adapter'), and the first match found must be the
+# more specific one.
 def protocol_names() -> list:
     names = {name for protocols in _REGISTRY.values() for _, name in protocols.values()}
     return sorted(names, key=len, reverse=True)

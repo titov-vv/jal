@@ -6,43 +6,32 @@ from jal.db.settings import JalSettings
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Re-reading stored timestamps on another clock.
-#
-# JAL used to store a wall-clock READING spelled as a UTC epoch - digits that only mean anything together with the
-# clock they were read on - and it now stores the instant itself (see jal/db/clock.py). Whenever the clock behind a
-# stored value turns out to have been another one than the value is being read on - the move to instants itself, a
-# residence history entered after the years it covers, a source that stamped its own zone into what was imported -
-# the digits have to be re-read:
+# Re-reading stored timestamps on another clock. It is needed when a stored value was written on another clock than it
+# is read on: a database from before JAL stored instants (see jal/db/clock.py), a residence history entered after the
+# years it covers, a source that stamped its own zone into what was imported.
 #
 #     digits -> attached to the clock they were read on -> a true instant -> read again on the clock asked for
 #
-# It is never an hour delta: zoneinfo takes the offset from each row's own local date, so a summer row and a winter
-# row of the same account move by different amounts and DST needs no table of rules here. Asking for 'UTC' as the
-# target is what stops storing a reading and starts storing the instant itself.
+# It is never an hour delta: zoneinfo takes the offset from each row's own date, so DST is respected. 'UTC' as the
+# target stores the instant itself.
 #
-# Two local times can't be re-read without a choice being made, and both are reported rather than silently resolved:
-# the hour repeated at a fall-back transition is ambiguous (fold=0, the first of the two, is taken) and the hour
-# skipped at spring-forward never existed (Python answers with the offset in force before the gap).
+# Two local times can't be re-read without a choice, and both are reported: the hour repeated at a fall-back transition
+# is ambiguous (fold=0, the first of the two, is taken) and the hour skipped at spring-forward never existed (Python
+# answers with the offset in force before the gap).
 
 
 PAYMENTS = "asset_payments"
 
-# Every stored timestamp that is a wall-clock reading, as (table, timestamp column, the account whose clock it was
-# read on, what to show about the row). The last two are SQL expressions over 'o', the row of the table named first.
-#
-# A multi-leg operation is listed leg by leg, because each leg's digits came from its own source: the two ends of a
-# cross-chain swap may sit on different clocks, and a run that names one account moves the leg on that account only.
-# A leg whose account column is NULL means "the same account as the other leg" and is resolved as such.
+# Every stored timestamp that is a wall-clock reading, as (table, timestamp column, the account whose clock it was read
+# on, what to show about the row). The last two are SQL expressions over 'o', the row of the table named first.
+# A multi-leg operation is listed leg by leg, as its two ends may sit on different clocks. A leg whose account column is
+# NULL is on the same account as the other leg.
 #
 # NEVER re-clocked, and deliberately absent from this map:
-#   trades.settlement, asset_payments.ex_date, asset_incomes.ex_date, residence.since_timestamp - dates by
-#     definition, they state a day
-#     and carry no time of day to convert;
+#   trades.settlement, asset_payments.ex_date, asset_incomes.ex_date, residence.since_timestamp - they state a day;
 #   ledger, ledger_totals, trades_opened, trades_closed - rebuilt from the operations, see the rebuild flag below;
 #   chain_balances, token_list_updates - re-downloaded from their source, which has its own clock;
-#   quotes - a series of DAYS read on the user's clock, and re-downloadable besides. A price that belongs to one
-#     operation is stored on the operation itself and travels with it (see AssetIncome.price), so nothing in
-#     this table is anybody's own price to keep in step.
+#   quotes - a series of days, and re-downloadable. The price of one operation is stored on the operation itself.
 RECLOCKED_COLUMNS = (
     ("actions", "timestamp", "o.account_id", "o.note"),
     ("asset_actions", "timestamp", "o.account_id", "o.note"),
@@ -146,17 +135,14 @@ def _details(table: str, account_expression: str, description: str, oids) -> dic
 #   source_markers - the end-of-day stamps of the source these rows came from, on top of the common day markers
 #   apply         - False (the default) only reports what would happen and writes nothing
 #
-# Returns a report: for every column, the rows selected, the ones left alone as day markers, the ones that move, and
-# - of those - how many change their day or their year, beside the rows whose local time is ambiguous or never
-# existed. Two findings are returned row by row rather than counted, because each one is a judgement the user has to
-# make and neither can be made after the fact:
-#   'made_markers' - the moments this run turns INTO a day. A marker is recognised by its value alone (see
-#       is_day_marker), so three hours off Moscow spells a spending of 03:00 as midnight, and from then on
-#       everything reads it as a day rather than a moment. Nothing distinguishes it afterwards.
-#   'reordered' - the two-leg operations whose legs end up out of order, including those that were in that order
-#       already: some of those were put right by hand, and moving either leg undoes the correction.
-#
-# Day markers are skipped by the run: they state a day and re-reading one could only move it to another day.
+# Day markers are skipped: they state a day, and re-reading one could only move it to another day.
+# Returns a report: for every column, the rows selected, the ones left alone as day markers, the ones that move, and -
+# of those - how many change their day or their year, beside the rows whose local time is ambiguous or never existed.
+# Two findings are returned row by row, as the user has to judge each of them before the run:
+#   'made_markers' - the moments this run turns INTO a day: a marker is recognised by its value alone (see
+#     is_day_marker), so 03:00 in Moscow becomes a midnight and is read as a day from then on.
+#   'reordered' - the two-leg operations whose legs end up out of order, including those that already were: some of them
+#     were put right by hand, and moving either leg undoes the correction.
 def reclock(from_clock: str, to_clock: str, accounts: list = None, excluded: list = None, begin: int = 0, end: int = 0,
             source_markers: tuple = (), apply: bool = False) -> dict:
     _ = ZoneInfo(from_clock), ZoneInfo(to_clock)   # fail here, before anything is read, if a zone name is unknown

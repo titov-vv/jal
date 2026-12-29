@@ -28,20 +28,17 @@ class JalSymbol(JalDB):
         self._location = self._data.get('location_id', 0)
         self._active = self._data.get('active', 0)
 
-    # Returns a list of {"symbol": JalSymbol, "currency": currency_id} that describes symbols involved into ledger
-    # operations between begin and end timestamps or that have non-zero value in ledger, together with the symbols of
-    # the operations that the ledger doesn't cover yet (see _symbols_beyond_ledger) and of what accounts are owed
-    # (see _symbols_of_receivables). The 'symbol' is the active listing for its currency, so its text, identifiers
-    # and location resolve against that exact listing. An asset with ledger activity but no active listing in the
-    # account currency is reported by its live listings in their own currencies - the series its sources have.
-    # A (symbol, currency) pair is reported once - the same pair may come from several accounts and from several
-    # sources, while its consumers (a quote download, an icon fetch) have nothing to do with it a second time.
     # An account 'a' holds an asset through its listing 's' in the account's currency, or through a crypto listing,
     # which is kept in its venue's currency - and that currency is then the one of the quote series
     _CRYPTO_LIST = ','.join(str(x) for x in AssetLocation.CRYPTO_LOCATIONS)
     _LISTING_CURRENCY = f"(s.currency_id=a.currency_id OR s.location_id IN ({_CRYPTO_LIST}))"
     _SERIES_CURRENCY = f"CASE WHEN s.location_id IN ({_CRYPTO_LIST}) THEN s.currency_id ELSE a.currency_id END"
 
+    # Returns a list of {"symbol": JalSymbol, "currency": currency_id} of the symbols that have ledger operations between
+    # begin and end or a non-zero value in ledger, together with those of the operations that the ledger doesn't cover
+    # yet (see _symbols_beyond_ledger) and of what accounts are owed (see _symbols_of_receivables). A pair is reported once.
+    # The 'symbol' is the active listing for its currency. An asset with no active listing in the account currency is
+    # reported by its live listings in their own currencies - the series its sources have.
     @classmethod
     def get_active_symbols(cls, begin: int, end: int) -> list:
         symbols = []
@@ -102,17 +99,10 @@ class JalSymbol(JalDB):
                     pairs += cls._own_series(claim['asset_id'])
         return pairs
 
-    # (symbol_id, currency_id) pairs of the operations that the ledger hasn't accounted for - those at or after its
-    # frontier and no later than 'end'.
-    # The ledger is not the whole truth about which symbols exist: it ends at its frontier, and it stops there for
-    # good when an operation can't be processed - a swap with no quote on either side to value it, for one. An asset
-    # first acquired beyond that point has no ledger row at all, so a list built from the ledger alone leaves it out
-    # of the quote download, which in turn is what the ledger is waiting for. Reading the operations directly breaks
-    # that deadlock: the asset gets its quotes and the next rebuild carries the ledger past the operation.
-    # Only the tail beyond the frontier is read - what the ledger does cover is already reported from it - so this
-    # costs a scan of the operation tables over a range that is normally empty.
-    # The listing is resolved exactly as it is for a ledger row (the asset's active listing in the currency of the
-    # account the operation belongs to) so that both sources describe a symbol in the same way.
+    # (symbol_id, currency_id) pairs of the operations at or after the ledger's frontier and no later than 'end'.
+    # The ledger may be stopped there because an operation has no quote. An asset first acquired beyond that point has
+    # no ledger row, so a download list built from the ledger alone would leave out the very quote the ledger waits for.
+    # The listing is chosen as for a ledger row: the asset's active one in the currency of the account.
     @classmethod
     def _symbols_beyond_ledger(cls, end: int) -> list:
         frontier = cls._read("SELECT ledger_frontier FROM frontier")   # '' when the ledger is empty

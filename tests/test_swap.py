@@ -40,8 +40,7 @@ def test_swap_realizes_pnl_and_opens_new_lot(prepare_db_fifo):
     assert open_b[0].open_qty() == Decimal('20')
 
 
-# Swap-realized deals show up in the Deals report but must stay out of the (Trade-only) tax reports until crypto
-# tax treatment is designed.
+# Swap-realized deals are given only to a caller that asks for them, as the Deals report does
 def test_swap_deals_are_in_deals_report_not_in_tax(prepare_db_fifo):
     create_stocks([('A', 'Asset A'), ('B', 'Asset B')], currency_id=2)
     t_buy, t_swap = d2t(220101), d2t(220201)
@@ -50,7 +49,7 @@ def test_swap_deals_are_in_deals_report_not_in_tax(prepare_db_fifo):
     create_swaps(1, [(t_swap, 4, 10, 5, 20)])
     Ledger().rebuild(from_timestamp=0)
 
-    assert JalAccount(1).closed_trades_list() == []                      # tax path: Trade only
+    assert JalAccount(1).closed_trades_list() == []                      # Trade only by default
     deals = JalAccount(1).closed_trades_list(close_otypes=_WITH_SWAP)
     assert len(deals) == 1 and deals[0].profit() == Decimal('500')
 

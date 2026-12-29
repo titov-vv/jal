@@ -233,17 +233,14 @@ class LedgerTransaction(JalDB):
                                  category=PredefinedCategory.Fees, peer=peer)
 
     # Takes 'qty' of 'asset' out of 'account' at the cost basis the account holds it at and expenses it to Costs/Fees.
-    # The quantity is consumed from the open positions in FIFO order, so the value leaving the position equals the
-    # value arriving in Costs: no profit or loss is realized and no deal is recorded.
+    # The quantity is consumed from the open positions in FIFO order, so the value leaving the position equals the value
+    # arriving in Costs: no profit or loss is realized and no deal is recorded.
     #
-    # KNOWN SIMPLIFICATION - several jurisdictions treat *any* disposal of a crypto asset, including spending it on
-    # transaction fees, as a realization event that crystallizes capital gain or loss against the asset's cost basis.
-    # Among those known at the time of writing: the United States (crypto is property, so every disposition is a
-    # taxable event), the United Kingdom, Canada, Australia, Germany (private sale transactions, subject to its
-    # one-year holding exemption) and Portugal (gains on holdings held under 365 days). Booking a charge at cost
-    # basis as done here therefore understates realized gains wherever that treatment applies. This is a deliberate
-    # choice to keep gas out of the cost-basis result until crypto tax treatment is designed as its own task; it must
-    # be revisited together with the country tax reports, and nothing here should be taken as tax advice.
+    # KNOWN SIMPLIFICATION - several jurisdictions treat any disposal of a crypto asset, spending it on fees included,
+    # as a realization of gain or loss: at least the United States, the United Kingdom, Canada, Australia, Germany (with
+    # its one-year exemption) and Portugal (holdings under 365 days). Booking a charge at cost basis understates
+    # realized gains there. It is a deliberate choice, to be considered together with the tax reports of a country, and
+    # not tax advice.
     def _dispose_at_basis(self, ledger, qty, asset, account, part, peer) -> None:
         available = ledger.getAmount(BookAccount.Assets, account.id(), asset.id())
         if available < qty:

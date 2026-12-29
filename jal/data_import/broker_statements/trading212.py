@@ -20,15 +20,13 @@ JAL_STATEMENT_CLASS = "StatementTrading212"
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Trading212 hands its history over as a single flat CSV: a header line and one row per event, no preamble, no
-# totals, no trailing newline. The header is not fixed - the fee and tax columns appear only in a month that had
-# such an event - so every column is looked up by name and an unknown one that carries a value stops the import
-# rather than being dropped silently out of the cost of a trade.
+# Trading212 hands its history over as a single flat CSV: a header line and one row per event, no totals. The fee and
+# tax columns appear only in a month that had such an event, so every column is looked up by name, and an unknown one
+# that carries a value stops the import.
 #
-# The account is a mixed one: it trades and it has a debit card on it, so the very same file carries market buys
-# and dividends next to grocery purchases. The card purchases are the reason for the review step in
-# match_db_ids(): they are typed by hand as they happen, so most of them are in the database before the statement
-# is ever exported - see CardMatcher for what can and cannot identify one.
+# The account has a debit card, so the file carries purchases next to trades and dividends. They are typed by hand as
+# they happen, so most of them are in the database before the statement is exported: match_db_ids() has a review step
+# for them (see CardMatcher).
 class StatementTrading212(Statement):
     source_timezone = 'UTC'   # the column is named "Time (UTC)" and every row carries an explicit +00:00
     BrokerName = "Trading212"   # the peer the operations of such an account are recorded against

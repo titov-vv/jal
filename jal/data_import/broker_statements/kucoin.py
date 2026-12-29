@@ -14,15 +14,12 @@ JAL_STATEMENT_CLASS = "StatementKuCoin"
 # ----------------------------------------------------------------------------------------------------------------------
 # KuCoin exports the account history as a zip of CSV files, most of which are empty for an ordinary spot user.
 #
-# The spine of the import is the pair of "Account History" files (Funding/Main and HF Trading): replaying them as
-# signed balance deltas reproduces "Others_Asset Snapshots.csv" exactly, so they are known to be a complete and
-# self-consistent ledger and every other file is either enrichment or a redundant view. Trades are the one thing they
-# cannot supply - a 'Spot' row names no trading pair and dozens of them may share one second - so those come from the
-# fill-level order file instead, which carries the pair, the side and the fee of each fill.
+# The import is based on the pair of "Account History" files (Funding/Main and HF Trading): replayed as signed balance
+# deltas they reproduce "Others_Asset Snapshots.csv" exactly, so they are a complete ledger. Only trades come from the
+# fill-level order file, as a 'Spot' row of the ledger names no trading pair.
 #
-# Everything the two buckets exchange between themselves is dropped: KuCoin's Main / HF Trading / Earn buckets are not
-# economically distinct and are imported as one account, so a move between them is not an operation. That includes the
-# Earn subscribe/redeem pair, which crosses buckets like any other internal move.
+# KuCoin's Main / HF Trading / Earn buckets are imported as one account, so a move between them is not an operation.
+# That includes the Earn subscribe/redeem pair.
 class StatementKuCoin(StatementCSV):
     StatementName = "KuCoin"
     source_timezone = 'UTC'
@@ -79,14 +76,13 @@ class StatementKuCoin(StatementCSV):
         'Earn Rate-Up Coupon': '_staking_reward',
         'PLATFORM_REWARD_WITHDRAW': '_reward'
     }
-    # Mind the split between the two reward types, which does not follow the KuCoin name. A referral bonus and a
-    # platform grant are paid for something other than holding coins, so they are promo income and stay separable
-    # for tax. 'Earn Rate-Up Coupon' reads like a promo too - it even carries the same 'KuCoin-Activity' remark as
-    # the referral bonus - but what it pays out IS staking yield, merely at a boosted rate, so it belongs with the
-    # Earn payouts. The KuCoin operation name is written into the note of every payment either way, so a payout can
-    # be reclassified later without re-importing the statement.
-    # Rows that move coins into and out of a KuCoin Earn product. They are dropped like any other internal move, but
-    # the amount they park has to be tracked for the balance check below - see _validate_balances().
+    # The two reward types above don't follow the KuCoin names. A referral bonus and a platform grant are paid for
+    # something other than holding coins, so they are promo income, separable for tax. 'Earn Rate-Up Coupon' looks like
+    # a promo (it has the same 'KuCoin-Activity' remark) but pays out staking yield at a boosted rate. The KuCoin name
+    # is written into the note of every payment, so a payout can be reclassified later.
+    #
+    # Rows that move coins into and out of a KuCoin Earn product. They are dropped like any other internal move, but the
+    # amount they park has to be tracked for the balance check below - see _validate_balances().
     EarnLocked = {'KuCoin Earn Locked': Decimal('1'), 'KuCoin Earn Redemptions': Decimal('-1')}
     # A hash makes a transfer identify the movement it belongs to, so the settlement machinery may pair a withdrawal
     # to one's own wallet with the arrival fetched from the chain. Only the coin deposits and withdrawals carry one;
@@ -403,18 +399,14 @@ class StatementKuCoin(StatementCSV):
         return ', '.join(parts)
 
     # ------------------------------------------------------------------------------------------------------------------
-    # A crypto exchange statement is a closed system, so the parser can be checked rather than trusted. Two
-    # independent things are verified, and neither is a restatement of the other:
-    #
+    # Checks the import against the statement itself, in two independent ways:
     #  - starting from the first snapshot, replaying the ledger rows reproduces every later snapshot KuCoin reports;
-    #  - the fills the trades are built from move exactly what the ledger's own 'Spot' rows say was moved, which is
-    #    what says the trades - the one part that does NOT come from the ledger - agree with it.
+    #  - the fills the trades are built from move exactly what the ledger's own 'Spot' rows say was moved.
     #
-    # An export may start at any date, so the balance before its first row is taken from the first snapshot. Rows
-    # older than that snapshot can only be checked for not leaving this opening balance negative.
-    #
-    # The imported account also holds what sits inside a KuCoin Earn product: snapshots cover the Main and HF Trading
-    # buckets only, while the rows moving coins into Earn are internal to the account. It is reported, not an error.
+    # An export may start at any date, so the balance before its first row is taken from the first snapshot. Rows older
+    # than that snapshot can only be checked for not leaving this opening balance negative.
+    # Snapshots cover the Main and HF Trading buckets only, so what sits inside a KuCoin Earn product is reported and is
+    # not an error.
     def _validate_balances(self):
         if not self._rows('snapshots'):
             logging.warning(self.tr("Statement has no balance snapshots - import can't be verified"))

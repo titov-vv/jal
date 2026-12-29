@@ -39,17 +39,11 @@ ROW_WRAPPED = 'wrapped'
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# What was staked and is still held somewhere else at the report date, one row per asset in a box - and, beside it,
-# what a distributor owes a wallet and hasn't paid yet.
-#
-# A row per (box, asset) rather than per box: a container normally holds the one coin it was made for, but nothing
-# says it must, and folding two coins into one row would have to state a quantity that means nothing. What a box IS
-# stays one thing - the details below, and closing it, act on the whole box whichever of its rows is selected.
-#
-# A CLAIMABLE REWARD is listed here too, one row per (wallet, asset, distributor), because it is the same kind of
-# thing the 'Accrued' column already exists for: value that has been earned and not yet received.
-#
-# A WRAPPED POSITION is listed as well, one row per (wallet, receipt asset) - see _wrapped_rows().
+# What was staked and is still held somewhere else at the report date, one row per asset in a box: nothing says that a
+# box holds a single coin. The details below, and closing a box, act on the whole box whichever of its rows is selected.
+# Beside them are listed:
+#  - CLAIMABLE REWARDS, what a distributor owes a wallet and hasn't paid yet: one row per (wallet, asset, distributor);
+#  - WRAPPED POSITIONS, one row per (wallet, receipt asset) - see _wrapped_rows().
 class StakingListModel(QAbstractTableModel):
     def __init__(self, parent_view):
         super().__init__(parent_view)
@@ -225,17 +219,12 @@ class StakingListModel(QAbstractTableModel):
                 'accrued_value': accrued_value, 'source': '', 'account_id': box.id(),
                 'tag_id': JalStakingBox.listed_tag(box.account()).id()}
 
-    # A wrapped position: a receipt token of some protocol (AssetData.Protocol) held on the wallet itself rather
-    # than in a container. It belongs beside a staked one because it answers the same question - where the value is
-    # working and what it has earned - and it STAYS in the Asset Portfolio, the only report that shows its cost
-    # basis and unrealized profit.
-    #
-    # Membership is holding a MARKED ASSET and not having a wrapping operation, so the row is right whether the
-    # position was entered by a wrapping, by a swap or by an airdrop of receipt tokens, and nothing scans operations.
+    # A wrapped position: a receipt token of some protocol (AssetData.Protocol) held on the wallet itself and not in a
+    # container. It is listed in the Asset Portfolio as well, the only report that shows its cost basis and unrealized
+    # profit.
+    # Membership is holding a MARKED ASSET, whatever operation it came by: a wrapping, a swap or an airdrop.
     # Boxes are left out by the default account filter (they are a hidden type) - what they hold is already a row.
-    #
-    # 'Show closed' doesn't filter these, exactly as it doesn't filter a claim: a position that has been unwrapped
-    # holds nothing and simply stops being listed.
+    # 'Show closed' doesn't filter these: a position that has been unwrapped holds nothing and isn't listed.
     def _wrapped_rows(self) -> list:
         rows = []
         for account in JalAccount.get_all_accounts(investing_only=True):
@@ -408,19 +397,15 @@ class StakingReport(QObject):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# What the wallet has staked and where. A staked position is a box - an account of a hidden type holding the asset
-# on behalf of the wallet it left - and it is filled by settling the transfer legs a stake and an unstake are: see
-# jal/db/staking.py and the unsettled transfers report, which is where a position is created.
+# What the wallet has staked and where. A staked position is a box - an account of a hidden type holding the asset on
+# behalf of the wallet it left (see jal/db/staking.py). It is created in the unsettled transfers report, when the
+# transfer leg of a stake is settled.
 #
-# 'Accrued' is what the position has earned and NOT yet been paid - the difference between what the chain says the
-# container holds and what the books say was put into it. It is filled in only for the venues whose balance JAL can
-# actually read (see jal/net/chain_balances.py); elsewhere it is zero, which here means "not measured" rather than
-# "earned nothing".
-#
-# It is deliberately NOT the same thing as what a position has PAID OUT. Realized staking yield is booked on the
-# WALLET the coins return to, as a StakingReward payment, and nothing records which container produced it - a wallet
-# may stake into several at once, so a per-box figure for it would still be a guess. What this column shows is the
-# unrealized part, which is measurable exactly because it is still sitting in the container.
+# 'Accrued' is what the position has earned and NOT yet been paid - what the chain says the container holds minus what
+# the books say. It is known only for the venues whose balance JAL can read (see jal/net/chain_balances.py); elsewhere
+# zero means "not measured".
+# What a position has PAID OUT isn't shown: it is booked on the WALLET as a StakingReward payment, and nothing records
+# which container it came from.
 class StakingReportWindow(MdiWidget):
     def __init__(self, parent: Reports, settings: dict = None):
         super().__init__(parent.mdi_area())

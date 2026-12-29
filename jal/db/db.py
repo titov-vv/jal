@@ -499,19 +499,15 @@ class JalDB:
             logging.debug(f"EXECUTED OK:\n{clean_statement}")
         return JalDBError(JalDBError.NoError)
 
-    # A schema delta that needs more than SQL declares a code companion by writing its own number into the
-    # 'RunUpdateScript' setting; this method runs jal/updates/jal_delta_<N>.py::update() and clears the declaration
-    # afterwards.
-    # The declaration is the delta number and not a 0/1 flag because one upgrade run may apply several deltas -
-    # a boolean would let a later delta overwrite an earlier declaration and silently skip a conversion of
-    # money data. A value left behind also names the script that was interrupted.
-    # This is the channel for unattended conversion that belongs to a schema step and has to happen before the
-    # application is live against the converted rows; 'RebuildDB' and 'MessageOnce' remain the channels for
-    # what the user is asked about once the main window is up.
-    # A companion is 'def update() -> None', uses JalDB() as the rest of the application does, raises on
-    # failure, imports no UI and commits its own transaction. It runs with the schema already at N, and it
-    # must be idempotent - the declaration is cleared only after update() returns, so a crash in the middle
-    # of its writes means it runs again on the next start.
+    # Runs the code companion of a schema delta, jal/updates/jal_delta_<N>.py::update(), and clears its declaration
+    # afterwards. A delta declares it by writing its own number into the 'RunUpdateScript' setting. It is a number and
+    # not a flag because one upgrade may apply several deltas, and a later one would overwrite the flag of an earlier
+    # one.
+    # It is for conversions that have to happen before the application works with the rows; 'RebuildDB' and
+    # 'MessageOnce' are for what the user is asked about once the main window is up.
+    # A companion is 'def update() -> None', uses JalDB(), raises on failure, imports no UI and commits its own
+    # transaction. It runs with the schema already at N and must be idempotent: after a crash in the middle it runs
+    # again on the next start.
     def _run_update_script(self) -> JalDBError:
         step = self._read("SELECT value FROM settings WHERE name='RunUpdateScript'")
         if not step:
@@ -749,15 +745,11 @@ class JalDB:
     # Returns oid if given operation is present in 'table_name' already and 0 if not
     # Check happens based on field values that marked with 'validation'=True in 'fields' dict
     #
-    # 'duplicate_before' is the highest oid that may answer the question. Without it the search covers the whole
-    # table, which asks "does an identical row exist anywhere" - and that is the wrong question for an importer: a
-    # row it wrote itself a moment ago is not a duplicate but the SECOND MOVEMENT of a transaction that moved the
-    # asset twice (a multisend paying two addresses, or a contract paying one address twice - see the comment in
-    # Statement._import_transfers). Bounded to the operations that were stored BEFORE the import started, the check
-    # recognizes a re-import and nothing else, which is all it was ever meant to do. The bound is the same one
-    # Transfer.find_by_movement() and Transfer.find_pending_counterpart() take, for the same reason.
-    # Callers that pass nothing keep the unbounded behaviour - a statement that can't identify a movement of its own
-    # has this check as its only guard against re-import.
+    # 'duplicate_before' is the highest oid that may answer. An importer sets it to the last operation stored BEFORE the
+    # import: an identical row it wrote itself a moment ago is no duplicate but the second movement of the same
+    # transaction (a multisend). Transfer.find_by_movement() and Transfer.find_pending_counterpart() take the same
+    # bound.
+    # Without it the whole table is searched - for statements that have no other guard against a repeated import.
     def locate_operation(self, table_name, fields, data, duplicate_before=None) -> int:
         query_text = f"SELECT oid FROM {table_name} WHERE "
         params = []

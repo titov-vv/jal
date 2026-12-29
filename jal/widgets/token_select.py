@@ -5,20 +5,16 @@ from jal.widgets.helpers import center_window
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Asked when a token fetched from a blockchain has no contract-address match in the database - a token JAL has never
-# seen on this chain. It may be a coin the user already holds (the same token on another chain, or one RENAMED on this
-# chain, as Tether's 'USDT' is called 'USD₮0' on Arbitrum), a genuinely new coin, or a scam. Only the user can tell,
-# so the choice is made here, once per new token.
+# Asked once per new token, when a token fetched from a blockchain has no contract-address match in the database. It may
+# be a coin the user already holds (on another chain, or RENAMED on this one, as Tether's 'USDT' is called 'USD₮0' on
+# Arbitrum), a genuinely new coin, or a scam. Only the user can tell.
 #
 # 'candidates' is the full list of (asset_id, label) tuples the token could be merged into, best first, of which the
-# leading 'suggested' ones resemble it by ticker. The rest are there because a resemblance is a suggestion and not a
-# filter: a coin renamed on one chain resembles nothing, and a chooser that only offered the resemblances left the
-# user with no way to say what the token really was. The search box is what makes a list of that length usable.
-#
-# 'cross_chain' holds the ids of those candidates that are listed on a chain this token isn't on. Merging into one
-# of them is confirmed separately - see _on_merge() for why that case deserves a question of its own.
-# 'occupied' holds the ids of those that already list this ticker on this chain under another contract; a merge into
-# one of them is refused.
+# leading 'suggested' ones resemble it by ticker. The rest are offered because a renamed coin resembles nothing.
+# 'cross_chain' holds the ids of those candidates that are listed on a chain this token isn't on. Merging into one of
+# them is confirmed separately - see _on_merge().
+# 'occupied' holds the ids of those that already list this ticker on this chain under another contract; a merge into one
+# of them is refused.
 #
 # The outcome is read from .action / .target_asset_id after exec().
 class SelectTokenActionDialog(QDialog):

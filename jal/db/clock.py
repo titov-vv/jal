@@ -8,27 +8,18 @@ from jal.db.residence import JalResidence
 # ----------------------------------------------------------------------------------------------------------------------
 # The clock the application is read on.
 #
-# JAL stores an INSTANT - plain UTC seconds, the same number wherever the database is opened. What a person sees,
-# types on a form and files a tax return on is a READING: the digits their own clock showed at that instant. The two
-# differ by the offset in force then, and which offset that was is a fact about the person rather than about the row
-# - the residence timeline is what holds it (see JalResidence).
+# JAL stores an INSTANT - plain UTC seconds. What a person sees, types on a form and files a tax return on is a READING:
+# the digits their own clock showed at that instant. The offset between the two comes from the residence timeline (see
+# JalResidence). Everything that displays or edits a timestamp goes through the functions below and never looks a zone
+# up for itself.
 #
-# This module is the single place the two meet. Everything that displays a timestamp, and every editor that returns
-# one, goes through the few functions below instead of looking a zone up for itself, so there is one answer to
-# "which clock is this shown on" and one place to change it.
+# A reading is spelled as a UTC epoch of its own digits: strftime() prints it without a second conversion, and it is
+# directly comparable with the year bounds a tax report counts in.
 #
-# A reading is spelled as a UTC epoch of its own digits, which is how JAL spelled every timestamp before it stored
-# instants: strftime() then prints it without a second conversion, and it stays directly comparable with the year
-# bounds a tax report counts in.
-#
-# Two rules everything passing through here obeys:
-#   - a value that states a DAY is never re-read. It holds no time of day to convert, so it reads the same on every
-#     clock - which is what makes the dates of 22 years read after the move to instants exactly as they read before
-#     it. Two things say a value is a day, and either is enough: the operation itself, which is how a source's own
-#     end-of-day stamp survives being stored (see LedgerTransaction.timestamp_is_day), and failing that the value,
-#     midnight being the day a source gave without a time (see is_day_marker);
-#   - while the timeline states no zone, the reading IS the stored value. A database whose owner never said where
-#     they lived behaves as it always did, and nothing in it appears to move.
+# Two rules everything here obeys:
+#   - a value that states a DAY is never converted, it reads the same on every clock. It is a day if the operation says
+#     so (see LedgerTransaction.timestamp_is_day) or if the value is a midnight (see is_day_marker);
+#   - while the timeline states no zone, the reading IS the stored value.
 # ----------------------------------------------------------------------------------------------------------------------
 
 

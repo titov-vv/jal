@@ -39,20 +39,11 @@ def axis_range(series) -> list:
 # How much a position has earned without anything being booked for it - the quantity the chain reports minus the
 # quantity the books hold, plotted at every moment the chain was read.
 #
-# It is a different picture from the price chart next door, and deliberately so: that one draws what a unit is WORTH
-# over time, this one draws how many units appeared out of nowhere. For a rebasing token or a staking container those
-# are the two independent halves of what the position did, and only the second one is invisible everywhere else.
+# The line is a step with a marker at every measurement and is not smoothed: a point exists where a refresh happened, so
+# the space between two of them carries no information.
 #
-# The line is a step rather than a curve, and the steps are uneven. A point exists where a refresh happened, so the
-# shape says as much about how often quotes were updated as about the yield itself - and for Hyperliquid it is a
-# daily staircase besides, since rewards are distributed once a day and nothing moves in between. That is why the
-# points are drawn as markers on the line instead of being smoothed away: every one of them is a measurement, and the
-# space between two of them is not information.
-#
-# 'details' names the lines of the tooltip as (label, key) pairs read off the point being hovered, because what is
-# worth saying about a measurement depends on what was measured: an accrual is only meaningful beside the two
-# quantities it is the difference of, while a claim has no books to be compared against and says what is still
-# accruing behind it instead.
+# 'details' names the lines of the tooltip as (label, key) pairs read off the point being hovered, as an accrual is
+# shown beside the two quantities it is the difference of, while a claim has no books to be compared against.
 class AccrualChartWidget(QWidget):
     def __init__(self, parent, series, data_range, unit_name, value_name=None, details=None):
         super().__init__(parent=parent)

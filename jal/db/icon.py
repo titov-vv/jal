@@ -25,21 +25,18 @@ def _contrast(first: QColor, second: QColor) -> float:
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# The store behind the 'icons' table: the picture of one particular element - this account, this listing, this tag -
-# as opposed to a glyph, which marks a kind of thing and lives as a file in the package (see jal.widgets.icons).
+# The store behind the 'icons' table: the picture of one particular element - this account, this listing, this tag - as
+# opposed to a glyph, which marks a kind of thing and is a file in the package (see jal.widgets.icons).
+# An element is described by its kind (IconOwner) and its id inside that kind's table. A new kind needs only a value of
+# IconOwner and an AFTER DELETE trigger that removes its icons.
 #
-# An element is described by the kind of thing it is (IconOwner) and its id inside that kind's table, so an entity
-# that wants icons later needs no schema change - only a value of IconOwner and an AFTER DELETE trigger to take its
-# icons with it.
-#
-# Two orthogonal facts carry four answers, which is what keeps the user's decision safe from the next download:
+# What a row means - an answer given by the user is safe from the next download:
 #   no row              nothing has ever looked for an icon of this element
 #   b'' + Downloaded    the source was asked and had none - so it is not asked again
 #   b'' + User          the user decided this element shows no icon
 #   bytes + <source>    here it is
 #
-# Everything here is a classmethod: there is one store, not one per element, and a caller that paints a grid must
-# not pay for an object per row.
+# Everything here is a classmethod, as a grid that is being painted must not create an object per row.
 class JalIcons(JalDB):
     _present = None     # {(entity, item_id)} of the elements that have an image, read in one query
     _blank = None       # {(entity, item_id)} of the elements the user decided show no picture at all

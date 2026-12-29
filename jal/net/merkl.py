@@ -6,21 +6,19 @@ from bip_utils.utils.crypto import Kekkak256
 # How Merkl reports what it owes an account, and nothing else - the module knows the protocol, not JAL's accounts.
 #
 # Merkl pays campaign rewards through a merkle distribution: an off-chain tree is built for every epoch, its root is
-# published to the Distributor contract, and an account claims by presenting its leaf with a proof. So what is owed is
-# split between two places, and neither half alone is the answer:
+# published to the Distributor contract, and an account claims by presenting its leaf with a proof. What is owed is
+# split between two places:
 #     amount                        the account's lifetime entry in the published tree, from the API
 #   - claimed(account, token)       what the contract has already paid out, from the chain
 #   = what is still claimable
-# The subtraction is what keeps this from ever double-counting: the moment a claim goes through, the on-chain figure
-# rises and the receivable falls to zero - at the same time as the claim itself is imported as a StakingReward.
+# So the receivable falls to zero as soon as a claim goes through, and is never counted together with the imported
+# StakingReward.
 #
-# The API also reports 'pending', the part still accruing inside the current epoch. It has no proof and cannot be
-# claimed today, so it is recorded but never valued.
+# The API also reports 'pending', the part still accruing inside the current epoch. It cannot be claimed today, so it is
+# recorded but never valued.
 #
-# The tree is NOT trusted as served. A leaf is rebuilt from (account, token, amount), walked up through the proof and
-# compared with the root the contract itself published - two eth_calls and O(log n) hashes, no bulk download. An
-# altered amount changes the leaf, the walk lands somewhere else, and the answer is thrown away. What survives is a
-# quantity the Distributor would actually honour.
+# The tree is NOT trusted as served: a leaf is rebuilt from (account, token, amount), walked up through the proof and
+# compared with the root the contract itself published. An answer that doesn't match is thrown away.
 
 # Merkl's Distributor, normalized. It is deployed at the same address on every chain Merkl serves, Ethereum and
 # Arbitrum included - see the REWARD entries in db/protocols.py, where the same address is registered

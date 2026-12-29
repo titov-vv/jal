@@ -10,18 +10,13 @@ except ImportError:   # Qt builds its D-Bus module on unix-like systems only
 # ----------------------------------------------------------------------------------------------------------------------
 # Keeps jal in step with the light/dark preference of a freedesktop desktop Linux environment.
 #
-# Qt learns that preference from its platform theme, and under GNOME the platform theme is the GTK3 one, which can
-# only report what GTK3 itself is set to. GNOME's Settings->Appearance->Style switch doesn't touch GTK3 though: it
-# writes the 'color-scheme' key of the XDG desktop portal, which is what GTK4 and other modern applications read.
-# A GNOME user in dark mode therefore leaves Qt convinced that the desktop is light, unless GTK3's own dark flag
-# happens to be set by hand in ~/.config/gtk-3.0/settings.ini.
-#
+# Under GNOME Qt learns that preference from GTK3, but the Settings->Appearance->Style switch writes only the
+# 'color-scheme' key of the XDG desktop portal, so Qt believes that a dark desktop is light.
 # So the preference is read from the portal here and handed to Qt via QStyleHints.setColorScheme(). Qt rebuilds the
-# palette from it, which is all that is needed - every color jal paints is derived from the palette (see
-# jal.widgets.theme), and QStyleHints keeps reporting the scheme for the two charts that ask for it directly.
+# palette from it, and every color jal paints is derived from the palette (see jal.widgets.theme).
 #
-# Anyone who has themed Qt on purpose (qt6ct, a Plasma color scheme, -style on the command line) is left alone:
-# the preference is applied only when the palette actually in use contradicts it.
+# Anyone who has themed Qt on purpose (qt6ct, a Plasma color scheme, -style on the command line) is left alone: the
+# preference is applied only when the palette actually in use contradicts it.
 class DesktopColorScheme(QObject):
     SERVICE = "org.freedesktop.portal.Desktop"
     PATH = "/org/freedesktop/portal/desktop"

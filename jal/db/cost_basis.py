@@ -5,18 +5,9 @@ from jal.db.lots import LotEngine
 
 # ----------------------------------------------------------------------------------------------------------------------
 # What 'qty' of 'asset' cost the account that holds it, and what that cost amounts to in 'target_currency'.
-#
-# It is LotEngine.basis(): the FIFO the rebuild matches lots with, walked read-only - it writes nothing, closes no deal
-# and moves no quantity. It answers what an operation WOULD consume if it were recorded at 'timestamp', which is what
-# lets a cost basis be shown, and corrected, before anything is committed.
-#
-# It is exact rather than an estimate, as long as the ledger is built past 'timestamp': LotEngine.lots() rebuilds
-# the lots as they stood at that moment, which is the state the rebuild will meet when it reaches the operation.
-#
-# Everything it returns is a statement about what is already recorded, and nothing here is stored anywhere - the
-# caller decides what to write, and the user may overrule the number entirely (which is the point of showing it).
-# Nothing is refused either: a missing rate and lots too small to cover the quantity are reported, not corrected,
-# because both are things only the user can settle.
+# It is LotEngine.basis(): the FIFO of the ledger rebuild, walked read-only. The answer is what an operation WOULD
+# consume if it were recorded at 'timestamp', and it is exact as long as the ledger is built past that moment.
+# Nothing is stored or refused here: a missing rate and lots too small to cover the quantity are reported in the answer.
 #
 # Returns a dict of:
 #   'qty'            quantity the open lots could cover - less than asked when the account doesn't hold enough

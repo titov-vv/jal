@@ -76,14 +76,13 @@ class _Movement:
 # ----------------------------------------------------------------------------------------------------------------------
 # Fetches the transaction history of an EVM wallet from an Etherscan-compatible API and turns it into JSF.
 #
-# Three account endpoints are read and they do not overlap: 'txlist' returns the top-level transactions the wallet
-# sent or received (native coin movements and the gas of everything it initiated), 'tokentx' returns ERC-20 token
-# movements, and 'txlistinternal' returns the native coin that contracts moved on the wallet's behalf (a swap output,
-# a withdrawal). They are tied together by transaction hash, and the fetcher classifies each transaction as a WHOLE:
-# all of a hash's legs are gathered, netted per asset, and turned into a single operation (a transfer, a swap, a gas
-# fee, a reward), rather than each leg becoming its own transfer. A one-asset-out one-asset-in transaction is a swap
-# only when it goes through a known swap router (see the protocol registry); an unknown or deferred shape halts the
-# import at that transaction (_fetch) instead of being booked as something misleading.
+# Three account endpoints are read and they do not overlap: 'txlist' returns the top-level transactions the wallet sent
+# or received (native coin movements and the gas of everything it initiated), 'tokentx' returns ERC-20 token movements,
+# and 'txlistinternal' returns the native coin that contracts moved on the wallet's behalf.
+# The legs are gathered by transaction hash, netted per asset, and each transaction is classified as a WHOLE into a
+# single operation. A one-asset-out one-asset-in transaction is a swap only when it goes through a known swap router
+# (see the protocol registry); an unknown shape halts the import at that transaction (_fetch) instead of being booked as
+# something misleading.
 class EVMFetcher(EvmProtocols):
     icon_name = ''
     # Dust threshold is shared by every EVM chain this fetcher backs whose native coin is ETH (Ethereum, Arbitrum,
@@ -300,34 +299,23 @@ class EVMFetcher(EvmProtocols):
 
     # Books what a protocol did for the wallet in a transaction somebody else signed, False if it is nothing of the kind
     def _process_unsigned(self, m: _Movement) -> bool:
-        # A swap the wallet never signed. An intent-based DEX (CoW Protocol, and the same way 1inch Fusion, UniswapX
-        # or 0x Settler work) is gasless for the user: the order is signed off-chain and a SOLVER submits the batch
-        # that settles it, so the wallet is neither the 'from' nor the 'to' of the transaction and appears only in its
-        # token/internal legs. There is no own record, hence no interacted-with contract and no category above - and
-        # the transaction would fall through to two plain transfers, which is what it did.
-        # The protocol is therefore read off the address the assets actually moved with, and only when BOTH sides
-        # moved with that same one: that is what makes the pair one exchange rather than two movements that happen to
-        # share a hash. The fee is not lost by taking gas as zero - the wallet paid none, and the protocol's own fee
-        # is already inside the amounts the chain reports.
+        # A swap the wallet never signed: in an intent-based DEX (CoW Protocol, 1inch Fusion, UniswapX, 0x Settler) the
+        # order is signed off-chain and a SOLVER submits the transaction, so the wallet appears only in its
+        # token/internal legs and there is no contract it called.
+        # The protocol is therefore read off the address the assets moved with, and only when BOTH sides moved with the
+        # same one, which makes the pair one exchange. Gas is zero as the wallet paid none, and the protocol's fee is
+        # already inside the amounts.
         settled_by = self._settling_swap_protocol(m.outs, m.ins) if m.is_exchange else ''
         if settled_by:
             self._emit_swap(m.timestamp, m.outs, m.ins, m.tx_hash, Decimal('0'), settled_by)
             return True
 
-        # ... and a reward CLAIMED FOR this wallet rather than BY it. Merkl and the other distributors let anyone
-        # submit the claim on a recipient's behalf, so the beneficiary may sign nothing and pay no gas: the wallet
-        # then appears only in the token leg, exactly as above, and the payout falls through to a plain incoming
-        # transfer - a leg no settlement can ever pair, opened at a zero cost basis, with the income never recognized.
-        #
-        # What makes it readable is the registry entry itself, and only that. A REWARD contract is by definition one
-        # that pays out a CLAIMABLE reward - it pays what the recipient earned, whoever presses the button - and the
-        # category is decided per address by hand, with the returned-principal cases deliberately kept out of it
-        # (stake.link's PriorityPool is CUSTODY and not REWARD for exactly that reason, see protocols.py). So who
-        # signed says nothing here that the payer's address doesn't already say, which is as well: the signer is not
-        # in what a fetch reads at all - 'txlist' returns only the transactions the wallet is the 'from' or 'to' of,
-        # and this one is neither.
-        #
-        # Gas is taken as zero because the wallet paid none; whoever signed the claim books it on their own account.
+        # ... and a reward CLAIMED FOR this wallet by somebody else, which Merkl and other distributors allow. The
+        # wallet appears only in the token leg, and as a plain transfer the income would never be recognized.
+        # The payer's address is enough to tell: a contract registered as REWARD pays only what the recipient earned,
+        # whoever signs. Contracts that may return principal are registered as CUSTODY for this reason (see
+        # protocols.py).
+        # Gas is zero as the wallet paid none.
         claimed_from = self._claimed_reward_protocol(m.ins) if m.ins and not m.outs else ''
         if claimed_from:
             self._emit_rewards(m.timestamp, m.ins, m.tx_hash, Decimal('0'), claimed_from)
@@ -449,24 +437,15 @@ class EVMFetcher(EvmProtocols):
     # Resolves a protocol the wallet reached THROUGH a token instead of calling it, as the (contract, category,
     # protocol) the classification should go on with - unchanged when there is nothing to resolve.
     #
-    # A transaction is classified by the contract the WALLET CALLED, which is the right question to ask: that contract
-    # is what the user chose to deal with, and an address the money merely passed through (a bridge's token pool) says
-    # nothing about the operation. But a token implementing ERC-677 transferAndCall() carries the call itself - the
-    # wallet calls the TOKEN, the token forwards the coins onwards, and the transaction names the token as the
-    # contract it interacted with. Queueing LINK into stake.link's PriorityPool is exactly that, and it is why the
-    # answer can't be a registry entry on LINK: LINK is an ordinary coin sent to ordinary addresses every day, while
-    # the pool it was forwarded to is a protocol whichever route the coins took to reach it.
+    # A transaction is classified by the contract the WALLET CALLED. But with ERC-677 transferAndCall() the wallet calls
+    # the TOKEN, which forwards the coins onwards: this is how LINK is queued into stake.link's PriorityPool. LINK
+    # itself can't be registered as a protocol, as it is also sent to ordinary addresses.
     #
-    # So when the contract the wallet called is not a protocol JAL knows, where the money ACTUALLY WENT is asked
-    # instead - and only in the shape a forwarding call has:
-    #   * the wallet signed the transaction (what a contract does to the wallet's tokens on somebody else's
-    #     transaction is not a choice of the wallet's, and is read by the rules at the end of the classification);
-    #   * assets left and nothing came back - anything given in exchange makes this a trade of some kind, which is
-    #     told apart by the contract the user picked and not by an address the coins travelled through. The one
-    #     exception is a CUSTODY contract paying back itself: stake.link's pool returns stLINK when it stakes at once;
-    #   * every outgoing leg went to one and the same registered address, so there is a single protocol to name.
-    # An address that resolves to no registry entry changes nothing, which is the normal case: a plain transfer to
-    # somebody's wallet lands here and leaves exactly as it arrived.
+    # So when the called contract is not a known protocol, the address the money WENT TO is asked instead, but only if:
+    #   * the wallet signed the transaction;
+    #   * assets left and nothing came back, as anything given in exchange makes this a trade. The one exception is a
+    #     CUSTODY contract paying back itself: stake.link's pool returns stLINK when it stakes at once;
+    #   * every outgoing leg went to one and the same registered address.
     def _forwarded_protocol(self, own: bool, outs: dict, ins: dict, contract: str, category, protocol: str):
         if category is not None or not own or not outs:
             return contract, category, protocol
@@ -519,19 +498,12 @@ class EVMFetcher(EvmProtocols):
                               note=entry['note'])
             del deltas[native_id]
 
-    # Pulls out every incoming delta that came from an address minted to be mistaken for one of the user's own, and
-    # records it as a DustAttack payment instead - address poisoning, of the kind the native-coin rule above catches
-    # by size. Here the size is no help: the token arrives as the GENUINE asset (real USDT, in the wallet this was
-    # written for), so it passes the spam filter on the allow-list before its value is ever weighed, and the amount
-    # is trivial only by convention rather than by any rule. What gives it away is the sender - see
-    # jal/db/address_match.py on why the resemblance can't be an accident.
-    #
-    # Nothing is blacklisted: the blacklist is keyed by the token's CONTRACT, and the contract here is the real one,
-    # so quarantining it would throw away every future transfer of an asset the user holds for real.
-    #
-    # It is taken out before the transaction is classified for the same reason the native dust is: the coins are
-    # real and are imported, but they are nobody's half of anything, and leaving them among the deltas would make a
-    # plain receive look like two assets moving and a swap look like three.
+    # Pulls out every incoming delta that came from an address minted to be mistaken for one of the user's own (see
+    # jal/db/address_match.py), and records it as a DustAttack payment. The token itself is genuine (real USDT), so it
+    # passes the spam filter, and only the sender gives the attack away.
+    # Nothing is blacklisted, as the blacklist is keyed by the token's CONTRACT, which is the real one here.
+    # It is done before the transaction is classified: left among the deltas, the dust would make a plain receive look
+    # like two assets moving and a swap look like three.
     def _extract_poisoning_dust(self, deltas: dict, timestamp: int, tx_hash: str) -> None:
         for asset_id, entry in list(deltas.items()):
             if entry['amount'] <= Decimal('0') or not entry['counterparty']:
@@ -543,15 +515,11 @@ class EVMFetcher(EvmProtocols):
                               note=self.tr("Address poisoning, imitating ") + impersonated['name'])
             del deltas[asset_id]
 
-    # Records the address an asset's movement was with, and clears it as soon as a second one takes part: the delta
-    # is a NET amount, so an account may only be put on it when every leg that formed it was with that same address.
-    # A cleared counterparty leaves the far side of the transfer unresolved, exactly as an outside address does.
-    #
-    # 'sent_to' collects the same addresses but from the OUTGOING legs alone, and is never cleared. The two answer
-    # different questions: 'counterparty' asks who the whole net movement was with (which nothing can answer once
-    # several addresses took part), while 'sent_to' asks where the wallet's money actually went - a question each leg
-    # answers for itself, and which stays answerable however many addresses paid something back. See
-    # _take_messaging_fee for what needs the difference.
+    # Records the address an asset's movement was with, and clears it as soon as a second one takes part: the delta is a
+    # NET amount, so it has a counterparty only when every leg was with that same address. A cleared one leaves the far
+    # side of the transfer unresolved, as an outside address does.
+    # 'sent_to' collects the addresses of the OUTGOING legs alone and is never cleared: it tells where the wallet's
+    # money went, however many addresses paid something back (see _take_messaging_fee).
     def _merge_counterparty(self, entry: dict, counterparty: str, signed: Decimal) -> None:
         counterparty = self._norm(counterparty)
         if signed < Decimal('0'):
@@ -561,21 +529,15 @@ class EVMFetcher(EvmProtocols):
         elif entry['counterparty'] != counterparty:
             entry['counterparty'] = ''
 
-    # One token leg as (asset_id, signed_amount, note, counterparty), or None when the leg carries nothing importable
-    # (a malformed contract, a zero-value event, or a token the spam filter quarantined). The spam policy is unchanged
-    # from the per-leg version: provenance decides trust - only a transaction the wallet itself signed is user-driven, so any
-    # other event, whichever direction it claims, must face the dust filter (a spoofed 'outgoing' fake-USDT otherwise
-    # sails in, because the shared filter never treats an outgoing transfer as dust).
+    # One token leg as (asset_id, signed_amount, note, counterparty), or None when the leg carries nothing importable (a
+    # malformed contract, a zero-value event, or a token the spam filter quarantined).
     #
-    # Signing the transaction is not the only proof the user chose the token, though: a leg that moved with a
-    # REGISTERED swap protocol was chosen too, even when a solver submitted the settlement (see the gasless swaps
-    # of _process_unsigned() - without this a legitimate swap into a thinly-priced token has one of its two
-    # legs quarantined as spam, and what is left of the exchange is a lone transfer). A REWARD payer counts for the
-    # same reason and would otherwise break the same way: a reward CLAIMED FOR the wallet by somebody else is signed
-    # by nobody the filter can see, so a thinly-priced reward token would be quarantined and the claim would come out
-    # empty (see _claimed_reward_protocol). It is not a hole a spoofer can use: the registry is curated by hand, and
-    # the address checked is the real counterparty of the transfer event rather than anything the token itself claims
-    # about its name or ticker.
+    # Any event the wallet didn't sign must face the dust filter, whichever direction it claims: the filter never treats
+    # an outgoing transfer as dust, so a spoofed 'outgoing' fake USDT would pass otherwise.
+    # A leg that moved with a REGISTERED swap or reward protocol is trusted too, even though somebody else signed the
+    # transaction (see _process_unsigned()): otherwise a thinly-priced token would be quarantined, and half of a swap or
+    # a whole claim would be lost. It can't be spoofed, as the address checked is the real counterparty of the transfer
+    # event.
     def _token_leg(self, record: dict, tx: dict):
         address = self._norm(record.get('contractAddress', ''))
         tx_hash = record.get('hash', '')
@@ -604,15 +566,11 @@ class EVMFetcher(EvmProtocols):
         asset_id = self._token_asset_id(symbol, name, address=address)
         return asset_id, (amount if incoming else -amount), self._counterparty_note(record), counterparty
 
-    # The name of the swap protocol that moved BOTH sides of a transaction the wallet did not sign, or '' when there
-    # is none - see the call site for what it is for.
-    #
-    # Every leg has to name one and the same counterparty: a delta whose counterparty was cleared (several addresses
-    # took part in it, see _merge_counterparty) or that names a different address than the other side is not a
-    # settlement, and an unregistered address is not a protocol JAL may classify by. Only the two categories that
-    # exchange one asset for another on this chain count - a lending or custody contract acting on a wallet that
-    # never asked it to is a shape no evidence covers, and it keeps being imported as the plain transfer it is.
-    # (A REWARD payer is the one exception, and it is read separately - see _claimed_reward_protocol.)
+    # The name of the swap protocol that moved BOTH sides of a transaction the wallet did not sign, or '' when there is
+    # none (see _process_unsigned()).
+    # Every leg has to name one and the same registered counterparty; a delta that several addresses took part in has
+    # none (see _merge_counterparty). Only the two categories that exchange assets on this chain count. A REWARD payer
+    # is read separately - see _claimed_reward_protocol.
     def _settling_swap_protocol(self, outs: dict, ins: dict) -> str:
         counterparties = {data['counterparty'] for data in list(outs.values()) + list(ins.values())}
         if len(counterparties) != 1:
@@ -646,15 +604,13 @@ class EVMFetcher(EvmProtocols):
         self._add_swap(timestamp, out_asset, abs(out_data['amount']), in_asset, in_data['amount'], tx_hash,
                        note=protocol, fee=gas, fee_asset_id=self._native_asset_id() if gas > Decimal('0') else None)
 
-    # Emits one leg of a cross-chain move - the fetched wallet is on a single chain, so it sees only one of them and
-    # the two legs are paired later (BridgeMatcher). What the move IS can't be decided here: sending an asset into a
-    # bridge/aggregator looks identical whether the same asset comes back on the other chain (a bridge) or another one
-    # does (a cross-chain swap), so only the sending leg is recorded as a pending half-bridge and the pairing decides.
+    # Emits one leg of a cross-chain move: the fetched wallet is on a single chain, so it sees only one of them. Whether
+    # the move is a bridge or a cross-chain swap can't be known here, it is decided when the legs are paired
+    # (BridgeMatcher).
     #   * one out, none in -> the sending leg: a pending half-bridge, the gas of the send rides it;
-    #   * one in, none out -> the arriving leg: NOTHING here tells what was sent for it (a relayer usually delivers it
-    #     as an ordinary receive anyway), so it is imported as a plain incoming transfer, exactly like the relayed
-    #     ones, and the user pairs it with its pending sending half by hand.
-    # A cross-chain move that both spends and receives on the same chain isn't a shape we recognize, so it halts.
+    #   * one in, none out -> the arriving leg: nothing tells what was sent for it, so it is a plain incoming transfer
+    #     that the user pairs with its pending half.
+    # A move that both spends and receives on the same chain isn't a shape we recognize, so it halts.
     def _emit_cross_chain_leg(self, timestamp: int, deltas: dict, outs: dict, ins: dict, tx_hash: str, gas: Decimal,
                               own_record, is_error: bool, protocol: str = '', contract: str = '') -> None:
         gas += self._take_messaging_fee(deltas, outs, contract)
@@ -676,27 +632,17 @@ class EVMFetcher(EvmProtocols):
         raise _HaltImport(self.tr("unrecognized cross-chain transaction shape"))
 
     # Takes the protocol's MESSAGING FEE out of a cross-chain send and returns it, to be charged with the gas.
+    # A LayerZero OFT (USDT0 is one) is paid for delivering the message in native coin, sent to the very contract the
+    # asset is bridged through. It looks like two assets leaving at once, which would halt the import, but it is a cost
+    # of the transfer.
     #
-    # A LayerZero OFT - which is what USDT0 is - is paid for delivering the message in native coin, sent to the very
-    # contract the asset is being bridged through, in the same transaction. On the chain that looks like two assets
-    # leaving at once, and the shape below would refuse it: "one asset out" is what a crossing is, and the second
-    # one would halt the import of every send the wallet ever makes through such a bridge.
+    # It is taken only from the native coin, only when it went to the contract being classified by, and only when
+    # something else left too: a send of nothing but native coin IS the asset being bridged.
     #
-    # It is not a second asset crossing, though - nothing of it arrives anywhere. It is a cost of the transfer, the
-    # same kind of thing as the gas it is folded into, and charging it that way is what keeps the amount that
-    # actually crossed equal to the amount that arrives.
-    #
-    # Narrow on purpose: only the native coin, only when it went to the very contract being classified by (a native
-    # amount to anyone else is a movement of its own), and only when something else left too - a send of nothing but
-    # native coin IS the asset being bridged, and taking it as a fee would leave a crossing of nothing.
-    #
-    # "Went to the contract" is asked of the OUTGOING legs ('sent_to'), not of the delta's net counterparty. The fee
-    # is quoted before the transaction runs and the wallet has to cover it in full, so a protocol that settles for
-    # less REFUNDS the excess in the same transaction - and a LayerZero OFT pays that refund out of its endpoint,
-    # which is not the contract the asset was bridged through. That second address is what a net counterparty cannot
-    # survive (_merge_counterparty clears it), and judging by it would refuse every refunded send while accepting the
-    # unrefunded one - the same operation, told apart by nothing that concerns the user. What the refund does to the
-    # amount needs no handling at all: the delta is already net of it, which is exactly the fee that was really paid.
+    # "Went to the contract" is asked of the OUTGOING legs ('sent_to') and not of the net counterparty: the excess of
+    # the fee may be refunded in the same transaction by LayerZero's endpoint, another address, which clears the
+    # counterparty (see _merge_counterparty). The delta is already net of the refund, so it is the fee that was really
+    # paid.
     def _take_messaging_fee(self, deltas: dict, outs: dict, contract: str) -> Decimal:
         native = self._native_asset_id()
         if not contract or len(outs) < 2 or native not in outs:

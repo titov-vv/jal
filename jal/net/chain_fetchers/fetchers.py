@@ -203,30 +203,18 @@ class ChainFetchers(QObject):
             Ledger().rebuild()
 
     # Finishes a ledger that stopped one crumb short of a lending withdrawal, which is what a rebasing receipt token
-    # leaves behind: its Transfer events under-report the balance the protocol really hands back, so closing the
-    # position in full asks for a few units of the last decimal more than the books hold. RebaseResidue books the
-    # difference (and refuses anything that isn't plainly one) - see it for what is and isn't absorbed here.
-    #
-    # It runs here, right after the import where the shortage comes into being, and without asking: importing is what
-    # the user requested, and a residue booked at that moment is part of finishing it. Ledger.absorb_residues() does
-    # the work and is shared with the halt the main window offers to repair, so a ledger stopped by any other route
-    # is not a dead end either.
+    # leaves behind (see RebaseResidue for what is and isn't absorbed).
+    # It runs without asking right after the import that brings the shortage. Ledger.absorb_residues() does the work and
+    # is shared with the repair the main window offers.
     def _absorb_rebase_residue(self) -> None:
         if self._cancelled:
             return    # As above: a phase that never starts reports nothing
         Ledger().absorb_residues(interrupted=lambda: self._cancelled)
 
-    # Checks the swaps the database holds against the routes they really were.
-    #
-    # A same-chain swap is what a cross-chain move looks like from the sending chain alone whenever the route also pays
-    # the wallet something on that chain: that payout is the only incoming asset the transaction has, so the classifier
-    # books the whole sent amount as disposed for it and realizes a loss that never happened. Nothing on-chain
-    # distinguishes that from a genuine exchange - only the aggregator that routed it can say - so the check is made
-    # here, right after an import, which is when such a swap comes into being.
-    #
-    # Each swap is looked up once: the highest oid checked is remembered, and later runs start above it. The first run
-    # therefore examines the whole history (which is what finds the misbookings already stored) and every run after it
-    # only the swaps that were just imported.
+    # Checks the swaps the database holds against the routes they really were (see ArrivalReconciler.audit_swaps() for
+    # what may be wrong with them). Only the aggregator that routed a swap can tell, so it is asked right after an
+    # import.
+    # The highest oid checked is remembered: the first run examines the whole history and later ones only the new swaps.
     def _audit_swaps(self) -> None:
         if self._cancelled:
             return    # As above: a phase that never starts reports nothing

@@ -1218,14 +1218,11 @@ class StatementIBKR(StatementXML):
         logging.info(self.tr("CFD charges loaded: ") + f"{cnt} ({len(charges)})")
 
     # Applies a withholding tax to the dividend it was withheld from.
-    #
-    # A tax is not an operation of its own in JAL - it is a property of the payment it was taken out of, so every
-    # such record has to find that payment first. The link is the actionID: IBKR gives the dividend, the tax withheld
-    # from it and every later correction of that tax one and the same 'actionID', and keeps it stable across annual
+    # A tax is a property of the payment it was taken out of, so every record has to find that payment. The link is the
+    # 'actionID': IBKR gives it to the dividend, its tax and every later correction, and keeps it across annual
     # statements.
-    #
-    # A negative amount is tax being taken, a positive one is tax being given back. IBKR doesn't adjust a tax: it
-    # gives back the whole tax the payment carries and charges the new one, so a positive record is a check as well.
+    # A negative amount is tax being taken, a positive one is tax being given back. IBKR doesn't adjust a tax: it gives
+    # back the whole tax the payment carries and charges the new one, so a positive record is a check as well.
     # Records that find no payment, or don't fit the one they found, are put to the user (see _place_taxes).
     # 'reported' are the tax records before aggregation, the stored copies of the dividends are checked against them.
     # Returns the number of records applied; stops the import after all of them if any tax is left without a payment.
@@ -1353,19 +1350,13 @@ class StatementIBKR(StatementXML):
         return len(records)
 
     # The dividend a withholding tax belongs to: (payment, None, '') or, if there is no single one, (None, the payments
-    # considered, the reason). A tax that the user can't place either stops the import (once all taxes are tried),
-    # because the alternative is a statement that looks imported while a payment silently keeps a tax that was
-    # corrected months ago - and nothing afterwards would say so.
+    # considered, the reason). It is never guessed: a tax the user can't place either stops the import, as otherwise a
+    # payment would silently keep a wrong tax.
     #
-    # Candidates come from this statement and from the database alike, because a correction reaches JAL months after
-    # the payment it corrects and usually in the statement of the following year, by which time the payment is
-    # stored. They are looked up by the actionID. Anything else is put to the user, never guessed.
-    #
-    # A payment stored before this id was recorded carries none, and so does a statement old enough to predate it.
-    # Either case falls back to the day the payment was made, which is what the statements offered instead. The
-    # fallback is deliberately narrow - the same day, the same account, the same asset, and exactly one candidate,
-    # never a best guess among several - and it dies out on its own as such payments age out of the corrections
-    # window.
+    # Candidates come from this statement and from the database, as a correction usually arrives in the statement of the
+    # following year. They are looked up by the actionID.
+    # Old statements and payments stored from them have no actionID. Then the only payment of the same day, account and
+    # asset is taken, if there is exactly one.
     def find_dividend4tax(self, tax) -> tuple:
         action_id = tax.get('action_id', '')
         candidates = self._tax_candidates(tax)

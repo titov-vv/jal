@@ -5,16 +5,12 @@ from jal.db.cache import DbCache
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Where the user lived, as a timeline: one row of the 'residence' table per change, in force from its own date until
-# the next one. A row carries three facts - the currency reports are made in, the country and the wall clock - and a
-# row need not state all of them: 'country_id' 0 and an empty 'timezone' mean "this row doesn't say", in which case
-# the last row that did say still holds. That carrying forward is done once, while the timeline is loaded, so that
-# asking for a moment is a single bisect over dates.
-#
-# The timeline is asked for every timestamp that gets displayed or bucketed into a tax day, so it is kept in memory
-# rather than queried each time - a query costs more than formatting the date it is needed for. It is written by the
-# residence dialog and by state() below, both drop the cache; restoring a database asks for a restart, so nothing
-# else can leave the cache stale.
+# Where the user lived, as a timeline: one row of the 'residence' table per change, in force from its own date until the
+# next one. A row carries the currency reports are made in, the country and the wall clock. 'country_id' 0 and an empty
+# 'timezone' mean "this row doesn't say", and the last row that did say still holds: they are filled in when the
+# timeline is loaded.
+# It is asked for every timestamp that is displayed, so it is kept in memory. The residence dialog and state() below
+# write it and drop the cache; restoring a database asks for a restart.
 class JalResidence(JalDB):
     db_cache = DbCache()
     _INITIAL = (946684800, 1, 0, '')   # the row a new database has (see jal_init.sql)

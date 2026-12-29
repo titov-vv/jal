@@ -481,14 +481,11 @@ class Ledger(QObject, JalDB):
         except Exception as e:
             logging.error(self.tr("Failed to write ledger balance dump into: ") + dump_name + ": " + str(e))
 
-    # Finishes a ledger that halted one crumb short of the withdrawal that closes a rebasing position - see
-    # RebaseResidue for what is and isn't booked here. The pass drives the rebuild itself because the halt is the
-    # only place the numbers exist: the ledger reports where it stopped and by how much, the residue is booked, and
-    # the next rebuild resumes past it. A position opened and closed several times leaves one residue per closing,
-    # so this repeats until the ledger completes, refuses or fails - never more times than there are conversions to
-    # stop at. Returns how many residues were booked.
-    # 'interrupted' is asked between the passes, each of which is a full rebuild, and tells that the caller was
-    # stopped; a Stop pressed on the ledger itself is taken through on_cancel() and needs no callback.
+    # Finishes a ledger that halted one crumb short of the withdrawal that closes a rebasing position (see
+    # RebaseResidue). The missing quantity is known only where the ledger stops, so this rebuilds, books the residue and
+    # rebuilds again, until the ledger completes, refuses or fails. Returns how many residues were booked.
+    # 'interrupted' is asked between the passes and tells that the caller was stopped; a Stop pressed on the ledger
+    # itself comes through on_cancel().
     def absorb_residues(self, interrupted=None) -> int:
         absorbed = 0
         reconciler = RebaseResidue()

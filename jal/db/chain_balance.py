@@ -6,29 +6,18 @@ from jal.db.db import JalDB
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Access to 'chain_balances' - the balance an account REALLY holds of an asset, as the chain itself reports it.
-#
-# It is valuation data and not an operation, and the distinction is the whole point of the table (see the schema
-# comment in jal_init.sql). Two things make a chain balance drift away from the sum of the movements JAL imported:
-# a rebasing receipt token grows through a protocol index that emits nothing, and a staking box accrues yield inside
-# the container. Neither is an event a fetcher could have booked, both are unrealized gains, and JAL's convention
-# for unrealized value is a quote rather than an operation.
-#
-# Nothing here writes to the ledger, and nothing here is read by the ledger rebuild. A row is a measurement with a
-# date on it, exactly like a quote, and the reports decide what to make of it.
+# A chain balance drifts away from the imported movements where a quantity grows without a transaction: a rebasing
+# receipt token or a staking box. It is an unrealized gain, so it is valuation data like a quote and not an operation:
+# the ledger neither writes nor reads it, only reports do.
 class JalChainBalance(JalDB):
     def __init__(self):
         super().__init__()
 
     # Records what the chain reports for one (account, asset) at 'timestamp'.
-    #
-    # The table is APPENDED to rather than updated: the series of measurements is the per-position yield history the
-    # growth chart needs, for the price of one row per refresh. Two refreshes within the same second replace instead
-    # of duplicating - the unique key is (account, asset, timestamp), the same shape 'quotes' uses, and a second
-    # reading of the same second says nothing the first one didn't.
-    #
-    # The amount is stored as text, like every other quantity in the database: SQLite has no decimal type and a
-    # balance that passed through a float would come back wrong in its last digits - which is precisely the range
-    # this whole feature measures.
+    # Rows are appended, as their series is the yield history of the position; a second reading of the same second
+    # replaces the first.
+    # The amount is stored as text, as every other quantity: a float would lose the last digits, which are what is
+    # measured here.
     def store(self, timestamp: int, account_id: int, asset_id: int, amount: Decimal) -> None:
         self._exec("INSERT OR REPLACE INTO chain_balances(timestamp, account_id, asset_id, amount) "
                    "VALUES(:timestamp, :account_id, :asset_id, :amount)",
@@ -75,21 +64,13 @@ class JalChainBalance(JalDB):
     # ------------------------------------------------------------------------------------------------------------------
     # How much MORE the chain holds of (account, asset) than the books do, as {'delta', 'measured'} - the quantity a
     # report has to add to the ledger one, and the moment it was measured (0 when nothing was ever measured).
-    # The books are taken at the reading's moment (delta_at_reading()), so a later deposit or withdrawal doesn't move it.
-    #
-    # This is the single place the display rule is stated, because it is used by the Balances tree, the Asset
-    # Portfolio and the Staked positions report, and the three must never disagree about what a position holds.
-    #
-    # Three things it refuses to do, each of which would be wrong in a way that is invisible on screen:
-    #
-    #  * it never applies a measurement to a report dated BEFORE it. A snapshot is a "now" value; letting today's
-    #    reading into a report of last January would silently rewrite history with a quantity that did not exist
-    #    then. latest() enforces this by asking for the newest reading as of the report date.
-    #  * it never returns a NEGATIVE delta. A chain holding LESS than the books is not a correction to display - it
-    #    means an outgoing movement was missed, or a stake was slashed, and it is a signal for reconciliation to
-    #    raise. Subtracting it here would quietly hide the very discrepancy that matters, so the display falls back
-    #    to the ledger and lets the books be seen for what they say.
-    #  * it is suppressed entirely while a PENDING LEG exists for the position (see _has_pending_leg).
+    # The books are taken at the reading's moment (delta_at_reading()), so a later deposit or withdrawal doesn't move
+    # it.
+    # This is the only place of the rule, so that all reports agree on what a position holds:
+    #  * a measurement is never applied to a report dated BEFORE it (latest() enforces this);
+    #  * the delta is never NEGATIVE: a chain that holds less than the books means a missed movement or a slashed stake,
+    #    and it has to stay visible as a difference and not be hidden by the display;
+    #  * there is no delta while a PENDING LEG exists for the position (see _has_pending_leg).
     def accrual(self, account_id: int, asset_id: int, timestamp: int) -> dict:
         snapshot = self.latest(account_id, asset_id, timestamp)
         if snapshot is None:
@@ -104,21 +85,12 @@ class JalChainBalance(JalDB):
         books = jal.db.account.JalAccount(account_id).get_asset_amount(snapshot['timestamp'], asset_id)
         return snapshot['amount'] - books
 
-    # True while a movement of this asset has been imported but not yet ASSIGNED to both of its ends.
-    #
-    # A fetcher leaves the far end of a custody transfer NULL until the user picks the account it went to, and until
-    # then the coins are in neither place: they have left the wallet and have not arrived in the container. The chain
-    # has them, the ledger has not, so the whole pending quantity is indistinguishable from accrual and shows up as
-    # unrealized PROFIT. Measured on the real account: a 5.12751902 HYPE staking deposit displayed ~$160 of phantom
-    # gain on a box whose true accrual was 0.0711 HYPE - a wrong number that scales with the DEPOSIT rather than with
-    # the yield, and that looks entirely plausible on screen.
-    #
-    # It is transient and heals itself the moment the leg is assigned, which is why the delta is SUPPRESSED rather
-    # than the snapshot being skipped: skipping the snapshot would leave the previous, smaller one in place and go on
-    # comparing it against a ledger that has moved.
-    #
-    # The accounts that matter are this one and - when it is a staking box - the wallets that fill it, because the
-    # unassigned leg of a stake sits on the WALLET while the quantity it is missing is the box's.
+    # True while a movement of this asset has been imported but not yet assigned to both of its ends.
+    # Such coins have left the wallet and have not arrived in the container by the books, while the chain has them
+    # there, so the whole deposit would be shown as accrued profit.
+    # The delta is suppressed and the snapshot is kept: without it the previous one would be compared with a ledger that
+    # has moved.
+    # Wallets that fill a staking box are checked too, as the unassigned leg of a stake sits on the wallet.
     def _has_pending_leg(self, account_id: int, asset_id: int, timestamp: int) -> bool:
         accounts = {account_id} | {x.id() for x in jal.db.account.JalAccount(account_id).transfer_sources()}
         placeholders = ', '.join(str(int(x)) for x in accounts)
@@ -131,24 +103,11 @@ class JalChainBalance(JalDB):
         return bool(int(count)) if count else False
 
     # The yield history of a position, as [{'timestamp', 'chain', 'ledger', 'accrued'}] oldest first.
-    #
-    # This is what the append-only table buys, and it costs nothing extra: every refresh already leaves a row behind,
-    # so the series exists whether or not anyone ever draws it. There is no API anywhere that would give it instead -
-    # a balance is only ever available for NOW - which is why it can only be accumulated going forward.
-    #
-    # 'accrued' is each measurement against the books AS THEY STOOD at that moment, not as they stand today: a
-    # deposit or a withdrawal since then moved the ledger, and comparing an old reading against today's quantity
-    # would draw a step that never happened. It is floored at zero on the same grounds the display rule uses - a
-    # chain reading below the books is a signal for reconciliation, never a negative yield.
-    #
-    # The series is LUMPY by nature, and that is honest rather than a defect: a point exists where a refresh
-    # happened, so the shape of the line says as much about how often quotes were updated as about the yield.
-    #
-    # One shape to expect and NOT to smooth away: a measurement taken while a custody leg was still unassigned shows
-    # the whole un-arrived deposit as accrual, and stays showing it after the leg is settled, because what was
-    # measured then really was that far apart. The display suppresses that case live (see accrual()), but here it is
-    # history and inventing a retroactive gate would hide a real reading. The chart shows both quantities behind
-    # every point for exactly this reason - a spike with the books far below the chain reads as what it is.
+    # 'accrued' is each measurement against the books as they stood at that moment, and never negative (see accrual()).
+    # A point exists where quotes were refreshed, so the steps are uneven.
+    # A reading taken while a custody leg was unassigned shows the whole deposit as accrual, and stays so after it is
+    # settled: it is what was measured. The chart shows both quantities of every point, so such a spike can be
+    # recognized.
     def accrual_history(self, account_id: int, asset_id: int) -> list:
         account = jal.db.account.JalAccount(account_id)
         series = []

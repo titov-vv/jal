@@ -13,14 +13,12 @@ JAL_STATEMENT_CLASS = "StatementBitget"
 # ----------------------------------------------------------------------------------------------------------------------
 # Bitget exports the whole account history as one zip of CSV files, nearly all of which are empty for a spot-only user.
 #
-# "Export spot transactions" is the ledger and the spine of the import: it carries every balance movement together
-# with the running balance the movement left behind, so the parser can check itself row by row rather than against a
-# separate snapshot file (Bitget ships none). Trades come from the fill-level order file, which is the only place the
-# traded pair and the fee appear.
+# "Export spot transactions" is the ledger: it carries every balance movement together with the running balance, so the
+# import is checked row by row. Trades come from the fill-level order file, the only place where the traded pair and the
+# fee appear.
 #
 # MIND THE FEE CONVENTION - it is the opposite of KuCoin's. Bitget's 'Amount' EXCLUDES the fee and 'Fee' is a separate
-# negative number, so the balance moved by 'Amount' + 'Fee'. Reading it as KuCoin's rule (where the fee sits inside
-# the amount) understates every fee-bearing movement by exactly the fee.
+# negative number, so the balance moved by 'Amount' + 'Fee'.
 class StatementBitget(StatementCSV):
     StatementName = "Bitget"
     source_timezone = 'UTC'

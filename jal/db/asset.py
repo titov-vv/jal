@@ -173,23 +173,14 @@ class JalAsset(JalDB):
     # Returns asset symbol for given currency or all symbols if no currency is given.
     # For a specific listing's symbol text use JalSymbol.symbol().
     #
-    # A currency alone doesn't always name ONE listing: a blockchain token is a separate active listing per chain
-    # (see add_symbol below), so an asset held on several chains has several active listings in one and the same
-    # currency. 'location' picks the listing of one chain among them; a location the asset isn't listed on is
-    # ignored rather than answered with an empty string, so an account whose chain says nothing about the asset
-    # still gets the answer the currency alone gives.
-    #
-    # Whatever is left is answered by its TICKERS rather than by its listings, which is what keeps several listings
-    # of one and the same ticker - a token held on three chains - from being run together into 'USDCUSDCUSDC', a
-    # ticker that exists nowhere and reads as if it did. Several DIFFERENT tickers of a security is a real ambiguity
-    # and stays visible as the comma-separated list the no-currency answer above has always been: the caller that
-    # needs one listing has to say which. A crypto asset that no chain narrows down is named by its listing on its
+    # An asset held on several chains has several active listings in one currency. 'location' picks one of them, and is
+    # ignored if the asset isn't listed there.
+    # The answer is made of distinct tickers, so listings that share one are named once. Different tickers of a security
+    # are given as a comma-separated list. A crypto asset that no chain narrows down is named by its listing on its
     # native chain, or else by its first live listing.
     #
-    # This never raises. Several active listings is a state add_symbol() creates on purpose, and this is asked from
-    # logging, from tax report builders and from inside Qt model data() - places where an exception costs a download,
-    # a document or the process, and where a ticker is being displayed rather than acted on. A caller that STORES
-    # what it gets back has to ask tickers() instead and refuse an answer that names more than one.
+    # This never raises, as it is asked from logging, tax reports and Qt models. It is for display: a caller that STORES
+    # the answer has to ask tickers() and refuse more than one.
     def symbol(self, currency: int = None, location: int = None) -> str:
         tickers = self.tickers(currency, location)
         if currency is not None and self._record.type != PredefinedAsset.Money and len(tickers) > 1:
@@ -416,14 +407,10 @@ class JalAsset(JalDB):
                 rates.append((min(half1[0], half2[0]), half1[1] / half2[1]))
         return max(rates, key=lambda x: x[0], default=None)
 
-    # A non-Money asset is often quoted in one currency only while it may be held in an account denominated in
-    # any other - crypto sources, for example.
-    # The value is taken from the asset's own most recent quote in whatever currency it exists and converted with
-    # the Money cross-rate of that currency. Without this the asset values at zero for every consumer - balances,
-    # holdings and reports alike - whenever the account currency differs from the currency of the source.
+    # The asset's most recent quote in whatever currency it exists, converted with the rate of that currency: a crypto
+    # source may quote in one currency only, while the account is kept in another.
     # Returns None when the asset has no quote at all, leaving the caller to report the miss.
-    # Only ever called for a non-Money asset: currencies resolve through the base-currency cross-rate above, and
-    # letting a currency in here could recurse endlessly between two currencies that quote each other.
+    # It must be called for a non-Money asset only: two currencies that quote each other would recurse endlessly.
     def _cross_currency_quote(self, timestamp: int, currency_id: int, official: bool = False):
         quote = self._read("SELECT timestamp, quote, currency_id FROM quotes WHERE asset_id=:asset_id "
                            "AND timestamp<=:timestamp ORDER BY timestamp DESC LIMIT 1",
@@ -516,14 +503,11 @@ class JalAsset(JalDB):
                 quotes.append((timestamp, quote * rate))
         return quotes
 
-    # Returns the timestamp of the earliest ledger record of the asset, or of its earliest operation when the ledger
-    # has none, or 0 if the asset was never operated at all.
-    # A quote series is only of use from the moment the asset first appears, so this is the natural beginning of the
-    # interval to download (see QuoteDownloader._adjust_start).
-    # The fallback is what makes that beginning right for an asset the ledger doesn't cover - the ledger ends at its
-    # frontier, and an asset acquired beyond it has no ledger record at all (see JalSymbol._symbols_beyond_ledger).
-    # Without it such an asset would be downloaded from whatever date the user happened to ask for, which is the one
-    # that leaves the operation blocking the ledger unpriced and the ledger stuck exactly where it was.
+    # Returns the timestamp of the earliest ledger record of the asset, or of its earliest operation when the ledger has
+    # none, or 0 if the asset was never operated at all. It is where a download of quotes begins (see
+    # QuoteDownloader._adjust_start).
+    # The operations matter for an asset acquired beyond the ledger's frontier: the ledger may be stopped exactly
+    # because that operation has no quote (see JalSymbol._symbols_beyond_ledger).
     def first_operation_timestamp(self) -> int:
         timestamp = self._read("SELECT MIN(timestamp) FROM ledger WHERE asset_id=:asset_id AND book_account=:book",
                                [(":asset_id", self._id), (":book", BookAccount.Assets)])
@@ -662,29 +646,16 @@ class JalAsset(JalDB):
         self._attach(reload=True)
 
     # ------------------------------------------------------------------------------------------------------------------
-    # Folds this asset into 'new_id', which is kept, and reports '' when it did or why it did not.
+    # Folds this asset into 'new_id', which is kept. Returns '' when it is done or the reason why it is not.
+    # It is needed when one coin is recorded as two assets: Tether's 'USDT' is called 'USD₮0' on Arbitrum and matches
+    # neither the address nor the ticker of the asset JAL already has (see Statement._resolve_cross_chain_token()).
     #
-    # Two records of ONE asset happen where a token's identity is a contract address and its ticker is only a label:
-    # a coin renamed on one chain (Tether's 'USDT' became 'USD₮0' on Arbitrum) shares no ticker with the asset JAL
-    # already holds, so the cross-chain prompt that would have offered the merge never fires and a second asset is
-    # created - see Statement._resolve_cross_chain_token(). What the user then holds is one coin counted as two,
-    # which no report adds up and no transfer settles across (a transfer moves ONE asset, see
-    # TransferSettlement._refusal).
-    #
-    # What moves is what names the asset. Every operation references a LISTING (asset_symbol.id) rather than an
-    # asset, so repointing the listings carries the whole history with them and nothing else has to be rewritten -
-    # the trades, transfers, swaps and payments never learn that anything happened.
-    #
-    # The ledger and everything derived from it is DISCARDED instead of being moved, and the caller has to rebuild.
-    # It cannot be kept: deleting the merged asset cascades away its ledger rows, which would leave the running
-    # balances of every later row for that asset short of what it had, while the frontier went on claiming the ledger
-    # was calculated up to today - a ledger that is silently incomplete rather than visibly absent. Dropping it takes
-    # the frontier with it (it is MAX(ledger.timestamp)), so the next rebuild is a full one, exactly as after a
-    # restore. This is what the operation tables' own triggers do for a much smaller change.
-    #
-    # Nothing already stated about the surviving asset is overwritten. Extra data and quotes it lacks are adopted
-    # from the one being folded in - the merged asset may be the one whose price was downloaded - while a value the
-    # survivor has is kept and a disagreement is reported rather than silently resolved.
+    # Operations reference a LISTING (asset_symbol.id) and not an asset, so moving the listings carries the whole
+    # history along.
+    # The ledger is discarded and the caller has to rebuild it: deleting the asset cascades to its ledger rows, which
+    # would leave wrong running balances under a frontier that claims they are calculated.
+    # Extra data and quotes that the kept asset lacks are taken from this one. What it has is never overwritten, a
+    # disagreement is reported.
     def replace_with(self, new_id: int) -> str:
         refusal = self.refusal_to_replace(new_id)
         if refusal:
@@ -838,14 +809,9 @@ class JalAsset(JalDB):
                     symbols = list(filter(lambda x: x['type_id'] == data['type'] and expiry_match(x), symbols))
                 else:
                     symbols = list(filter(lambda x: x['type_id'] == data['type'], symbols))
-            # The ticker has to point at one unambiguous ASSET - not at one row. An asset routinely carries the same
-            # ticker in several listings: a security quoted on two venues, or a coin listed both on the chain it is
-            # native to and on another chain that holds a wrapped form of it (TRX on Tron and on Ethereum). Those
-            # rows all name the same asset, so they are no ambiguity at all; counting them made the second listing
-            # look like a conflict and left the asset unmatched - and an import answers an unmatched asset by
-            # creating one, so the ledger ended up with two assets for a coin it already had, positions split
-            # between them and the two ends of one on-chain transfer no longer recognizable as the same movement.
-            # Rows of genuinely different assets are still a conflict and still leave the ticker unresolved.
+            # The ticker has to point at one ASSET and not at one row: a security quoted on two venues or a coin listed
+            # on two chains has several listings with the same ticker. Rows of different assets are a conflict and leave
+            # the ticker unresolved.
             asset_ids = {x['asset_id'] for x in symbols}
             if len(asset_ids) == 1:
                 aid = asset_ids.pop()

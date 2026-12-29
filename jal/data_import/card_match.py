@@ -3,35 +3,26 @@ from jal.db.db import JalDB
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Pairs the card operations a statement reports with the ones that are in the database already. Written for
-# Trading 212 and used by Revolut as well - both are accounts whose purchases are typed in by hand as they happen.
-#
-# The same purchase reaches the database from two sides - typed by hand as it happens and read from the monthly
-# statement afterwards - and nothing identifies it on both. A card statement carries no receipt's fiscal id, the one
-# thing 'actions.number' holds, and the two clocks disagree: most hand-entered rows sit within a minute of what the
-# statement says, but some are off by exactly an hour (a local-time reading typed as if it were UTC) and one row of
-# the sample month by a quarter of an hour. What never disagrees is the amount - it is the very cent the card was
-# charged, and a receipt split into several category lines sums to it exactly.
-#
-# So the amount is the key and the time only ranks the candidates. That is a resemblance rather than a proof, which
-# is why nothing here decides anything: what it produces is a proposal the user confirms in CardImportDialog.
+# Pairs the card operations a statement reports with the ones that are in the database already, for accounts whose
+# purchases are typed in by hand as they happen (Trading 212, Revolut).
+# Nothing identifies a purchase on both sides: a card statement carries no fiscal id of the receipt, and the clocks
+# disagree, sometimes by an hour. What never disagrees is the amount: the very cent the card was charged, which the
+# lines of a split receipt sum to.
+# So the amount is the key and the time only ranks the candidates. It is a resemblance and not proof, so the result is a
+# proposal the user confirms in CardImportDialog.
 class CardMatcher(JalDB):
     # How far apart the two clocks may be for a candidate to be considered at all. Four hours covers the observed
     # one-hour shift with room to spare and still stays well inside a day; a wider window starts pairing purchases
     # that merely happen to cost the same.
     WINDOW = 4 * 60 * 60
 
-    # Every spending operation stored on the account around the given period, as
-    # {'oid', 'timestamp', 'peer_id', 'peer', 'amount'} with 'amount' negative - a receipt split into several
-    # category lines being one operation of their sum, which is what the card was charged.
-    # The period is widened by WINDOW on both sides, so a purchase near a month boundary is still a candidate.
-    #
-    # The lines are summed here rather than by SQL: an amount lives in a TEXT column, and SQLite's own SUM() reads
-    # such a column as a float - which turns -18.40 into a value that is not equal to -18.40 any more, and the
-    # whole of this matching rests on amounts being equal to the cent.
-    #
-    # 'incomes' keeps the money that came IN as a candidate too: a card refund (and a Revolut reward) is stored as
-    # an income. Only equal amounts pair, so an income is never a candidate for a debit.
+    # Every spending operation stored on the account around the given period, as {'oid', 'timestamp', 'peer_id', 'peer',
+    # 'amount'} with 'amount' negative. A receipt split into several category lines is one operation of their sum. The
+    # period is widened by WINDOW on both sides, so a purchase near a month boundary is still a candidate.
+    # The lines are summed here and not by SQL: SQLite's SUM() reads a TEXT amount as a float, and the matching needs
+    # amounts equal to the cent.
+    # 'incomes' keeps the money that came IN as a candidate too: a card refund (and a Revolut reward) is stored as an
+    # income. Only equal amounts pair, so an income is never a candidate for a debit.
     @classmethod
     def stored_operations(cls, account_id: int, begin: int, end: int, incomes: bool = False) -> list:
         operations = {}

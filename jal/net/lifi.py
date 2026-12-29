@@ -80,20 +80,12 @@ def _quantity(amount, decimals: int):
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Reads back what LI.FI recorded about a transaction JAL has only one end of.
-#
-# JAL sees a cross-chain move as two unrelated transactions on two chains, and the sending one carries nothing that
-# names its counterpart - which is why an arriving leg can otherwise only be matched by hand (jal/db/bridge_matcher.py).
-# The aggregator that routed the move does know both ends, and publishes them for anyone who has the source hash.
-# It also settles a second ambiguity no on-chain data can: a route that sends on one chain and delivers on another
-# frequently refunds unused input on the SOURCE chain, which looks exactly like a same-chain swap to the per-transaction
-# classifier (see EVMFetcher._classify_transaction) - the answer here says the move was cross-chain and how much really
-# arrived.
-#
-# Only routes LI.FI itself handled are known to it; a swap through any other router answers 404 and is simply not
-# something this can say anything about.
-#
-# LI.FI answers from its own contracts' events, so what it states about a route it executed is a record and not a
-# rendering of one: it is the REPORTED tier, and its amounts and times may be booked (see jal/net/route.py).
+# JAL sees a cross-chain move as two unrelated transactions, while the aggregator that routed it knows both ends and
+# publishes them for anyone who has the source hash. It also tells a cross-chain route that refunds unused input on the
+# SOURCE chain from a same-chain swap, which look the same to the classifier (see EVMFetcher._classify_transaction).
+# Only routes LI.FI itself handled are known to it, any other transaction answers 404.
+# It answers from its own contracts' events, so it is of the REPORTED tier: its amounts and times may be booked (see
+# jal/net/route.py).
 class LiFiResolver(RouteResolver):
     name = _SOURCE
     confidence = Confidence.REPORTED

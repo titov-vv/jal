@@ -31,15 +31,14 @@ class FeeWidgetDelegate(WidgetMapperDelegateBase):
 # ----------------------------------------------------------------------------------------------------------------------
 # The fee an operation bears, as a widget: a row of 'fees' shown, edited and detached where the operation is edited.
 # Placed from Qt Designer as one opaque widget - everything bound to the database arrives at run time through
-# setup_fees(), the way ReferenceSelectorWidget takes setup_selector(), so Designer's bare createWidget() is enough.
+# setup_fees(), so Designer's bare createWidget() is enough.
 #
-# It holds ZERO OR ONE fee and binds the FIRST row. The schema, the ledger part and the import path are uncapped, so
-# THE RULE THAT COMES WITH THAT: never delete or overwrite a row this widget does not show. An operation that carries
-# a second fee must still save with both.
+# It holds ZERO OR ONE fee and binds the FIRST row, while the schema, the ledger and the import allow several. So it
+# must never delete or overwrite a row it does not show: an operation that carries a second fee must still save with
+# both.
 #
-# The operation declares what it may be charged - the allowed kinds and whether the fee account can differ from its
-# own - and the widget enforces it alone. That is what replaces the fee-kind combos, the stacked pages and the
-# "include fee" checkboxes that each editor carried a copy of.
+# The operation declares what it may be charged - the allowed kinds and whether the fee account can differ from its own
+# - and the widget enforces it.
 class FeeWidget(QWidget):
     changed = Signal()
 

@@ -41,29 +41,19 @@ class _HaltImport(Exception):
 # ----------------------------------------------------------------------------------------------------------------------
 # Fetches the history of a Hyperliquid account from the HyperCore 'info' API and turns it into JSF.
 #
-# Hyperliquid is treated as an ordinary blockchain wallet: HyperCore is its own L1, an
-# account is addressed by a normal 20-byte key, and ChainFetcher asks for nothing more than a Statement filled over
-# HTTP and found by an account attribute. What made this the right model rather than an exchange account is that a
-# Trade settles in the *account currency* and an account currency must be a Money asset - so an "HL account
-# denominated in USDC" would make USDC money globally, and since a transfer carries one symbol for the whole
-# operation, the account's commonest movement (USDC arriving from an Arbitrum wallet that holds it as a crypto
-# asset) could not be expressed at all. Spot fills are therefore Swaps, not Trades, which also keeps them out of
-# the tax reports until the crypto tax track is designed.
+# Hyperliquid is treated as an ordinary blockchain wallet and not as an exchange account. A Trade settles in the account
+# currency, which must be a Money asset, so an account denominated in USDC would make USDC money everywhere, and USDC
+# arriving from an Arbitrum wallet, where it is a crypto asset, could not be expressed. Spot fills are therefore Swaps
+# and not Trades.
 #
-# Two things differ from a real chain and simplify this fetcher:
-#  - there is no gas. A spot fill pays a fee in a token that varies (and is not necessarily one of the two being
-#    swapped), and nothing else costs anything, so none of the native-coin machinery of ChainFetcher is used. HYPE
-#    is an ordinary spot token here, with a token id like any other - it is not an address-less native coin.
-#  - every amount is reported as a decimal string in human units, so no wei/decimals conversion is needed anywhere.
+# What differs from a real chain:
+#  - there is no gas. A spot fill pays a fee in a token that varies, and nothing else costs anything. HYPE is an
+#    ordinary spot token here and not a native coin without an address;
+#  - every amount is a decimal string in human units, so no conversion of decimals is needed;
+#  - 'spotMeta', the venue's registry, names every token ever listed, worthless airdrops included. It identifies a token
+#    but does NOT vouch for it, so the spam filter judges by the USD value the venue reports for the transfer.
 #
-# One thing is HARDER than on a real chain and worth stating plainly: a venue lists junk. 'spotMeta' - the venue's
-# registry - names every token that has ever been listed, worthless airdrops included, so it identifies a token but
-# does NOT vouch for it. The real account received a listed token worth $0 blasted at it by a stranger, so the spam
-# filter judges an incoming token by the USD value the venue itself reports for the transfer, not by registry
-# membership.
-#
-# The account handled here is spot-only. Perpetuals would need an operation JAL doesn't have (positions, funding,
-# margin), so every record that belongs to them halts the import instead of being approximated.
+# The account handled here is spot-only: every record of perpetuals (positions, funding, margin) halts the import.
 class HyperliquidFetcher(ChainFetcher):
     location_id = AssetLocation.HL_BLOCKCHAIN
     # HyperCore has no address-less native coin: HYPE is a spot token identified by a token id like every other,
@@ -265,15 +255,9 @@ class HyperliquidFetcher(ChainFetcher):
         return asset_id
 
     # Applies the spam policy to a token and returns True if it may be imported, quarantining it otherwise.
-    #
-    # A venue is not the trusted place a chain-agnostic reading would take it for: 'spotMeta' lists every token that
-    # has ever been listed, junk included, so being on it says nothing about whether a token is wanted. The real
-    # account proves it - it received 101627 units of a listed token 'MAX' worth exactly $0, a textbook
-    # address-poisoning airdrop. So membership of the registry is NOT trust (it is only identity), and the filter is
-    # driven by the value the venue itself reports for the transfer: an incoming token worth less than the dust
-    # threshold, from a stranger, is quarantined exactly as on any chain. 'usd_value' is that figure, in USD (the
-    # currency the venue and every crypto quote in JAL are denominated in); a fill's acquired token needs none
-    # because a swap the user made is never dust (from_swap). A manual blacklist is still honoured.
+    # Being in 'spotMeta' is NOT trust, as it lists junk too. An incoming token from a stranger that is worth less than
+    # the dust threshold is quarantined, as on any chain. 'usd_value' is the value the venue reports for the transfer; a
+    # fill needs none, as a swap the user made is never dust (from_swap). A manual blacklist is honoured.
     def _accept_token(self, token: dict, amount: Decimal, incoming: bool, from_swap: bool, usd_value=None) -> bool:
         candidate = TokenCandidate(location_id=self.location_id, address=token['tokenId'],
                                    symbol=token.get('name', ''), name=token.get('fullName') or '',
@@ -451,16 +435,11 @@ class HyperliquidFetcher(ChainFetcher):
         self._process_address_transfer(delta, timestamp, tx_hash)
 
     # ------------------------------------------------------------------------------------------------------------------
-    # Staking. HYPE moved into the staking balance keeps belonging to the user and is neither sold nor converted -
-    # it simply sits somewhere else while it earns. That is the container pattern, so both
-    # directions are plain transfers whose counterparty JAL doesn't know and the import asks which account the
-    # staking balance is.
-    #
-    # How much was put in is remembered between fetches, which lets a withdrawal that returns MORE than went in be
-    # split into the principal - a transfer back out of the box - and a staking reward for the excess. When the
-    # deposit predates the sync cursor there is nothing to measure against and the whole amount is booked as
-    # returned principal, never as income: inventing income out of a returned deposit is the one error that must
-    # not happen here.
+    # Staking. HYPE moved into the staking balance keeps belonging to the user, so both directions are plain transfers
+    # whose counterparty JAL doesn't know, and the import asks which account the staking balance is.
+    # How much was put in is remembered between fetches, so a withdrawal that returns MORE is split into the principal
+    # and a staking reward for the excess. When the deposit predates the sync cursor the whole amount is booked as
+    # returned principal: income must never be invented out of a returned deposit.
     def _process_staking(self, delta: dict, timestamp: int, tx_hash: str) -> None:
         token = self._token_of(delta.get('token', 'HYPE'))
         amount = self._amount(delta.get('amount'), self.tr("staking amount"))

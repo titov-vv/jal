@@ -635,18 +635,12 @@ class Statement(QObject):   # derived from QObject to have proper string transla
                     self.set_mapped_id(JSF.ASSETS, asset['id'], db_id)
                     break
 
-    # An addressed token (chain fetcher output) reached this point without a contract-address match, so it is a token
-    # JAL has never seen on this chain. It may be a coin the user already holds - the same token on another chain
-    # (USDT on Ethereum and on Tron), or one that was RENAMED on this chain (Tether's 'USDT' is called 'USD₮0' on
-    # Arbitrum) - or a genuinely new coin, or a scam. Only the user can tell, so they are asked once per new token.
-    # Every outcome records an address identifier (merge/create -> _import_assets writes this chain's address) or a
-    # blacklist row (discard), so the same token resolves automatically on later imports - no curated registry.
-    #
-    # The question is asked WHATEVER the ticker says. It used to be asked only when some existing asset carried the
-    # very same ticker, which is exactly the case a rename isn't: 'USD₮0' collides with nothing, so no question was
-    # asked and a second asset was created for a coin already held - counted apart in every report and unsettleable
-    # across (a transfer moves ONE asset). A ticker match is a good suggestion and a poor filter, so it now ranks the
-    # candidates rather than deciding whether there are any.
+    # A token without a contract-address match is one JAL has never seen on this chain. It may be a coin the user
+    # already holds - the same token on another chain, or one RENAMED on this chain (Tether's 'USDT' is called 'USD₮0'
+    # on Arbitrum) - or a genuinely new coin, or a scam. Only the user can tell, so they are asked once per new token:
+    # every outcome records an address identifier (merge/create -> _import_assets) or a blacklist row (discard).
+    # They are asked WHATEVER the ticker says: a renamed coin shares its ticker with nothing. A ticker match only ranks
+    # the candidates.
     def _resolve_cross_chain_token(self, asset: dict, addressed: list) -> None:
         action, target = self.select_token_action(asset, addressed, self._crypto_ticker_candidates(addressed))
         if action == self.TOKEN_MERGE and target:
@@ -1187,15 +1181,12 @@ class Statement(QObject):   # derived from QObject to have proper string transla
                 logging.warning(self.tr("Transfer crosses currencies and is stored at zero cost basis, state it in "
                                         "the transfer: ") + f"{transfer}")
 
-    # True if this incoming movement is already booked as the ARRIVING LEG of a cross-chain operation - a bridge or a
-    # cross-chain swap that was completed from what the routing aggregator reported, possibly long before the chain it
-    # landed on was ever fetched (jal/net/arrival_reconciler.py). Storing it again would credit the assets twice.
-    #
-    # The leg is recognized by the transaction hash of the arrival together with the asset it moved: one transaction
-    # may deliver several assets at once (a token plus a gas top-up), and only the one that was adopted is already in
-    # the ledger - the others are movements of their own and must be stored. What the chain now says is checked
-    # against what was booked, and any disagreement is logged for the user (BridgeMatcher.reconcile_arrival): the
-    # chain is the authority, the aggregator's report was only a description of it.
+    # True if this incoming movement is already booked as the ARRIVING LEG of a bridge or a cross-chain swap that was
+    # completed from the aggregator's report before this chain was fetched (jal/net/arrival_reconciler.py). Storing it
+    # again would credit the assets twice.
+    # The leg is recognized by the transaction hash together with the asset: one transaction may deliver several assets
+    # at once (a token plus a gas top-up), and the others must be stored. A disagreement between the chain and what was
+    # booked is logged for the user (BridgeMatcher.reconcile_arrival).
     @staticmethod
     def _arrival_already_adopted(operation: dict, accounts: list, symbols: list) -> bool:
         if not operation.get('number') or accounts[1] == 0:

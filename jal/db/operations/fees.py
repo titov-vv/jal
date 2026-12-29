@@ -54,15 +54,12 @@ class OperationFee:
 
 # ----------------------------------------------------------------------------------------------------------------------
 # The one fee API of the application. An operation that may bear a fee mixes this in and states its fees in fees();
-# every accessor, the ledger routine and the row predicate are written once, here. Storage stays in each operation's
-# own table for now, so fees() is the single place a fee is read from it.
+# every accessor, the ledger routine and the row predicate are written once, here.
 #
 # THE SCALAR RULE. A deal absorbs ONE fee total, in the deal's own currency, summed BEFORE the deal is split - one
-# closing operation may close many deals, and JalClosedTrade.profit() subtracts the fee as a single Decimal, so many
-# fees in one denomination are harmless and a fee in another denomination has no scalar to join. A fee that is not in
-# the deal's own currency is therefore not a component of the deal at all: it is an expense taken at its own cost
-# basis, exactly as gas is. That is what fee() returns and what processAssetFee() books. It is a rule about the DEAL
-# MATHS and not about where a fee is stored.
+# closing operation may close many deals, and JalClosedTrade.profit() subtracts the fee as a single Decimal. A fee in
+# another denomination is therefore no component of the deal: it is an expense taken at its own cost basis, as gas is.
+# fee() returns the first kind and processAssetFee() books the second.
 class FeeCarrier:
     Fee = None             # The part the FIRST fee of this operation is drawn as (None - the class draws no fee row)
     # Where a second and further fee lands. The first one keeps the class's own 'Fee', so that every ledger built

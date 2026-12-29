@@ -37,25 +37,20 @@ class ArrivalProposal:
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Uses what a routing aggregator recorded to finish - and to check - the cross-chain operations JAL could only see one
-# end of. It is the bridge between the route sources (jal/net/route_resolvers.py), which know nothing of JAL, and the
-# database, which knows nothing of them: chains become accounts, contract addresses become symbols, and the UTC
-# seconds a chain stamped become the local wall clock JAL stores.
+# end of. It translates the answers of the route sources (jal/net/route_resolvers.py), which know nothing of JAL: chains
+# become accounts and contract addresses become symbols.
 #
 # Three things are done with that:
-#   * a pending half-bridge is completed from the reported arrival, even when the destination chain has never been
-#     fetched (and even when JAL has no fetcher for it at all) - see arrival_of_half();
+#   * a pending half-bridge is completed from the reported arrival, even when JAL can't fetch the destination chain -
+#     see arrival_of_half();
 #   * two pending transfer legs are settled when a source names them as the two ends of one move - see
-#     settle_pending_transfers(). Bridges and transfers are the two consumers of the same question, and neither the
-#     question nor the sources that answer it know which of them is asking;
-#   * a stored Swap is checked against the route it really was - see audit_swaps(). This is not a nicety: a route that
-#     delivers on another chain commonly ALSO pays the wallet something on the SOURCE chain (a slice of the output, a
-#     rebate, the remainder of a partial fill), and that payout is the only incoming asset the sending transaction has.
-#     The transaction therefore looks exactly like a small same-chain swap to a classifier that sees one chain, and
-#     booking it as one disposes of the whole sent amount for that payout alone, realizing a loss that never happened.
+#     settle_pending_transfers();
+#   * a stored Swap is checked against the route it really was - see audit_swaps(). A route that delivers on another
+#     chain may ALSO pay the wallet something on the SOURCE chain (a rebate, the remainder of a partial fill). From that
+#     chain alone it looks like a small same-chain swap, and booking it as one realizes a loss that never happened.
 #
-# Only what a transaction hash PROVES is applied without asking (settle_pending_transfers, which pairs two records JAL
-# already holds, as a transfer or a bridge). Everything that would create a leg out of what was reported is proposed
-# and left to the user (BridgeMatchDialog) - a wrong counter-leg mis-books money exactly as badly as a missing one.
+# Only what a transaction hash PROVES is applied without asking (settle_pending_transfers). A leg that would be created
+# from a report is proposed to the user (BridgeMatchDialog), as a wrong counter-leg mis-books money.
 class ArrivalReconciler(QObject):
     def __init__(self, resolvers=None):
         super().__init__()
@@ -126,22 +121,16 @@ class ArrivalReconciler(QObject):
 
     # ------------------------------------------------------------------------------------------------------------------
     # Settles the pending transfer legs whose counterpart a route source can name, and returns (settled, findings).
-    #
-    # A transfer stored knowing only where it went FROM waits for the record of its other end, and the two are paired
-    # by the transaction they name (jal/db/transfer_settlement.py). That works when both ends are the same transaction
-    # - one wallet's fetch seeing the send, another's seeing the arrival. A cross-chain move is not: it is two
-    # transactions on two chains with nothing on either of them pointing at the other, so the two legs sit pending
-    # forever no matter how many wallets are fetched. Only whoever routed the move can join them, and joining them is
-    # all that is taken from it: what the pair moves, when and how much is what JAL already holds from the chains.
-    #
-    # This is applied without asking because the destination transaction hash is proof rather than a resemblance - the
-    # same rule that lets TransferSettlement pair on a hash. A pair that delivered less than it was sent is converted
-    # into a bridge (the difference is what the route kept); any other pair that can't be one transfer is reported.
+    # The two ends of a cross-chain move are two transactions on two chains that don't point at each other, so
+    # TransferSettlement can't pair them by hash. Whoever routed the move can. Only the pairing is taken from it:
+    # amounts and times are those JAL already holds from the chains.
+    # It is applied without asking, as the destination transaction hash is proof. A pair that delivered less than it was
+    # sent is converted into a bridge (the difference is what the route kept); any other pair that can't be one transfer
+    # is reported.
     #
     # 'progress' is called with (checked so far, total) before each leg, as one network request is made per leg.
-    #
-    # 'interrupted' is asked before each leg as well, and a True from it ends the pass. What was settled up to that
-    # point is RETURNED rather than discarded.
+    # 'interrupted' is asked before each leg as well, and a True from it ends the pass; what was settled until then is
+    # returned.
     def settle_pending_transfers(self, progress=None, interrupted=None) -> tuple:
         settlement = TransferSettlement()
         pending = settlement.pending_sending_legs()
@@ -171,18 +160,13 @@ class ArrivalReconciler(QObject):
         return settled, findings
 
     # ------------------------------------------------------------------------------------------------------------------
-    # Checks stored Swaps against the routes they really were and returns a list of complaints, each naming one swap.
-    # Swaps are checked from 'from_oid' upwards so that a run only pays for what it has not seen before; the highest
-    # oid examined is returned with the findings, to be stored as the next run's starting point.
+    # Checks stored Swaps against the routes they really were and returns (the last oid checked, a list of complaints,
+    # each naming one swap). Swaps are checked after 'from_oid', so a run only pays for what it has not seen before. A
+    # swap entered by hand has no transaction hash and can't be checked.
     #
-    # Only a swap that carries the hash of the transaction it came from can be checked at all - one entered by hand
-    # names no transaction to ask about.
-    #
-    # 'progress' is called with (checked so far, total) before each swap: one network request is made per swap, so the
-    # first run - which goes through the whole history - takes long enough that it has to say what it is doing.
-    #
-    # 'interrupted' is asked before each swap and ends the run when it answers True. The returned 'last_oid' then
-    # covers exactly the swaps that WERE checked.
+    # 'progress' is called with (checked so far, total) before each swap, as one network request is made per swap.
+    # 'interrupted' is asked before each swap and ends the run when it answers True. The returned oid then covers
+    # exactly the swaps that WERE checked.
     def audit_swaps(self, from_oid: int = 0, progress=None, interrupted=None) -> tuple:
         findings = []
         last_oid = from_oid

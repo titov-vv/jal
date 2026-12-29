@@ -12,17 +12,13 @@ from jal.net.chain_readers.evm import EvmReader
 class StakelinkReader(EvmReader):
     box_contracts = {AssetLocation.ETH_BLOCKCHAIN: (stakelink.PRIORITY_POOL,)}
 
-    # stake.link's LINK PriorityPool - the first staking container whose size cannot be read from the chain alone.
-    #
-    # Everything about the protocol itself is in jal/net/stakelink.py; what is here is the part that belongs to JAL:
-    # which box may be measured, against which asset, and how the answer is turned into a quantity. In short, the
-    # position is the LINK still waiting in the pool's queue plus the unclaimed stLINK the pool holds for the
-    # account, the second half carrying all of the yield because stLINK rebases. Both halves need the account's entry
-    # in a merkle distribution the pool publishes to IPFS and keeps only the root of on-chain, so the payload is
-    # verified against that root before a single figure from it is used.
-    #
-    # Like Hyperliquid and unlike Solana, the figure is per ACCOUNT: the address a box carries is the pool contract,
-    # which every one of its users shares, so what identifies the position is the wallet. Hence the same guard.
+    # stake.link's LINK PriorityPool. The protocol itself is in jal/net/stakelink.py, here is what belongs to JAL: which
+    # box may be measured, against which asset, and how the answer is turned into a quantity.
+    # The position is the LINK still waiting in the pool's queue plus the unclaimed stLINK the pool holds for the
+    # account, which carries all of the yield as stLINK rebases. Both need the account's entry in a merkle distribution
+    # published to IPFS, which is verified against the on-chain root before it is used.
+    # The address of the box is the pool contract, shared by all its users, so the figure is per wallet and needs the
+    # same guard as Hyperliquid (see _box_may_take_account_total).
     def box_balance(self, box: JalStakingBox, timestamp: int):
         position = self._account_position(box, timestamp)
         if position is None:

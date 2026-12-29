@@ -221,32 +221,19 @@ class ChainFetcher(Statement):
         return any(normalize_address(self.location_id, x.address()) == address for x in self.wallets())
 
     # The account that holds the given address, or None when JAL has no single account for it.
-    #
-    # Only accounts of THIS chain are considered. That restriction is essential rather than an optimization: one EVM
-    # address is commonly registered as several accounts, one per chain, and the assets a transfer moves stay on the
-    # chain it happened on. Resolving an Ethereum transfer to the Arbitrum account of the same address would book the
-    # coins on the wrong chain.
-    # An address that matches several accounts of one chain is left unresolved: nothing here can tell which of them
-    # the transfer belongs to, and the import asks the user rather than guessing.
-    #
-    # It asks JalAccount rather than filtering wallets(), so that a STAKING BOX resolves here as well: the container
-    # an asset was staked into has an address of its own, and a movement to it is a movement into the box. wallets()
-    # can't answer that - it is the list of accounts a fetch SCANS, and a box must never be scanned: its address is a
-    # validator's stake account or a protocol contract holding everybody's money, not a wallet to read a history off.
+    # Only accounts of THIS chain are considered: one EVM address is commonly registered once per chain, and the coins
+    # stay on the chain the transfer happened on. Several accounts of one chain are left unresolved for the user to
+    # choose.
+    # JalAccount is asked and not wallets(), so that a STAKING BOX resolves here as well: a movement to its address is a
+    # movement into the box. wallets() is the list of accounts a fetch SCANS, and a box must never be scanned: its
+    # address is a validator's stake account or a contract that holds everybody's money.
     def _own_wallet(self, address: str):
         return JalAccount.at_address(self.location_id, address)
 
-    # Statement account id of the wallet the given address belongs to, or 0 when it isn't one JAL knows - which is
-    # what makes the import ask the user which account the address stands for.
-    #
-    # A counterparty that is a wallet of the user's own is put into the statement as an account of its own, already
-    # mapped onto its db id, so the transfer names both of its sides. Without this every on-chain transfer between
-    # two of the user's wallets asked which account the other end was, although both ends were known all along; and
-    # the answer, being the user's pick rather than a property of the transaction, differed between the two fetches
-    # that see the same transfer - which is what made them impossible to recognize as one and the same operation.
-    #
-    # The fetched wallet itself is never returned: a transfer of an account to itself is not a movement of assets,
-    # and it must not be turned into one behind the user's back.
+    # Statement account id of the wallet the given address belongs to, or 0 when it isn't one JAL knows.
+    # A wallet of the user's own is put into the statement as an account already mapped onto its db id, so the transfer
+    # names both of its sides, and the fetches of the two wallets describe it identically.
+    # The fetched wallet itself is never returned: a transfer of an account to itself is not a movement of assets.
     def _counterparty_account(self, address: str) -> int:
         wallet = self._own_wallet(address)
         if wallet is None or wallet.id() == self._account.id():
@@ -387,16 +374,10 @@ class ChainFetcher(Statement):
         if not far_side:
             far_side = self._counterparty_account(counterparty)
         accounts = [far_side, 1, 1] if incoming else [1, far_side, 1]
-        # The tx hash goes into 'number' because that is the column a Transfer has. Operations designed later for
-        # crypto carry a field named 'tx_hash' instead; a Transfer predates that.
-        #
-        # 'deposit' is left at 0, not set to the transferred amount. For an asset transfer 'withdrawal' carries the
-        # quantity for both legs; 'deposit' is the cost basis in the destination account's currency and is read only
-        # when the two accounts differ in currency (see Transfer.processAssetTransfer). A fetcher cannot know that
-        # basis - the destination account is filled in by the user during import - so it leaves it 0 for the user to
-        # complete, matching the pre-crypto behaviour. Setting it to the quantity put a TRX/token count where a
-        # currency amount belongs and showed a nonsensical "cost basis" in the widget. Computing it
-        # automatically where a quote exists is still an open question.
+        # The tx hash goes into 'number', as a Transfer has no 'tx_hash'.
+        # 'deposit' is left at 0: for an asset transfer 'withdrawal' carries the quantity of both legs, while 'deposit'
+        # is the cost basis in the destination account's currency, read only when the two accounts differ in currency
+        # (see Transfer.processAssetTransfer). A fetcher can't know it, so it is left for the user to complete.
         transfer = {"id": self._next_id(JSF.TRANSFERS), "account": accounts, "symbol": [symbol_id, symbol_id],
                     "timestamp": timestamp, "withdrawal": amount, "deposit": Decimal('0'),
                     "fee": fee, "number": tx_hash, "description": note}

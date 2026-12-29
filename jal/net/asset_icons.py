@@ -6,14 +6,10 @@ from jal.db.symbol import JalSymbol
 # ----------------------------------------------------------------------------------------------------------------------
 # Icon (logo) URL of an asset listing. Both sources below are keyless and answer 404 for something they don't know,
 # which is the answer the caller stores as "no icon exists" (see JalIcons.store).
-#
-# Coins and tokens come from the Trust Wallet asset repository - it is keyed by chain + contract address, which is
-# exactly how JAL identifies a token, so the icon is looked up by the same key the quote download uses and a token
-# is never given the logo of a same-named token from another chain. A listing of the same asset on another chain is
-# a separate row of 'asset_symbol' with its own address, so it gets its own icon for free.
-#
-# Everything else (shares, ETFs, bonds) comes from Parqet, which serves logos both by ISIN and by ticker. The ISIN
-# is preferred: it is unambiguous worldwide, while a ticker is only unique within an exchange.
+# Coins and tokens come from the Trust Wallet asset repository, keyed by chain + contract address, so a token never gets
+# the logo of a same-named one from another chain.
+# Everything else (shares, ETFs, bonds) comes from Parqet, by ISIN or by ticker. The ISIN is preferred, as a ticker is
+# only unique within an exchange.
 TRUSTWALLET_URL = "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/{chain}/{path}"
 PARQET_URL = "https://assets.parqet.com/logos/{key}/{value}?format=png&size={size}"
 

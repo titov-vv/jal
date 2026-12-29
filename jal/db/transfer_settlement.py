@@ -20,28 +20,21 @@ FIRST_FEE = "LEFT JOIN fees AS f ON f.operation_id=t.oid AND f.idx=0 "
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Settles one-legged transfers by pairing the two records of one and the same movement.
+# An import doesn't always know the other end of a transfer and stores it as unknown (see the description of 'transfers'
+# in jal_init.sql). When the other wallet is fetched or the exchange's statement comes, JAL holds two records of one
+# movement, each knowing the end the other doesn't.
 #
-# A transfer may be stored knowing only one of its ends (see the description of 'transfers' in jal_init.sql): the
-# import doesn't ask which account the other end is, it records that it isn't known. The counterpart usually turns up
-# later - as the fetch of the wallet on the other side, or as the statement of the exchange that sent the money - and
-# then JAL holds two one-legged records of one movement, each knowing the end the other doesn't.
+# Two records that name the same TRANSACTION HASH and the same asset are proof and not a resemblance, so they are
+# settled without asking after every import whose 'number' is a transaction hash
+# (Statement._transfers_are_unique_per_transaction). A pair that is only close in amount and date is left to the user.
 #
-# What makes them mergeable without guessing is the TRANSACTION HASH. Amount and date proximity is a heuristic and
-# stays the user's decision (that is the manual matcher), but two records that name the same transaction and the same
-# asset are records of the same movement - that is proof, not a resemblance. So this pass runs automatically after
-# every import that can vouch for its 'number' being a transaction hash
-# (Statement._transfers_are_unique_per_transaction), and it commits what it finds without asking.
+# One transaction may pay several addresses, so a group is settled only when the transaction moved that asset EXACTLY
+# TWICE - once out of an account with no known destination, once into an account with no known source - and the two
+# agree on the quantity.
 #
-# The rule is deliberately narrow, because the one thing a transaction hash does NOT identify is a single movement:
-# one transaction may pay several addresses, and a multisend from the user's wallet leaves one pending leg per
-# recipient it couldn't resolve. A group is therefore settled only when the transaction moved that asset EXACTLY
-# TWICE as far as JAL can see - once out of an account with no known destination, once into an account with no known
-# source - and the two agree on the quantity. Anything more ambiguous is left for the user to pair by hand.
-#
-# The other shape of the same problem - a record that knows BOTH ends meeting a stored pending leg - cannot be settled
-# here, because within one import "A -> ?" and "A -> B" of the same transaction and amount is exactly what a multisend
-# to two addresses looks like. It is handled at import time instead, bounded to legs stored by an EARLIER import:
-# Transfer.find_pending_counterpart() and Statement._complete_pending_transfer().
+# A record that knows BOTH ends and meets a stored pending leg can't be settled here: within one import "A -> ?" and "A
+# -> B" of the same transaction and amount is a multisend. It is handled at import time, for legs stored by an EARLIER
+# import: Transfer.find_pending_counterpart() and Statement._complete_pending_transfer().
 class TransferSettlement(JalDB):
     def __init__(self):
         super().__init__()
@@ -78,18 +71,10 @@ class TransferSettlement(JalDB):
         return held
 
     # Records of movements at least one of whose legs is pending, grouped by the transaction and the asset they moved:
-    # one transaction may deliver several assets at once (a token plus a gas top-up) and each of those is a movement of
-    # its own. Only records that name a transaction and an asset take part - a money transfer's 'number' is a free-form
-    # reference, which identifies nothing.
-    #
-    # The ASSET is what groups them, never the symbol: one asset has an active listing per chain and per currency, so
-    # the two records of one movement routinely name two different listings of the very same thing - the two ends of a
-    # bridged move are two chains, and an exchange kept in another currency lists what it holds in that currency. This
-    # is the identity every other pass here uses (_asset_of, _pending_counterparts_on, pending_arrival_of), and
-    # grouping by the symbol instead left such a movement as two groups of one, which is a group nothing can pair.
-    #
-    # Grouping by the asset only ever makes a group WIDER, and a group of more than two is refused rather than
-    # settled (see _pairable), so this cannot pair anything that the narrower grouping would have refused.
+    # one transaction may deliver several assets at once (a token plus a gas top-up). Money transfers don't take part,
+    # as their 'number' is a free-form reference.
+    # They are grouped by the ASSET and never by the symbol: the two ends may name different listings of one asset, as
+    # it has a listing per chain and per currency.
     def _movements_with_a_pending_leg(self) -> list:
         groups = {}
         query = self._exec(
@@ -109,17 +94,11 @@ class TransferSettlement(JalDB):
 
     # ------------------------------------------------------------------------------------------------------------------
     # Settles the pending legs that NAME the end they are waiting for. Returns the number of transfers settled.
-    #
-    # A movement fetched from a chain always states the address at its other end, and JAL keeps it
-    # ('transfers.counterparty_address') for the end it has no account for. When an account with that address exists,
-    # that end is not a guess to be confirmed - the transaction says the money went there, and the account says the
-    # address is the user's. So this needs no transaction hash to coincide and no second record of the movement to
-    # have been imported at all, which is exactly the case the hash pass above cannot reach: a wallet with no fetcher,
-    # or one whose history simply hasn't been downloaded.
-    #
-    # The address is resolved on ONE chain - the chain of the end that IS known (see _chain_of) - and never against
-    # every chain at once: an EVM address is commonly registered as a wallet on several chains, and the assets a
-    # movement carries stay on the chain it moved on.
+    # A chain states the address at the other end of a movement, and JAL keeps it ('transfers.counterparty_address')
+    # while it has no account for it. Once an account with that address exists the end is a fact and not a guess, even
+    # if the history of that wallet was never downloaded.
+    # The address is resolved only on the chain of the end that IS known (see _chain_of): an EVM address is commonly
+    # registered on several chains, and assets stay on the chain they moved on.
     def settle_by_address(self) -> int:
         settled = 0
         for leg in self._legs_naming_their_counterparty():
@@ -234,22 +213,13 @@ class TransferSettlement(JalDB):
         return counterparty.id()
 
     # ------------------------------------------------------------------------------------------------------------------
-    # The pending leg that looks like the other half of this one but is recorded under a DIFFERENT asset, as
-    # {'oid', 'asset', 'other_asset'} - or None when there is no such leg.
-    #
-    # One transaction, one quantity, one leg leaving and one arriving is a movement whichever way it is read. When the
-    # two records name two different assets, one of two things is true and neither is settleable: the transaction
-    # moved two different things at once (a swap through a contract, which is not a transfer at all), or the same coin
-    # is recorded as two assets. The second happens where a token's identity is its contract address and its ticker is
-    # only a label: a coin RENAMED on one chain (Tether's 'USDT' is called 'USD₮0' on Arbitrum) matches no address and
-    # collides with no ticker, so it is fetched as an asset of its own - see Statement._resolve_cross_chain_token().
-    #
-    # The QUANTITY is what tells the two apart, and it is why this is worth reporting at all. A swap gives back an
-    # amount of the other coin, which is not the amount that went in; a transfer delivers exactly what was sent. So a
-    # pair that agrees on the quantity to the last digit is one movement under two asset identities - not proof, but
-    # far too specific to be coincidence, and nothing else in JAL would ever point it out. Acting on it stays the
-    # user's business: merging two assets rewrites what every report counts, and only they know whether the two
-    # tickers are one coin.
+    # The pending leg that looks like the other half of this one but is recorded under a DIFFERENT asset, as {'oid',
+    # 'asset', 'other_asset'} - or None when there is no such leg.
+    # One transaction with one leg leaving and one arriving under two assets is either a swap or one coin recorded as
+    # two assets. The latter happens to a coin renamed on one chain (Tether's 'USDT' is called 'USD₮0' on Arbitrum), see
+    # Statement._resolve_cross_chain_token().
+    # The QUANTITY tells them apart: only a transfer delivers exactly what was sent. It is not proof, so it is only
+    # reported: merging two assets is the user's decision.
     def duplicate_asset_hint(self, oid: int):
         leg = self._read("SELECT oid, withdrawal_account, deposit_account, withdrawal, number, symbol_id "
                          "FROM transfers WHERE oid=:oid "
@@ -270,19 +240,11 @@ class TransferSettlement(JalDB):
                 'other_asset': JalAsset(int(counterpart['asset_id']))}
 
     # ------------------------------------------------------------------------------------------------------------------
-    # Fills in the end a leg doesn't know, from what the user knows about it. Returns '' when it did, and otherwise
-    # why it did not.
-    #
-    # Everything above settles a leg against EVIDENCE - the transaction it moved in, the address it paid, the report
-    # of whoever routed it - or against the other record of the same movement. This is what is left when there is no
-    # such record and there never will be: a centralized exchange whose statement names neither the address it sent
-    # to nor the transaction it sent in states nothing that can be matched to anything, so the wallet on the other
-    # side holds the only record the movement will ever have. The account at the missing end is then not something to
-    # be found but something only the user knows, and the whole act is their assertion rather than a deduction.
-    #
-    # Unlike a merge this deletes nothing. The row keeps everything it said and gains only the end it was missing, so
-    # an assignment can be undone by clearing that end again - which matters, because the counterpart may still be
-    # imported later.
+    # Fills in the end a leg doesn't know with an account the user names. Returns '' when it did, and otherwise why it
+    # did not.
+    # It is for a movement that will never have a second record: an exchange whose statement gives neither an address
+    # nor a transaction hash. It rests on the user's word and not on evidence.
+    # Nothing is deleted, unlike in a merge, so an assignment can be undone by clearing that end again.
     def assign_end(self, oid: int, account_id: int, timestamp: int, amount: Decimal) -> str:
         refusal = self.refusal_for_assignment(oid, account_id, timestamp)
         if refusal:
@@ -456,16 +418,11 @@ class TransferSettlement(JalDB):
     # move knows they belong together, and the three methods below are how that answer is applied - see
     # ArrivalReconciler.settle_pending_transfers(), which is the only caller and the only place that asks a network.
 
-    # Pending SENDING legs - the money left, where it went is unknown - that name the transaction they left in and
-    # could be paired with something, each as {'oid', 'number', 'asset_id', 'account_id', 'counterparty'}. A money
-    # transfer's 'number' identifies
-    # nothing, so it doesn't take part.
-    #
-    # "Could be paired with something" is a pending ARRIVING leg of the same asset existing at all, and it is what
-    # keeps the cost of asking bounded: every leg in this list costs a network request per source, the list is swept
-    # again after every fetch, and a leg whose counterpart has never been imported has nothing to be joined to no
-    # matter what any source answers about it. Unlike the swap audit there is no cursor to remember instead - a leg
-    # that was hopeless last time becomes settleable the moment its other end is fetched.
+    # Pending SENDING legs that name their transaction and could be paired with something, each as {'oid', 'number',
+    # 'asset_id', 'account_id', 'counterparty'}. Money transfers don't take part, as their 'number' identifies nothing.
+    # "Could be paired" means that a pending ARRIVING leg of the same asset exists. It limits the cost of asking: every
+    # leg here costs a network request per source after every fetch. No cursor is kept, as a leg becomes settleable the
+    # moment its other end is fetched.
     def pending_sending_legs(self) -> list:
         rows = self._read_to_list("SELECT t.oid, t.number, s.asset_id, t.withdrawal_account, "
                                   "COALESCE(t.counterparty_address, '') FROM transfers AS t "
@@ -650,16 +607,11 @@ class TransferSettlement(JalDB):
         return on_chain[0] if len(on_chain) == 1 else min(departure, arrival)
 
     # ------------------------------------------------------------------------------------------------------------------
-    # Some pairs of pending legs are not a transfer at all: one asset left and ANOTHER one arrived, which is an
-    # exchange rather than a movement of the same money. It reaches this report when whoever recorded the two legs
-    # couldn't tell - an intent-based DEX settles a swap through a transaction the wallet never signed, and an
-    # exchange's statement may report the two sides as two withdrawals/deposits - and no settlement can ever pair
-    # them, because they are not two sightings of one thing but the two halves of one exchange.
-    #
-    # Converting them replaces the two transfer records with the single Swap operation they always were. The cost
-    # basis is what makes this matter rather than being cosmetic: as transfers the disposal is never recognized and
-    # the arrival opens at nothing, while a swap disposes of what left at its basis and opens what arrived at its
-    # value - which is what a tax report has to see.
+    # Some pairs of pending legs are not a transfer but an exchange: one asset left and ANOTHER one arrived. The source
+    # of the legs may not know it - an intent-based DEX settles a swap in a transaction the wallet never signed, an
+    # exchange's statement may report it as a withdrawal and a deposit.
+    # As transfers the disposal is never recognized and the arrival opens at nothing, while a swap disposes of what left
+    # at its basis and opens what arrived at its value.
 
     # Turns the two pending legs into one Swap operation and deletes them. Returns '' when it was done, and otherwise
     # why it was not.
@@ -746,20 +698,11 @@ class TransferSettlement(JalDB):
         return (fee, int(symbol_id)) if fee else (Decimal('0'), None)
 
     # ------------------------------------------------------------------------------------------------------------------
-    # ... and some pairs are one asset crossing chains, which is a Bridge rather than either of them.
-    #
-    # JAL already completes a cross-chain move whose SENDING leg the fetcher recognized: that leg is stored as a
-    # pending half-bridge and BridgeMatcher pairs it with the arriving transfer (Operations -> "Match cross-chain
-    # legs..."). What lands here is the move whose sending leg was NOT recognized - the bridge contract is not in the
-    # protocol registry, so both ends were imported as plain transfers and there is no half to complete.
-    #
-    # A transfer settlement can't rescue those either: a bridge that takes its cut delivers LESS than was sent, and
-    # what arrived not being what left is precisely how _refusal() tells a bridge from a transfer and refuses to
-    # merge the two legs. So without this the pair has no path at all - Match refuses it on the quantity, the swap
-    # conversion refuses it on the asset, and the bridge matcher has nothing to match.
-    #
-    # The rules are BridgeMatcher's, deliberately: whichever way a cross-chain move is completed, the same pair has to
-    # be judged the same way, and that class is where the judgement is written down.
+    # ... and some pairs are one asset crossing chains, which is a Bridge.
+    # BridgeMatcher completes a move whose SENDING leg was recognized as a bridge. This is for a bridge that isn't in
+    # the protocol registry, so that both ends were imported as plain transfers. They can't be merged into one transfer
+    # either, as a bridge that takes its cut delivers LESS than was sent (see _refusal()).
+    # The rules are those of BridgeMatcher: a pair has to be judged the same way whichever way it is completed.
 
     # Turns the two pending legs into one Bridge operation and deletes them. Returns '' when it was done, and
     # otherwise why it was not.
@@ -887,23 +830,13 @@ class TransferSettlement(JalDB):
     POISONING = 'poisoning'    # the sender's address was minted to be mistaken for one of the user's own
     AIRDROP = 'airdrop'        # an asset arrived that the wallet has never dealt in otherwise
 
-    # Why this leg looks like something nobody asked for, as {'kind', 'impersonated'}, or None when it doesn't.
-    #
-    # Two signals, of deliberately different strength, which is why they are kept apart rather than added together:
-    #
-    #   POISONING is as close to proof as this report gets. The sender's address matches one of the user's own at
-    #   both ends, closely enough that chance is excluded (see jal/db/address_match.py) - it exists to be copied out
-    #   of the history in place of the real one. Nothing legitimate produces that.
-    #
-    #   AIRDROP is an observation, not a verdict: this arrival is the ONLY thing the wallet has ever done in that
-    #   asset - never bought it, never sent it, never received it again. An asset that turns up once and is never
-    #   touched is what an unsolicited airdrop looks like, though a first genuine acquisition looks the same until
-    #   the second one happens, so it is offered as something to look at.
-    #
-    # What is deliberately NOT a signal here is the value: neither "worth almost nothing" nor "can't be priced".
-    # The import-time filter judges an unknown token that way (TokenFilter), and rightly - but for a leg already
-    # stored, a missing quote means the quote was never downloaded, and a small amount is very often a real one. Both
-    # would paint the largest genuine movements in this list as spam.
+    # Why this leg looks like something nobody asked for, as {'kind', 'impersonated'}, or None when it doesn't:
+    #   POISONING - the sender's address was minted to look like one the user knows (see jal/db/address_match.py). It is
+    #     as good as proof.
+    #   AIRDROP - this arrival is the ONLY thing the wallet has ever done in that asset. It is only a suspicion, as a
+    #     first genuine acquisition looks the same.
+    # The value is deliberately NOT a signal, unlike in TokenFilter: for a stored leg a missing quote means that it
+    # wasn't downloaded, and a small amount is often a real one.
     def dust_hint(self, oid: int):
         leg = self._read("SELECT oid, withdrawal_account, deposit_account, symbol_id, counterparty_address "
                          "FROM transfers WHERE oid=:oid AND withdrawal_account IS NULL", [(":oid", oid)], named=True)
@@ -930,15 +863,11 @@ class TransferSettlement(JalDB):
                               "WHERE s.asset_id=:asset AND t.oid<>:oid LIMIT 1",
                               [(":asset", asset_id), (":oid", oid)])
 
-    # Records the leg as the dust attack it is: the coins really did arrive, so they stay in the account - what
-    # changes is that they stop being half of a transfer that was never going to be completed.
-    #
-    # AssetIncome.DustAttack is the operation the chain fetchers already write for unsolicited native coin, and it
-    # states this correctly on its own: the quantity is real, the cost basis is zero, and a zero is RIGHT here rather
-    # than a gap to be filled - the coins were unsolicited and cost nothing, so their whole proceeds are a gain if
-    # they are ever sold. Nothing is blacklisted by this: a blacklist is keyed by the token's contract, and poisoning
-    # dust arrives as the genuine token (real USDT, in the case this was built for), so quarantining the contract
-    # would throw away every future transfer of an asset the user actually holds.
+    # Records the leg as the dust attack it is: the coins did arrive, so they stay in the account, but stop waiting for
+    # a counterpart.
+    # AssetIncome.DustAttack has the real quantity and a zero cost basis, which is right here: the coins cost nothing.
+    # Nothing is blacklisted: poisoning dust arrives as a genuine token (real USDT), and the blacklist is keyed by the
+    # token's contract, so it would throw away every future transfer of that asset.
     def mark_as_dust(self, oid: int) -> str:
         refusal = self.refusal_to_mark_dust(oid)
         if refusal:

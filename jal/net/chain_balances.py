@@ -12,37 +12,24 @@ from jal.net.chain_readers.polkadot import PolkadotReader
 from jal.net.chain_readers.solana import SolanaReader
 from jal.net.chain_readers.stakelink import StakelinkReader
 
-# Which venues accrue silently, and who reads each of them. The list is venue knowledge deliberately kept OUT
-# of the storage: 'chain_balances' is keyed by (account, asset) and knows nothing about staking or rebasing, which
-# is what lets the same table serve the box readers and the rebasing assets.
-#
-# A venue that is absent is absent on purpose, and most of them are absent for the same reason: what they pay is
-# a RECEIVABLE rather than growth of the staked quantity, and this table measures a quantity. Tron's frozen TRX is
-# a fixed amount whose rewards sit in a separate pot until an explicit claim; stake.link's SDL locking is the same
-# shape and more so - `staked()` never moves and the yield arrives as claimable stLINK, stPOL and stESP, three
-# assets the box does not hold, so its accrual measured in SDL is genuinely zero. Those belong in 'receivables'
-# instead (see ChainReader.reward_sources(), which is where SDL slots in next). A CEX staking box has no API to ask
-# at all. A box of an unlisted venue simply never gets a row, which is the correct outcome, not a gap.
+# Which venues accrue silently, and who reads each of them. The storage knows nothing about venues: 'chain_balances' is
+# keyed by (account, asset).
+# A venue whose yield is a claim and doesn't grow the staked quantity is absent on purpose (Tron's frozen TRX,
+# stake.link's SDL locking that pays in other assets): such yield belongs in 'receivables' (see
+# ChainReader.reward_sources()). A CEX staking box has no API to ask. A box of an unlisted venue never gets a row.
 _READERS = (HyperliquidReader, SolanaReader, NearReader, PolkadotReader, CardanoReader, StakelinkReader, MerklReader,
             AaveReader)
 
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Reads what a chain really holds and records it in 'chain_balances'.
-#
-# This exists because a whole class of balance growth is INVISIBLE to a fetcher: a Solana stake account is credited
-# its epoch rewards with no transaction behind it, a Hyperliquid delegation auto-compounds its rewards without ever
-# touching the ledger feed, a stake.link position grows through the rebasing of an stLINK balance held inside the
-# pool, and an Aave aToken grows through a reserve index that emits nothing at all. A fetcher can
-# only book the movements a chain announces, so for these positions the ledger is structurally short of the real
-# quantity, and the only way to learn the difference is to ask the chain what the balance IS.
-#
-# What is read is stored and displayed; it is never turned into an operation. The accrued quantity is an unrealized
-# gain, and JAL books unrealized value as valuation data, not as income - income is recognized when it is realized,
-# at withdrawal, which the fetchers already do by splitting a withdrawal into principal and reward.
-#
+# Some balances grow with no transaction a fetcher could book: a Solana stake account is credited its epoch rewards, a
+# Hyperliquid delegation compounds, a stake.link position and an Aave aToken rebase. The ledger is short of the real
+# quantity there, and only the chain can say by how much.
+# What is read is stored and displayed but never turned into an operation: it is an unrealized gain, and income is
+# recognized at withdrawal.
 # Only positions that CAN grow silently are read: the boxes of venues known to accrue and the assets marked as rebasing
-# (AssetData.Rebasing). What is claimable but not paid yet is a third kind, stored apart from the balances.
+# (AssetData.Rebasing). What is claimable but not paid yet is stored apart from the balances.
 class ChainBalanceReader:
     # 'cancelled' is the caller's Stop flag, checked while a request is waited for
     def __init__(self, cancelled=None):
@@ -51,26 +38,15 @@ class ChainBalanceReader:
         self._readers = [reader(cancelled) for reader in _READERS]
 
     # ------------------------------------------------------------------------------------------------------------------
-    # REBASING ASSETS. The other half of what this module reads, and the one the whole design was built from: an Aave
-    # aToken's balance is a scaled number times the reserve's liquidity index, and that index rises EVERY BLOCK with
-    # no event and no transfer behind it. A fetcher that can only book what a chain announces is therefore short by
-    # the entire accrued interest - 2.24% on the position this was measured against, and growing.
-    #
-    # Unlike a staking box, the trigger is the ASSET rather than the account: the flag says this token's quantity can
-    # grow on its own (AssetData.Rebasing), and it is set per asset (see there) because inferring it from a ticker
-    # prefix would eventually add invented quantity to a position that never grows. Share tokens must never carry it -
-    # Fluid's fTokens and stkAAVE hold a fixed quantity whose PRICE accrues, which the quote source already reports.
+    # REBASING ASSETS. The balance of an Aave aToken is a scaled number times the reserve's liquidity index, which rises
+    # EVERY BLOCK with no event behind it.
+    # Unlike a staking box, the trigger is the ASSET and not the account: it is read if it is flagged as
+    # AssetData.Rebasing (see there which tokens must not be).
 
-    # Reads and records what every wallet really holds of every FLAGGED asset.
-    #
-    # Only flagged assets are asked about, and that is what keeps this cheap and keeps the table meaningful: a token
-    # that cannot grow on its own would produce a row saying the chain and the books agree, which is worth nothing
-    # and would bury the handful of rows that are worth something. In the author's database it is two requests.
-    #
-    # NOTE, and it cannot be worked around from here: a balance is only ever available for NOW. Asking with a past
-    # block was tested at three different blocks and silently returned the latest value every time - the free proxy
-    # is not archive-backed - so the interest that has already accrued cannot be back-filled and the series can only
-    # start today. It is recognized as income at withdrawal, where the whole tracked delta is realized at once.
+    # Reads and records what every wallet really holds of every FLAGGED asset. For any other token the chain and the
+    # books agree, so asking would only cost requests.
+    # A balance is available for NOW only: the free proxy isn't archive-backed and silently returns the latest value for
+    # a past block. So interest accrued before the first reading can't be restored.
     def read_rebasing_assets(self, timestamp: int, locations: list = None) -> int:
         chains = self._tokens.evm_chains()
         count = 0

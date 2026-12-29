@@ -12,42 +12,21 @@ from jal.net import lido, stakelink
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Books the quantity a rebasing receipt token gained without ever announcing it.
+# Books the quantity a rebasing receipt token gained without ever announcing it. The ledger stops short of it on the
+# operation that closes the position, and absorb() tries two explanations in order:
 #
-# There are TWO such quantities and they are different in kind, which is why this class does two things rather than
-# one. Both surface the same way - the ledger stops, one short, on the withdrawal that closes the position - and
-# absorb() tries them in order:
+#   1. the TRUNCATION CRUMB, a few units of the last decimal, worth nothing. The balance of an Aave aToken is a scaled
+#      number times the protocol's index, and the amounts of its Transfer events are truncated, so their sum is a little
+#      below the balance that a "withdraw max" burns. Booked as an AssetIncome.RebaseAdjustment at zero value: the cost
+#      basis was paid in full and none of it belongs to the crumb.
+#   2. the ACCRUED INTEREST, a real quantity of real value earned while the position was held (see _realize_accrual()).
+#      Its size can't tell it from a missed transaction. The token's rebasing flag is what allows it, and a missed
+#      transaction is the fetcher's to report.
 #
-#   1. the TRUNCATION CRUMB, a few units of the last decimal, worth nothing. Booked as a RebaseAdjustment at zero
-#      value, because the position's basis was paid in full and none of it belongs to the crumb. This is the older
-#      of the two and everything down to refusal_to_absorb() describes it.
-#   2. the ACCRUED INTEREST, which is a real quantity of real value that the position earned while it was held.
-#      Recognized as an AssetIncome.LendingInterest and only at withdrawal, which is when it stops being
-#      unrealized. See _realize_accrual() and the note above it.
-#
-# The second one is what a size-and-value heuristic can never reach: 2.24% of a position and $173 of value is not a
-# rounding artifact by any measure, and nothing about its SIZE tells it apart from a transaction that was missed.
-# The chain is trusted here: the token's rebasing flag is what allows it, and a missed transaction is the fetcher's
-# to report, not the ledger's to guess.
-#
-# The balance of such a token (an Aave aToken is the case this was built from) is a scaled number times the protocol's
-# index, and the amount carried by each Transfer event is re-derived from that ray math and truncates. So the sum of
-# every event a wallet ever saw is a few units of the last decimal BELOW the balance the protocol will really hand
-# back, and a fetcher - which can only book the events the chain emitted - is short by exactly that. Nothing reveals
-# the gap while the position is open: it surfaces the moment the position is closed in full, because a "withdraw max"
-# burns the true balance. The ledger then stops on the withdrawal's conversion, one crumb short of processing it.
-#
-# The crumb is booked where the ledger found it, as an AssetIncome.RebaseAdjustment at ZERO value: the position's
-# cost basis was paid in full when it was opened and none of it belongs to the crumb, so the quantity comes in free
-# and the per-unit basis of everything already held is left untouched.
-#
-# What keeps the crumb a crumb is that all of the following must hold:
-#  - the ledger stopped on a Conversion, and on its OUT leg. That is the only operation a lending interaction is
-#    imported as, and its out leg is the only side on which a receipt token is ever surrendered;
-#  - the shortage is a vanishing fraction of the quantity being converted (Setup.REBASE_RESIDUE_TOLERANCE), which is
-#    what makes it a truncation crumb rather than a quantity;
-#  - it is worth next to nothing (Setup.REBASE_RESIDUE_MAX_VALUE), whenever the asset can be priced at all.
-# Anything that fails one of them isn't a crumb, and is left to _realize_accrual().
+# A shortage is a crumb if all of the following hold, anything else is left to _realize_accrual():
+#  - the ledger stopped on the OUT leg of a Conversion, the only place where lending surrenders a receipt token;
+#  - it is a vanishing fraction of the quantity being converted (Setup.REBASE_RESIDUE_TOLERANCE);
+#  - it is worth next to nothing (Setup.REBASE_RESIDUE_MAX_VALUE), if the asset can be priced at all.
 class RebaseResidue(JalDB):
     def __init__(self):
         super().__init__()
@@ -55,15 +34,10 @@ class RebaseResidue(JalDB):
     def tr(self, text):
         return QApplication.translate("RebaseResidue", text)
 
-    # Books the shortage the ledger stopped on, when it is one of the two things a rebasing position leaves behind.
-    # Returns True when an operation was created (the caller has to rebuild the ledger for it to be taken into
-    # account), False when both were refused.
-    #
-    # The two are different in kind and are tried in that order:
-    #  - a truncation CRUMB, a few units of the last decimal, booked free of cost (_absorb_crumb below);
-    #  - the accrued INTEREST, which is a real quantity of real value, recognized as income (_realize_accrual).
-    # The crumb goes first because it is the narrower case and the one that costs nothing to book: a shortage small
-    # and worthless enough to be rounding is rounding, whatever else is known about the position.
+    # Books the shortage the ledger stopped on, when it is one of the two things a rebasing position leaves behind: a
+    # crumb or, if it isn't one, the accrued interest (see the class description).
+    # Returns True when an operation was created (the caller has to rebuild the ledger for it to be taken into account),
+    # False when both were refused.
     def absorb(self, shortage: LedgerAssetShortage) -> bool:
         if self._absorb_crumb(shortage):
             return True
@@ -108,23 +82,14 @@ class RebaseResidue(JalDB):
         return ''
 
     # ------------------------------------------------------------------------------------------------------------------
-    # REALIZATION. The other, larger thing a rebasing position leaves behind: the interest it earned while it was
-    # held, which no event ever announced and which the books therefore never received.
+    # REALIZATION of the interest a rebasing position earned while it was held, which no event ever announced.
+    # While the position is open the gain is unrealized: it is measured and displayed (jal/net/chain_balances.py), but
+    # not booked. It becomes an operation when it is withdrawn: an AssetIncome.LendingInterest, as the interest a
+    # movement announces is (see split_welded_interest()), or an AssetIncome.StakingReward for a Lido stETH or
+    # stake.link stLINK.
     #
-    # It is deliberately NOT recognized while the position is open. The accrued units are withdrawable at any second,
-    # but the gain is unrealized, and JAL's convention for unrealized value is valuation data rather than operations -
-    # nobody books an operation when a stock ticks up. So it is measured and displayed (jal/net/chain_balances.py) and
-    # left alone until a withdrawal turns it into something the wallet actually received. That is one operation per
-    # position lifetime, at a timestamp with real meaning, and it is how a bank posts interest.
-    #
-    # It is an AssetIncome.LendingInterest, the same operation the interest a movement announces is booked as (see
-    # split_welded_interest()), and not the RebaseAdjustment above: both open a lot at zero cost, but a crumb is a
-    # rounding artifact worth nothing while this is income that has a value to report.
-    # A Lido stETH or stake.link stLINK rebase is staking yield, booked as an AssetIncome.StakingReward instead.
-    #
-    # THE WHOLE tracked delta is recognized, not merely the part the withdrawal was short of. The alternative leaves
-    # an orphan: booking only the shortage empties the books while the chain still holds a remainder, and since the
-    # portfolio is ledger-driven that remainder would drop out of sight entirely. Worked through: books 7637.23,
+    # THE WHOLE tracked delta is recognized and not only what the withdrawal was short of. Otherwise the books would be
+    # empty while the chain still holds a remainder, and it would disappear from the portfolio. Example: books 7637.23,
     # chain 7808.43, withdraw 7700 -> recognize 171.20, books become 7808.43, 108.43 is left and the chain agrees.
     # The token keeps growing after its last reading (or was never read): an exit that needs more books what it needs.
     def _realize_accrual(self, shortage: LedgerAssetShortage) -> bool:

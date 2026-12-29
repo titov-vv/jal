@@ -9,42 +9,21 @@ from jal.db.protocols import protocol_category, protocol_contracts
 # ----------------------------------------------------------------------------------------------------------------------
 # Recognizes an ADDRESS-POISONING counterparty: an address minted to look like one of the user's own.
 #
-# The attack is a confidence trick played on the wallet's own history. Nobody reads a 40-digit address; every wallet
-# and every explorer abbreviates it to its ends ("0x6da6...7e63"), and that abbreviation is what a user recognizes and
-# copies when sending money to themselves. So the attacker grinds a vanity address matching the ENDS of an address the
-# victim uses, sends a trivial amount from it, and waits: the poisoned entry now sits in the history looking exactly
-# like the victim's own wallet, and the next transfer copied from there goes to the attacker instead.
+# Wallets and explorers abbreviate an address to its ends ("0x6da6...7e63"). The attacker grinds an address with the
+# same ends and sends a trivial amount from it, so that the victim copies it from the history instead of the real one.
 #
-# What makes it detectable is the same thing that makes it work. Matching both ends of an address is astronomically
-# unlikely by chance - each hex digit is one of 16, so agreeing on N digits happens with probability 16^-N - while for
-# the attacker it is the entire point of the address, ground out deliberately. The thresholds below ask for enough
-# digits that coincidence is excluded: 3 at each end and 7 in total is 16^-7, about 4 in a billion per comparison, so
-# a wallet with a handful of addresses and a few hundred counterparties expects false positives in the millionths.
-# They are deliberately NOT tuned to the ends a particular wallet abbreviates to - what is being measured is that the
-# resemblance cannot be an accident, and any display that shows fewer digits than this is one the trick works on.
-#
-# Those two numbers are a statement about PROBABILITY, and they were written for hex. An address in another alphabet
-# carries more per character - a base58 character is one of 58, not one of 16 - so asking it for the same COUNT asks
-# it for far more improbability than hex was ever asked for, and a Solana lookalike can be beyond doubt while still
-# falling short of seven. The counts are therefore derived per chain from the hex ones, keeping the probability the
-# same rather than the character count:
+# A match of N hex digits by chance has probability 16^-N, so the thresholds below exclude a coincidence: at least 3
+# digits at each end and 7 in total. Other alphabets carry more per character, so their counts are derived from the hex
+# ones to keep the probability and not the number of characters:
 #
 #   alphabet                each end          together
 #   hex (EVM)               3  (1/4096)       7  (1 in 268 million)
 #   base58 (SOL/BTC/TRX)    2  (1/3364)       5  (1 in 656 million)
 #   bech32 (BTC bc1)        2  (1/1024)       6  (1 in 1.07 billion)
 #
-# The two bars are rounded in opposite directions, because they are doing different jobs. The COMBINED bar carries
-# the whole probability claim, so it rounds UP and no chain is ever asked for less improbability than hex: the
-# weakest pair that can pass is 3+4 in hex (1 in 268 million), 2+3 in base58 (1 in 656 million) and 2+4 in bech32
-# (1 in 1.07 billion). The per-end bar makes no claim of its own - it only demands that the resemblance is present
-# at BOTH ends, because both ends are what an abbreviation shows - so it rounds DOWN, never below two: one character
-# agreeing at an end is not a match of anything, two is the least that can be called one.
-#
-# Rounding the per-end bar up instead is what kept a real Solana attempt out: an address agreeing on three leading
-# and two trailing characters, sent 17 seconds after a genuine transfer to a wallet of the same user. Five base58
-# characters is one chance in 656 million, so it was ground deliberately - which is the whole question this asks -
-# and it was refused only because two characters is fewer than hex's three.
+# The total is rounded UP, as it carries the whole claim of improbability. The count at each end is rounded DOWN, but
+# never below two: it only demands that the resemblance is present at BOTH ends. Rounded up, it would miss real Solana
+# attempts that agree on three leading and two trailing characters.
 _HEX_AT_EACH_END = 3
 _HEX_TOGETHER = 7
 _HEX_ALPHABET = 16
@@ -109,27 +88,15 @@ def is_lookalike(location_id: int, address: str, genuine: str) -> bool:
     return leading >= at_each_end and trailing >= at_each_end and (leading + trailing) >= together
 
 
-# What the given address was ground to be mistaken FOR, or None when it resembles nothing the user would recognize.
+# What the given address was ground to be mistaken for, or None when it resembles nothing the user would recognize.
+# Two sources are asked, in this order:
+#   ACCOUNT  - the user's own addresses, of every chain: an EVM address copied from Ethereum is recognized on Arbitrum
+#     too
+#   PROTOCOL - contracts of the protocol registry, as nobody knows the address of a bridge by heart
 #
-# The attack works on recognition, so what can be poisoned is whatever the user's eye is used to seeing in their own
-# history - and that is more than their own wallets. Two sources are asked, in this order:
-#
-#   ACCOUNT   one of the user's own addresses. Every account is considered, not only those of this chain: an EVM
-#             address is commonly registered as several accounts, one per chain, and an attacker who copies the ends
-#             of an address held on Ethereum has poisoned it just as effectively on Arbitrum.
-#   PROTOCOL  a contract of the protocol registry. These are the addresses a wallet deals with most often and knows
-#             least well - nobody memorizes a bridge's address, which is exactly what makes imitating one work. The
-#             three USDC lookalikes of the Hyperliquid Bridge2 contract that this was built from imitate no account
-#             of the user's at all, and so were invisible while only accounts were asked.
-#
-# Accounts come first because naming one is the more useful answer ("this pretends to be your Arbitrum wallet"), and
-# because an address that is both is the user's own by the stronger claim.
-#
-# Deliberately NOT a source: the counterparty addresses stored in 'transfers'. A settlement clears the address it
-# resolved (see TransferSettlement._fill_end and _merge), so what is left there is only the addresses of legs that
-# are still unsettled - which is a handful, is not the history the eye is used to, and is full of the poisoning
-# addresses themselves. Comparing lookalikes against lookalikes is how a GENUINE arrival gets accused of imitating
-# the fake that was ground to imitate it.
+# The counterparty addresses stored in 'transfers' are NOT a source: a settlement clears the address it resolved, so
+# what is left there is mostly the poisoning addresses themselves, and a genuine arrival would be accused of imitating
+# its fake.
 ACCOUNT = 'account'          # kinds of thing an address may have been minted to imitate
 PROTOCOL = 'protocol'
 

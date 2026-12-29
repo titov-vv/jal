@@ -6,22 +6,15 @@ from jal.constants import AssetLocation
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# How much of what a source says about a move may be acted on.
+# How much of what a source says about a cross-chain move may be acted on. It travels with the answer, so that an
+# approximation is never written into the ledger.
 #
-# The sources JAL can ask about a cross-chain move differ not in what they describe but in how well they know it, and
-# that difference has to travel with the answer: a routing aggregator that recorded both legs of the route it executed
-# states quantities that can be booked, while one that only indexes what a client told it names the transactions and
-# nothing more. Mixing the two would let an approximation be written into the ledger.
-#
-#   CHAIN     - read off the chain itself. The authority: everything else is a description OF this, and is corrected
-#               by it when the chain is eventually fetched (BridgeMatcher.reconcile_arrival). No resolver has it;
-#               the tier exists so that a comparison against a fetched fact ranks above every reported one.
-#   REPORTED  - the service executed the route and published both of its ends. Amounts and times may be booked, and
-#               may be compared against what the ledger holds. LI.FI.
-#   PROPOSED  - the service knows WHICH transactions belong together and nothing else that can be trusted. It may
-#               name a counterpart, never state what arrived: its amounts are rounded floats and its timestamps are
-#               moments in its own workflow rather than block times. Such an answer can pair two things JAL
-#               already holds; it can never create one.
+#   CHAIN - read off the chain itself, everything else is corrected by it (BridgeMatcher.reconcile_arrival). No resolver
+#     has it, the tier exists for comparisons.
+#   REPORTED - the service executed the route and published both of its ends. Amounts and times may be booked and
+#     compared against what the ledger holds. LI.FI.
+#   PROPOSED - the service only knows WHICH transactions belong together: its amounts are rounded floats and its
+#     timestamps are moments in its own workflow. It can pair two things JAL already holds, but never create one.
 class Confidence:
     PROPOSED = 1
     REPORTED = 2

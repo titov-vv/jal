@@ -23,29 +23,18 @@ from jal.widgets.theme import Theme, Meaning
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Names the account at the end a transfer leg doesn't know.
+# Names the account at the end a transfer leg doesn't know, when nothing recorded can tell it: an exchange whose
+# statement gives neither an address nor a transaction hash.
 #
-# Every other way of settling a leg rests on something recorded: the transaction both ends name, the address the
-# movement paid, the report of whoever routed it, or the second record of the same movement that the matcher pairs it
-# with. This is for the leg where none of that exists and none of it ever will - a centralized exchange whose
-# statement gives neither an address nor a transaction hash states nothing that can be matched, so the wallet on the
-# other side holds the only record the movement will ever have. What the missing end is, then, only the user knows.
+# It rests on the user's word, so the dialog shows what the assignment would do and refuses what cannot be true: an
+# account that never held the asset would stop the ledger rebuild (see TransferSettlement._refusal_to_supply).
 #
-# Because it is an assertion rather than a deduction, the dialog's work is to show what the assertion would DO before
-# it is made, and to refuse the ones that cannot be true: an account that never held the asset doesn't merely take
-# the money from the wrong place, it stops the ledger rebuild dead (see TransferSettlement._refusal_to_supply).
+# An asset that crosses between accounts of different currencies needs its cost restated in the currency it arrives in;
+# a zero would make the whole proceeds taxable. It is computed from what the sending account paid and the rate of the
+# day, shown together with the age of that rate, and left editable.
 #
-# The cost basis is the other half of the same job. An asset that crosses between accounts kept in different
-# currencies has to have what it cost restated in the currency it arrives in, and nothing that records a transfer
-# knows that number - left empty it becomes a zero, and the asset is taxed as though it had been free. So it is
-# computed here from what the sending account paid and the rate of the day, shown together with the age of that rate,
-# and left editable: the computation is a starting point offered to the user, never an answer written behind them.
-#
-# 'staking' switches the account being asked for to a STAKING BOX - the container an asset was staked into, which is
-# an account of a hidden type and so is missing from the ordinary chooser by design. Nothing else about the
-# assignment changes: a box is an account, what moves into it is a transfer, and every refusal and every cost-basis
-# rule below applies to it word for word. What the mode adds is a way to create the box on the spot, prefilled from
-# the leg being settled - a position is nearly always met for the first time exactly here.
+# 'staking' asks for a STAKING BOX instead - an account of a hidden type that the ordinary chooser doesn't offer - and
+# adds a way to create the box on the spot, prefilled from the leg. All other rules are the same.
 class TransferAssignDialog(QDialog):
     def __init__(self, oid: int = 0, parent=None, staking: bool = False):
         super().__init__(parent)

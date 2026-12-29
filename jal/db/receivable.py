@@ -5,21 +5,13 @@ from jal.db.asset import JalAsset
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Access to 'receivables' - what a distributor owes an account and hasn't paid yet.
-#
-# It is valuation data and not an operation, exactly as a chain balance is (see the schema comment in jal_init.sql).
-# What makes it a table of its own rather than another kind of chain balance is that a receivable is not part of any
-# position the ledger holds - usually an asset the account holds NONE of, or a coin owed from outside the wallet (a
-# Cardano reward account) - and that it is keyed by the SOURCE that owes it, as several may pay one token to a wallet.
-#
-# Only one of JalChainBalance.accrual()'s three display rules carries over, and it is the important one: a reading is
-# never handed to a report dated BEFORE it was taken (latest() enforces it). The other two do not apply here - there
-# is no ledger amount for the figure to be negative against, and a pending transfer leg says nothing about a claim
-# whose asset has never moved anywhere.
-#
-# Nothing here writes to the ledger and nothing here is read by the ledger rebuild. The claim itself is booked when
-# it happens, as a StakingReward payment; what is stored here is what remains UNCLAIMED, which the
-# chain reports directly, so the two can never count the same reward twice.
+# Access to 'receivables' - what a distributor owes an account and hasn't paid yet. It is valuation data and not an
+# operation, as a chain balance is (see the schema comment in jal_init.sql), and the ledger never reads it.
+# A receivable is not part of any position - the account may hold none of the asset - so it has a table of its own,
+# keyed by the SOURCE that owes it, as several may pay one token to a wallet.
+# A reading is never given to a report dated BEFORE it was taken (latest() enforces it).
+# The claim itself is booked when it happens, as a StakingReward payment. Here is only what remains UNCLAIMED, as the
+# chain reports it, so the same reward is never counted twice.
 class JalReceivable(JalDB):
     def __init__(self):
         super().__init__()

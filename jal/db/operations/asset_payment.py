@@ -314,15 +314,11 @@ class AssetIncome(AssetPaymentBase):
     # StakingReward; kept apart because it may be taxed differently.
     Reward = 4
     DustAttack = 5         # Unsolicited native-coin dust from address-poisoning, below the per-chain threshold
-    # Quantity a rebasing receipt token gained without ever announcing it. An aToken balance is a scaled number times
-    # the protocol's index, and the amount each Transfer event reports is re-derived from that ray math and truncates,
-    # so the sum of every event a wallet ever saw is a few units of the last decimal BELOW the balance the protocol
-    # will actually hand back. The gap stays invisible until the position is closed in full - a "withdraw max" burns
-    # the true balance - and the books are then short by the accumulated truncation. This operation books that
-    # quantity, and books it at ZERO value: the position's cost basis is whatever was paid for it and none of it
-    # belongs to the crumb, so the crumb comes in free and the per-unit basis of the rest is left exactly as it was.
-    # Never written by hand - see RebaseResidue.absorb(), which is the only thing that may create one and refuses
-    # anything whose value is not negligible.
+    # Quantity a rebasing receipt token gained without ever announcing it. The amounts of an aToken's Transfer events
+    # are truncated, so their sum is a few units of the last decimal below the balance the protocol gives back when the
+    # position is closed in full.
+    # It is booked at ZERO value: the cost basis of the position was paid in full and none of it belongs to the crumb.
+    # Never written by hand - only RebaseResidue.absorb() creates it, and only if its value is negligible.
     RebaseAdjustment = 6
     # The coin coming back when a token account is closed (see ChainAction.TokenAccountRent for the side that pays).
     # It may arrive on another account than the payer, so nothing links it to the rent; a zero-cost lot like any income.

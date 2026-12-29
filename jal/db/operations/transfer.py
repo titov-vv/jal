@@ -10,15 +10,10 @@ from jal.db.operations.fees import FeeKind, FeeCarrier
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# A movement of money or of an asset between two accounts. Either end may be UNKNOWN when the transfer is recorded -
-# a statement or a chain fetcher sees the side it was taken from, and the account on the other side may live on a
-# chain that isn't fetched yet or reach the user through an exchange whose statement comes later. Such a leg is left
-# NULL ("money on the way") instead of being guessed at import time and is settled when its counterpart is met; until
-# then the value sits in the Transfers book, which turns an unanswered question into a visible balance rather than a
-# silent wrong one. See the description of the table in jal_init.sql.
-#
-# Only the legs that exist are processed: sequence_parts() below leaves out the part whose account is NULL, so a pending
-# transfer contributes exactly one part to the ledger.
+# A movement of money or of an asset between two accounts. Either end may be UNKNOWN when the transfer is recorded, as a
+# statement or a chain fetcher sees only its own side. Such an end is NULL until its counterpart is met, and until then
+# the value sits in the Transfers book, where it is visible. See the description of the table in jal_init.sql.
+# sequence_parts() below leaves out the part whose account is NULL, so a pending transfer has one part in the ledger.
 class Transfer(FeeCarrier, LedgerTransaction):
     Fee = 0
     Outgoing = -1
@@ -195,24 +190,13 @@ class Transfer(FeeCarrier, LedgerTransaction):
         return self._note
 
     # oid of the transfer that already records the same movement of assets, or 0 if there is none.
-    #
-    # Identity here is the movement itself, not the record: the transaction it happened in ('number' - a tx hash for
-    # a blockchain fetch), the quantity of the asset it moved and the two accounts it moved between. That is exactly
-    # what both sides of an on-chain transfer between two wallets of the user's own agree on, while the rest of the
-    # record does not - only the sender's side carries the gas - so find_operation(), which compares every validated
-    # field, cannot recognize the two as one and the same movement.
-    #
-    # The search is deliberately narrow. It requires a non-empty 'number', so it can never collapse two transfers
-    # that merely look alike, and it keys on the transaction that produced them; and it requires a symbol, so a
-    # money transfer (which carries no asset and whose 'number' is a free-form reference) is never matched.
-    # 'not_after_oid' bounds it to transfers stored earlier, which is what makes it a search for what an EARLIER
-    # import wrote rather than for what the running one just did.
-    #
-    # An unknown account is part of the key, not a wildcard: a movement seen from its sending wallet alone and the
-    # same movement seen from its receiving wallet alone are two DIFFERENT records of one transaction, and the second
-    # brings the account the first did not know. Matching them here would drop it and lose that account for good -
-    # pairing the two legs into one settled transfer is settlement's job, not deduplication's. So a NULL matches a
-    # NULL and nothing else, which is what re-fetching an already imported history produces.
+    # Identity here is the movement: its transaction ('number' - a tx hash), the asset and quantity, and the two
+    # accounts. It is what both wallets' records of one transfer agree on, while other fields may differ (only the
+    # sender knows the gas), so find_operation() can't recognize them.
+    # A money transfer is never matched, as its 'number' is a free-form reference. 'not_after_oid' limits the search to
+    # transfers stored by earlier imports.
+    # An unknown account is part of the key and matches only another unknown one: the same movement seen from the other
+    # wallet brings the account that was missing, so it must be paired by the settlement and not dropped as a duplicate.
     @classmethod
     def find_by_movement(cls, data: dict, not_after_oid: int) -> int:
         if not data.get('number') or not data.get('symbol_id'):
@@ -288,19 +272,11 @@ class Transfer(FeeCarrier, LedgerTransaction):
         oid = cls._read(query + " ORDER BY oid LIMIT 1", params)
         return int(oid) if oid else 0
 
-    # oid of the pending transfer that records the same movement as 'data' from the side 'data' completes, or 0 if
-    # there is none (and 0 as well if there are several, which is not an answer but an ambiguity).
-    #
-    # This is the counterpart of find_by_movement() for the case that deduplication deliberately doesn't cover: a
-    # record that names BOTH ends of a movement one of whose ends is already stored as unknown. The two are the same
-    # movement - same transaction, same asset, same quantity - and the second one brings exactly what the first was
-    # missing, so it must complete that leg instead of being stored as a transfer of its own.
-    #
-    # 'not_after_oid' bounds the search to legs stored by an EARLIER import, and that is what makes this safe rather
-    # than merely tidy: within ONE import "A -> ?" and "A -> B" of the same transaction, asset and amount is what a
-    # multisend paying two addresses looks like when only one of them could be resolved, and folding those together
-    # would delete a real movement. A leg an earlier import left pending cannot be the other half of a multisend the
-    # running import is writing now.
+    # oid of the pending transfer that 'data' completes, or 0 if there is none or there are several: 'data' names BOTH
+    # ends of a movement that is already stored with one end unknown - same transaction, same asset, same quantity.
+    # 'not_after_oid' limits the search to legs of EARLIER imports, and it is essential: within ONE import "A -> ?" and
+    # "A -> B" of the same transaction and amount is a multisend to two addresses, and folding them together would
+    # delete a real movement.
     @classmethod
     def find_pending_counterpart(cls, data: dict, not_after_oid: int) -> int:
         if not data.get('number') or not data.get('symbol_id'):
@@ -382,17 +358,11 @@ class Transfer(FeeCarrier, LedgerTransaction):
     def leg_symbol(leg: dict) -> str:
         return leg['symbol'].symbol() if leg['symbol'] else leg['asset'].symbol()
 
-    # Every transfer leg that is still unsettled as of 'timestamp'.
-    #
-    # This is read straight from 'transfers' and involves no ledger at all: an unsettled leg IS a row with a NULL
-    # account, so the answer is exact, complete and always fresh - it cannot disagree with the operations themselves
-    # and cannot go stale between ledger rebuilds. ('bridges' answers "which halves are pending" the same way.)
-    #
+    # Every transfer leg that is still unsettled as of 'timestamp', read from 'transfers' without the ledger.
     # Each record describes the leg from the side that IS known, and 'opart' says which side that is:
-    #   Outgoing - sent from 'account_id', destination unknown: value that left an account and reached none, so it
-    #              belongs to no account and is invisible in any per-account balance
-    #   Incoming - arrived at 'account_id', source unknown: already counted there, but holding a cost basis of zero
-    #              until the sending leg is found (see processPendingArrival)
+    #   Outgoing - sent from 'account_id', destination unknown: the value belongs to no account and is in no balance
+    #   Incoming - arrived at 'account_id', source unknown: already counted there, but at a cost basis of zero until the
+    #     sending leg is found (see processPendingArrival)
     # 'qty' is what the leg moves: for an asset transfer both legs carry the quantity in 'withdrawal', while a money
     # transfer may convert currency and so states each side separately.
     @classmethod
@@ -429,21 +399,12 @@ class Transfer(FeeCarrier, LedgerTransaction):
         return legs
 
     # Every asset transfer that arrived with NO COST BASIS for its position to open at, as of 'timestamp'.
-    #
-    # 'deposit' of an asset transfer is not an amount but the cost basis the arrived asset opens at, and it is read
-    # only when the two accounts are kept in different currencies (see processAssetTransfer): a basis travels with the
-    # asset when they agree, and has to be restated when they don't. Nothing that records a transfer knows that
-    # restatement - an import stores it as zero and a settlement asks the user (see TransferSettlement.settle_linked)
-    # - so a cross-currency transfer opens its destination lots at ZERO unless somebody fills it in, and what was paid
-    # for the asset is lost at the moment it crosses.
-    #
-    # A zero is not necessarily wrong - an asset that genuinely cost nothing has no basis to carry - which is why
-    # this is a list to look through rather than a fault to report. What makes it worth keeping is that such a
-    # transfer sits in no other list: it is complete, so every settlement view is done with it, and the zero surfaces
-    # only as a gain when the asset is finally sold.
-    #
-    # Read straight from 'transfers' like pending_legs() above, and for the same reason: the answer is exact and
-    # cannot go stale between ledger rebuilds.
+    # 'deposit' of an asset transfer is the cost basis of the arrived asset. It is read only when the two accounts have
+    # different currencies (see processAssetTransfer), and no import knows it, so it is zero unless somebody fills it
+    # in.
+    # A zero may be right - an asset that cost nothing has no basis to carry - so this is a list to look through and not
+    # an error. Such a transfer is complete and is in no other list, and the zero would surface only as a gain when the
+    # asset is sold.
     @classmethod
     def legs_without_cost_basis(cls, timestamp: int = None) -> list:
         timestamp = Setup.MAX_TIMESTAMP if timestamp is None else timestamp
@@ -647,17 +608,11 @@ class Transfer(FeeCarrier, LedgerTransaction):
         engine.carry_in(transfer_trades, self._deposit_account, self._asset, self, fx_factor=rate)
         return self._deposit
 
-    # An asset that arrived from a source that is still unknown. There is no sending leg, so there is neither a value
-    # parked in the Transfers book to drain nor a closed deal whose lots could be carried over - the position is
-    # opened here instead, at ZERO cost basis. That is the same treatment the zero-value branch of the settled path
-    # above already gives an asset "received with its cost basis left to be filled in later"; without it an unmatched
-    # arrival would abort the whole ledger rebuild on "Asset withdrawal not found".
-    #
-    # Zero is deliberately not a guess: it keeps the whole of a later disposal as profit rather than understating it,
-    # and it is corrected the moment the transfer is settled and its source leg supplies the real basis. The negative
-    # Transfers entry is what makes the arrival visible as in-transit value of its own (the transfer
-    # settlement invariant: positive = sent but not arrived, negative = arrived from an unknown source), so a settled
-    # pair cancels exactly.
+    # An asset that arrived from a source that is still unknown. There is no value in the Transfers book to drain and no
+    # closed deal whose lots could be carried over, so the position is opened here at ZERO cost basis. It is corrected
+    # when the transfer is settled and its source leg supplies the real basis.
+    # The negative Transfers entry makes the arrival visible as in-transit value (positive = sent but not arrived,
+    # negative = arrived from an unknown source), so a settled pair cancels exactly.
     def processPendingArrival(self, ledger, transfer_amount):
         self.process_lots(ledger.lots)
         ledger.appendTransaction(self, BookAccount.Transfers, -transfer_amount, asset_id=self._asset.id(), value=Decimal('0'))

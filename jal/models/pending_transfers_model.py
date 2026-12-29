@@ -43,42 +43,28 @@ class PendingLegTreeItem(AbstractTreeItem):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Lists every transfer leg that is still waiting for its counterpart. This is the safety net of the one-legged
-# transfer model: without it an unsettled leg is a record nobody ever looks at again, and legs accumulate silently
-# (which is the one new failure mode that model introduces).
+# Lists every transfer leg that is still waiting for its counterpart, so that unsettled legs don't accumulate unnoticed.
+# The list comes straight from 'transfers' (Transfer.pending_legs) and needs no ledger rebuild. Values are computed at
+# read time from the quotes of the report date.
 #
-# The list comes straight from 'transfers' (Transfer.pending_legs) and so needs no ledger rebuild to be current.
-# Values are computed AT READ TIME from the quotes of the report date - nothing derived is stored.
+# 'value' is the money that is IN TRANSIT and not what the leg is worth:
+#   * an outgoing leg has left its account and reached none, so its value is in no balance and is counted here;
+#   * an incoming leg is already counted in the account it landed on, so it contributes zero. What it lacks is a cost
+#     basis.
 #
-# 'value' is the money that is IN TRANSIT, which is deliberately not the same as what the leg is worth:
-#   * an outgoing leg has left its account and reached none, so its value belongs to no account, is invisible in
-#     every per-account balance, and is counted here;
-#   * an incoming leg has already arrived - it is counted in the account it landed on, and counting it again here
-#     would double it, so it contributes zero. What it lacks is not a location but a cost basis, which stays zero
-#     until the sending leg is found.
-# The total is therefore the money genuinely in flight, while the list itself stays complete.
-#
-# The rows are of kinds that are settled in different ways, and each kind carries its own pale background so the
-# list can be read as the few groups it is rather than as one undifferentiated worklist:
-#   SENT     the money left and where it went is unknown - what the total above is made of
-#   ARRIVED  it landed and where it came from is unknown - already counted, but at a cost basis of zero
-#   BRIDGE   a cross-chain send whose arrival is still awaited: the same money in flight, recorded as a pending
-#            half-bridge rather than as a transfer leg because the fetcher recognized the contract it went into.
-#            It is listed here for exactly that reason - which of the two a movement became is an accident of the
-#            protocol registry, and a worklist that showed only one of them would answer "what money of mine is in
-#            flight" with a number that leaves the other out. It settles differently, though (BridgeMatcher, from
-#            the Operations list), so it is a kind of its own rather than a leg among the others.
-#   BASIS    not pending at all: a settled cross-currency transfer whose destination lots opened at zero because
-#            nothing ever stated their cost basis. Shown only on request (see updateView), because a zero may be
-#            correct and only the user can tell - what matters is that it is possible to look.
-#   HELD     a leg whose other record the transaction hash has found, held back because the two accounts are kept
-#            in different currencies and what the asset cost has to be stated - Match asks for it.
-#   POISONING an arrival from an address minted to be mistaken for one of the user's own - an address-poisoning
-#            attack, waiting to be copied out of the history in place of the real address. It is not a leg awaiting
-#            its other end at all: nobody sent it, so nothing will ever settle it.
-#   AIRDROP  an arrival of an asset the wallet has never otherwise dealt in - which is what something pushed in
-#            uninvited looks like, though a first genuine acquisition looks the same until the second one happens.
-#            A paler shade than the one above, because that is a suspicion and the one above is not.
+# The rows are of kinds that are settled in different ways, each with its own pale background:
+#   SENT      the money left and where it went is unknown - what the total above is made of
+#   ARRIVED   it landed and where it came from is unknown - already counted, but at a cost basis of zero
+#   BRIDGE    a cross-chain send whose arrival is still awaited: the same money in flight, but recorded as a pending
+#             half-bridge as the fetcher recognized the contract. Settled by BridgeMatcher, from the Operations list
+#   BASIS     not pending at all: a settled cross-currency transfer whose destination lots opened at zero because
+#             nothing stated their cost basis. Shown only on request (see updateView), as a zero may be correct
+#   HELD      a leg whose other record the transaction hash has found, held back because the two accounts are kept
+#             in different currencies and what the asset cost has to be stated - Match asks for it
+#   POISONING an arrival from an address minted to be mistaken for one of the user's own (see address_match.py).
+#             Nothing will ever settle it
+#   AIRDROP   an arrival of an asset the wallet has never otherwise dealt in. A paler shade, as it is only a
+#             suspicion: a first genuine acquisition looks the same until the second one happens
 class PendingTransfersModel(ReportTreeModel):
     SENT = 'sent'
     ARRIVED = 'arrived'
@@ -339,16 +325,10 @@ class PendingTransfersModel(ReportTreeModel):
         self.prepareData()
 
     # The rows to show, in the order to show them in.
-    #
-    # The three sources this list is made of are three different tables, each already ordered by itself - and
-    # appending them one after another laid three date sequences on top of each other, which put every pending
-    # half-bridge below every transfer leg whatever the dates were. The two ends of one movement are what this
-    # report exists to bring together, and they could not even be near each other. So the rows are merged and
-    # ordered as ONE list, by date until the user asks for something else.
-    #
-    # The timestamp is the tie-breaker under every other sort, and the oid under that: without them rows that
-    # agree on the sorted column (the same asset, the same account, an empty note) would come out in whatever
-    # order the tables happened to be read in, and would move around between two identical reloads.
+    # They come from three tables and are ordered as ONE list, by date until the user asks for something else, so that
+    # the two ends of one movement stand near each other.
+    # The timestamp is the tie-breaker under every other sort, and the oid under that: otherwise rows that agree on the
+    # sorted column would move around between two identical reloads.
     def _shown(self) -> list:
         rows = [record for record in self._records if self._matches(record)]
         if self._anchor is not None and self._ranked:
@@ -502,17 +482,10 @@ class PendingTransfersModel(ReportTreeModel):
         return next((name for name in self._protocol_names if name in (note or '')), '')
 
     # Which of the report's actions this leg is waiting for, named as the button that performs it.
-    #
-    # The worklist offers six buttons and the row itself never said which of them applied - the knowledge was in the
-    # tooltips and in the user's head, and picking wrong means being refused by a dialog rather than being told. It
-    # costs nothing to say: the three hints this answer is made of (dust_hint, address_suggestion,
-    # duplicate_asset_hint) are already asked for above, to build the rest of the row.
-    #
-    # The order is the order of certainty, and it is the same one the row's kind follows. An arrival nobody sent
-    # isn't waiting for a counterpart at all, so it comes first; then an address that resolves to an account of the
-    # user's, which is a fact about where the money went rather than a guess; then two legs that a single
-    # transaction recorded under two assets, which no settlement can pair until the assets are merged. What is left
-    # needs a counterpart chosen on the other side and paired by one of the buttons under the panels.
+    # The order is the order of certainty, the same as for the row's kind: an arrival nobody sent isn't waiting for a
+    # counterpart at all; then an address that resolves to an account of the user's; then two legs that one transaction
+    # recorded under two assets, which can't be paired until the assets are merged. What is left needs a counterpart
+    # chosen on the other side and paired by one of the buttons under the panels.
     def _leg_action(self, kind: str, suggested: int, duplicate) -> str:
         if kind in (self.POISONING, self.AIRDROP):
             return self.tr("Dust")
