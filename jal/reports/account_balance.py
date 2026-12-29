@@ -1,3 +1,4 @@
+from decimal import Decimal
 from functools import partial
 from PySide6.QtCore import Qt, Slot, QObject, QDateTime, QMargins
 from PySide6.QtWidgets import QWidget, QHBoxLayout
@@ -6,6 +7,7 @@ from jal.reports.reports import Reports
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.common_models import AccountListModel
+from jal.db.net_worth import NetWorthHistory
 from jal.ui.reports.ui_account_balance_report import Ui_AccountBalanceHistoryReportWidget
 from jal.widgets.mdi import MdiWidget
 from jal.db.clock import day_finish, local_datetime
@@ -121,5 +123,6 @@ class AccountBalanceHistoryReportWindow(MdiWidget):
         if not points:   # no ledger rows, or the range ends before the first one
             self.chart.clear()
             return
-        balances = [{'timestamp': ts, 'balance': account.balance(ts)} for ts in points]
+        history = NetWorthHistory([account]).balances(points)
+        balances = [{'timestamp': ts, 'balance': x.get(account.id(), Decimal('0'))} for ts, x in zip(points, history)]
         self.chart.updateView(balances, JalAsset(account.currency()).symbol())
