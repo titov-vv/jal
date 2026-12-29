@@ -238,15 +238,9 @@ def _reordered_legs(changes: dict) -> list:
 # Writes the whole run as one transaction - a half-re-clocked database has two conventions in it and no way to tell
 # which row is on which. The ledger is asked for on the next start: every book it holds is keyed by timestamp.
 def _write(changes: dict) -> None:
-    database = JalDB()
-    database.start_transaction()
-    try:
+    with JalDB().transaction():
         for (table, column), column_changes in changes.items():
             for oid, timestamp in column_changes.items():
                 JalDB._exec(f"UPDATE {table} SET {column}=:timestamp WHERE oid=:oid",
                             [(":timestamp", timestamp), (":oid", oid)])
         JalSettings().setValue('RebuildDB', 1)
-    except Exception:
-        database.rollback_transaction()
-        raise
-    database.commit_transaction()

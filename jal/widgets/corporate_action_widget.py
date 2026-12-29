@@ -146,22 +146,20 @@ class CorporateActionWidget(AbstractOperationDetails):
         return True
 
     def _save(self):
-        JalDB().start_transaction()
         try:
-            if not self.model.submitAll():
-                raise RuntimeError(self.tr("Operation submit failed: ") + self.model.lastError().text())
-            oid = self.model.data(self.model.index(0, self.model.fieldIndex("oid")))
-            if oid is None:  # we just have saved new action record and need last inserted id
-                oid = self.model.last_insert_id()
-            for row in range(self.results_model.rowCount()):
-                self.results_model.setData(self.results_model.index(row, self.results_model.fieldIndex("action_id")), oid)
-            if not self.results_model.submitAll():
-                raise RuntimeError(self.tr("Operation details submit failed: ") + self.results_model.lastError().text())
+            with JalDB().transaction():
+                if not self.model.submitAll():
+                    raise RuntimeError(self.tr("Operation submit failed: ") + self.model.lastError().text())
+                oid = self.model.data(self.model.index(0, self.model.fieldIndex("oid")))
+                if oid is None:  # we just have saved new action record and need last inserted id
+                    oid = self.model.last_insert_id()
+                for row in range(self.results_model.rowCount()):
+                    self.results_model.setData(self.results_model.index(row, self.results_model.fieldIndex("action_id")), oid)
+                if not self.results_model.submitAll():
+                    raise RuntimeError(self.tr("Operation details submit failed: ") + self.results_model.lastError().text())
         except Exception as e:
-            JalDB().rollback_transaction()   # also empties the caches
             logging.fatal(e)
             return
-        JalDB().commit_transaction()
         self.modified = False
         self.ui.commit_button.setEnabled(False)
         self.ui.revert_button.setEnabled(False)

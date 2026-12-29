@@ -15,7 +15,7 @@ from jal.data_export.tax_reports.russia import TaxesRussia
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.asset import JalAsset
 from jal.db.category import JalCategory
-from jal.db.db import JalDB, JalDBError
+from jal.db.db import JalDB, JalDBError, JalQueryError
 from jal.db.ledger import Ledger
 from jal.db.operations import LedgerTransaction, OpeningBalance
 from jal.widgets.opening_balance_widget import OpeningBalanceWidget
@@ -105,9 +105,10 @@ def test_zero_cost(broker):
 def test_contradictory_rows_are_refused(broker, kind, symbol, price):
     oid = JalDB().allocate_operation_id(LedgerTransaction.OpeningBalance)
     symbol = symbol_id_for(SHARE, USD) if symbol else None
-    assert JalDB._exec("INSERT INTO opening_balances (oid, timestamp, type, account_id, symbol_id, amount, price) "
-                       "VALUES (:oid, 0, :type, 1, :symbol, '1', :price)",
-                       [(":oid", oid), (":type", kind), (":symbol", symbol), (":price", price)]) is None
+    with pytest.raises(JalQueryError):
+        JalDB._exec("INSERT INTO opening_balances (oid, timestamp, type, account_id, symbol_id, amount, price) "
+                    "VALUES (:oid, 0, :type, 1, :symbol, '1', :price)",
+                    [(":oid", oid), (":type", kind), (":symbol", symbol), (":price", price)])
 
 
 # ----------------------------------------------------------------------------------------------------------------------

@@ -268,14 +268,8 @@ class TokenListProvider(QObject, JalDB):
     # Returns the number of rows actually cached, which may be less than len(entries) as a list may
     # mention the same address twice and duplicates are collapsed by the uniqueness index.
     def _store(self, list_id: int, kind: int, location_id: int, entries: list) -> int:
-        db = JalDB()
-        db.start_transaction()
-        try:
+        with JalDB().transaction():
             self._replace_cached(list_id, kind, location_id, entries)
-        except Exception:
-            db.rollback_transaction()
-            raise
-        db.commit_transaction()
         stored = self._read("SELECT count(*) FROM token_list_cache "
                             "WHERE list_id=:list_id AND location_id=:location_id",
                             [(":list_id", list_id), (":location_id", location_id)])

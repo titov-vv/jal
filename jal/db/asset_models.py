@@ -1,7 +1,7 @@
 from PySide6.QtCore import Qt, QModelIndex
 from PySide6.QtSql import QSqlQueryModel, QSqlTableModel
 from PySide6.QtWidgets import QMessageBox
-from jal.db.db import JalDB
+from jal.db.db import JalDB, JalQueryError
 from jal.db.common_models_abstract import AbstractReferenceListModel, AttributeListModel
 from jal.db.asset import JalAsset
 from jal.db.icon import JalIcons
@@ -138,15 +138,13 @@ class SymbolsListModel(QSqlQueryModel, JalDB):
     def remove_symbol(self, symbol_id) -> bool:
         asset_id = JalSymbol(symbol_id).asset().id()
         drop_asset = self.is_last_symbol(symbol_id)
-        self.start_transaction()
-        if self._exec("DELETE FROM asset_symbol WHERE id=:id", [(":id", symbol_id)]) is None:
-            self.rollback_transaction()
+        try:
+            with self.transaction():
+                self._exec("DELETE FROM asset_symbol WHERE id=:id", [(":id", symbol_id)])
+                if drop_asset:
+                    self._exec("DELETE FROM assets WHERE id=:id", [(":id", asset_id)])
+        except JalQueryError:
             return False
-        if drop_asset:
-            if self._exec("DELETE FROM assets WHERE id=:id", [(":id", asset_id)]) is None:
-                self.rollback_transaction()
-                return False
-        self.commit_transaction()
         JalDB().invalidate_cache()  # Removed symbol (and possibly its asset) is cached by JalSymbol/JalAsset
         return True
 

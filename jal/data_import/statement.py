@@ -865,27 +865,22 @@ class Statement(QObject):   # derived from QObject to have proper string transla
     # Returns a dict of dict with amounts:
     # { account_1: { asset_1: X, asset_2: Y, ...}, account_2: { asset_N: Z, ...}, ... }
     def import_into_db(self):
-        db = JalDB()
-        db.start_transaction()
         JalDB._operation_tally = tally = {}
         try:
-            self._correct_stored_times()
-            for section in self._section_loaders:
-                if section in self._data:
-                    self._section_loaders[section](self._data[section])
-            # A statement that brings the counterpart of a leg stored as pending settles it, and the pairing is a
-            # question about the whole database rather than about this statement - the two legs of one movement may
-            # well have arrived in two different imports. It runs inside the same transaction, so an import either
-            # lands settled or doesn't land at all. Only a statement whose 'number' is a transaction hash may take
-            # part: pairing on a free-form reference number would be a guess.
-            if self._transfers_are_unique_per_transaction:
-                TransferSettlement().settle_all()
-        except Exception:
-            db.rollback_transaction()
-            raise
+            with JalDB().transaction():
+                self._correct_stored_times()
+                for section in self._section_loaders:
+                    if section in self._data:
+                        self._section_loaders[section](self._data[section])
+                # A statement that brings the counterpart of a leg stored as pending settles it, and the pairing is a
+                # question about the whole database rather than about this statement - the two legs of one movement may
+                # well have arrived in two different imports. It runs inside the same transaction, so an import either
+                # lands settled or doesn't land at all. Only a statement whose 'number' is a transaction hash may take
+                # part: pairing on a free-form reference number would be a guess.
+                if self._transfers_are_unique_per_transaction:
+                    TransferSettlement().settle_all()
         finally:
             JalDB._operation_tally = None
-        db.commit_transaction()
         self._log_summary(tally)
         if self._stored_times:
             logging.info(self.tr("Operation times corrected from the statement: ") + f"{len(self._stored_times)}")

@@ -12,7 +12,7 @@ import sqlite3
 import numbers
 import importlib
 import sqlparse
-from contextlib import closing
+from contextlib import closing, contextmanager
 from configparser import ConfigParser, Error as ConfigError
 from packaging.version import Version
 from PySide6.QtCore import QStandardPaths
@@ -54,6 +54,12 @@ class JalDBError:
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# Raised when the database refuses a statement; the statement itself has changed nothing
+class JalQueryError(RuntimeError):
+    pass
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 class JalSqlError:
     def __init__(self, msg):
         self.translations = {
@@ -72,7 +78,7 @@ class JalSqlError:
 
     def show(self):
         if "pytest" in sys.modules:  # Throw exception if we are in test mode or handle it if we are live
-            raise RuntimeError(self._message)
+            raise JalQueryError(self._message)
         QMessageBox().warning(None, self.tr("Database error"), self._message, QMessageBox.Ok)
 
     def custom(self):
@@ -294,7 +300,7 @@ class JalDB:
     # params is a list of tuples (":param", value) which are used to prepare SQL query
     # Current transaction will be committed if 'commit' set to true
     # Parameter 'forward_only' may be used for optimization
-    # return value - QSqlQuery object (to allow iteration through result)
+    # return value - QSqlQuery object (to allow iteration through result), JalQueryError is raised if it fails
     # 'reuse' takes a prepared query from the statement cache, if one is active; only for a caller that doesn't
     # iterate the returned query, as the next call with the same text re-binds it
     @classmethod
@@ -308,8 +314,9 @@ class JalDB:
             query = QSqlQuery(db)
             query.setForwardOnly(forward_only)
             if not query.prepare(sql_text):
-                logging.error(f"SQL query preparation failure: '{query.lastError().text()}' for query '{sql_text}'")
-                return None
+                error_text = query.lastError().text()
+                logging.error(f"SQL query preparation failure: '{error_text}' for query '{sql_text}'")
+                raise JalQueryError(error_text)
             if key:
                 JalDB._statements[key] = query
         assert len(cls._param_names(sql_text)) == len(params), \
@@ -337,7 +344,7 @@ class JalDB:
                 error.show()
             else:
                 logging.error(f"SQL failure: '{error.message()}' for query '{sql_text}' with params '{params}'")
-            return None
+            raise JalQueryError(error.message())
         if commit and not JalDB._transaction_depth:
             db.commit()
         return query
@@ -452,7 +459,7 @@ class JalDB:
 
     # ------------------------------------------------------------------------------------------------------------------
     # Every commit waits for the disk, so a power loss can't corrupt the database.
-    # A write outside a transaction is a commit of its own: wrap a loop of writes in start_transaction().
+    # A write outside a transaction is a commit of its own: wrap a loop of writes in transaction().
     def enable_sync(self):
         _ = self._exec("PRAGMA synchronous = FULL")
 
@@ -481,12 +488,13 @@ class JalDB:
         except FileNotFoundError:
             return JalDBError(JalDBError.NoDeltaFile, script_file)
         for clean_statement in statements:
-            if self._exec(clean_statement, commit=False) is None:
-                _ = self._exec("ROLLBACK")
+            try:
+                self._exec(clean_statement, commit=False)
+            except JalQueryError:
+                QSqlQuery(self.connection()).exec("ROLLBACK")   # is refused if the script has no transaction open
                 self.connection().close()
                 return JalDBError(JalDBError.SQLFailure, f"FAILED: {clean_statement}")
-            else:
-                logging.debug(f"EXECUTED OK:\n{clean_statement}")
+            logging.debug(f"EXECUTED OK:\n{clean_statement}")
         return JalDBError(JalDBError.NoError)
 
     # A schema delta that needs more than SQL declares a code companion by writing its own number into the
@@ -583,13 +591,24 @@ class JalDB:
         self.enable_fk(True)
         return JalDBError(JalDBError.NoError)
 
+    # Does everything inside the 'with' block or, if it raises, nothing of it; the exception goes on to the caller
+    @contextmanager
+    def transaction(self):
+        self.start_transaction()
+        try:
+            yield
+        except BaseException:
+            self.rollback_transaction()
+            raise
+        self.commit_transaction()
+
     # Opens an explicit transaction; commits of regular queries are suppressed until commit/rollback_transaction().
     # Calls nest: an inner level is an SQLite savepoint deciding only its own edits; each start needs one decision.
     def start_transaction(self):
         if JalDB._transaction_depth:
             self._savepoint("SAVEPOINT", JalDB._transaction_depth)
         elif not self.connection().transaction():
-            logging.warning(f"Failed to start transaction: '{self.connection().lastError().text()}'")
+            raise JalQueryError(f"Failed to start transaction: '{self.connection().lastError().text()}'")
         JalDB._transaction_depth += 1
 
     def commit_transaction(self):
@@ -600,7 +619,10 @@ class JalDB:
         if JalDB._transaction_depth:
             self._savepoint("RELEASE", JalDB._transaction_depth)
         elif not self.connection().commit():
-            logging.warning(f"Failed to commit transaction: '{self.connection().lastError().text()}'")
+            error_text = self.connection().lastError().text()
+            self.connection().rollback()   # a refused commit leaves the transaction open
+            self.invalidate_cache()
+            raise JalQueryError(f"Failed to commit transaction: '{error_text}'")
 
     def rollback_transaction(self):
         if not JalDB._transaction_depth:
@@ -621,7 +643,7 @@ class JalDB:
     def _savepoint(self, command: str, level: int):
         query = QSqlQuery(self.connection())
         if not query.exec(f"{command} jal_level_{level}"):
-            logging.error(f"Failed to {command} jal_level_{level}: '{query.lastError().text()}'")
+            raise JalQueryError(f"Failed to {command} jal_level_{level}: '{query.lastError().text()}'")
 
     def commit(self):
         if not JalDB._transaction_depth:

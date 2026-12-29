@@ -159,22 +159,20 @@ class IncomeSpendingWidget(AbstractOperationDetails):
         return True
 
     def _save(self):
-        JalDB().start_transaction()
         try:
-            if not self.model.submitAll():
-                raise RuntimeError(self.tr("Operation submit failed: ") + self.model.lastError().text())
-            pid = self.model.data(self.model.index(0, self.model.fieldIndex("oid")))
-            if pid is None:  # we just have saved new action record and need last inserted id
-                pid = self.model.last_insert_id()
-            for row in range(self.details_model.rowCount()):   # Set PID for all child records
-                self.details_model.setData(self.details_model.index(row, self.details_model.fieldIndex("pid")), pid)
-            if not self.details_model.submitAll():
-                raise RuntimeError(self.tr("Operation details submit failed: ") + self.details_model.lastError().text())
+            with JalDB().transaction():
+                if not self.model.submitAll():
+                    raise RuntimeError(self.tr("Operation submit failed: ") + self.model.lastError().text())
+                pid = self.model.data(self.model.index(0, self.model.fieldIndex("oid")))
+                if pid is None:  # we just have saved new action record and need last inserted id
+                    pid = self.model.last_insert_id()
+                for row in range(self.details_model.rowCount()):   # Set PID for all child records
+                    self.details_model.setData(self.details_model.index(row, self.details_model.fieldIndex("pid")), pid)
+                if not self.details_model.submitAll():
+                    raise RuntimeError(self.tr("Operation details submit failed: ") + self.details_model.lastError().text())
         except Exception as e:
-            JalDB().rollback_transaction()   # also empties the caches
             logging.fatal(e)
             return
-        JalDB().commit_transaction()
         self.modified = False
         self.ui.commit_button.setEnabled(False)
         self.ui.revert_button.setEnabled(False)

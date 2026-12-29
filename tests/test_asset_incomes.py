@@ -5,12 +5,13 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from decimal import Decimal
 
+import pytest
 import sqlparse
 
 from tests.fixtures import project_root, data_path, prepare_db, prepare_db_fifo
 from tests.helpers import d2t, create_stocks, symbol_id_for
 from jal.constants import Setup
-from jal.db.db import JalDB
+from jal.db.db import JalDB, JalQueryError
 from jal.db.operations import LedgerTransaction, AssetPayment, AssetIncome, FeeKind
 
 # The subtypes as schema 76 numbered them, which is the state the delta meets. They are renumbered from 1 by it,
@@ -198,7 +199,8 @@ def test_the_upgrade_refuses_a_database_that_holds_a_bond_amortization(prepare_d
         guard = [x for x in sqlparse.split(delta.read()) if 'asset_payments WHERE type = 5' in x]
     assert len(guard) == 1
 
-    assert JalDB._exec(sqlparse.format(guard[0], strip_comments=True).strip()) is None   # the delta stops here
+    with pytest.raises(JalQueryError):   # the delta stops here
+        JalDB._exec(sqlparse.format(guard[0], strip_comments=True).strip())
 
     assert JalDB._read("SELECT COUNT(*) FROM asset_payments WHERE type = 5") == 1   # ... and nothing was re-labelled
 

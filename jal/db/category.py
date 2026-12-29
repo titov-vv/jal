@@ -97,12 +97,13 @@ class JalCategory(JalDB):
     def replace_with(self, new_id):
         if new_id == self._id or self.is_predefined():   # the replaced one is deleted
             return
-        self._exec("UPDATE action_details SET category_id=:new_id WHERE category_id=:old_id",
-                   [(":new_id", new_id), (":old_id", self._id)])
-        self._exec("UPDATE receipt_items SET category_id=:new_id WHERE category_id=:old_id",
-                   [(":new_id", new_id), (":old_id", self._id)])
-        # Children move one level up, or they would be deleted together with their parent
-        self._exec("UPDATE categories SET pid=(SELECT pid FROM categories WHERE id=:old_id) WHERE pid=:old_id",
-                   [(":old_id", self._id)])
-        self._exec("DELETE FROM categories WHERE id=:old_id", [(":old_id", self._id)], commit=True)
+        with self.transaction():
+            self._exec("UPDATE action_details SET category_id=:new_id WHERE category_id=:old_id",
+                       [(":new_id", new_id), (":old_id", self._id)])
+            self._exec("UPDATE receipt_items SET category_id=:new_id WHERE category_id=:old_id",
+                       [(":new_id", new_id), (":old_id", self._id)])
+            # Children move one level up, or they would be deleted together with their parent
+            self._exec("UPDATE categories SET pid=(SELECT pid FROM categories WHERE id=:old_id) WHERE pid=:old_id",
+                       [(":old_id", self._id)])
+            self._exec("DELETE FROM categories WHERE id=:old_id", [(":old_id", self._id)])
         self._id = 0

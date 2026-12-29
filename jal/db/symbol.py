@@ -142,7 +142,7 @@ class JalSymbol(JalDB):
     def _load_symbol_data(cls, symbol_id: int) -> dict:
         data = {}
         query = cls._exec("SELECT * FROM asset_symbol WHERE id=:id", [(":id", symbol_id)])
-        if query is not None and query.next():
+        if query.next():
             data = cls._read_record(query, named=True)
             data['ID'] = {}  # Dictionary of identifiers (id_type -> id_value) linked to this symbol
             id_query = cls._exec("SELECT id_type, id_value FROM symbol_ids WHERE symbol_id=:id ORDER BY id_type",

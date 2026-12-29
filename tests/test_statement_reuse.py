@@ -1,5 +1,6 @@
 from tests.fixtures import project_root, data_path, prepare_db
-from jal.db.db import JalDB
+import pytest
+from jal.db.db import JalDB, JalQueryError
 
 _NAME = "SELECT name FROM accounts WHERE id=:id"
 
@@ -48,7 +49,8 @@ def test_a_failed_statement_leaves_the_cache(prepare_db):
     insert = "INSERT INTO tags (pid, tag) VALUES (0, :tag)"
     JalDB.start_statement_reuse()
     try:
-        assert JalDB._exec(insert, [(":tag", None)], reuse=True) is None   # tag is NOT NULL
+        with pytest.raises(JalQueryError):   # tag is NOT NULL
+            JalDB._exec(insert, [(":tag", None)], reuse=True)
         assert not JalDB._statements
         assert JalDB._exec(insert, [(":tag", 'third')], reuse=True) is not None
         assert JalDB._read("SELECT COUNT(*) FROM tags WHERE tag='third'") == 1

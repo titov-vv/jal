@@ -36,17 +36,18 @@ class JalTag(JalDB):
     def replace_with(self, new_id):
         if new_id == self._id:
             return
-        self._exec("UPDATE action_details SET tag_id=:new_id WHERE tag_id=:old_id",
-                   [(":new_id", new_id), (":old_id", self._id)])
-        self._exec("UPDATE account_data SET value=:new_id WHERE datatype=:tag AND value=:old_id",
-                   [(":tag", AccountData.Tag), (":new_id", str(new_id)), (":old_id", self._id)])
-        self._exec("UPDATE receipt_items SET tag_id=:new_id WHERE tag_id=:old_id",
-                   [(":new_id", new_id), (":old_id", self._id)])
-        self._exec("UPDATE operation_portfolios SET tag_id=:new_id WHERE tag_id=:old_id",
-                   [(":new_id", new_id), (":old_id", self._id)])
-        # Children move one level up, or they would be deleted together with their parent
-        self._exec("UPDATE tags SET pid=(SELECT pid FROM tags WHERE id=:old_id) WHERE pid=:old_id",
-                   [(":old_id", self._id)])
-        self._exec("DELETE FROM tags WHERE id=:old_id", [(":old_id", self._id)], commit=True)
+        with self.transaction():
+            self._exec("UPDATE action_details SET tag_id=:new_id WHERE tag_id=:old_id",
+                       [(":new_id", new_id), (":old_id", self._id)])
+            self._exec("UPDATE account_data SET value=:new_id WHERE datatype=:tag AND value=:old_id",
+                       [(":tag", AccountData.Tag), (":new_id", str(new_id)), (":old_id", self._id)])
+            self._exec("UPDATE receipt_items SET tag_id=:new_id WHERE tag_id=:old_id",
+                       [(":new_id", new_id), (":old_id", self._id)])
+            self._exec("UPDATE operation_portfolios SET tag_id=:new_id WHERE tag_id=:old_id",
+                       [(":new_id", new_id), (":old_id", self._id)])
+            # Children move one level up, or they would be deleted together with their parent
+            self._exec("UPDATE tags SET pid=(SELECT pid FROM tags WHERE id=:old_id) WHERE pid=:old_id",
+                       [(":old_id", self._id)])
+            self._exec("DELETE FROM tags WHERE id=:old_id", [(":old_id", self._id)])
         JalDB().invalidate_cache()  # Full DB as it impacts JalAccount cache also
         self._id = 0

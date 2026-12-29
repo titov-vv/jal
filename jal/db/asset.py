@@ -562,18 +562,12 @@ class JalAsset(JalDB):
     def set_quotes(self, quotations: list, currency_id: int) -> None:
         data = [x for x in quotations if x['timestamp'] is not None and x['quote'] is not None]  # Drop Nones
         if data:
-            db = JalDB()
-            db.start_transaction()
-            try:
+            with JalDB().transaction():
                 for quote in data:
                     _ = self._exec("INSERT OR REPLACE INTO quotes (asset_id, currency_id, timestamp, quote) "
                                    "VALUES(:asset_id, :currency_id, :timestamp, :quote)",
                                    [(":asset_id", self._id), (":currency_id", currency_id),
                                     (":timestamp", quote['timestamp']), (":quote", format_decimal(quote['quote']))])
-            except Exception:
-                db.rollback_transaction()
-                raise
-            db.commit_transaction()
             begin = min(data, key=lambda x: x['timestamp'])['timestamp']
             end = max(data, key=lambda x: x['timestamp'])['timestamp']
             JalAsset._missing_quotes.clear()   # A quote that was reported as missing may be present now
@@ -695,20 +689,21 @@ class JalAsset(JalDB):
         refusal = self.refusal_to_replace(new_id)
         if refusal:
             return refusal
-        # Adopted first, while the rows still name this asset: a quote or a datatype the survivor already has stays
-        # its own, so only what it is missing crosses over. The rest goes with the asset that is deleted.
-        self._exec("UPDATE OR IGNORE asset_data SET asset_id=:new_id WHERE asset_id=:old_id",
-                   [(":new_id", new_id), (":old_id", self._id)])
-        self._exec("UPDATE OR IGNORE quotes SET asset_id=:new_id WHERE asset_id=:old_id",
-                   [(":new_id", new_id), (":old_id", self._id)])
-        self._exec("UPDATE asset_symbol SET asset_id=:new_id WHERE asset_id=:old_id",
-                   [(":new_id", new_id), (":old_id", self._id)])
-        # ON DELETE CASCADE takes the asset_data and quotes rows that did not cross over (the survivor stated them
-        # already), and nothing that names a listing is reached: the listings belong to the other asset now.
-        self._exec("DELETE FROM assets WHERE id=:old_id", [(":old_id", self._id)])
-        for table in ("trades_closed", "trades_opened", "ledger_totals"):
-            self._exec(f"DELETE FROM {table}")
-        self._exec("DELETE FROM ledger", commit=True)
+        with self.transaction():
+            # Adopted first, while the rows still name this asset: a quote or a datatype the survivor already has stays
+            # its own, so only what it is missing crosses over. The rest goes with the asset that is deleted.
+            self._exec("UPDATE OR IGNORE asset_data SET asset_id=:new_id WHERE asset_id=:old_id",
+                       [(":new_id", new_id), (":old_id", self._id)])
+            self._exec("UPDATE OR IGNORE quotes SET asset_id=:new_id WHERE asset_id=:old_id",
+                       [(":new_id", new_id), (":old_id", self._id)])
+            self._exec("UPDATE asset_symbol SET asset_id=:new_id WHERE asset_id=:old_id",
+                       [(":new_id", new_id), (":old_id", self._id)])
+            # ON DELETE CASCADE takes the asset_data and quotes rows that did not cross over (the survivor stated them
+            # already), and nothing that names a listing is reached: the listings belong to the other asset now.
+            self._exec("DELETE FROM assets WHERE id=:old_id", [(":old_id", self._id)])
+            for table in ("trades_closed", "trades_opened", "ledger_totals"):
+                self._exec(f"DELETE FROM {table}")
+            self._exec("DELETE FROM ledger")
         logging.info(JalDB.tr("Assets merged: ") + f"{self._record.name} -> {JalAsset(new_id).name()}")
         JalDB().invalidate_cache()   # listings moved, so both assets' and both symbols' cached rows are stale
         self._id = 0
@@ -873,7 +868,7 @@ class JalAsset(JalDB):
         query = cls._exec("SELECT DISTINCT s.asset_id FROM asset_symbol s LEFT JOIN assets a ON a.id=s.asset_id "
                           "WHERE s.symbol=:symbol COLLATE NOCASE AND a.type_id=:crypto AND s.active=1",
                           [(":symbol", symbol), (":crypto", PredefinedAsset.Crypto)])
-        while query is not None and query.next():
+        while query.next():
             asset_ids.append(cls._read_record(query, cast=[int]))
         return asset_ids
 
@@ -890,7 +885,7 @@ class JalAsset(JalDB):
                           "ORDER BY s.id LIMIT 1) AS symbol "
                           "FROM assets a WHERE a.type_id=:crypto ORDER BY a.full_name COLLATE NOCASE",
                           [(":crypto", PredefinedAsset.Crypto)])
-        while query is not None and query.next():
+        while query.next():
             record = cls._read_record(query, named=True)
             assets.append({'id': int(record['id']), 'name': record['full_name'], 'symbol': record['symbol']})
         return assets
@@ -937,7 +932,7 @@ class JalAssetCreator(JalDB):
             "INSERT INTO assets (type_id, full_name, country_id) "
             "VALUES (:type, :full_name, coalesce((SELECT id FROM countries WHERE code=:country), 0))",
             [(":type", type_id), (":full_name", name), (":country", country)])
-        self._id = query.lastInsertId() if query is not None else 0
+        self._id = query.lastInsertId()
 
     def id(self) -> int:
         return self._id
@@ -949,7 +944,7 @@ class JalAssetCreator(JalDB):
             "VALUES (:asset_id, :symbol, :currency, :location_id)",
             [(":asset_id", self._id), (":symbol", symbol), (":currency", currency_id),
              (":location_id", location_id)])
-        return query.lastInsertId() if query is not None else 0
+        return query.lastInsertId()
 
     # Attaches an identifier to a specific symbol id (obtained from add_symbol() above) - never guesses.
     def add_identifier(self, symbol_id: int, id_type: int, id_value: str) -> None:

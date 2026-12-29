@@ -122,17 +122,17 @@ class FirstStartDialog(QDialog):
         self.ui.SaveBtn.setEnabled(bool(currency) and bool(self.ui.CountryCombo.currentData()))
 
     def accept(self) -> None:
-        db = JalDB()
-        db.start_transaction()
-        JalSettings().setLanguage(self.ui.LanguageCombo.currentData())
-        currency_id = CurrencyChoice().provide(self.ui.CurrencyCombo.currentData()[0])
-        if currency_id and JalResidence.state(currency_id, self.ui.CountryCombo.currentData()[0],
-                                              self.ui.TimezoneCombo.currentText()):
-            db.commit_transaction()
-            super().accept()
+        try:
+            with JalDB().transaction():
+                JalSettings().setLanguage(self.ui.LanguageCombo.currentData())
+                currency_id = CurrencyChoice().provide(self.ui.CurrencyCombo.currentData()[0])
+                if not currency_id or not JalResidence.state(currency_id, self.ui.CountryCombo.currentData()[0],
+                                                             self.ui.TimezoneCombo.currentText()):
+                    raise RuntimeError("The facts of the ledger weren't written")
+        except RuntimeError:
+            QMessageBox.critical(self, self.windowTitle(), self.tr("The answers can't be saved"))
             return
-        db.rollback_transaction()
-        QMessageBox.critical(self, self.windowTitle(), self.tr("The answers can't be saved"))
+        super().accept()
 
     def done(self, result) -> None:
         QApplication.removeTranslator(self._translator)

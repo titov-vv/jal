@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QDialog, QMessageBox, QApplication
 from jal import __version__
 from jal.constants import BookAccount, Setup
 from jal.db.helpers import format_decimal
-from jal.db.db import JalDB
+from jal.db.db import JalDB, JalQueryError
 from jal.db.account import JalAccount
 from jal.db.lots import LedgerLotStore, LotEngine
 from jal.db.portfolio import PortfolioLots
@@ -156,8 +156,12 @@ class Ledger(QObject, JalDB):
     @classmethod
     def refresh_sequence(cls) -> bool:
         _ = cls._exec("DELETE FROM ledger_sequence")
-        return cls._exec("INSERT INTO ledger_sequence (operation_id, opart, timestamp, account_id) "
-                         + cls._sequence_population()) is not None
+        try:
+            cls._exec("INSERT INTO ledger_sequence (operation_id, opart, timestamp, account_id) "
+                      + cls._sequence_population())
+        except JalQueryError:
+            return False
+        return True
 
     # A database can arrive without a sequence - a schema upgrade, a re-clocked file, a rebuild the user declined -
     # and until one is built no operation is listed at all.

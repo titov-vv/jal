@@ -4,7 +4,7 @@ from PySide6.QtGui import QColor, QFontMetrics, QIcon, QPainter, QPainterPath, Q
 from PySide6.QtWidgets import QApplication
 from jal.constants import IconOwner, IconSource, PredefinedAsset
 from jal.db.cache import DbCache
-from jal.db.db import JalDB
+from jal.db.db import JalDB, JalQueryError
 from jal.db.settings import JalSettings
 from jal.widgets.icons import JalIcon
 from jal.widgets.theme import Theme
@@ -138,7 +138,7 @@ class JalIcons(JalDB):
             query = cls._exec("SELECT s.id, s.symbol FROM asset_symbol AS s "
                               "LEFT JOIN assets AS a ON a.id=s.asset_id WHERE a.type_id=:money",
                               [(":money", PredefinedAsset.Money)])
-            while query is not None and query.next():
+            while query.next():
                 listing_id, ticker = cls._read_record(query)
                 cls._currencies[listing_id] = ticker
         return cls._currencies
@@ -185,11 +185,12 @@ class JalIcons(JalDB):
             return False
         if source == IconSource.Downloaded and cls.source(entity, item_id) == IconSource.User:
             return False
-        query = cls._exec("INSERT OR REPLACE INTO icons (entity, item_id, image, source) "
-                          "VALUES (:entity, :id, :image, :source)",
-                          [(":entity", entity), (":id", item_id),
-                           (":image", QByteArray(bytes(image))), (":source", source)], commit=True)
-        if query is None:
+        try:
+            cls._exec("INSERT OR REPLACE INTO icons (entity, item_id, image, source) "
+                      "VALUES (:entity, :id, :image, :source)",
+                      [(":entity", entity), (":id", item_id),
+                       (":image", QByteArray(bytes(image))), (":source", source)], commit=True)
+        except JalQueryError:
             return False
         cls._remember(entity, item_id, image, source)
         return True
@@ -316,7 +317,7 @@ class JalIcons(JalDB):
         query = cls._exec("SELECT MIN(item_id) AS item_id, image FROM icons "
                           "WHERE entity=:entity AND length(image)>0 GROUP BY image ORDER BY item_id",
                           [(":entity", entity)])
-        while query is not None and query.next():
+        while query.next():
             item_id, image = cls._read_record(query)
             images.append((int(item_id), bytes(image)))
         return images

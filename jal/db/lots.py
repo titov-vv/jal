@@ -1,7 +1,7 @@
 from decimal import Decimal
 from PySide6.QtSql import QSqlQuery
 from jal.constants import Setup
-from jal.db.db import JalDB
+from jal.db.db import JalDB, JalQueryError
 from jal.db.helpers import format_decimal
 import jal.db.operations
 import jal.db.closed_trade
@@ -395,9 +395,11 @@ class ScratchLotStore(LedgerLotStore):
 
     # A store that isn't ready must stop its replay: the lots would mix with those of the previous one
     def _run(self, sql_text: str, params=None):
-        if self._exec(sql_text, params) is None:
+        try:
+            self._exec(sql_text, params)
+        except JalQueryError as e:
             raise jal.db.operations.LedgerError(
-                JalDB.tr("Can't prepare the storage of the lot replay, restart JAL and try again"))
+                JalDB.tr("Can't prepare the storage of the lot replay, restart JAL and try again")) from e
 
     def _clear(self):
         self._run(f"DELETE FROM {self._opened}")

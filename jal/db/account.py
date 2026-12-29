@@ -722,15 +722,10 @@ class JalAccount(JalDB):
         refusals, records = self.closure_plan(timestamp, note)
         if refusals:
             return refusals
-        self.start_transaction()
-        try:
+        with self.transaction():
             for otype, data in records:
                 jal.db.operations.LedgerTransaction.create_new(otype, data)
             self.set_status(AccountStatus.Closed)
-        except Exception:
-            self.rollback_transaction()
-            raise
-        self.commit_transaction()
         return []
 
     # The latest moment an operation touches the account, read from the operation tables themselves:

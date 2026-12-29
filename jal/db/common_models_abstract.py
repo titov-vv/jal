@@ -4,7 +4,7 @@ from PySide6.QtCore import Qt, QAbstractItemModel, QModelIndex, QMimeData, QByte
 from PySide6.QtSql import QSqlTableModel, QSqlRelationalTableModel
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QMessageBox
-from jal.db.db import JalDB, JalSqlError
+from jal.db.db import JalDB, JalQueryError, JalSqlError
 from jal.db.icon import JalIcons
 from jal.db.name_completer import NameCompleter
 from jal.db.tag import JalTag
@@ -414,8 +414,9 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
         if column == self._default_name and not self._name_is_free(value, item_id):
             return False
         self._start_editing()
-        if self._exec(f"UPDATE {self._table} SET {column}=:value WHERE id=:id",
-                      [(":id", item_id), (":value", value)]) is None:
+        try:
+            self._exec(f"UPDATE {self._table} SET {column}=:value WHERE id=:id", [(":id", item_id), (":value", value)])
+        except JalQueryError:
             return False
         self.dataChanged.emit(index, index, Qt.DisplayRole | Qt.EditRole)
         self.layoutChanged.emit()   # Emit unconditionally as item order may be changed after editing
@@ -523,12 +524,14 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
             parent_id = self.ROOT_PID
         else:
             parent_id = parent.internalId()
-        self.beginInsertRows(parent, row, row + count - 1)
         self._start_editing()
-        _ = self._exec(f"INSERT INTO {self._table}(pid, {self._default_name}) VALUES (:pid, :default_value)",
+        self.beginInsertRows(parent, row, row + count - 1)
+        try:
+            self._exec(f"INSERT INTO {self._table}(pid, {self._default_name}) VALUES (:pid, :default_value)",
                        [(":pid", parent_id), (":default_value", self.valid_new_name())])
-        self.endInsertRows()
-        self.layoutChanged.emit()
+        finally:   # views are left in a wrong state without it
+            self.endInsertRows()
+            self.layoutChanged.emit()
         return True
 
     def removeRows(self, row, count, parent=None):
@@ -543,12 +546,16 @@ class SqlTreeModel(BaseReferenceModelMixin, QAbstractItemModel, JalDB):
         indexes = [self.index(x, 0, parent) for x in range(row, row + count)]
         if not all(x.isValid() for x in indexes):   # the hidden root has no index: its removal would take the whole tree
             return False
-        self.beginRemoveRows(parent, row, row + count - 1)
         self._start_editing()
-        for index in indexes:
-            self.delete(index.internalId())
-        self.endRemoveRows()
-        self.layoutChanged.emit()
+        self.beginRemoveRows(parent, row, row + count - 1)
+        try:
+            for index in indexes:
+                self.delete(index.internalId())
+        except JalQueryError:
+            return False
+        finally:   # views are left in a wrong state without it
+            self.endRemoveRows()
+            self.layoutChanged.emit()
         return True
 
     def addElement(self, index, in_group=0):  # in_group is used for plain model only, not tree

@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QWidget, QMessageBox
 from tests.fixtures import project_root, data_path, prepare_db, prepare_db_fifo
 from tests.helpers import d2t
 from jal.constants import Setup, PredefinedAsset, AssetLocation, SymbolId, IconOwner, IconSource
-from jal.db.db import JalDB, JalDBError
+from jal.db.db import JalDB, JalDBError, JalQueryError
 from jal.db.asset import JalAsset, JalAssetCreator
 from jal.db.symbol import JalSymbol
 from jal.db.icon import JalIcons
@@ -81,8 +81,9 @@ def test_only_live_listings_have_to_be_unique(prepare_db):
     _listing(asset, 'RSC', USD, AssetLocation.NYSE_EXCHANGE, active=0)
     _listing(asset, 'RSC', USD, AssetLocation.NYSE_EXCHANGE, active=1)
     assert JalDB._read("SELECT COUNT(*) FROM asset_symbol WHERE asset_id=:a", [(":a", asset)]) == 2
-    assert JalDB._exec("INSERT INTO asset_symbol (asset_id, symbol, currency_id, location_id, active) "
-                       "VALUES (:a, 'rsc', 2, :l, 1)", [(":a", asset), (":l", AssetLocation.NYSE_EXCHANGE)]) is None
+    with pytest.raises(JalQueryError):
+        JalDB._exec("INSERT INTO asset_symbol (asset_id, symbol, currency_id, location_id, active) "
+                    "VALUES (:a, 'rsc', 2, :l, 1)", [(":a", asset), (":l", AssetLocation.NYSE_EXCHANGE)])
 
 
 # add_symbol() finds the live listing among superseded twins, keeps a crypto listing in its venue's currency and

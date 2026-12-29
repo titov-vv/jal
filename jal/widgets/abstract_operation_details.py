@@ -212,16 +212,15 @@ class AbstractOperationDetails(QWidget):
     # In a transaction, because saving a new operation writes two rows: the root one that assignOperationId() takes
     # the id from, and the operation itself. A submit that fails would otherwise leave the root row behind.
     def _save(self):
-        JalDB().start_transaction()
-        if not self.model.submitAll():
-            JalDB().rollback_transaction()
-            logging.fatal(self.tr("Operation submit failed: ") + self.model.lastError().text())
+        try:
+            with JalDB().transaction():
+                if not self.model.submitAll():
+                    raise RuntimeError(self.tr("Operation submit failed: ") + self.model.lastError().text())
+                if self.fee_widget is not None and not self.fee_widget.submit(self._saved_oid()):
+                    raise RuntimeError(self.tr("Operation fee submit failed: ") + self.name)
+        except Exception as e:
+            logging.fatal(e)
             return False
-        if self.fee_widget is not None and not self.fee_widget.submit(self._saved_oid()):
-            JalDB().rollback_transaction()
-            logging.fatal(self.tr("Operation fee submit failed: ") + self.name)
-            return False
-        JalDB().commit_transaction()
         self.modified = False
         self.ui.commit_button.setEnabled(False)
         self.ui.revert_button.setEnabled(False)

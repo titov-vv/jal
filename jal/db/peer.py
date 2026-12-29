@@ -118,38 +118,33 @@ class JalPeer(JalDB):
     # Replaces every given peer with its group {peer_id: group_id}, the old names are kept in the notes of operations
     @classmethod
     def merge_into_groups(cls, groups: dict) -> None:
-        db = JalDB()
-        db.start_transaction()
-        try:
+        with JalDB().transaction():
             for peer_id, group_id in groups.items():
                 peer = JalPeer(peer_id)
                 peer.replace_with(group_id, old_name=peer.name())
-        except Exception:
-            db.rollback_transaction()
-            raise
-        db.commit_transaction()
 
     # if old_name isn't empty then it is put in the notes of operations, after the text that is there already
     def replace_with(self, new_id, old_name=''):
         if new_id == self._id or self.is_predefined():   # the replaced one is deleted
             return
-        self._exec("UPDATE accounts SET organization_id=:new_id WHERE organization_id=:old_id",
-                   [(":new_id", new_id), (":old_id", self._id)])
-        if old_name:
-            self._exec("UPDATE actions SET note=CASE WHEN COALESCE(note, '')='' THEN :old_name "
-                       "ELSE note || ' (' || :old_name || ')' END WHERE peer_id=:old_id",
-                       [(":old_name", old_name), (":old_id", self._id)])
-        self._exec("UPDATE actions SET peer_id=:new_id WHERE peer_id=:old_id",
-                   [(":new_id", new_id), (":old_id", self._id)])
-        self._exec("UPDATE map_peer SET mapped_to=:new_id WHERE mapped_to=:old_id",
-                   [(":new_id", new_id), (":old_id", self._id)])
-        # an item both peers remember stays as the new peer has it
-        self._exec("UPDATE OR IGNORE receipt_items SET peer_id=:new_id WHERE peer_id=:old_id",
-                   [(":new_id", new_id), (":old_id", self._id)])
-        self._exec("DELETE FROM receipt_items WHERE peer_id=:old_id", [(":old_id", self._id)])
-        # Children move one level up, or they would be deleted together with their parent
-        self._exec("UPDATE agents SET pid=(SELECT pid FROM agents WHERE id=:old_id) WHERE pid=:old_id",
-                   [(":old_id", self._id)])
-        self._exec("DELETE FROM agents WHERE id=:old_id", [(":old_id", self._id)], commit=True)
+        with self.transaction():
+            self._exec("UPDATE accounts SET organization_id=:new_id WHERE organization_id=:old_id",
+                       [(":new_id", new_id), (":old_id", self._id)])
+            if old_name:
+                self._exec("UPDATE actions SET note=CASE WHEN COALESCE(note, '')='' THEN :old_name "
+                           "ELSE note || ' (' || :old_name || ')' END WHERE peer_id=:old_id",
+                           [(":old_name", old_name), (":old_id", self._id)])
+            self._exec("UPDATE actions SET peer_id=:new_id WHERE peer_id=:old_id",
+                       [(":new_id", new_id), (":old_id", self._id)])
+            self._exec("UPDATE map_peer SET mapped_to=:new_id WHERE mapped_to=:old_id",
+                       [(":new_id", new_id), (":old_id", self._id)])
+            # an item both peers remember stays as the new peer has it
+            self._exec("UPDATE OR IGNORE receipt_items SET peer_id=:new_id WHERE peer_id=:old_id",
+                       [(":new_id", new_id), (":old_id", self._id)])
+            self._exec("DELETE FROM receipt_items WHERE peer_id=:old_id", [(":old_id", self._id)])
+            # Children move one level up, or they would be deleted together with their parent
+            self._exec("UPDATE agents SET pid=(SELECT pid FROM agents WHERE id=:old_id) WHERE pid=:old_id",
+                       [(":old_id", self._id)])
+            self._exec("DELETE FROM agents WHERE id=:old_id", [(":old_id", self._id)])
         self.invalidate_cache()   # JalAccount keeps its organization there
         self._id = 0

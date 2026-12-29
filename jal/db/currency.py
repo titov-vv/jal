@@ -4,7 +4,7 @@ import os
 from PySide6.QtCore import QT_TRANSLATE_NOOP
 from jal.constants import AssetLocation, PredefinedAsset, SymbolId
 from jal.db.asset import JalAsset, JalAssetCreator
-from jal.db.db import JalDB
+from jal.db.db import JalDB, JalQueryError
 from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingsRegistry, SettingDescriptor, SettingType, TickItem
 from jal.db.symbol import JalSymbol
@@ -45,13 +45,13 @@ class CurrencyChoice(JalDB):
         if not added and not removed:
             return
         language = JalSettings().getLanguage()
-        self.start_transaction()
-        done = all([self._add(known[x], known[x].get(language, known[x]['en'])) for x in added] +
-                   [self._exec("DELETE FROM assets WHERE id=:id", [(":id", ledger[x].id())]) is not None for x in removed])
-        if done:
-            self.commit_transaction()
-        else:
-            self.rollback_transaction()
+        try:
+            with self.transaction():
+                for x in added:
+                    self._add(known[x], known[x].get(language, known[x]['en']))
+                for x in removed:
+                    self._exec("DELETE FROM assets WHERE id=:id", [(":id", ledger[x].id())])
+        except JalQueryError:
             logging.error(JalDB.tr("The list of currencies wasn't changed"))
         self.invalidate_cache()
 
@@ -116,12 +116,10 @@ class CurrencyChoice(JalDB):
         return ', '.join(reasons)
 
     @staticmethod
-    def _add(iso: dict, name: str) -> bool:
+    def _add(iso: dict, name: str) -> None:
         creator = JalAssetCreator(PredefinedAsset.Money, name)
-        symbol_id = creator.add_symbol(iso['code'], creator.id(), AssetLocation.BANK_ACCOUNT) if creator.id() else 0
-        if symbol_id:
-            creator.add_identifier(symbol_id, SymbolId.ISO4217_CODE, iso['number'])
-        return bool(symbol_id)
+        symbol_id = creator.add_symbol(iso['code'], creator.id(), AssetLocation.BANK_ACCOUNT)
+        creator.add_identifier(symbol_id, SymbolId.ISO4217_CODE, iso['number'])
 
 
 SettingsRegistry.register(SettingDescriptor(

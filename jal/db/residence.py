@@ -1,5 +1,5 @@
 from bisect import bisect_right
-from jal.db.db import JalDB
+from jal.db.db import JalDB, JalQueryError
 from jal.db.helpers import day_begin, now_ts
 from jal.db.cache import DbCache
 
@@ -33,10 +33,13 @@ class JalResidence(JalDB):
     def state(cls, currency_id: int, country_id: int, timezone: str) -> bool:
         if not cls.is_initial():
             return False
-        query = cls._exec("UPDATE residence SET currency_id=:currency, country_id=:country, timezone=:timezone",
-                          [(":currency", currency_id), (":country", country_id), (":timezone", timezone)], commit=True)
+        try:
+            cls._exec("UPDATE residence SET currency_id=:currency, country_id=:country, timezone=:timezone",
+                      [(":currency", currency_id), (":country", country_id), (":timezone", timezone)], commit=True)
+        except JalQueryError:
+            return False
         cls.db_cache.clear_cache()
-        return query is not None
+        return True
 
     # Returns the timeline as two parallel lists: the dates rows are in force from, and the (currency, country,
     # timezone) each of them states - with the facts of the earlier rows already carried forward.

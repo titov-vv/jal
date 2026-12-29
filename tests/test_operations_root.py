@@ -3,6 +3,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from decimal import Decimal
 
+import pytest
 import sqlparse
 
 from PySide6.QtWidgets import QWidget
@@ -11,7 +12,7 @@ from tests.fixtures import project_root, data_path, prepare_db, prepare_db_fifo
 from tests.helpers import d2t, create_assets, create_actions, create_dividends, create_trades, create_transfers, \
     create_corporate_actions, create_conversions, create_swaps, create_bridges, symbol_id_for, operation_id
 from jal.constants import PredefinedAsset, PredefinedCategory, Setup
-from jal.db.db import JalDB
+from jal.db.db import JalDB, JalQueryError
 from jal.db.account import JalAccountCreator
 from jal.db.operations import CorporateAction, LedgerTransaction
 from jal.db.ledger import Ledger
@@ -374,10 +375,10 @@ def test_a_part_of_an_operation_is_listed_once(prepare_db_fifo, project_root):
     JalDB._exec("INSERT INTO ledger_sequence (operation_id, opart, timestamp, account_id) "
                 "VALUES (:oid, 0, :ts, 1)", [(":oid", oid), (":ts", d2t(210107))], commit=True)
 
-    duplicate = JalDB._exec("INSERT INTO ledger_sequence (operation_id, opart, timestamp, account_id) "
-                            "VALUES (:oid, 0, :ts, 1)", [(":oid", oid), (":ts", d2t(210107))], commit=True)
+    with pytest.raises(JalQueryError):    # UNIQUE (operation_id, opart)
+        JalDB._exec("INSERT INTO ledger_sequence (operation_id, opart, timestamp, account_id) "
+                    "VALUES (:oid, 0, :ts, 1)", [(":oid", oid), (":ts", d2t(210107))], commit=True)
 
-    assert duplicate is None    # UNIQUE (operation_id, opart)
     assert JalDB._read("SELECT COUNT(*) FROM ledger_sequence") == 1
 
 
