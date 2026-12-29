@@ -4,7 +4,6 @@ import jal.db.account
 from jal.db.asset import JalAsset
 from jal.db.symbol import JalSymbol
 from jal.db.display_format import ts2dt
-from jal.widgets.icons import JalIcon
 from jal.db.operations.base import LedgerError, LedgerTransaction
 
 
@@ -155,9 +154,13 @@ class FeeCarrier:
             return False
         return self._opart == self.Fee or self._opart > self.ExtraFee
 
-    # The glyph a fee row wears - gas gets its own, every other kind shares the plain fee icon.
-    def fee_icon(self):
-        return JalIcon.GAS_FEE if self._part_fee().kind() == FeeKind.Gas else JalIcon.FEE
+    # The kind (see FeeKind) of the fee that a fee row draws
+    def fee_kind(self) -> int:
+        return self._part_fee().kind()
+
+    # The part of the operation this object stands for
+    def part(self) -> int:
+        return self._opart
 
     # The parts the fees of this operation contribute, read from 'fees'. 'moment' is the column of the operation's
     # own table the fee is charged at - a transfer's fee rides its withdrawal, a bridge's gas the leg that starts

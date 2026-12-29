@@ -15,6 +15,7 @@ from jal.widgets.delegates import FloatDelegate, set_grids_metrics
 from jal.db.display_format import ts2dt
 from jal.widgets.helpers import date_column_width, restore_columns, TableSelectionRestorer
 from jal.widgets.mdi import MdiWidget
+from jal.widgets.operation_icons import operation_icon
 from jal.widgets.reference_dialogs import TagsListDialog
 from jal.widgets.selection_dialog import SelectReferenceDialog
 
@@ -52,7 +53,7 @@ class PortfolioReviewModel(QAbstractTableModel):
         if role == Qt.DisplayRole:
             return self.data_text(item, index.column())
         if role == Qt.DecorationRole and index.column() == 0:
-            return item['operation'].icon()
+            return operation_icon(item['operation'])
         if role == Qt.ToolTipRole and index.column() == 1:
             return self._issue_hint(item['issue'])
         return None

@@ -4,7 +4,6 @@ from jal.db.helpers import remove_exponent, is_day_marker
 import jal.db.account
 from jal.db.asset import JalAsset
 from jal.db.symbol import JalSymbol
-from jal.widgets.icons import JalIcon
 from jal.db.operations.base import LedgerError, TaxStatus, LedgerTransaction
 
 
@@ -57,7 +56,6 @@ class OpeningBalance(LedgerTransaction):
         self._note = self._data['note'] if self._data['note'] else ''
         self._peer_id = self._account.organization()
         self._view_rows = 2 if self.is_asset() else 1
-        self._icon = JalIcon[JalIcon.OPENING_BALANCE]
         self._oname = LedgerTransaction.tr("Opening balance")
         self._reconciled = self._account.reconciled_at() >= self._timestamp
 

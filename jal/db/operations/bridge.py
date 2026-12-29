@@ -5,7 +5,6 @@ import jal.db.account
 from jal.db.asset import JalAsset
 from jal.db.symbol import JalSymbol
 from jal.db.display_format import ts2dt
-from jal.widgets.icons import JalIcon
 from jal.db.operations.base import LedgerError, TaxStatus, LedgerTransaction
 from jal.db.operations.fees import FeeCarrier
 
@@ -67,10 +66,6 @@ class Bridge(FeeCarrier, LedgerTransaction):
 
     def __init__(self, operation_data=None, opart=Outgoing):
         assert opart in [Bridge.Outgoing, Bridge.Incoming, Bridge.Fee, Bridge.InKindFee], "Unknown bridge part"
-        # Both legs wear the bridge itself - the asset-transfer arrows made a crossing look like any other
-        # transfer. The leg is named by a corner dot, the same marker JalIcon.TRANSFER_ASSET_* use.
-        icons = {Bridge.Outgoing: JalIcon.BRIDGE_OUT,
-                 Bridge.Incoming: JalIcon.BRIDGE_IN}
         self.names = {Bridge.Outgoing: LedgerTransaction.tr("Outgoing bridge"),
                       Bridge.Incoming: LedgerTransaction.tr("Incoming bridge"),
                       Bridge.Fee: LedgerTransaction.tr("Bridge fee"),
@@ -104,7 +99,6 @@ class Bridge(FeeCarrier, LedgerTransaction):
         self._number = self._in_tx_hash if self._on_arrival() else self._out_tx_hash
         self._note = self._data['note']
         self._timestamp = self._in_timestamp if self._on_arrival() else self._out_timestamp
-        self._icon = JalIcon[icons.get(opart, self.fee_icon())]
         self._oname = self.names[opart]
         if self._on_arrival():
             self._reconciled = self._has_in and self._in_account.reconciled_at() >= self._in_timestamp

@@ -17,6 +17,7 @@ from jal.db.operations import LedgerTransaction, AssetIncome
 from jal.db.settings import JalSettings
 from jal.widgets.icons import JalIcon
 from jal.widgets.operations_widget import OperationsWidget
+from jal.widgets.operation_icons import operation_icon
 
 USD, COIN = 2, 4
 INTEREST, TAXES, FEES = PredefinedCategory.Interest, PredefinedCategory.Taxes, PredefinedCategory.Fees
@@ -79,7 +80,7 @@ def test_accruals_are_folded_by_month(window):
                                   [Decimal('-7')], [Decimal('7')]]
     assert _column(window, 4)[-1] == balances[-1] and _column(window, 4)[0] == balances[1]
     assert _index(window, MARCH, 0).data(Qt.DecorationRole).cacheKey() == \
-        LedgerTransaction.get_operation(LedgerTransaction.IncomeSpending, 1, 0).icon().cacheKey()   # keeps its own icon
+        operation_icon(LedgerTransaction.get_operation(LedgerTransaction.IncomeSpending, 1, 0)).cacheKey()   # keeps its own icon
     window.ui.FoldBtn.click()
     assert len(_column(window, 0)) == 10
 

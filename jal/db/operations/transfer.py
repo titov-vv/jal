@@ -1,11 +1,10 @@
 import logging
 from decimal import Decimal
-from jal.constants import Setup, BookAccount, PredefinedAccountType, TransferMark
+from jal.constants import Setup, BookAccount, TransferMark
 import jal.db.account
 from jal.db.asset import JalAsset
 from jal.db.symbol import JalSymbol
 from jal.db.display_format import ts2dt
-from jal.widgets.icons import JalIcon
 from jal.db.operations.base import LedgerError, LedgerAssetShortage, TaxStatus, LedgerTransaction
 from jal.db.operations.fees import FeeKind, FeeCarrier
 
@@ -50,12 +49,6 @@ class Transfer(FeeCarrier, LedgerTransaction):
 
     def __init__(self, oid=None, opart=0, duplicate_before=None):
         assert opart in [Transfer.Outgoing, Transfer.Incoming, Transfer.Fee], "Unknown transfer type"
-        icons = {
-            (Transfer.Outgoing, True): JalIcon.TRANSFER_OUT,
-            (Transfer.Incoming, True): JalIcon.TRANSFER_IN,
-            (Transfer.Outgoing, False): JalIcon.TRANSFER_ASSET_OUT,
-            (Transfer.Incoming, False): JalIcon.TRANSFER_ASSET_IN,
-        }
         self.names = {
             (Transfer.Outgoing, True): LedgerTransaction.tr("Outgoing transfer"),
             (Transfer.Incoming, True): LedgerTransaction.tr("Incoming transfer"),
@@ -100,9 +93,8 @@ class Transfer(FeeCarrier, LedgerTransaction):
         # only account stands here (and the lookup then correctly finds nothing).
         self._account = self._withdrawal_account if self._has_out else self._deposit_account
         self._note = self._data['note']
-        # Icon and name describe the transfer itself, so they are resolved from the transferred asset before the
+        # The name describes the transfer itself, so it is resolved from the transferred asset before the
         # fee part re-points self._asset/_account below
-        self._icon = JalIcon[self._deposit_box_icon() or icons.get((opart, self._asset.id() == 0), self.fee_icon())]
         self._oname = self.names[(opart, self._asset.id() == 0)]
         if self._opart == Transfer.Fee and self._part_fee().is_asset_fee():
             # A fee paid in an asset is withdrawn from the fee account, not from the account the transfer starts at.
@@ -117,17 +109,9 @@ class Transfer(FeeCarrier, LedgerTransaction):
         if self._opart == Transfer.Fee:
             self._reconciled = self._fee_account.reconciled_at() >= self._withdrawal_timestamp
 
-    # A movement with a term deposit at one of its ends is drawn as what it does to that deposit - money put into
-    # it or taken out of it - instead of a plain transfer arrow.
-    def _deposit_box_icon(self):
-        is_box = lambda account: account is not None and account.account_type() == PredefinedAccountType.Deposit
-        if self._opart == Transfer.Fee or self._asset.id():
-            return None
-        if is_box(self._deposit_account):
-            return JalIcon.DEPOSIT_OPEN
-        if is_box(self._withdrawal_account):
-            return JalIcon.DEPOSIT_CLOSE
-        return None
+    # The accounts the transfer goes from and to, None for the one that is unknown
+    def ends(self) -> tuple:
+        return self._withdrawal_account, self._deposit_account
 
     # A transfer states who bore its fee, so a transfer with no fee has no payer to fall back to either
     def _fee_payer(self):

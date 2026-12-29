@@ -64,8 +64,8 @@ class FoldedAccruals:
         self._accruals = [LedgerTransaction.get_operation(x['otype'], x['oid'], x['opart']) for x in rows]
         self._last = self._accruals[-1]
         self._opened = opened
-        for method in ('type', 'icon', 'timestamp', 'account_name', 'asset_name', 'view_rows', 'value_total',
-                       'value_currency', 'value_currency_icons', 'reconciled'):
+        for method in ('type', 'subtype', 'amount', 'timestamp', 'account_name', 'asset_name', 'view_rows',
+                       'value_total', 'value_currency', 'value_currency_icons', 'reconciled'):
             setattr(self, method, getattr(self._last, method))
 
     # The arrow and the date of the last accrual

@@ -6,7 +6,6 @@ import jal.db.basis_policy
 from jal.db.asset import JalAsset
 from jal.db.symbol import JalSymbol
 from jal.db.display_format import ts2dt
-from jal.widgets.icons import JalIcon
 from jal.db.operations.base import LedgerError, LedgerAssetShortage, TaxStatus, LedgerTransaction, exchange_value
 from jal.db.operations.fees import FeeCarrier
 
@@ -82,7 +81,6 @@ class Conversion(FeeCarrier, LedgerTransaction):
         self._number = self._data['tx_hash']
         self._note = self._data['note']
         is_fee = self._opart == Conversion.Fee
-        self._icon = JalIcon[self.fee_icon() if is_fee else JalIcon.CONVERSION]
         self._oname = LedgerTransaction.tr("Wrapping fee") if is_fee else self._wrapping_name()
         self._peer_id = self._account.organization()
         self._reconciled = self._account.reconciled_at() >= self._timestamp

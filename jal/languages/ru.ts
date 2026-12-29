@@ -6090,598 +6090,598 @@ do you want to save them?</source>
 <context>
     <name>LedgerTransaction</name>
     <message>
-        <location filename="../db/operations/base.py" line="253"/>
+        <location filename="../db/operations/base.py" line="250"/>
         <source>Asset amount is not enough to pay: </source>
         <translation>Недостаточное количество актива для оплаты: </translation>
     </message>
     <message>
-        <location filename="../db/operations/base.py" line="265"/>
+        <location filename="../db/operations/base.py" line="262"/>
         <source>Processed asset amount is less than: </source>
         <translation>Обработанное количество актива меньше, чем: </translation>
     </message>
     <message>
-        <location filename="../db/operations/fees.py" line="187"/>
+        <location filename="../db/operations/fees.py" line="190"/>
         <source>Fee asset isn&apos;t set. Operation: </source>
         <translation>Не указан актив комиссии. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations/fees.py" line="189"/>
+        <location filename="../db/operations/fees.py" line="192"/>
         <source>Can&apos;t collect fee from the account &apos;{}&apos; ({}) as organization isn&apos;t set for it. Date: {}</source>
         <translation>Невозможно удержать комиссию со счёта &apos;{}&apos; ({}), т.к. для него не указана организация. Дата: {}</translation>
     </message>
     <message>
-        <location filename="../db/operations/income_spending.py" line="66"/>
+        <location filename="../db/operations/income_spending.py" line="64"/>
         <source>Spending</source>
         <translation>Расход</translation>
     </message>
     <message>
-        <location filename="../db/operations/income_spending.py" line="69"/>
+        <location filename="../db/operations/income_spending.py" line="66"/>
         <source>Income</source>
         <translation>Приход</translation>
     </message>
     <message>
-        <location filename="../db/operations/income_spending.py" line="90"/>
+        <location filename="../db/operations/income_spending.py" line="87"/>
         <source>Rate: </source>
         <translation>Курс: </translation>
     </message>
     <message>
-        <location filename="../db/operations/income_spending.py" line="152"/>
+        <location filename="../db/operations/income_spending.py" line="149"/>
         <source>Income/Spending transaction has no details: </source>
         <translation>Доход/Расход не имеет детальных записей: </translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="92"/>
-        <location filename="../db/operations/asset_payment.py" line="163"/>
+        <location filename="../db/operations/asset_payment.py" line="83"/>
+        <location filename="../db/operations/asset_payment.py" line="154"/>
         <source>Payment fee</source>
         <translation>Комиссия выплаты</translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="165"/>
+        <location filename="../db/operations/asset_payment.py" line="156"/>
         <source>Tax: </source>
         <translation>Налог: </translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="247"/>
-        <location filename="../db/operations/asset_payment.py" line="373"/>
-        <location filename="../db/operations/chain_action.py" line="69"/>
-        <location filename="../db/operations/corporate_action.py" line="50"/>
-        <location filename="../db/operations/opening_balance.py" line="36"/>
+        <location filename="../db/operations/asset_payment.py" line="238"/>
+        <location filename="../db/operations/asset_payment.py" line="353"/>
+        <location filename="../db/operations/chain_action.py" line="68"/>
+        <location filename="../db/operations/corporate_action.py" line="49"/>
+        <location filename="../db/operations/opening_balance.py" line="35"/>
         <source>UNDEFINED</source>
         <translation>НЕОПРЕДЕЛЕНО</translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="248"/>
+        <location filename="../db/operations/asset_payment.py" line="239"/>
         <source>Dividend</source>
         <translation>Дивиденд</translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="249"/>
+        <location filename="../db/operations/asset_payment.py" line="240"/>
         <source>Bond Interest</source>
         <translation>Купон</translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="250"/>
+        <location filename="../db/operations/asset_payment.py" line="241"/>
         <source>Asset fee/tax</source>
         <translation>Комиссия / налог за ЦБ</translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="251"/>
+        <location filename="../db/operations/asset_payment.py" line="242"/>
         <source>Depositary fee</source>
         <translation>Депозитарная комиссия</translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="252"/>
+        <location filename="../db/operations/asset_payment.py" line="243"/>
         <source>Position financing</source>
         <translation>Плата за финансирование позиции</translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="253"/>
+        <location filename="../db/operations/asset_payment.py" line="244"/>
         <source>Transaction tax</source>
         <translation>Налог на транзакцию</translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="268"/>
+        <location filename="../db/operations/asset_payment.py" line="248"/>
         <source>Dividend payment for:</source>
         <translation>Выплата дивиденда для:</translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="299"/>
+        <location filename="../db/operations/asset_payment.py" line="279"/>
         <source>Can&apos;t process dividend as bank isn&apos;t set for investment account: </source>
         <translation>Невозможно обработать дивиденд, т.к. не указан банк для инвестиционного счёта: </translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="374"/>
+        <location filename="../db/operations/asset_payment.py" line="354"/>
         <source>Stock Dividend</source>
         <translation>Дивиденд акциями</translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="375"/>
+        <location filename="../db/operations/asset_payment.py" line="355"/>
         <source>Stock Vesting</source>
         <translation>Передача акций</translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="376"/>
+        <location filename="../db/operations/asset_payment.py" line="356"/>
         <source>Staking reward</source>
         <translation>Вознаграждение от стейкинга</translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="377"/>
+        <location filename="../db/operations/asset_payment.py" line="357"/>
         <source>Reward</source>
         <translation>Вознаграждение</translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="378"/>
+        <location filename="../db/operations/asset_payment.py" line="358"/>
         <source>Dust attack</source>
         <translation>Пыль</translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="379"/>
+        <location filename="../db/operations/asset_payment.py" line="359"/>
         <source>Rebase adjustment</source>
         <translation>Корректировка переоценки</translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="380"/>
+        <location filename="../db/operations/asset_payment.py" line="360"/>
         <source>Token account rent returned</source>
         <translation>Возврат аренды токена</translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="381"/>
+        <location filename="../db/operations/asset_payment.py" line="361"/>
         <source>Lending interest</source>
         <translation>Проценты по лендингу</translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="404"/>
+        <location filename="../db/operations/asset_payment.py" line="371"/>
         <source>Received:</source>
         <translation>Получено:</translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="411"/>
+        <location filename="../db/operations/asset_payment.py" line="378"/>
         <source>No price for a stock dividend or vesting: {} on {}. Open the operation, state the price it was granted at and rebuild the ledger.</source>
         <translation>Нет цены для дивиденда акциями или передачи акций: {} на {}. Откройте операцию, укажите цену, по которой актив был выдан, и пересчитайте итоги.</translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="428"/>
+        <location filename="../db/operations/asset_payment.py" line="395"/>
         <source>No price data for stock dividend/vesting: </source>
         <translation>Не задана цена для выплаты ценными бумагами: </translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="444"/>
+        <location filename="../db/operations/asset_payment.py" line="411"/>
         <source>No price data to value an asset-denominated payment: </source>
         <translation>Нет котировок для оценки платежа в единицах актива: </translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="519"/>
+        <location filename="../db/operations/asset_payment.py" line="486"/>
         <source>Can&apos;t process asset income as bank isn&apos;t set for investment account: </source>
         <translation>Невозможно обработать доход активом, т.к. не указан банк для инвестиционного счёта: </translation>
     </message>
     <message>
-        <location filename="../db/operations/asset_payment.py" line="524"/>
+        <location filename="../db/operations/asset_payment.py" line="491"/>
         <source>Not supported action: asset income closes short trade.</source>
         <translation>Неподдерживаемое действие: доход активом закрывает короткую позицию.</translation>
     </message>
     <message>
-        <location filename="../db/operations/trade.py" line="61"/>
+        <location filename="../db/operations/trade.py" line="59"/>
         <source>Sell</source>
         <translation>Продажа</translation>
     </message>
     <message>
-        <location filename="../db/operations/trade.py" line="64"/>
+        <location filename="../db/operations/trade.py" line="61"/>
         <source>Buy</source>
         <translation>Покупка</translation>
     </message>
     <message>
-        <location filename="../db/operations/trade.py" line="171"/>
+        <location filename="../db/operations/trade.py" line="168"/>
         <source>Can&apos;t process trade as bank isn&apos;t set for investment account: </source>
         <translation>Невозможно обработать сделку, т.к. не задан банк для инвестиционного счёта: </translation>
     </message>
     <message>
-        <location filename="../db/operations/swap.py" line="120"/>
+        <location filename="../db/operations/swap.py" line="116"/>
         <source>Swap (conversion)</source>
         <translation>Обмен (конвертация)</translation>
     </message>
     <message>
-        <location filename="../db/operations/swap.py" line="121"/>
+        <location filename="../db/operations/swap.py" line="117"/>
         <source>Outgoing swap (conversion)</source>
         <translation>Исходящий обмен (конвертация)</translation>
     </message>
     <message>
-        <location filename="../db/operations/swap.py" line="122"/>
+        <location filename="../db/operations/swap.py" line="118"/>
         <source>Incoming swap (conversion)</source>
         <translation>Входящий обмен (конвертация)</translation>
     </message>
     <message>
-        <location filename="../db/operations/swap.py" line="124"/>
+        <location filename="../db/operations/swap.py" line="120"/>
         <source>Swap</source>
         <translation>Обмен</translation>
     </message>
     <message>
-        <location filename="../db/operations/swap.py" line="124"/>
+        <location filename="../db/operations/swap.py" line="120"/>
         <source>Outgoing swap</source>
         <translation>Исходящий обмен</translation>
     </message>
     <message>
-        <location filename="../db/operations/swap.py" line="125"/>
+        <location filename="../db/operations/swap.py" line="121"/>
         <source>Incoming swap</source>
         <translation>Входящий обмен</translation>
     </message>
     <message>
-        <location filename="../db/operations/swap.py" line="126"/>
-        <location filename="../db/operations/swap.py" line="217"/>
+        <location filename="../db/operations/swap.py" line="122"/>
+        <location filename="../db/operations/swap.py" line="215"/>
         <source>Swap fee</source>
         <translation>Комиссия обмена</translation>
     </message>
     <message>
-        <location filename="../db/operations/swap.py" line="200"/>
+        <location filename="../db/operations/swap.py" line="198"/>
         <source>There are no quotes to value the swap. Date: </source>
         <translation>Нет котировок для оценки обмена. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations/swap.py" line="273"/>
+        <location filename="../db/operations/swap.py" line="271"/>
         <source>Can&apos;t process swap as organization isn&apos;t set for account: </source>
         <translation>Невозможно обработать обмен, т.к. для счёта не указана организация: </translation>
     </message>
     <message>
-        <location filename="../db/operations/swap.py" line="275"/>
+        <location filename="../db/operations/swap.py" line="273"/>
         <source>Swap assets aren&apos;t set. Operation: </source>
         <translation>Не указаны активы обмена. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations/swap.py" line="277"/>
+        <location filename="../db/operations/swap.py" line="275"/>
         <source>Can&apos;t process swap of an asset into itself. Operation: </source>
         <translation>Невозможно выполнить обмен актива в самого себя. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations/swap.py" line="279"/>
+        <location filename="../db/operations/swap.py" line="277"/>
         <source>Swap quantities must be positive. Operation: </source>
         <translation>Количества в обмене должны быть положительными. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations/swap.py" line="281"/>
+        <location filename="../db/operations/swap.py" line="279"/>
         <source>Swap can&apos;t receive an asset before it was exchanged. Operation: </source>
         <translation>Обмен не может получить актив раньше, чем он был обменян. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations/swap.py" line="297"/>
+        <location filename="../db/operations/swap.py" line="295"/>
         <source>Asset amount is not enough for swap processing. Date: </source>
         <translation>Недостаточное количество актива для обработки обмена. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations/swap.py" line="374"/>
+        <location filename="../db/operations/swap.py" line="372"/>
         <source>Processed asset amount is less than swap amount. Date: </source>
         <translation>Обработанное количество актива меньше суммы обмена. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations/opening_balance.py" line="37"/>
+        <location filename="../db/operations/opening_balance.py" line="36"/>
         <source>Money</source>
         <translation>Деньги</translation>
     </message>
     <message>
-        <location filename="../db/operations/opening_balance.py" line="38"/>
+        <location filename="../db/operations/opening_balance.py" line="37"/>
         <source>Asset</source>
         <translation>Актив</translation>
     </message>
     <message>
-        <location filename="../db/operations/opening_balance.py" line="61"/>
+        <location filename="../db/operations/opening_balance.py" line="59"/>
         <source>Opening balance</source>
         <translation>Начальный остаток</translation>
     </message>
     <message>
-        <location filename="../db/operations/opening_balance.py" line="135"/>
+        <location filename="../db/operations/opening_balance.py" line="133"/>
         <source>Not supported action: opening balance of a short position.</source>
         <translation>Действие не поддерживается: начальный остаток короткой позиции.</translation>
     </message>
     <message>
-        <location filename="../db/operations/swap.py" line="336"/>
+        <location filename="../db/operations/swap.py" line="334"/>
         <source>Asset disposal not found for swap.</source>
         <translation>Не найдено списание актива для обмена.</translation>
     </message>
     <message>
-        <location filename="../db/operations/swap.py" line="358"/>
+        <location filename="../db/operations/swap.py" line="356"/>
         <source>There is no FX rate to convert swap proceeds. Date: </source>
         <translation>Нет валютного курса для пересчёта выручки от обмена. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations/transfer.py" line="60"/>
+        <location filename="../db/operations/transfer.py" line="53"/>
         <source>Outgoing transfer</source>
         <translation>Исходящий перевод</translation>
     </message>
     <message>
-        <location filename="../db/operations/transfer.py" line="61"/>
+        <location filename="../db/operations/transfer.py" line="54"/>
         <source>Incoming transfer</source>
         <translation>Входящий перевод</translation>
     </message>
     <message>
-        <location filename="../db/operations/transfer.py" line="62"/>
-        <location filename="../db/operations/transfer.py" line="191"/>
+        <location filename="../db/operations/transfer.py" line="55"/>
+        <location filename="../db/operations/transfer.py" line="175"/>
         <source>Transfer fee</source>
         <translation>Комиссия за перевод</translation>
     </message>
     <message>
-        <location filename="../db/operations/transfer.py" line="63"/>
+        <location filename="../db/operations/transfer.py" line="56"/>
         <source>Outgoing asset transfer</source>
         <translation>Исходящий перевод ЦБ</translation>
     </message>
     <message>
-        <location filename="../db/operations/transfer.py" line="64"/>
+        <location filename="../db/operations/transfer.py" line="57"/>
         <source>Incoming asset transfer</source>
         <translation>Входящий перевод ЦБ</translation>
     </message>
     <message>
-        <location filename="../db/operations/transfer.py" line="65"/>
+        <location filename="../db/operations/transfer.py" line="58"/>
         <source>Asset transfer fee</source>
         <translation>Комиссия за перевод ЦБ</translation>
     </message>
     <message>
-        <location filename="../db/operations/bridge.py" line="184"/>
-        <location filename="../db/operations/transfer.py" line="80"/>
-        <location filename="../db/operations/transfer.py" line="85"/>
+        <location filename="../db/operations/bridge.py" line="178"/>
+        <location filename="../db/operations/transfer.py" line="73"/>
+        <location filename="../db/operations/transfer.py" line="78"/>
         <source>(pending)</source>
         <translation>(в ожидании)</translation>
     </message>
     <message>
-        <location filename="../db/operations/transfer.py" line="196"/>
+        <location filename="../db/operations/transfer.py" line="180"/>
         <source>Cost basis:</source>
         <translation>Стоимость позиции:</translation>
     </message>
     <message>
-        <location filename="../db/operations/transfer.py" line="210"/>
+        <location filename="../db/operations/transfer.py" line="194"/>
         <source>Error. Zero rate</source>
         <translation>Ошибка. Курс равен нулю</translation>
     </message>
     <message>
-        <location filename="../db/operations/transfer.py" line="363"/>
-        <location filename="../db/operations/transfer.py" line="376"/>
+        <location filename="../db/operations/transfer.py" line="347"/>
+        <location filename="../db/operations/transfer.py" line="360"/>
         <source>Arrival precedes departure, transfer is left unsettled: </source>
         <translation>Прибытие раньше отправления, перевод остаётся незавершённым: </translation>
     </message>
     <message>
-        <location filename="../db/operations/transfer.py" line="384"/>
+        <location filename="../db/operations/transfer.py" line="368"/>
         <source>Transfer settled by transaction hash: </source>
         <translation>Перевод завершён по хэшу транзакции: </translation>
     </message>
     <message>
-        <location filename="../db/operations/transfer.py" line="608"/>
+        <location filename="../db/operations/transfer.py" line="592"/>
         <source>Asset amount is not enough for asset transfer processing. Date: </source>
         <translation>Количество актива недостаточно для обработки перевода. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations/transfer.py" line="646"/>
+        <location filename="../db/operations/transfer.py" line="630"/>
         <source>Processed asset amount is less than transfer amount. Date: </source>
         <translation>Обработанное количество меньше, чем количество в трансфере. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations/transfer.py" line="628"/>
+        <location filename="../db/operations/transfer.py" line="612"/>
         <source>Asset withdrawal not found for transfer.</source>
         <translation>Списание актива не найдено для трансфера.</translation>
     </message>
     <message>
-        <location filename="../db/operations/corporate_action.py" line="51"/>
+        <location filename="../db/operations/corporate_action.py" line="50"/>
         <source>Symbol change</source>
         <translation>Смена символа</translation>
     </message>
     <message>
-        <location filename="../db/operations/corporate_action.py" line="52"/>
+        <location filename="../db/operations/corporate_action.py" line="51"/>
         <source>Split</source>
         <translation>Сплит</translation>
     </message>
     <message>
-        <location filename="../db/operations/corporate_action.py" line="53"/>
+        <location filename="../db/operations/corporate_action.py" line="52"/>
         <source>Spin-off</source>
         <translation>Выделение компании (спин-офф)</translation>
     </message>
     <message>
-        <location filename="../db/operations/corporate_action.py" line="54"/>
+        <location filename="../db/operations/corporate_action.py" line="53"/>
         <source>Merger</source>
         <translation>Реорганизация компании</translation>
     </message>
     <message>
-        <location filename="../db/operations/corporate_action.py" line="55"/>
+        <location filename="../db/operations/corporate_action.py" line="54"/>
         <source>Delisting</source>
         <translation>Делистинг</translation>
     </message>
     <message>
-        <location filename="../db/operations/corporate_action.py" line="56"/>
+        <location filename="../db/operations/corporate_action.py" line="55"/>
         <source>Write-off</source>
         <translation>Списание</translation>
     </message>
     <message>
-        <location filename="../db/operations/corporate_action.py" line="186"/>
+        <location filename="../db/operations/corporate_action.py" line="175"/>
         <source>Asset isn&apos;t a part of corporate action results: </source>
         <translation>ЦБ не является результатом корпоративного действия: </translation>
     </message>
     <message>
-        <location filename="../db/operations/corporate_action.py" line="233"/>
+        <location filename="../db/operations/corporate_action.py" line="222"/>
         <source>Corporate action type isn&apos;t defined. Date: </source>
         <translation>Не задан тип корпоративного события. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations/corporate_action.py" line="242"/>
+        <location filename="../db/operations/corporate_action.py" line="231"/>
         <source>Asset amount is not enough for corporate action processing. Date: </source>
         <translation>Количество ценных бумаг недостаточно для обработки корпоративного события. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations/corporate_action.py" line="246"/>
+        <location filename="../db/operations/corporate_action.py" line="235"/>
         <source>Unhandled case: Corporate action covers not full open position. Date: </source>
         <translation>Неподдерживаемый случай: Корпоративное событие покрывает не всю открытую позицию. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations/corporate_action.py" line="206"/>
+        <location filename="../db/operations/corporate_action.py" line="195"/>
         <source>Corporate action of this type isn&apos;t supported for a short position. Date: </source>
         <translation>Корпоративное событие этого типа не поддерживается для короткой позиции. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations/corporate_action.py" line="209"/>
+        <location filename="../db/operations/corporate_action.py" line="198"/>
         <source>Corporate action on a short position has to result in a short position. Date: </source>
         <translation>Результатом корпоративного события над короткой позицией должна быть короткая позиция. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations/corporate_action.py" line="252"/>
+        <location filename="../db/operations/corporate_action.py" line="241"/>
         <source>Results value of corporate action doesn&apos;t match 100% of initial asset value. </source>
         <translation>Результаты корпоративного события не распределяют 100% стоимости изначального актива. </translation>
     </message>
     <message>
-        <location filename="../db/operations/conversion.py" line="86"/>
-        <location filename="../db/operations/conversion.py" line="123"/>
+        <location filename="../db/operations/conversion.py" line="84"/>
+        <location filename="../db/operations/conversion.py" line="121"/>
         <source>Wrapping fee</source>
         <translation>Комиссия обёртки</translation>
     </message>
     <message>
-        <location filename="../db/operations/conversion.py" line="99"/>
+        <location filename="../db/operations/conversion.py" line="97"/>
         <source>Move: </source>
         <translation>Перемещение: </translation>
     </message>
     <message>
-        <location filename="../db/operations/conversion.py" line="101"/>
+        <location filename="../db/operations/conversion.py" line="99"/>
         <source>Supply to </source>
         <translation>Внесение в </translation>
     </message>
     <message>
-        <location filename="../db/operations/conversion.py" line="103"/>
+        <location filename="../db/operations/conversion.py" line="101"/>
         <source>Withdraw from </source>
         <translation>Вывод из </translation>
     </message>
     <message>
-        <location filename="../db/operations/conversion.py" line="104"/>
+        <location filename="../db/operations/conversion.py" line="102"/>
         <source>Wrapping</source>
         <translation>Обёртка</translation>
     </message>
     <message>
-        <location filename="../db/operations/conversion.py" line="194"/>
+        <location filename="../db/operations/conversion.py" line="192"/>
         <source>Wrapping assets aren&apos;t set. Operation: </source>
         <translation>Не указаны активы обёртки. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations/conversion.py" line="196"/>
+        <location filename="../db/operations/conversion.py" line="194"/>
         <source>Can&apos;t wrap an asset into itself. Operation: </source>
         <translation>Невозможно обернуть актив в самого себя. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations/conversion.py" line="198"/>
+        <location filename="../db/operations/conversion.py" line="196"/>
         <source>Wrapping quantities must be positive. Operation: </source>
         <translation>Количества в обёртке должны быть положительными. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations/conversion.py" line="208"/>
+        <location filename="../db/operations/conversion.py" line="206"/>
         <source>Asset amount is not enough for wrapping processing. Date: </source>
         <translation>Недостаточное количество актива для обработки обёртки. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations/conversion.py" line="180"/>
+        <location filename="../db/operations/conversion.py" line="178"/>
         <source>Processed asset amount is less than wrapped amount. Date: </source>
         <translation>Обработанное количество актива меньше обёрнутого количества. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations/conversion.py" line="162"/>
+        <location filename="../db/operations/conversion.py" line="160"/>
         <source>There are no quotes to value the wrapping. Date: </source>
         <translation>Нет котировок для оценки обёртывания. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations/bridge.py" line="74"/>
+        <location filename="../db/operations/bridge.py" line="69"/>
         <source>Outgoing bridge</source>
         <translation>Исходящий бридж</translation>
     </message>
     <message>
-        <location filename="../db/operations/bridge.py" line="75"/>
+        <location filename="../db/operations/bridge.py" line="70"/>
         <source>Incoming bridge</source>
         <translation>Входящий бридж</translation>
     </message>
     <message>
-        <location filename="../db/operations/bridge.py" line="76"/>
+        <location filename="../db/operations/bridge.py" line="71"/>
         <source>Bridge fee</source>
         <translation>Комиссия бриджа</translation>
     </message>
     <message>
-        <location filename="../db/operations/bridge.py" line="77"/>
+        <location filename="../db/operations/bridge.py" line="72"/>
         <source>Bridge in-kind fee</source>
         <translation>Комиссия бриджа активом</translation>
     </message>
     <message>
-        <location filename="../db/operations/bridge.py" line="213"/>
+        <location filename="../db/operations/bridge.py" line="207"/>
         <source>Bridge (awaiting matching):</source>
         <translation>Бридж (ожидает сопоставления):</translation>
     </message>
     <message>
-        <location filename="../db/operations/bridge.py" line="217"/>
+        <location filename="../db/operations/bridge.py" line="211"/>
         <source>In-kind fee:</source>
         <translation>Комиссия активом:</translation>
     </message>
     <message>
-        <location filename="../db/operations/bridge.py" line="263"/>
+        <location filename="../db/operations/bridge.py" line="257"/>
         <source>Bridge must move the same asset between accounts. Operation: </source>
         <translation>Бридж должен переносить один и тот же актив между счетами. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations/bridge.py" line="266"/>
+        <location filename="../db/operations/bridge.py" line="260"/>
         <source>Bridge between the same account isn&apos;t supported. Operation: </source>
         <translation>Бридж в рамках одного счёта не поддерживается. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations/bridge.py" line="268"/>
+        <location filename="../db/operations/bridge.py" line="262"/>
         <source>Bridge can&apos;t receive more asset than was sent. Operation: </source>
         <translation>Бридж не может получить актива больше, чем было отправлено. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations/bridge.py" line="270"/>
+        <location filename="../db/operations/bridge.py" line="264"/>
         <source>Bridge receive can&apos;t precede its send. Operation: </source>
         <translation>Получение по бриджу не может предшествовать отправке. Операция: </translation>
     </message>
     <message>
-        <location filename="../db/operations/bridge.py" line="285"/>
+        <location filename="../db/operations/bridge.py" line="279"/>
         <source>Asset amount is not enough for bridge processing. Date: </source>
         <translation>Недостаточное количество актива для обработки бриджа. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations/bridge.py" line="321"/>
+        <location filename="../db/operations/bridge.py" line="315"/>
         <source>Processed asset amount is less than bridge amount. Date: </source>
         <translation>Обработанное количество актива меньше суммы бриджа. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations/bridge.py" line="302"/>
+        <location filename="../db/operations/bridge.py" line="296"/>
         <source>Asset withdrawal not found for bridge.</source>
         <translation>Не найдено списание актива для бриджа.</translation>
     </message>
     <message>
-        <location filename="../db/operations/bridge.py" line="347"/>
+        <location filename="../db/operations/bridge.py" line="341"/>
         <source>There is no FX rate to convert bridge cost basis. Date: </source>
         <translation>Нет валютного курса для пересчёта стоимости позиции бриджа. Дата: </translation>
     </message>
     <message>
-        <location filename="../db/operations/chain_action.py" line="70"/>
+        <location filename="../db/operations/chain_action.py" line="69"/>
         <source>Authorization</source>
         <translation>Разрешение</translation>
     </message>
     <message>
-        <location filename="../db/operations/chain_action.py" line="71"/>
+        <location filename="../db/operations/chain_action.py" line="70"/>
         <source>Failed transaction</source>
         <translation>Неудавшаяся транзакция</translation>
     </message>
     <message>
-        <location filename="../db/operations/chain_action.py" line="72"/>
+        <location filename="../db/operations/chain_action.py" line="71"/>
         <source>Position command</source>
         <translation>Команда позиции</translation>
     </message>
     <message>
-        <location filename="../db/operations/chain_action.py" line="73"/>
+        <location filename="../db/operations/chain_action.py" line="72"/>
         <source>No-op</source>
         <translation>Без изменений</translation>
     </message>
     <message>
-        <location filename="../db/operations/chain_action.py" line="74"/>
+        <location filename="../db/operations/chain_action.py" line="73"/>
         <source>Contract call</source>
         <translation>Вызов контракта</translation>
     </message>
     <message>
-        <location filename="../db/operations/chain_action.py" line="75"/>
+        <location filename="../db/operations/chain_action.py" line="74"/>
         <source>Token account rent</source>
         <translation>Аренда токена</translation>
     </message>
     <message>
-        <location filename="../db/operations/chain_action.py" line="139"/>
+        <location filename="../db/operations/chain_action.py" line="130"/>
         <source>Rent</source>
         <translation>Аренда</translation>
     </message>
     <message>
-        <location filename="../db/operations/chain_action.py" line="139"/>
+        <location filename="../db/operations/chain_action.py" line="130"/>
         <source>Gas</source>
         <translation>Газ</translation>
     </message>
@@ -7915,42 +7915,42 @@ If you answer &apos;No&apos;, this database will use the &apos;backup&apos; fold
 <context>
     <name>OperationsModel</name>
     <message>
-        <location filename="../db/operations_model.py" line="40"/>
+        <location filename="../db/operations_model.py" line="41"/>
         <source>Timestamp</source>
         <translation>Дата/Время</translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="40"/>
+        <location filename="../db/operations_model.py" line="41"/>
         <source>Account</source>
         <translation>Счет</translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="40"/>
+        <location filename="../db/operations_model.py" line="41"/>
         <source>Notes</source>
         <translation>Описание</translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="41"/>
+        <location filename="../db/operations_model.py" line="42"/>
         <source>Amount</source>
         <translation>Сумма</translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="41"/>
+        <location filename="../db/operations_model.py" line="42"/>
         <source>Balance</source>
         <translation>Баланс</translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="41"/>
+        <location filename="../db/operations_model.py" line="42"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="124"/>
+        <location filename="../db/operations_model.py" line="125"/>
         <source>Tax treatment:</source>
         <translation>Налоговый режим:</translation>
     </message>
     <message>
-        <location filename="../db/operations_model.py" line="126"/>
+        <location filename="../db/operations_model.py" line="127"/>
         <source>Portfolio: </source>
         <translation>Портфель: </translation>
     </message>
@@ -9105,58 +9105,58 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>PortfolioReviewModel</name>
     <message>
-        <location filename="../reports/portfolio_review.py" line="28"/>
+        <location filename="../reports/portfolio_review.py" line="29"/>
         <source>Date</source>
         <translation>Дата</translation>
     </message>
     <message>
-        <location filename="../reports/portfolio_review.py" line="28"/>
+        <location filename="../reports/portfolio_review.py" line="29"/>
         <source>Issue</source>
         <translation>Замечание</translation>
     </message>
     <message>
-        <location filename="../reports/portfolio_review.py" line="28"/>
+        <location filename="../reports/portfolio_review.py" line="29"/>
         <source>Account</source>
         <translation>Счёт</translation>
     </message>
     <message>
-        <location filename="../reports/portfolio_review.py" line="28"/>
+        <location filename="../reports/portfolio_review.py" line="29"/>
         <source>Asset</source>
         <translation>Актив</translation>
     </message>
     <message>
-        <location filename="../reports/portfolio_review.py" line="28"/>
+        <location filename="../reports/portfolio_review.py" line="29"/>
         <source>Qty</source>
         <translation>Кол-во</translation>
     </message>
     <message>
-        <location filename="../reports/portfolio_review.py" line="29"/>
+        <location filename="../reports/portfolio_review.py" line="30"/>
         <source>Portfolio</source>
         <translation>Портфель</translation>
     </message>
     <message>
-        <location filename="../reports/portfolio_review.py" line="29"/>
+        <location filename="../reports/portfolio_review.py" line="30"/>
         <source>Other portfolios</source>
         <translation>Другие портфели</translation>
     </message>
     <message>
-        <location filename="../reports/portfolio_review.py" line="80"/>
+        <location filename="../reports/portfolio_review.py" line="81"/>
         <source>Spill</source>
         <translation>Перелив</translation>
     </message>
     <message>
-        <location filename="../reports/portfolio_review.py" line="81"/>
-        <location filename="../reports/portfolio_review.py" line="89"/>
+        <location filename="../reports/portfolio_review.py" line="82"/>
+        <location filename="../reports/portfolio_review.py" line="90"/>
         <source>Unassigned</source>
         <translation>Без портфеля</translation>
     </message>
     <message>
-        <location filename="../reports/portfolio_review.py" line="85"/>
+        <location filename="../reports/portfolio_review.py" line="86"/>
         <source>The operation took lots of other portfolios: its own portfolio had too few</source>
         <translation>Операция взяла лоты других портфелей: в её собственном не хватило</translation>
     </message>
     <message>
-        <location filename="../reports/portfolio_review.py" line="86"/>
+        <location filename="../reports/portfolio_review.py" line="87"/>
         <source>Unassigned lots in a position that holds assigned lots too</source>
         <translation>Лоты без портфеля в позиции, где есть и лоты в портфелях</translation>
     </message>
@@ -9164,7 +9164,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>PortfolioReviewReport</name>
     <message>
-        <location filename="../reports/portfolio_review.py" line="111"/>
+        <location filename="../reports/portfolio_review.py" line="112"/>
         <source>Portfolio re&amp;view</source>
         <translation>Про&amp;верка портфелей</translation>
     </message>
@@ -9172,32 +9172,32 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>PortfolioReviewReportWindow</name>
     <message>
-        <location filename="../reports/portfolio_review.py" line="124"/>
+        <location filename="../reports/portfolio_review.py" line="125"/>
         <source>Portfolio assignments to review</source>
         <translation>Портфели: что проверить</translation>
     </message>
     <message>
-        <location filename="../reports/portfolio_review.py" line="143"/>
+        <location filename="../reports/portfolio_review.py" line="144"/>
         <source>{count} to review</source>
         <translation>к проверке: {count}</translation>
     </message>
     <message>
-        <location filename="../reports/portfolio_review.py" line="154"/>
+        <location filename="../reports/portfolio_review.py" line="155"/>
         <source>Set portfolio…</source>
         <translation>Задать портфель…</translation>
     </message>
     <message>
-        <location filename="../reports/portfolio_review.py" line="157"/>
+        <location filename="../reports/portfolio_review.py" line="158"/>
         <source>Remove from portfolio</source>
         <translation>Убрать из портфеля</translation>
     </message>
     <message>
-        <location filename="../reports/portfolio_review.py" line="163"/>
+        <location filename="../reports/portfolio_review.py" line="164"/>
         <source>Please select portfolio</source>
         <translation>Выберите портфель</translation>
     </message>
     <message>
-        <location filename="../reports/portfolio_review.py" line="164"/>
+        <location filename="../reports/portfolio_review.py" line="165"/>
         <source>Portfolio for {count} operation(s):</source>
         <translation>Портфель для операций ({count}):</translation>
     </message>
@@ -10481,42 +10481,42 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>ReportOperationsModel</name>
     <message>
-        <location filename="../reports/operations_base.py" line="23"/>
+        <location filename="../reports/operations_base.py" line="24"/>
         <source>Timestamp</source>
         <translation>Дата/Время</translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="23"/>
+        <location filename="../reports/operations_base.py" line="24"/>
         <source>Account</source>
         <translation>Счет</translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="23"/>
+        <location filename="../reports/operations_base.py" line="24"/>
         <source>Peer</source>
         <translation>Контрагент</translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="23"/>
+        <location filename="../reports/operations_base.py" line="24"/>
         <source>Category</source>
         <translation>Категория</translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="23"/>
+        <location filename="../reports/operations_base.py" line="24"/>
         <source>Tag</source>
         <translation>Метка</translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="24"/>
+        <location filename="../reports/operations_base.py" line="25"/>
         <source>Notes</source>
         <translation>Описание</translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="24"/>
+        <location filename="../reports/operations_base.py" line="25"/>
         <source>Amount</source>
         <translation>Сумма</translation>
     </message>
     <message>
-        <location filename="../reports/operations_base.py" line="24"/>
+        <location filename="../reports/operations_base.py" line="25"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>

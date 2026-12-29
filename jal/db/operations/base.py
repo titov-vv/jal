@@ -1,6 +1,5 @@
 from decimal import Decimal
 from PySide6.QtWidgets import QApplication
-from PySide6.QtGui import QIcon
 from jal.constants import BookAccount, PredefinedCategory
 from jal.db.db import JalDB
 import jal.db.account
@@ -9,7 +8,6 @@ import jal.db.portfolio
 from jal.db.asset import JalAsset
 from jal.db.symbol import JalSymbol
 from jal.db.display_format import ts2d, ts2dt
-from jal.widgets.icons import JalIcon
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -81,7 +79,6 @@ class LedgerTransaction(JalDB):
         self._subtype = 0
         self._data = None
         self._view_rows = 1    # How many rows it will require operation in QTableView
-        self._icon = JalIcon[JalIcon.NONE]
         self._timestamp = 0
         self._timestamp_day_only = False
         self._account = None
@@ -278,9 +275,6 @@ class LedgerTransaction(JalDB):
 
     def oid(self):
         return self._oid
-
-    def icon(self) -> QIcon:
-        return self._icon
 
     def name(self):
         return self._oname

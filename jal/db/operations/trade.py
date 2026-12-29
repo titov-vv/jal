@@ -4,7 +4,6 @@ from jal.db.helpers import format_decimal
 import jal.db.account
 from jal.db.asset import JalAsset
 from jal.db.symbol import JalSymbol
-from jal.widgets.icons import JalIcon
 from jal.db.operations.base import LedgerError, TaxStatus, LedgerTransaction
 from jal.db.operations.fees import FeeCarrier
 from jal.db.operations.asset_payment import AssetPayment
@@ -57,10 +56,8 @@ class Trade(FeeCarrier, LedgerTransaction):
         self._note = self._data['note']
         self._peer_id = self._broker = self._account.organization()
         if self._qty < Decimal('0'):
-            self._icon = JalIcon[JalIcon.SELL]
             self._oname = LedgerTransaction.tr("Sell")
         else:
-            self._icon = JalIcon[JalIcon.BUY]
             self._oname = LedgerTransaction.tr("Buy")
         if self._opart is not None and self._opart == self.PART_PROFIT:
             profit = self._read("SELECT amount FROM ledger WHERE otype=:otype AND oid=:oid AND opart=:opart AND book_account=:book",

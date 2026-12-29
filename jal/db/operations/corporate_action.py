@@ -6,7 +6,6 @@ import jal.db.basis_policy
 from jal.db.asset import JalAsset
 from jal.db.symbol import JalSymbol
 from jal.db.display_format import ts2dt
-from jal.widgets.icons import JalIcon
 from jal.db.operations.base import LedgerError, TaxStatus, LedgerTransaction
 
 
@@ -60,15 +59,6 @@ class CorporateAction(LedgerTransaction):
         if type(oid) == dict:   # a result without an explicit choice gets the rule's default
             for result in oid.get('outcome', []):
                 result.setdefault('keep_date', int(self.keeps_date(oid['type'], oid['symbol_id'], result['symbol_id'])))
-        icons = {
-            CorporateAction.NA: JalIcon.NONE,
-            CorporateAction.Merger: JalIcon.MERGER,
-            CorporateAction.SpinOff: JalIcon.SPINOFF,
-            CorporateAction.Split: JalIcon.SPLIT,
-            CorporateAction.SymbolChange:  JalIcon.SYMBOL_CHANGE,
-            CorporateAction.Delisting: JalIcon.DELISTING,
-            CorporateAction.WriteOff: JalIcon.WRITE_OFF
-        }
         self.names = self.subtype_names()
         super().__init__(oid)
         self._data = self._read("SELECT a.type, a.timestamp, a.timestamp_day_only, a.number, a.account_id, "
@@ -89,7 +79,6 @@ class CorporateAction(LedgerTransaction):
         self._oname = self.names[self._subtype]
         if self._subtype == CorporateAction.SpinOff or self._view_rows < 2:
             self._view_rows = 2
-        self._icon = JalIcon[icons[self._subtype]]
         self._timestamp = self._data['timestamp']
         self._timestamp_day_only = bool(self._data['timestamp_day_only'])
         self._account = jal.db.account.JalAccount(self._data['account_id'])

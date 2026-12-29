@@ -6,7 +6,6 @@ import jal.db.basis_policy
 from jal.db.asset import JalAsset
 from jal.db.symbol import JalSymbol
 from jal.db.display_format import ts2dt
-from jal.widgets.icons import JalIcon
 from jal.db.operations.base import LedgerError, LedgerAssetShortage, TaxStatus, LedgerTransaction, exchange_value
 from jal.db.operations.fees import FeeCarrier
 
@@ -113,9 +112,6 @@ class Swap(FeeCarrier, LedgerTransaction):
         # Operation's main asset is the one its part deals in (FIFO closing of the disposal works with the out asset,
         # and the fee part disposes of the gas coin instead - see Transfer.__init__ where a fee part does the same)
         self._asset = self._symbol.asset()
-        icons = {Swap.Whole: JalIcon.SWAP, Swap.Outgoing: JalIcon.TRANSFER_ASSET_OUT,
-                 Swap.Incoming: JalIcon.TRANSFER_ASSET_IN, Swap.Fee: self.fee_icon(),
-                 Swap.Profit: JalIcon.TRANSFER_ASSET_OUT if self._cross_chain else JalIcon.SWAP}
         if self.treatment() == SwapTreatment.Conversion:
             names = {Swap.Whole: LedgerTransaction.tr("Swap (conversion)"),
                      Swap.Outgoing: LedgerTransaction.tr("Outgoing swap (conversion)"),
@@ -125,7 +121,6 @@ class Swap(FeeCarrier, LedgerTransaction):
                      Swap.Incoming: LedgerTransaction.tr("Incoming swap")}
         names[Swap.Fee] = LedgerTransaction.tr("Swap fee")
         names[Swap.Profit] = names[Swap.Outgoing] if self._cross_chain else names[Swap.Whole]
-        self._icon = JalIcon[icons[self._opart]]
         self._oname = names[self._opart]
         # Each leg of a cross-chain swap is a transaction of its own chain, so the part decides time, account and hash
         self._timestamp = self._in_timestamp if self._opart == Swap.Incoming else int(self._data['timestamp'])
@@ -139,6 +134,9 @@ class Swap(FeeCarrier, LedgerTransaction):
         self._value = None   # Cached disposal value of the swap in the source account currency
 
     # The account the current part is booked on (the destination account only for the acquiring leg)
+    def is_cross_chain(self) -> bool:
+        return self._cross_chain
+
     def _leg_account(self):
         return self._in_account if self._opart == Swap.Incoming else self._account
 

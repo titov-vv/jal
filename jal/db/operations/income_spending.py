@@ -3,7 +3,6 @@ from decimal import Decimal
 from jal.constants import BookAccount, PredefinedCategory
 import jal.db.account
 from jal.db.asset import JalAsset
-from jal.widgets.icons import JalIcon
 from jal.db.operations.base import TaxStatus, LedgerTransaction
 
 
@@ -62,10 +61,8 @@ class IncomeSpending(LedgerTransaction):
             self._details.append(self._read_record(details_query, named=True))
         self._amount = sum(Decimal(line['amount']) for line in self._details) if self._details else Decimal('0')
         if self._amount < 0:
-            self._icon = JalIcon[JalIcon.MINUS]
             self._oname = LedgerTransaction.tr("Spending")
         else:
-            self._icon = JalIcon[JalIcon.PLUS]
             self._oname = LedgerTransaction.tr("Income")
         if self._currency:
             self._view_rows = 2

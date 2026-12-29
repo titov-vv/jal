@@ -14,6 +14,7 @@ from jal.db.operations import LedgerTransaction
 from jal.db.display_format import ts2dt
 from jal.widgets.helpers import date_column_width, restore_columns
 from jal.widgets.delegates import ColoredAmountsDelegate
+from jal.widgets.operation_icons import operation_icon
 
 
 class ReportOperationsModel(QAbstractTableModel):
@@ -69,7 +70,7 @@ class ReportOperationsModel(QAbstractTableModel):
         if role == Qt.DisplayRole:
             return self.data_text(operation, index.column(), odata)
         if role == Qt.DecorationRole and index.column() == 0:
-            return operation.icon()
+            return operation_icon(operation)
 
     def data_text(self, operation, column, odata):
         if column == 0:

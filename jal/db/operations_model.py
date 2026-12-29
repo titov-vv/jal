@@ -15,6 +15,7 @@ from jal.db.display_format import ts2dt
 from jal.widgets.helpers import date_column_width, restore_columns, grid_row_height
 from jal.widgets.delegates import ColoredAmountsDelegate, TickerIconsDelegate, TransactionTieDelegate, \
     long_fraction, ROW_LINES_ROLE, TRANSACTION_ROLE, TAX_OVERRIDE_ROLE, PORTFOLIO_ROLE, FEE_VALUE_ROLE
+from jal.widgets.operation_icons import operation_icon
 from jal.widgets.theme import Theme, Meaning
 from jal.db.cache import UniversalCache
 
@@ -85,7 +86,7 @@ class OperationsModel(QAbstractTableModel):
         if role == Qt.DisplayRole:
             return self._cache.get_data(self._fetch_column_text, (row, index.column())) # operation is too heavy to be an argument for caching -> use row id
         if role == Qt.DecorationRole and index.column() == 0:
-            return operation.icon()
+            return operation_icon(operation)
         if role == TRANSACTION_ROLE:
             number = operation.transaction() if operation is not None else ''
             return [number, odata['timestamp']] if number else None

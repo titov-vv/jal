@@ -2,7 +2,6 @@ from decimal import Decimal
 import jal.db.account
 from jal.db.asset import JalAsset
 from jal.db.symbol import JalSymbol
-from jal.widgets.icons import JalIcon
 from jal.db.operations.base import TaxStatus, LedgerTransaction
 from jal.db.operations.fees import FeeKind, FeeCarrier
 
@@ -76,14 +75,6 @@ class ChainAction(FeeCarrier, LedgerTransaction):
         }
 
     def __init__(self, oid=None, opart=Whole):
-        icons = {
-            ChainAction.Authorization: JalIcon.GAS_FEE,
-            ChainAction.FailedTransaction: JalIcon.GAS_FEE,
-            ChainAction.PositionCommand: JalIcon.GAS_FEE,
-            ChainAction.NoOp: JalIcon.GAS_FEE,
-            ChainAction.ContractCall: JalIcon.GAS_FEE,
-            ChainAction.TokenAccountRent: JalIcon.TOKEN_RENT
-        }
         self.names = self.subtype_names()
         super().__init__(oid)
         self._opart = ChainAction.Fee if opart == ChainAction.Fee else ChainAction.Whole
@@ -92,6 +83,7 @@ class ChainAction(FeeCarrier, LedgerTransaction):
         if self._data is None:
             raise IndexError(LedgerTransaction.NoOpException)
         self._subtype = self._data['type']
+        assert self._subtype != self.NA, f"Unknown subtype of {type(self).__name__}"
         self._timestamp = self._data['timestamp']
         self._timestamp_day_only = bool(self._data['timestamp_day_only'])
         self._account = jal.db.account.JalAccount(self._data['account_id'])
@@ -110,7 +102,6 @@ class ChainAction(FeeCarrier, LedgerTransaction):
         self._asset = self._symbol.asset()
         self._account_name = self._account.name()
         self._account_currency = JalAsset(self._account.currency()).symbol()
-        self._icon = JalIcon[self.fee_icon() if is_fee else icons[self._subtype]]
         self._oname = self._charge_name() if is_fee else self.names[self._subtype]
         self._peer_id = self._account.organization()
         self._reconciled = self._account.reconciled_at() >= self._timestamp

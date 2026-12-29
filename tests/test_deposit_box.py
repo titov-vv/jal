@@ -14,6 +14,7 @@ from jal.db.deposit import JalDepositBox
 from jal.db.operations import LedgerTransaction, Transfer
 from jal.widgets.icons import JalIcon
 from jal.widgets.deposit_dialogs import move_money, record_interest
+from jal.widgets.operation_icons import operation_icon
 
 
 # A funded bank account, the one deposits are opened from. Money in it comes from a starting balance so that a
@@ -172,7 +173,7 @@ def test_deposit_transfers_wear_the_deposit_glyphs(prepare_bank_account):
                                   "deposit_account": box.id(), "deposit": Decimal('200'),
                                   "fee_account": 1, "fee": Decimal('5')})
 
-    glyph = lambda n, part: Transfer(operation_id(LedgerTransaction.Transfer, n), part).icon().cacheKey()
+    glyph = lambda n, part: operation_icon(Transfer(operation_id(LedgerTransaction.Transfer, n), part)).cacheKey()
     for part in (Transfer.Outgoing, Transfer.Incoming):
         assert glyph(1, part) == JalIcon[JalIcon.DEPOSIT_OPEN].cacheKey()
         assert glyph(2, part) == JalIcon[JalIcon.DEPOSIT_CLOSE].cacheKey()

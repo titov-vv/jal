@@ -6,7 +6,6 @@ import jal.db.account
 from jal.db.asset import JalAsset
 from jal.db.symbol import JalSymbol
 from jal.db.display_format import ts2d
-from jal.widgets.icons import JalIcon
 from jal.db.operations.base import LedgerError, TaxStatus, LedgerTransaction
 from jal.db.operations.fees import FeeCarrier
 
@@ -37,14 +36,10 @@ class AssetPaymentBase(FeeCarrier, LedgerTransaction):
                 f"FROM {cls._db_table} "
                 "UNION ALL " + cls.fee_parts("timestamp"))
 
-    # The translated name of every subtype, and the glyph each of them wears. The editor's type selector is built
-    # from the first of the two, which is why it is a classmethod and not a dict filled in the constructor.
+    # The translated name of every subtype. The editor's type selector is built from it, which is why it is a
+    # classmethod and not a dict filled in the constructor.
     @classmethod
     def subtype_names(cls) -> dict:
-        raise NotImplementedError
-
-    @classmethod
-    def subtype_icons(cls) -> dict:
         raise NotImplementedError
 
     def __init__(self, oid=None, opart=None):
@@ -62,11 +57,8 @@ class AssetPaymentBase(FeeCarrier, LedgerTransaction):
         if self._data is None:
             raise IndexError(LedgerTransaction.NoOpException)
         self._subtype = self._data['type']
+        assert self._subtype != self.NA, f"Unknown subtype of {type(self).__name__}"
         self._oname = self.names[self._subtype]
-        try:
-            self._icon = JalIcon[self.subtype_icons()[self._subtype]]
-        except KeyError:
-            assert False, f"Unknown subtype of {type(self).__name__}"
         self._timestamp = self._data['timestamp']
         self._timestamp_day_only = bool(self._data['timestamp_day_only'])
         self._ex_date = self._data['ex_date'] if self._data['ex_date'] else 0
@@ -88,7 +80,6 @@ class AssetPaymentBase(FeeCarrier, LedgerTransaction):
             self._account = self._part_fee().account()
             self._account_name = self._account.name()
             self._account_currency = JalAsset(self._account.currency()).symbol()
-            self._icon = JalIcon[self.fee_icon()]
             self._oname = LedgerTransaction.tr("Payment fee")
             self._view_rows = 1
 
@@ -253,17 +244,6 @@ class AssetPayment(AssetPaymentBase):
             AssetPayment.TransactionTax: LedgerTransaction.tr("Transaction tax")
         }
 
-    @classmethod
-    def subtype_icons(cls) -> dict:
-        return {
-            AssetPayment.Dividend: JalIcon.DIVIDEND,
-            AssetPayment.BondInterest: JalIcon.BOND_INTEREST,
-            AssetPayment.AssetFee: JalIcon.FEE,
-            AssetPayment.DepositaryFee: JalIcon.FEE,
-            AssetPayment.PositionFinancing: JalIcon.FEE,
-            AssetPayment.TransactionTax: JalIcon.FEE
-        }
-
     def _subject_text(self) -> str:
         return LedgerTransaction.tr("Dividend payment for:") + f" {self._symbol.symbol()} ({self._asset.name()})"
 
@@ -379,19 +359,6 @@ class AssetIncome(AssetPaymentBase):
             AssetIncome.RebaseAdjustment: LedgerTransaction.tr("Rebase adjustment"),
             AssetIncome.TokenRentReturn: LedgerTransaction.tr("Token account rent returned"),
             AssetIncome.LendingInterest: LedgerTransaction.tr("Lending interest")
-        }
-
-    @classmethod
-    def subtype_icons(cls) -> dict:
-        return {
-            AssetIncome.StockDividend: JalIcon.STOCK_DIVIDEND,
-            AssetIncome.StockVesting: JalIcon.STOCK_VESTING,
-            AssetIncome.StakingReward: JalIcon.STAKING_REWARD,
-            AssetIncome.Reward: JalIcon.REWARD,
-            AssetIncome.DustAttack: JalIcon.DUST,
-            AssetIncome.RebaseAdjustment: JalIcon.REBASE,
-            AssetIncome.TokenRentReturn: JalIcon.TOKEN_RENT_RETURN,
-            AssetIncome.LendingInterest: JalIcon.INTEREST
         }
 
     def __init__(self, oid=None, opart=None):
