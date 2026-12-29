@@ -4,6 +4,7 @@ import traceback
 from collections import defaultdict
 from datetime import datetime
 from decimal import Decimal
+from enum import Enum, auto
 from PySide6.QtCore import Signal, Slot, QObject
 from PySide6.QtWidgets import QMessageBox, QApplication
 from jal import __version__
@@ -52,6 +53,14 @@ class LedgerAmounts(dict, JalDB):
             amount = Decimal(amount) if amount is not None else Decimal('0')
             super().__setitem__(key, amount)
             return amount
+
+
+# How the processing of operations ended
+class _Outcome(Enum):
+    COMPLETED = auto()
+    STOPPED = auto()       # by a LedgerError: an operation can't be processed yet
+    CANCELLED = auto()     # by the user
+    CRASHED = auto()       # by an unexpected exception
 
 
 # ===================================================================================================================
@@ -253,120 +262,133 @@ class Ledger(QObject, JalDB):
     def rebuild(self, from_timestamp=-1):
         self._cancelled = False
         self.stopped_by = None
-        exception_happened = False
-        crashed = False           # an unexpected exception: the rebuild is rolled back
-        incomplete_reason = ''    # Set if the rebuild stopped for a recoverable reason (see LedgerError below)
-        last_timestamp = 0
-        self.amounts.clear()
-        self.values.clear()
-        self.lots.forget()
-        PortfolioLots.forget()
+        self._forget_state()
         # First, build the sequence of operations (it takes <<1 sec, so it is fine here). Nothing is deleted yet,
         # so a sequence that can't be built leaves the existing ledger as it was.
         if not self.refresh_sequence():
             logging.error(self.tr("Processing order can't be built, ledger is left untouched"))
             return
-        if from_timestamp >= 0:
-            frontier = from_timestamp
-            operations_count = self._read("SELECT COUNT(*) FROM ledger_sequence WHERE timestamp >= :frontier",
-                                          [(":frontier", frontier)])
-        else:
-            frontier = self.getCurrentFrontier()
-            operations_count = self._read("SELECT COUNT(*) FROM ledger_sequence WHERE timestamp >= :frontier",
-                                          [(":frontier", frontier)])
-            if operations_count > self.SILENT_REBUILD_THRESHOLD:
-                if QMessageBox().warning(None, self.tr("Confirmation"), f"{operations_count}" +
-                                         self.tr(" operations require rebuild. Do you want to do it right now?"),
-                                         QMessageBox.Yes, QMessageBox.No) == QMessageBox.No:
-                    JalSettings().setValue('RebuildDB', 1)
-                    return
+        frontier = from_timestamp if from_timestamp >= 0 else self.getCurrentFrontier()
+        operations_count = self._read("SELECT COUNT(*) FROM ledger_sequence WHERE timestamp >= :frontier",
+                                      [(":frontier", frontier)])
+        if from_timestamp < 0 and operations_count > self.SILENT_REBUILD_THRESHOLD \
+                and not self._rebuild_is_confirmed(operations_count):
+            JalSettings().setValue('RebuildDB', 1)
+            return
         if operations_count == 0:
             logging.info(self.tr("Ledger is empty"))
             return
         self.show_progress.emit(True)
         logging.info(self.tr("Re-building ledger since: ") + f"{ts2dt(frontier)}")
         start_time = datetime.now()
+        outcome, last_timestamp = self._rebuild_since(frontier, operations_count)
+        self._report_outcome(outcome, frontier, last_timestamp, datetime.now() - start_time)
+        self.updated.emit()
+
+    # Drops everything that is kept in memory about the ledger stored in the database
+    def _forget_state(self):
+        self.amounts.clear()
+        self.values.clear()
+        self.lots.forget()
+        PortfolioLots.forget()
+
+    def _rebuild_is_confirmed(self, operations_count: int) -> bool:
+        return QMessageBox().warning(None, self.tr("Confirmation"), f"{operations_count}" +
+                                     self.tr(" operations require rebuild. Do you want to do it right now?"),
+                                     QMessageBox.Yes, QMessageBox.No) != QMessageBox.No
+
+    # Replaces the ledger since 'frontier' in one transaction: a crash is rolled back, any other outcome keeps what was
+    # written. Returns the outcome and the time of the last operation taken.
+    def _rebuild_since(self, frontier: int, operations_count: int) -> tuple:
+        outcome = _Outcome.CRASHED   # until the opposite is known, so that any exception rolls back
         self.start_transaction()   # inside an editor's transaction it is a savepoint: the editor decides the rest
         self.start_statement_reuse()
         try:
             LedgerLotStore().wipe_from(frontier)
             _ = self._exec("DELETE FROM ledger WHERE timestamp >= :frontier", [(":frontier", frontier)])
             _ = self._exec("DELETE FROM ledger_totals WHERE timestamp >= :frontier", [(":frontier", frontier)])
-            try:
-                # 'seq_no' is the processing order itself, assigned when the rows were stored above
-                query = self._exec("SELECT o.otype, s.operation_id AS oid, s.opart, s.timestamp, s.account_id "
-                                   "FROM ledger_sequence AS s JOIN operations AS o ON o.id=s.operation_id "
-                                   "WHERE s.timestamp >= :frontier ORDER BY s.seq_no", [(":frontier", frontier)])
-                while query.next():
-                    data = self._read_record(query, named=True)
-                    last_timestamp = data['timestamp']
-                    operation = LedgerTransaction().get_operation(data['otype'], data['oid'], data['opart'])
-                    operation.processLedger(self)
-                    self.update_progress.emit(100.0 * query.at() / operations_count)
-                    QApplication.processEvents()
-                    if self._cancelled:
-                        exception_happened = True
-                        logging.warning(self.tr("Interrupted by user"))
-                        break
-            except LedgerError as e:
-                # An expected stop: the data is sound but something the ledger needs isn't there yet (a quote to value
-                # an operation, a setting that isn't filled in, ...). The ledger simply ends earlier than it might, so
-                # the user gets the reason and what to do about it - not a traceback of a crash.
-                self.stopped_by = e
-                if self.raise_errors:
-                    raise
-                incomplete_reason = str(e)
-            except Exception:
-                crashed = exception_happened = True
-                if self.raise_errors:
-                    raise
-                logging.error(f"{traceback.format_exc()}")  # Full log for anything unexpected
-            finally:
-                self.show_progress.emit(False)
-            if not crashed:
-                # Fill ledger totals values
-                # NOFIXME: Table 'ledger_totals' may be replaced by a view. But it will impact performance heavily as
-                # this view won't have indices for optimal performance
-                _ = self._exec(
-                    "INSERT INTO ledger_totals"
-                    "(otype, oid, timestamp, book_account, asset_id, account_id, amount_acc, value_acc) "
-                    "SELECT otype, oid, timestamp, book_account, asset_id, account_id, amount_acc, value_acc "
-                    "FROM ledger "
-                    "WHERE id IN (SELECT MAX(id) FROM ledger WHERE timestamp >= :frontier "
-                    "GROUP BY otype, oid, book_account, account_id, asset_id)", [(":frontier", frontier)])
+            processed, last_timestamp = self._process_operations(frontier, operations_count)
+            if processed != _Outcome.CRASHED:
+                self._store_totals(frontier)
                 JalSettings().setValue('RebuildDB', 0)
-        except LedgerError:   # re-raised by 'raise_errors' only; it keeps what was written
+            outcome = processed
+        except LedgerError:   # re-raised by 'raise_errors' only
+            outcome = _Outcome.STOPPED
             raise
-        except BaseException:
-            crashed = True
-            raise
-        finally:   # a crash is rolled back, a LedgerError or a cancel keeps what was written
+        finally:
             self.stop_statement_reuse()
             self.lots.forget()
-            if crashed:
+            if outcome == _Outcome.CRASHED:
                 self.rollback_transaction()
-                self.amounts.clear()
-                self.values.clear()
-                PortfolioLots.forget()
+                self._forget_state()
             else:
                 self.commit_transaction()
-        if crashed:
+        return outcome, last_timestamp
+
+    # Takes the operations one by one in the order of 'seq_no', which was assigned when the sequence was stored.
+    # Returns how it ended and the time of the last operation taken.
+    def _process_operations(self, frontier: int, operations_count: int) -> tuple:
+        last_timestamp = 0
+        try:
+            query = self._exec("SELECT o.otype, s.operation_id AS oid, s.opart, s.timestamp, s.account_id "
+                               "FROM ledger_sequence AS s JOIN operations AS o ON o.id=s.operation_id "
+                               "WHERE s.timestamp >= :frontier ORDER BY s.seq_no", [(":frontier", frontier)])
+            while query.next():
+                data = self._read_record(query, named=True)
+                last_timestamp = data['timestamp']
+                operation = LedgerTransaction().get_operation(data['otype'], data['oid'], data['opart'])
+                operation.processLedger(self)
+                self.update_progress.emit(100.0 * query.at() / operations_count)
+                QApplication.processEvents()
+                if self._cancelled:
+                    logging.warning(self.tr("Interrupted by user"))
+                    return _Outcome.CANCELLED, last_timestamp
+            return _Outcome.COMPLETED, last_timestamp
+        except LedgerError as e:
+            # An expected stop: the data is sound but something the ledger needs isn't there yet (a quote to value
+            # an operation, a setting that isn't filled in, ...). The ledger simply ends earlier than it might, so
+            # the user gets the reason and what to do about it - not a traceback of a crash.
+            self.stopped_by = e
+            if self.raise_errors:
+                raise
+            return _Outcome.STOPPED, last_timestamp
+        except Exception:
+            if self.raise_errors:
+                raise
+            logging.error(f"{traceback.format_exc()}")  # Full log for anything unexpected
+            return _Outcome.CRASHED, last_timestamp
+        finally:
+            self.show_progress.emit(False)
+
+    # Stores the last amounts of every operation.
+    # NOFIXME: Table 'ledger_totals' may be replaced by a view. But it will impact performance heavily as
+    # this view won't have indices for optimal performance
+    def _store_totals(self, frontier: int):
+        _ = self._exec(
+            "INSERT INTO ledger_totals"
+            "(otype, oid, timestamp, book_account, asset_id, account_id, amount_acc, value_acc) "
+            "SELECT otype, oid, timestamp, book_account, asset_id, account_id, amount_acc, value_acc "
+            "FROM ledger "
+            "WHERE id IN (SELECT MAX(id) FROM ledger WHERE timestamp >= :frontier "
+            "GROUP BY otype, oid, book_account, account_id, asset_id)", [(":frontier", frontier)])
+
+    # Tells the user how the rebuild ended; a complete ledger is checked as well
+    def _report_outcome(self, outcome, frontier: int, last_timestamp: int, elapsed):
+        if outcome == _Outcome.CRASHED:
             logging.error(self.tr("Exception happened. Ledger was left as it was before the rebuild. "
                                   "Please correct errors listed in log"))
-        elif exception_happened:
+        elif outcome == _Outcome.CANCELLED:
             logging.error(self.tr("Exception happened. Ledger is incomplete. Please correct errors listed in log"))
-        elif incomplete_reason:
+        elif outcome == _Outcome.STOPPED:
             # A warning and not an error - the ledger is incomplete but nothing went wrong and the user has a way
             # to finish it, so it is reported in the gentler colour of the log viewer and status bar
             logging.warning(self.tr("Ledger is incomplete, it stopped at ") + f"{ts2dt(last_timestamp)}: "
-                            + incomplete_reason)
+                            + str(self.stopped_by))
         else:
-            logging.info(self.tr("Ledger is complete. Elapsed time: ") + f"{datetime.now() - start_time}" +
+            logging.info(self.tr("Ledger is complete. Elapsed time: ") + f"{elapsed}" +
                          self.tr(", new frontier: ") + f"{ts2dt(last_timestamp)}")
             self.report_position_mismatches()
             self.report_unbalanced_operations(frontier)
-
-        self.updated.emit()
 
     # Every ledger posting is rounded to the precision of its account (see appendTransaction) while an open lot keeps
     # all the digits it has, so a position held on an account whose precision is smaller than its asset really uses

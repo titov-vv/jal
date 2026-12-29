@@ -86,6 +86,71 @@ def test_a_refused_write_rolls_the_rebuild_back(failing_trade, shown, caplog):
     assert "refused" in caplog.text
 
 
+# A rebuild the user cancels keeps what it has done, and the next one goes on from there
+def test_a_cancelled_rebuild_can_be_finished_later(failing_trade, shown, caplog):
+    before = _dump()
+    ledger = Ledger()
+    updates, progress = [], []
+    ledger.updated.connect(lambda: updates.append(1))
+    ledger.show_progress.connect(progress.append)
+
+    def cancel_after_first_trade(_percent):
+        if ledger.getCurrentFrontier() == FIRST:
+            ledger.on_cancel()
+    ledger.update_progress.connect(cancel_after_first_trade)
+    ledger.rebuild(from_timestamp=0)
+    assert ledger.stopped_by is None and updates == [1] and progress == [True, False]
+    assert not JalDB.in_transaction()
+    for table in ("ledger", "ledger_totals"):
+        assert JalDB._read(f"SELECT MAX(timestamp) FROM {table}") == FIRST
+    assert "Interrupted by user" in caplog.text and "Ledger is incomplete" in caplog.text
+    Ledger().rebuild()
+    assert [len(x) for x in _dump()] == [len(x) for x in before]
+    assert JalDB._read("SELECT MAX(timestamp) FROM ledger") == SECOND
+
+
+# A long rebuild is asked about; a refusal changes nothing and is remembered for the next start
+def test_a_declined_rebuild_is_remembered(failing_trade, shown, monkeypatch):
+    before = _dump()
+    monkeypatch.setattr(Ledger, 'SILENT_REBUILD_THRESHOLD', 0)
+    asked = []
+    monkeypatch.setattr(QMessageBox, 'warning', lambda *args: asked.append(args[-3]) or QMessageBox.No)
+    create_trades(1, [(SECOND + 60, SECOND + 60, SHARE, Decimal('1'), Decimal('100'), Decimal('0'))])
+    JalSettings().setValue('RebuildDB', 0)
+    ledger = Ledger()
+    signals = []
+    ledger.updated.connect(lambda: signals.append("updated"))
+    ledger.show_progress.connect(signals.append)
+    ledger.rebuild()
+    assert len(asked) == 1 and asked[0].startswith("2 operations require rebuild")
+    assert _dump() == before and signals == [] and JalSettings().getInt('RebuildDB') == 1
+    ledger.rebuild(from_timestamp=0)     # asked for by the user, so not questioned
+    assert len(asked) == 1 and signals == [True, False, "updated"] and JalSettings().getInt('RebuildDB') == 0
+
+
+# Without a processing order nothing is deleted
+def test_an_order_that_cant_be_built_leaves_the_ledger(failing_trade, shown, monkeypatch, caplog):
+    before = _dump()
+    monkeypatch.setattr(Ledger, 'refresh_sequence', classmethod(lambda cls: False))
+    ledger = Ledger()
+    updates = []
+    ledger.updated.connect(lambda: updates.append(1))
+    ledger.rebuild(from_timestamp=0)
+    assert _dump() == before and updates == [] and "left untouched" in caplog.text
+
+
+# A failure after the last operation is rolled back too, and is raised
+def test_a_failure_to_store_totals_rolls_the_rebuild_back(failing_trade, shown):
+    before = _dump()
+    JalDB._exec("CREATE TEMP TRIGGER refuse BEFORE INSERT ON ledger_totals BEGIN SELECT RAISE(ABORT, 'refused'); END")
+    ledger = Ledger()
+    progress = []
+    ledger.show_progress.connect(progress.append)
+    with pytest.raises(JalQueryError):
+        ledger.rebuild(from_timestamp=0)
+    assert _dump() == before and all(before) and progress == [True, False] and not JalDB.in_transaction()
+
+
 # The user is told once why a referenced row stays
 def test_a_referenced_row_is_explained(failing_trade, shown):
     with pytest.raises(JalQueryError):
