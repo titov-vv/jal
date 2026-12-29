@@ -1,6 +1,5 @@
 import hashlib
 import json
-import logging
 from decimal import Decimal
 
 import xxhash
@@ -72,18 +71,6 @@ class PolkadotFetcher(ChainFetcher):
         self.name = self.tr("&Polkadot")
         self._new_cursor = ''
         self._state = {}
-
-    def _load_state(self) -> dict:
-        stored = self._cursor()
-        if not stored:
-            return {'height': 0, 'hashes': []}
-        try:
-            state = json.loads(stored)
-            return {'height': int(state['height']), 'hashes': list(state['hashes'])}
-        except (json.JSONDecodeError, TypeError, ValueError, KeyError):
-            # Starting over is safe: the import deduplicates by transaction hash what it fetches twice
-            logging.warning(self.tr("Unreadable sync position of account ") + self._account.name())
-            return {'height': 0, 'hashes': []}
 
     # ------------------------------------------------------------------------------------------------------------------
     # WebRequest answers '' for any HTTP error, so an answer without 'data' stops the fetch - it must never read as
@@ -193,7 +180,7 @@ class PolkadotFetcher(ChainFetcher):
     def _fetch(self) -> str:
         if not is_polkadot_address(self._account.address()):
             raise Statement_ImportError(self.tr("Not a valid Polkadot address: ") + self._account.address())
-        self._state = self._load_state()
+        self._state = self._load_block_cursor()
         top = min(self._final_height(), self._indexed_height())
         extrinsics = self._extrinsics(self._history(self._state['height'], top))
         checked = set()
@@ -278,79 +265,70 @@ class PolkadotFetcher(ChainFetcher):
                 unique.setdefault(key, transfer)
         return list(unique.values())
 
+    # ------------------------------------------------------------------------------------------------------------------
+    # What the extrinsic did to the wallet. Each step books the extrinsic and returns True, leaves it to the next one or
+    # halts the import. The order matters: a step relies on what the steps before it have taken or refused.
     def _classify(self, extrinsic: dict) -> None:
-        own = self._account.address()
+        self._check_kinds(extrinsic)
+        call = self._signed_call(extrinsic)
+        for step in (self._failed, self._pool_extrinsic, self._unsigned, self._transfer):
+            if step(extrinsic, call):
+                return
+        raise _HaltImport(self.tr("unsupported call ") + f"{call.get('module', '')}.{call.get('call', '')}")
+
+    def _check_kinds(self, extrinsic: dict) -> None:
         for kind, reason in (('assetTransfer', self.tr("a transfer of an Asset Hub token")),
                              ('swap', self.tr("a swap")), ('reward', self.tr("a staking reward"))):
             if any(x.get(kind) for x in extrinsic['elements']):
                 raise _HaltImport(reason)
+
+    # The call the wallet signed, None if the extrinsic isn't its own
+    def _signed_call(self, extrinsic: dict):
         signed = [x['extrinsic'] for x in extrinsic['elements'] if x.get('extrinsic')]
-        transfers = self._transfers(extrinsic)
         if len(signed) > 1:
             raise _HaltImport(self.tr("several extrinsics under one index"))
-        call = signed[0] if signed else None
-        if call is not None and call.get('success') is not True:
-            if transfers or self._pool_rewards(extrinsic):
-                raise _HaltImport(self.tr("a failed extrinsic that moved coins"))
-            self._fee_only(extrinsic, self._fee(extrinsic), JSF.EVENT_FAILED,
-                           self.tr("Fee of a failed transaction: ") + f"{call.get('module')}.{call.get('call')}")
-            return
-        if self._touches_pool(extrinsic):
-            self._pool_extrinsic(extrinsic, call)
-            return
-        if call is None:
-            self._unsigned(extrinsic, transfers)
-            return
-        fee = self._fee(extrinsic)
-        name = f"{call.get('module', '')}.{call.get('call', '')}"
+        return signed[0] if signed else None
+
+    def _failed(self, extrinsic: dict, call) -> bool:
+        if call is None or call.get('success') is True:
+            return False
+        if self._transfers(extrinsic) or self._pool_rewards(extrinsic):
+            raise _HaltImport(self.tr("a failed extrinsic that moved coins"))
+        self._fee_only(extrinsic, self._fee(extrinsic), JSF.EVENT_FAILED,
+                       self.tr("Fee of a failed transaction: ") + f"{call.get('module')}.{call.get('call')}")
+        return True
+
+    def _transfer(self, extrinsic: dict, call: dict) -> bool:
         if call.get('module') != 'balances' or not str(call.get('call', '')).startswith('transfer'):
-            raise _HaltImport(self.tr("unsupported call ") + name)
+            return False
+        own = self._account.address()
+        fee = self._fee(extrinsic)
+        transfers = self._transfers(extrinsic)
         if len(transfers) != 1 or transfers[0].get('success') is not True or transfers[0].get('from') != own:
             raise _HaltImport(self.tr("a transfer extrinsic that isn't one transfer from the wallet"))
         [transfer] = transfers
         if transfer.get('to') == own:
             self._fee_only(extrinsic, fee, JSF.EVENT_NO_OP, self.tr("Fee of a transfer to the wallet itself"))
-            return
+            return True
         native = self._native_asset_id()
         self._add_transfer(extrinsic['timestamp'], native, self._dot(self._planck(transfer['amount'])), False,
                            extrinsic['hash'], fee=self._dot(fee), fee_asset_id=native,
                            counterparty=transfer.get('to', ''))
+        return True
 
     # ------------------------------------------------------------------------------------------------------------------
     # Nomination pool. The bond stays in the wallet's own account as a hold (delegated staking) but is booked into the
     # staking box at the pool's bonded account; its size is read from the node, as the indexer doesn't carry it.
     # A reward is paid as a transfer from the pool's reward account plus a PaidOut event: one StakingReward, whoever
     # signed the claim. Compounding is such a payout bonded right away (pallet-nomination-pools do_bond_extra).
-    def _pool_extrinsic(self, extrinsic: dict, call) -> None:
-        own = self._account.address()
+    def _pool_extrinsic(self, extrinsic: dict, call) -> bool:
+        if not self._touches_pool(extrinsic):
+            return False
         height = extrinsic['height']
         rewards = self._pool_rewards(extrinsic)
-        if any(x.get('isReward') is not True for x in rewards):
-            raise _HaltImport(self.tr("a nomination pool slash"))
-        member = self._pool_member(height) or self._pool_member(height - 1)
-        if member is None:
-            raise _HaltImport(self.tr("a nomination pool transaction without a pool membership"))
-        pool_id = member[0]
-        if any(x.get('poolId') != pool_id for x in rewards):
-            raise _HaltImport(self.tr("a reward of another nomination pool"))
-        reward_account = self.pool_account(pool_id, _POOL_REWARD_ACCOUNT)
-        transfers = self._transfers(extrinsic)
-        paid = sum(self._planck(x.get('amount')) for x in rewards)
-        if any(x.get('success') is not True or x.get('from') != reward_account or x.get('to') != own
-               for x in transfers) or sum(self._planck(x.get('amount')) for x in transfers) != paid:
-            raise _HaltImport(self.tr("transfers of a nomination pool transaction don't match its payouts"))
+        pool_id = self._pool_of(extrinsic, rewards)
         bond = self._pool_bond(height) - self._pool_bond(height - 1)
-        name = call.get('call', '') if call else ''
-        if call is None:
-            if bond:
-                raise _HaltImport(self.tr("the pool bond changed in a transaction the wallet didn't sign"))
-        elif call.get('module') != 'nominationPools':
-            raise _HaltImport(self.tr("a nomination pool payout inside call ") + f"{call.get('module')}.{name}")
-        elif name not in _POOL_CALLS:
-            raise _HaltImport(self.tr("unsupported nomination pool call ") + name)
-        elif (bond > 0) - (bond < 0) != _POOL_CALLS[name]:
-            raise _HaltImport(self.tr("nomination pool call ") + name + self.tr(" changed the bond by ")
-                              + f"{self._dot(bond).normalize():f}")
+        self._check_pool_call(call, bond)
         native = self._native_asset_id()
         note = self.tr("Nomination pool #") + f"{pool_id}"
         for reward in rewards:
@@ -365,7 +343,41 @@ class PolkadotFetcher(ChainFetcher):
                                fee=self._dot(fee), fee_asset_id=native,
                                counterparty=self.pool_account(pool_id, _POOL_BONDED_ACCOUNT))
         elif call:
-            self._fee_only(extrinsic, fee, JSF.EVENT_POSITION_COMMAND, f"{note}: {name}")
+            self._fee_only(extrinsic, fee, JSF.EVENT_POSITION_COMMAND, f"{note}: {call.get('call', '')}")
+        return True
+
+    # Id of the wallet's pool, once the payouts of the extrinsic are known to be of that pool and to match its transfers
+    def _pool_of(self, extrinsic: dict, rewards: list) -> int:
+        if any(x.get('isReward') is not True for x in rewards):
+            raise _HaltImport(self.tr("a nomination pool slash"))
+        member = self._pool_member(extrinsic['height']) or self._pool_member(extrinsic['height'] - 1)
+        if member is None:
+            raise _HaltImport(self.tr("a nomination pool transaction without a pool membership"))
+        pool_id = member[0]
+        if any(x.get('poolId') != pool_id for x in rewards):
+            raise _HaltImport(self.tr("a reward of another nomination pool"))
+        reward_account = self.pool_account(pool_id, _POOL_REWARD_ACCOUNT)
+        transfers = self._transfers(extrinsic)
+        paid = sum(self._planck(x.get('amount')) for x in rewards)
+        if any(x.get('success') is not True or x.get('from') != reward_account or x.get('to') != self._account.address()
+               for x in transfers) or sum(self._planck(x.get('amount')) for x in transfers) != paid:
+            raise _HaltImport(self.tr("transfers of a nomination pool transaction don't match its payouts"))
+        return pool_id
+
+    # The bond must have changed the way the call changes it, and not at all if the wallet signed nothing
+    def _check_pool_call(self, call, bond: int) -> None:
+        if call is None:
+            if bond:
+                raise _HaltImport(self.tr("the pool bond changed in a transaction the wallet didn't sign"))
+            return
+        name = call.get('call', '')
+        if call.get('module') != 'nominationPools':
+            raise _HaltImport(self.tr("a nomination pool payout inside call ") + f"{call.get('module')}.{name}")
+        if name not in _POOL_CALLS:
+            raise _HaltImport(self.tr("unsupported nomination pool call ") + name)
+        if (bond > 0) - (bond < 0) != _POOL_CALLS[name]:
+            raise _HaltImport(self.tr("nomination pool call ") + name + self.tr(" changed the bond by ")
+                              + f"{self._dot(bond).normalize():f}")
 
     def _touches_pool(self, extrinsic: dict) -> bool:
         return bool(self._pool_rewards(extrinsic)) or any((x.get('extrinsic') or {}).get('module') == 'nominationPools'
@@ -407,14 +419,17 @@ class PolkadotFetcher(ChainFetcher):
 
     # ------------------------------------------------------------------------------------------------------------------
     # An extrinsic the wallet didn't sign: a transfer to it, or the wallet's own failed transfer
-    def _unsigned(self, extrinsic: dict, transfers: list) -> None:
+    def _unsigned(self, extrinsic: dict, call) -> bool:
+        if call is not None:
+            return False
         own = self._account.address()
+        transfers = self._transfers(extrinsic)
         failed = [x for x in transfers if x.get('success') is not True]
         if failed:
             if len(failed) != len(transfers) or any(x.get('from') != own for x in failed):
                 raise _HaltImport(self.tr("a failed transfer the wallet didn't send"))
             self._fee_only(extrinsic, self._fee(extrinsic), JSF.EVENT_FAILED, self.tr("Fee of a failed transfer"))
-            return
+            return True
         if any(x.get('from') == own for x in transfers):
             raise _HaltImport(self.tr("the wallet sent coins in an extrinsic it didn't sign"))
         if len(transfers) != 1:
@@ -425,9 +440,10 @@ class PolkadotFetcher(ChainFetcher):
         if self._is_native_dust(amount, self._is_own_address(sender)):
             self._add_payment(JSF.PAYMENT_DUST_ATTACK, extrinsic['timestamp'], self._native_asset_id(), amount,
                               extrinsic['hash'])
-            return
+            return True
         self._add_transfer(extrinsic['timestamp'], self._native_asset_id(), amount, True, extrinsic['hash'],
                            counterparty=sender)
+        return True
 
     def _fee_only(self, extrinsic: dict, fee: int, event: str, note: str) -> None:
         self._add_payment(JSF.PAYMENT_GAS_FEE, extrinsic['timestamp'], self._native_asset_id(), self._dot(fee),

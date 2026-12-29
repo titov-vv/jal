@@ -8698,223 +8698,218 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>PolkadotFetcher</name>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="72"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="71"/>
         <source>&amp;Polkadot</source>
         <translation>&amp;Polkadot</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="85"/>
-        <source>Unreadable sync position of account </source>
-        <translation>Нечитаемая позиция синхронизации счёта </translation>
-    </message>
-    <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="97"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="84"/>
         <source>Unexpected answer from the Polkadot indexer: </source>
         <translation>Неожиданный ответ от индексатора Polkadot: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="110"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="97"/>
         <source>Unexpected history page from the Polkadot indexer</source>
         <translation>Неожиданная страница истории от индексатора Polkadot</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="114"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="101"/>
         <source>Too many pages returned by the Polkadot indexer, the history is incomplete</source>
         <translation>Индексатор Polkadot вернул слишком много страниц, история неполна</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="120"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="107"/>
         <source>Unexpected indexer status from the Polkadot indexer</source>
         <translation>Неожиданное состояние индексатора Polkadot</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="129"/>
-        <location filename="../net/chain_fetchers/polkadot.py" line="154"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="116"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="141"/>
         <source>Unexpected answer from Polkadot RPC: </source>
         <translation>Неожиданный ответ от Polkadot RPC: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="137"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="124"/>
         <source>Unexpected final block from Polkadot RPC: </source>
         <translation>Неожиданный финальный блок от Polkadot RPC: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="142"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="129"/>
         <source>Unknown Polkadot block: </source>
         <translation>Неизвестный блок Polkadot: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="163"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="150"/>
         <source>Unreadable Polkadot account data: </source>
         <translation>Нечитаемые данные счёта Polkadot: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="173"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="160"/>
         <source>Unreadable Polkadot pool membership: </source>
         <translation>Нечитаемые данные об участии в пуле Polkadot: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="195"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="182"/>
         <source>Not a valid Polkadot address: </source>
         <translation>Недопустимый адрес Polkadot: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="208"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="195"/>
         <source>import stopped at an unsupported transaction (</source>
         <translation>импорт остановлен на неподдерживаемой транзакции (</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="209"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="196"/>
         <source>); it will be retried next time</source>
         <translation>); повтор будет выполнен при следующем импорте</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="223"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="210"/>
         <source>Polkadot history element without an id: </source>
         <translation>Элемент истории Polkadot без идентификатора: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="246"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="233"/>
         <source>several nomination pool transactions in one block</source>
         <translation>несколько транзакций пула номинирования в одном блоке</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="250"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="237"/>
         <source>the wallet&apos;s balance changed by </source>
         <translation>баланс кошелька изменился на </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="251"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="238"/>
         <source> DOT in the block, its history explains </source>
         <translation> DOT в блоке, история объясняет </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="283"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="280"/>
         <source>a transfer of an Asset Hub token</source>
         <translation>перевод токена Asset Hub</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="284"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="281"/>
         <source>a swap</source>
         <translation>обмен</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="284"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="281"/>
         <source>a staking reward</source>
         <translation>награда за стейкинг</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="290"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="289"/>
         <source>several extrinsics under one index</source>
         <translation>несколько экстринзиков под одним индексом</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="294"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="296"/>
         <source>a failed extrinsic that moved coins</source>
         <translation>неуспешный экстринзик, переместивший монеты</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="296"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="298"/>
         <source>Fee of a failed transaction: </source>
         <translation>Комиссия неуспешной транзакции: </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="307"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="277"/>
         <source>unsupported call </source>
         <translation>неподдерживаемый вызов </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="309"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="308"/>
         <source>a transfer extrinsic that isn&apos;t one transfer from the wallet</source>
         <translation>экстринзик перевода, не являющийся одним переводом из кошелька</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="312"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="311"/>
         <source>Fee of a transfer to the wallet itself</source>
         <translation>Комиссия за перевод кошелька самому себе</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="329"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="352"/>
         <source>a nomination pool slash</source>
         <translation>слэшинг пула номинирования</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="332"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="355"/>
         <source>a nomination pool transaction without a pool membership</source>
         <translation>транзакция пула номинирования без участия в пуле</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="335"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="358"/>
         <source>a reward of another nomination pool</source>
         <translation>награда другого пула номинирования</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="341"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="364"/>
         <source>transfers of a nomination pool transaction don&apos;t match its payouts</source>
         <translation>переводы транзакции пула номинирования не совпадают с её выплатами</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="346"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="371"/>
         <source>the pool bond changed in a transaction the wallet didn&apos;t sign</source>
         <translation>ставка в пуле изменилась в транзакции, не подписанной кошельком</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="348"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="375"/>
         <source>a nomination pool payout inside call </source>
         <translation>выплата пула номинирования внутри вызова </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="350"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="377"/>
         <source>unsupported nomination pool call </source>
         <translation>неподдерживаемый вызов пула номинирования </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="352"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="379"/>
         <source>nomination pool call </source>
         <translation>вызов пула номинирования </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="352"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="379"/>
         <source> changed the bond by </source>
         <translation> изменил ставку на </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="355"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="333"/>
         <source>Nomination pool #</source>
         <translation>Пул номинирования #</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="359"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="337"/>
         <source>claimed by another account</source>
         <translation>получено другим аккаунтом</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="362"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="340"/>
         <source>Staked to </source>
         <translation>Застейкано в </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="362"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="340"/>
         <source>Withdrawn from </source>
         <translation>Выведено из </translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="415"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="430"/>
         <source>a failed transfer the wallet didn&apos;t send</source>
         <translation>неуспешный перевод, не отправленный кошельком</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="416"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="431"/>
         <source>Fee of a failed transfer</source>
         <translation>Комиссия неуспешного перевода</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="419"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="434"/>
         <source>the wallet sent coins in an extrinsic it didn&apos;t sign</source>
         <translation>кошелёк отправил монеты в экстринзике, который он не подписывал</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="421"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="436"/>
         <source>several transfers to the wallet in one extrinsic</source>
         <translation>несколько переводов в кошелёк в одном экстринзике</translation>
     </message>
@@ -9591,7 +9586,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <location filename="../net/chain_fetchers/cardano.py" line="350"/>
         <location filename="../net/chain_fetchers/evm.py" line="1292"/>
         <location filename="../net/chain_fetchers/fetchers.py" line="416"/>
-        <location filename="../net/chain_fetchers/polkadot.py" line="497"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="513"/>
         <location filename="../net/chain_fetchers/solana.py" line="1077"/>
         <location filename="../net/chain_fetchers/tron.py" line="438"/>
         <source>Blockchain</source>
@@ -9735,12 +9730,12 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation>Входящий перевод ADA меньше этой суммы, с адреса, с которым ранее не было операций, записывается как пылевая атака, а не как обычный перевод.</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="498"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="514"/>
         <source>DOT dust threshold</source>
         <translation>Порог пыли DOT</translation>
     </message>
     <message>
-        <location filename="../net/chain_fetchers/polkadot.py" line="499"/>
+        <location filename="../net/chain_fetchers/polkadot.py" line="515"/>
         <source>An incoming DOT transfer below this amount, from an address you never dealt with, is recorded as a dust attack instead of an ordinary transfer.</source>
         <translation>Входящий перевод DOT меньше этой суммы с адреса, с которым вы никогда не работали, записывается как пылевая атака, а не как обычный перевод.</translation>
     </message>
