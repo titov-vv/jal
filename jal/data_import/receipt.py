@@ -1,13 +1,10 @@
-import os
 import re
-import logging
-import importlib
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
 from typing import Optional
-from jal.constants import Setup, PredefinedCategory
-from jal.db.settings import JalSettings
+from jal.constants import PredefinedCategory
+from jal.module_loader import provided_classes
 from jal.db.helpers import remove_exponent
 
 AMOUNT = r'[\d.]*\d,\d\d'     # Portuguese amount as printed: '1.234,56'
@@ -334,19 +331,6 @@ def shop_profile(nif: str) -> Optional[type]:
 
 def _load_profiles() -> dict:
     profiles = {}
-    folder = JalSettings.path(JalSettings.PATH_APP) + Setup.IMPORT_PATH + os.sep + Setup.RECEIPT_PATH
-    for module_name in sorted(x[:-3] for x in os.listdir(folder) if x.endswith(".py")):
-        try:
-            module = importlib.import_module(f"jal.data_import.{Setup.RECEIPT_PATH}.{module_name}")
-        except ImportError:
-            logging.error(f"Receipt profile module can't be imported: {module_name}")
-            continue
-        class_name = getattr(module, "JAL_RECEIPT_CLASS", None)
-        if class_name is None:
-            continue
-        profile = getattr(module, class_name, None)
-        if profile is None:
-            logging.error(f"Receipt profile class can't be loaded: {class_name}")
-            continue
+    for _module, profile in provided_classes("jal.data_import.shop_receipts", "JAL_RECEIPT_CLASS"):
         profiles.update({nif: profile for nif in profile.NIFS})
     return profiles

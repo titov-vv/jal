@@ -1,12 +1,11 @@
 import logging
-import importlib
-import os
 from functools import partial
 
 from PySide6.QtCore import QObject, Signal, Slot, QT_TRANSLATE_NOOP
 from PySide6.QtWidgets import QMessageBox, QDialog, QVBoxLayout, QLabel, QDialogButtonBox
 
 from jal.constants import AssetLocation
+from jal.module_loader import provided_classes
 from jal.net.token_lists import TokenListProvider
 from jal.db.helpers import remove_exponent
 from jal.db.ledger import Ledger
@@ -84,27 +83,10 @@ class ChainFetchers(QObject):
             self._fetcher.cancel()
 
     def loadFetchersList(self):
-        folder = os.path.dirname(os.path.realpath(__file__))
-        modules = [x[:-3] for x in os.listdir(folder) if x.endswith(".py") and not x.startswith("__")]
-        for module_name in modules:
-            try:
-                module = importlib.import_module(f"jal.net.chain_fetchers.{module_name}")
-            except ImportError:
-                logging.error(self.tr("Chain fetcher module can't be imported: ") + module_name)
-                continue
-            try:
-                class_name = getattr(module, "JAL_FETCHER_CLASS")
-            except AttributeError:
-                continue    # Not a fetcher module - the base class and the registry itself land here
-            try:
-                fetcher_class = getattr(module, class_name)
-            except AttributeError:
-                logging.error(self.tr("Chain fetcher class can't be loaded: ") + class_name)
-                continue
+        for module, fetcher_class in provided_classes("jal.net.chain_fetchers", "JAL_FETCHER_CLASS"):
             fetcher = fetcher_class()
-            self.items.append({'name': fetcher.name, 'module': module, 'loader_class': class_name,
+            self.items.append({'name': fetcher.name, 'module': module, 'loader_class': fetcher_class.__name__,
                                'location_id': fetcher.location_id, 'icon': fetcher.icon_name})
-            logging.debug(f"Class '{class_name}' providing '{fetcher.name}' chain fetcher has been loaded")
         self.items = sort_menu_items(self.items, lambda item: item['name'])
 
     # Called from the menu, so it receives the QAction that was triggered

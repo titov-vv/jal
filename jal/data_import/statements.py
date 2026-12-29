@@ -1,13 +1,11 @@
 import logging
-import importlib
-import os
 from collections import defaultdict
 
 from PySide6.QtCore import QObject, Signal, QT_TRANSLATE_NOOP
 from PySide6.QtWidgets import QFileDialog, QMessageBox
-from jal.constants import Setup
 from jal.db.settings import JalSettings, FolderFor
 from jal.db.settings_registry import ModuleChoice, SettingsRegistry, SettingDescriptor, SettingType
+from jal.module_loader import provided_classes
 from jal.widgets.helpers import menu_label, sort_menu_items
 from jal.data_import.statement import Statement_ImportError, Statement_Capabilities, ImportQuestions
 
@@ -26,33 +24,15 @@ class Statements(QObject):
         self.loadStatementsList()
 
     def loadStatementsList(self):
-        statements_folder = JalSettings.path(JalSettings.PATH_APP) + Setup.IMPORT_PATH + os.sep + Setup.STATEMENT_PATH
-        statement_modules = [filename[:-3] for filename in os.listdir(statements_folder) if filename.endswith(".py")]
-        for module_name in statement_modules:
-            logging.debug(f"Trying to load statement module: {module_name}")
-            try:
-                module = importlib.import_module(f"jal.data_import.broker_statements.{module_name}")
-            except ImportError:
-                logging.error(self.tr("Statement module can't be imported: ") + module_name)
-                continue
-            try:
-                statement_class_name = getattr(module, "JAL_STATEMENT_CLASS")
-            except AttributeError:
-                continue
-            try:
-                class_instance = getattr(module, statement_class_name)
-            except AttributeError:
-                logging.error(self.tr("Statement class can't be loaded: ") + statement_class_name)
-                continue
-            statement = class_instance()
+        for module, statement_class in provided_classes("jal.data_import.broker_statements", "JAL_STATEMENT_CLASS"):
+            statement = statement_class()
             self.items.append({
                 'name': statement.name + (self.tr(" (old layout)") if statement.old_layout else ''),
                 'module': module,
-                'loader_class': statement_class_name,
+                'loader_class': statement_class.__name__,
                 'icon': statement.icon_name,
                 'filename_filter': statement.filename_filter
             })
-            logging.debug(f"Class '{statement_class_name}' providing '{statement.name}' statement has been loaded")
         self.items = sort_menu_items(self.items, lambda item: item['name'])
 
     # method is called directly from menu, so it contains QAction that was triggered

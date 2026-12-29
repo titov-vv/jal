@@ -12,7 +12,6 @@ from jal.widgets.helpers import restore_columns
 from jal.widgets.icons import JalIcon
 from jal.widgets.theme import Theme, Meaning
 from jal.db.category import JalCategory
-from jal.db.db import JalDB
 from jal.db.view_model import JalViewModel
 from jal.db.helpers import localize_decimal, db_row2dict, now_ts
 from jal.db.operations import LedgerTransaction
@@ -158,25 +157,9 @@ class IncomeSpendingWidget(AbstractOperationDetails):
                 return self._refuse(self.tr("Category isn't set for '{}' (Amount: {})").format(fields['note'], fields['amount']))
         return True
 
-    def _save(self):
-        try:
-            with JalDB().transaction():
-                if not self.model.submitAll():
-                    raise RuntimeError(self.tr("Operation submit failed: ") + self.model.lastError().text())
-                pid = self.model.data(self.model.index(0, self.model.fieldIndex("oid")))
-                if pid is None:  # we just have saved new action record and need last inserted id
-                    pid = self.model.last_insert_id()
-                for row in range(self.details_model.rowCount()):   # Set PID for all child records
-                    self.details_model.setData(self.details_model.index(row, self.details_model.fieldIndex("pid")), pid)
-                if not self.details_model.submitAll():
-                    raise RuntimeError(self.tr("Operation details submit failed: ") + self.details_model.lastError().text())
-        except Exception as e:
-            logging.fatal(e)
-            return
-        self.modified = False
-        self.ui.commit_button.setEnabled(False)
-        self.ui.revert_button.setEnabled(False)
-        return True
+    def _save_children(self, oid) -> None:
+        super()._save_children(oid)
+        self._save_details(self.details_model, "pid", oid)
 
     @Slot()
     def revertChanges(self):

@@ -209,15 +209,14 @@ class AbstractOperationDetails(QWidget):
                 mark_invalid(widget)
         super().changeEvent(event)
 
-    # In a transaction, because saving a new operation writes two rows: the root one that assignOperationId() takes
-    # the id from, and the operation itself. A submit that fails would otherwise leave the root row behind.
+    # In a transaction, because an operation is several rows: the root one that assignOperationId() takes the id
+    # from, the operation itself and its children. A submit that fails would otherwise leave a part of them behind.
     def _save(self):
         try:
             with JalDB().transaction():
                 if not self.model.submitAll():
                     raise RuntimeError(self.tr("Operation submit failed: ") + self.model.lastError().text())
-                if self.fee_widget is not None and not self.fee_widget.submit(self._saved_oid()):
-                    raise RuntimeError(self.tr("Operation fee submit failed: ") + self.name)
+                self._save_children(self._saved_oid())
         except Exception as e:
             logging.fatal(e)
             return False
@@ -226,8 +225,20 @@ class AbstractOperationDetails(QWidget):
         self.ui.revert_button.setEnabled(False)
         return True
 
+    # Saves the rows that belong to the operation 'oid', raises if it fails. An editor with a table of its own extends it
+    def _save_children(self, oid) -> None:
+        if self.fee_widget is not None and not self.fee_widget.submit(oid):
+            raise RuntimeError(self.tr("Operation fee submit failed: ") + self.name)
+
+    # Saves the rows of a details table, 'parent_field' is the one that names their operation
+    def _save_details(self, details: QSqlTableModel, parent_field: str, oid) -> None:
+        for row in range(details.rowCount()):
+            details.setData(details.index(row, details.fieldIndex(parent_field)), oid)
+        if not details.submitAll():
+            raise RuntimeError(self.tr("Operation details submit failed: ") + details.lastError().text())
+
     # The id the operation was just saved under. A new one is still filtered on 'oid = 0', so it is the id the
-    # insert took from the root - the same fallback CorporateActionWidget makes for its own children.
+    # insert took from the root.
     def _saved_oid(self):
         oid = self.model.data(self.model.index(0, self.model.fieldIndex("oid")))
         return self.model.last_insert_id() if oid is None else oid

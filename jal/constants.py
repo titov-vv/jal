@@ -40,13 +40,9 @@ class Setup:
     INIT_SCRIPT_PATH = 'jal_init.sql'
     UPDATES_PATH = 'updates'
     ICONS_PATH = "img"
-    IMPORT_PATH = "data_import"
     EXPORT_PATH = "data_export"
     NDFL3_TEMPLATE_PATH = "ru_ndfl3"
     LANG_PATH = "languages"
-    REPORT_PATH = "reports"
-    STATEMENT_PATH = "broker_statements"
-    RECEIPT_PATH = "shop_receipts"
     STATEMENT_DUMP = "statement_error_log_"
     LEDGER_DUMP = "ledger_balance_log_"
     TEMPLATE_PATH = "templates"

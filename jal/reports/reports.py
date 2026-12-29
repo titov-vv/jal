@@ -1,12 +1,10 @@
-import os
 import logging
-import importlib
 from time import monotonic
 from typing import Iterator
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 from PySide6.QtCore import QObject, Signal, Slot
-from jal.constants import Setup
 from jal.db.settings import JalSettings, FolderFor
+from jal.module_loader import provided_classes
 from jal.widgets.helpers import sort_menu_items
 from jal.data_export.xlsx import XLSX
 
@@ -39,26 +37,12 @@ class Reports(QObject):
         return self._mdi
 
     def loadReportsList(self):
-        reports_folder = JalSettings.path(JalSettings.PATH_APP) + Setup.REPORT_PATH
-        report_modules = [filename[:-3] for filename in os.listdir(reports_folder) if filename.endswith(".py")]
-        for module_name in report_modules:
-            logging.debug(f"Trying to load report module: {module_name}")
-            module = importlib.import_module(f"jal.reports.{module_name}")
-            try:
-                report_class_name = getattr(module, "JAL_REPORT_CLASS")
-            except AttributeError:
-                continue
-            try:
-                class_instance = getattr(module, report_class_name)
-            except AttributeError:
-                logging.error(self.tr("Report class can't be loaded: ") + report_class_name)
-                continue
-            report = class_instance()
+        for module, report_class in provided_classes("jal.reports", "JAL_REPORT_CLASS"):
+            report = report_class()
             group = report.group if hasattr(report, "group") else ''
             section = report.section if hasattr(report, "section") else ReportSection.Period
             self.items.append({'group': group, 'name': report.name, 'section': section,
                                'module': module, 'window_class': report.window_class})
-            logging.debug(f"Report class '{report_class_name}' providing '{report.name}' report has been loaded")
         self.items = sort_menu_items(self.items, lambda item: item['name'], group_of=lambda item: item['group'])
         self.items.sort(key=lambda item: item['section'])   # stable: the order above holds inside a section
 
