@@ -6,7 +6,7 @@ from datetime import datetime
 from decimal import Decimal
 from enum import Enum, auto
 from PySide6.QtCore import Signal, Slot, QObject
-from PySide6.QtWidgets import QMessageBox, QApplication
+from PySide6.QtWidgets import QApplication
 from jal import __version__
 from jal.constants import BookAccount, Setup
 from jal.db.helpers import format_decimal
@@ -69,6 +69,7 @@ class Ledger(QObject, JalDB):
     show_progress = Signal(bool)     # Signal is emitted when ledger wants to start or stop display progress
     update_progress = Signal(float)  # Signal is emitted to report current % of execution
     SILENT_REBUILD_THRESHOLD = 1000
+    _confirm_rebuild = None   # see ask_before_rebuild()
     MAX_ABSORBED_RESIDUES = 32       # Loop protection. A rebase residue is booked one per closing of a position, so a ledger may legitimately hold several.
     MAX_UNBALANCED_LISTED = 10       # Operations named in the log when a rebuilt ledger does not balance
 
@@ -264,7 +265,7 @@ class Ledger(QObject, JalDB):
         operations_count = self._read("SELECT COUNT(*) FROM ledger_sequence WHERE timestamp >= :frontier",
                                       [(":frontier", frontier)])
         if from_timestamp < 0 and operations_count > self.SILENT_REBUILD_THRESHOLD \
-                and not self._rebuild_is_confirmed(operations_count):
+                and self._confirm_rebuild is not None and not self._confirm_rebuild(operations_count):
             JalSettings().setValue('RebuildDB', 1)
             return
         if operations_count == 0:
@@ -284,10 +285,11 @@ class Ledger(QObject, JalDB):
         self.lots.forget()
         PortfolioLots.forget()
 
-    def _rebuild_is_confirmed(self, operations_count: int) -> bool:
-        return QMessageBox().warning(None, self.tr("Confirmation"), f"{operations_count}" +
-                                     self.tr(" operations require rebuild. Do you want to do it right now?"),
-                                     QMessageBox.Yes, QMessageBox.No) != QMessageBox.No
+    # Sets the function that is asked before a long rebuild: it gets the number of operations and returns True to go on.
+    # It is common to all ledgers, as many places create one of their own. Nothing is asked while it isn't set.
+    @classmethod
+    def ask_before_rebuild(cls, confirm) -> None:
+        cls._confirm_rebuild = staticmethod(confirm)
 
     # Replaces the ledger since 'frontier' in one transaction: a crash is rolled back, any other outcome keeps what was
     # written. Returns the outcome and the time of the last operation taken.

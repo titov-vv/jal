@@ -10,7 +10,8 @@ from jal.widgets.first_start_dialog import FirstStartDialog
 from jal.widgets.ledger_folder import LedgerFolder
 from jal.widgets.ledger_lock import LedgerLock
 from jal.widgets.desktop_theme import follow_desktop_color_scheme
-from jal.db.backup_restore import JalBackup
+from jal.widgets.database_questions import go_on_without_copy, rebuild_is_confirmed
+from jal.db.ledger import Ledger
 from jal.db.db import JalDB, JalDBError
 from jal.net.web_request import WebRequest
 from jal.db.settings import JalSettings
@@ -37,7 +38,7 @@ def upgrade_database() -> JalDBError:
                              QApplication.translate('DB', "Do you agree to upgrade your data to newer format?"),
                              QMessageBox.Yes, QMessageBox.No) == QMessageBox.No:
         return JalDBError(JalDBError.OutdatedDbSchema)
-    return JalDB().update_db_schema(JalBackup.go_on_without_copy)
+    return JalDB().update_db_schema(go_on_without_copy)
 
 def setup_root_logging():
     root_logger = logging.getLogger()
@@ -78,6 +79,7 @@ def main():
     app.setApplicationVersion(__version__)
     app.setOrganizationName("jal")
     follow_desktop_color_scheme(app)       # Qt alone may miss the light/dark preference of Linux desktop
+    Ledger.ask_before_rebuild(rebuild_is_confirmed)
 
     lock = LedgerLock()    # taken before the database is opened: that may upgrade it already
     if not LedgerFolder.confirm() or not lock.acquire():

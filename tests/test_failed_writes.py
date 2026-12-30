@@ -3,9 +3,9 @@ import pytest
 from tests.fixtures import project_root, data_path, prepare_db
 from jal.constants import PredefinedAsset
 from jal.db.asset import JalAsset, JalAssetCreator
-from jal.db.asset_models import SymbolsListModel
+from jal.models.asset_models import SymbolsListModel
 from jal.db.category import JalCategory
-from jal.db.common_models import TagTreeModel
+from jal.models.common_models import TagTreeModel
 from jal.db.db import JalDB, JalQueryError
 from jal.db.ledger import Ledger
 from jal.db.peer import JalPeer

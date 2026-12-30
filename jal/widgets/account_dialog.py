@@ -8,7 +8,7 @@ from jal.db.db import JalDB
 from jal.db.clock import local_datetime
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.asset import JalAsset
-from jal.db.common_models import AccountRecordModel, AccountDataModel, AccountListModel, PeerTreeModel, TagTreeModel
+from jal.models.common_models import AccountRecordModel, AccountDataModel, AccountListModel, PeerTreeModel, TagTreeModel
 from jal.db.token_blacklist import normalize_address, is_valid_address
 from jal.widgets.custom.db_lookup_combobox import DbLookupComboBox
 from jal.widgets.delegates import AttributeDelegate, set_grids_metrics

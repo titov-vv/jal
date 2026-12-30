@@ -12,7 +12,7 @@ from jal.constants import PredefinedAccountType, AccountData, AccountStatus, Set
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.db import JalDB
 from jal.db.tag import JalTag
-from jal.db.common_models import AccountListModel, AccountDataModel
+from jal.models.common_models import AccountListModel, AccountDataModel
 
 
 # ----------------------------------------------------------------------------------------------------------------------

@@ -12,10 +12,10 @@ from jal.widgets.helpers import restore_columns, prepend_record
 from jal.widgets.icons import JalIcon
 from jal.widgets.theme import Theme, Meaning
 from jal.db.category import JalCategory
-from jal.db.view_model import JalViewModel
+from jal.models.view_model import JalViewModel
 from jal.db.helpers import localize_decimal, db_row2dict, now_ts
 from jal.db.operations import LedgerTransaction
-from jal.db.common_models import AccountListModel, PeerTreeModel, CategoryTreeModel, TagTreeModel
+from jal.models.common_models import AccountListModel, PeerTreeModel, CategoryTreeModel, TagTreeModel
 from jal.widgets.delegates import WidgetMapperDelegateBase, FloatDelegate, LookupSelectorDelegate
 from jal.widgets.reference_dialogs import PeerListDialog, CategoryListDialog, TagsListDialog
 from jal.widgets.account_dialog import AccountListDialog

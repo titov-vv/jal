@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFileDia
 from jal.constants import IconOwner, IconSource, Setup
 from jal.db.account import JalAccount
 from jal.db.icon import JalIcons
+from jal.widgets.element_icons import ElementIcons
 from jal.db.settings import FolderFor, JalSettings
 from jal.db.symbol import JalSymbol
 from jal.db.tag import JalTag
@@ -208,11 +209,11 @@ class IconPickerDialog(QDialog):
 
     # One entry per distinct image, named after an element that carries it
     def _fill_gallery(self, entity: int) -> None:
-        size = 2 * JalIcons.grid_size()
+        size = 2 * ElementIcons.grid_size()
         self.ui.IconsList.setIconSize(QSize(size, size))
         cell = QSize(size, size) * 1.25
         for item_id, image in self.picker.gallery():
-            item = QListWidgetItem(JalIcons.icon(entity, item_id, size), '')
+            item = QListWidgetItem(ElementIcons.icon(entity, item_id, size), '')
             item.setToolTip(element_name(entity, item_id))
             item.setData(Qt.UserRole, image)
             item.setSizeHint(cell)
@@ -264,9 +265,9 @@ class IconButton(QToolButton):
         self.updateIcon()
 
     def updateIcon(self) -> None:
-        size = JalIcons.grid_size()
+        size = ElementIcons.grid_size()
         self.setIconSize(QSize(size, size))
-        icon = JalIcons.icon(self._entity, self._item_id, size)
+        icon = ElementIcons.icon(self._entity, self._item_id, size)
         # An element with no icon of its own gets the same glyph every "opens a chooser" button in the application
         # wears, so that the button says what it does instead of looking like an empty square. A mark of its own is
         # glyph work and belongs with the rest of it (S5).

@@ -124,7 +124,7 @@ def test_folder_setting(prepare_db, tmp_path, monkeypatch):
         assert near_database_path(str(picked)) == str(picked)
     dialog.accept()
     assert JalSettings().getStr('AutoBackupFolder') == "../picked"
-    assert JalBackup(None).auto_folder() == str(picked)
+    assert JalBackup().auto_folder() == str(picked)
 
 
 def test_dust_threshold_setting_reaches_filter(prepare_db):

@@ -3,7 +3,7 @@ from jal.db.ledger import Ledger
 from jal.db.peer import JalPeer
 from jal.reports.reports import Reports
 from jal.reports.operations_base import ReportOperationsModel, OperationsReportWindow
-from jal.db.common_models import PeerTreeModel
+from jal.models.common_models import PeerTreeModel
 from jal.ui.reports.ui_peer_report import Ui_PeerReportWidget
 from jal.widgets.reference_dialogs import PeerListDialog
 

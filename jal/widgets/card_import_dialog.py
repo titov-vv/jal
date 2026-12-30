@@ -4,7 +4,7 @@ from PySide6.QtCore import Qt, QAbstractTableModel, QModelIndex, Slot
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QTableView, QDialogButtonBox, QHeaderView
 
 from jal.constants import Setup
-from jal.db.common_models import PeerTreeModel, CategoryTreeModel
+from jal.models.common_models import PeerTreeModel, CategoryTreeModel
 from jal.db.helpers import localize_decimal
 from jal.db.merchant_memory import JalMerchantMemory, merchant_key
 from jal.db.settings import JalSettings

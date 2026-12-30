@@ -3,7 +3,7 @@ from jal.db.ledger import Ledger
 from jal.db.tag import JalTag
 from jal.reports.reports import Reports
 from jal.reports.operations_base import ReportOperationsModel, OperationsReportWindow
-from jal.db.common_models import TagTreeModel
+from jal.models.common_models import TagTreeModel
 from jal.ui.reports.ui_tag_report import Ui_TagReportWidget
 from jal.widgets.reference_dialogs import TagsListDialog
 

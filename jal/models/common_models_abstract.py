@@ -6,7 +6,8 @@ from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QMessageBox
 from jal.db.db import JalDB, JalQueryError, JalSqlError
 from jal.db.icon import JalIcons
-from jal.db.name_completer import NameCompleter
+from jal.widgets.element_icons import ElementIcons
+from jal.models.name_completer import NameCompleter
 from jal.db.tag import JalTag
 from jal.db.display_format import ts2d
 from jal.constants import Setup, CmColumn, YesNo
@@ -102,7 +103,7 @@ class BaseReferenceModelMixin:
     def icon_decoration(self, index):
         if self._icon_field is None or index.column() != self.fieldIndex(self._icon_field):
             return None
-        return JalIcons.decoration(self._icon_entity, self.getId(index), JalIcons.grid_size())
+        return ElementIcons.decoration(self._icon_entity, self.getId(index), ElementIcons.grid_size())
 
 # ----------------------------------------------------------------------------------------------------------------------
 class AbstractReferenceListModel(BaseReferenceModelMixin, QSqlRelationalTableModel, JalDB):

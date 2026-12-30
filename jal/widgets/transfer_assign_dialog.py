@@ -8,7 +8,7 @@ from jal.db.clock import local_datetime, local_zone
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset, STALE_RATE_LIMIT
 from jal.db.symbol import JalSymbol
-from jal.db.common_models import AccountListModel
+from jal.models.common_models import AccountListModel
 from jal.db.cost_basis import carried_basis
 from jal.db.helpers import localize_decimal, delocalize_decimal, remove_exponent
 from jal.db.operations import Transfer

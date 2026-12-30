@@ -19,8 +19,9 @@ from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.asset import JalAsset
 from jal.db.symbol import JalSymbol
 from jal.db.icon import JalIcons
-from jal.db.common_models import AccountListModel, TagTreeModel
-from jal.db.asset_models import SymbolsListModel
+from jal.widgets.element_icons import ElementIcons
+from jal.models.common_models import AccountListModel, TagTreeModel
+from jal.models.asset_models import SymbolsListModel
 from jal.db.operations import LedgerTransaction, AssetPayment, AssetIncome, CorporateAction, Transfer, Swap, \
     Conversion, Bridge
 from jal.widgets.helpers import grid_icon_size, grid_row_height
@@ -61,8 +62,8 @@ def test_the_flagged_column_carries_the_icon(prepare_db):
     assert isinstance(icon, QIcon) and not icon.isNull()
     assert isinstance(blank, QIcon)
     assert icon.availableSizes()[0] == blank.availableSizes()[0] == \
-           blank.availableSizes()[0].__class__(JalIcons.grid_size(), JalIcons.grid_size())
-    assert blank.pixmap(JalIcons.grid_size()).toImage().pixelColor(0, 0).alpha() == 0
+           blank.availableSizes()[0].__class__(ElementIcons.grid_size(), ElementIcons.grid_size())
+    assert blank.pixmap(ElementIcons.grid_size()).toImage().pixelColor(0, 0).alpha() == 0
 
     # ... and no other column of the same model is decorated by the hook
     assert model.data(model.index(rows[with_logo.id()], model.fieldIndex("currency_id")), Qt.DecorationRole) is None
@@ -260,7 +261,7 @@ def test_balances_tree_shows_glyphs_on_groups_and_logos_on_accounts(prepare_db):
     assert model.data(leaf, Qt.DisplayRole) == 'With logo'
     icon = model.data(leaf, Qt.DecorationRole)
     assert isinstance(icon, QIcon) and not icon.isNull()
-    assert icon.availableSizes()[0].width() == JalIcons.grid_size()
+    assert icon.availableSizes()[0].width() == ElementIcons.grid_size()
 
     parent.deleteLater()
 
@@ -400,7 +401,7 @@ def test_the_indent_preference_is_read_once(prepare_db, monkeypatch):
                         lambda self, key, default=False: (reads.append(key), original(self, key, default))[1])
     JalIcons.invalidate_indent()
     for _ in range(10):
-        JalIcons.spacer(17)
+        ElementIcons.spacer(17)
     assert reads.count(JalIcons.INDENT_KEY) == 1
 
 
@@ -421,7 +422,7 @@ def test_the_selector_shows_the_icon_of_what_it_selected(prepare_db):
     from jal.widgets.reference_selector import ReferenceSelectorWidget
     from jal.widgets.reference_dialogs import PeerListDialog
     from jal.widgets.account_dialog import AccountListDialog
-    from jal.db.common_models import AccountListModel, PeerTreeModel
+    from jal.models.common_models import AccountListModel, PeerTreeModel
 
     with_logo, without = _accounts()
     parent = QWidget()
@@ -431,7 +432,7 @@ def test_the_selector_shows_the_icon_of_what_it_selected(prepare_db):
     selector.selected_id = with_logo.id()
     assert selector.icon.isVisible() or True          # (a widget that was never shown reports itself hidden)
     assert not selector.icon.pixmap().isNull()
-    assert selector.icon.pixmap().width() == JalIcons.grid_size()
+    assert selector.icon.pixmap().width() == ElementIcons.grid_size()
 
     selector.selected_id = without.id()               # no icon of its own, but the space is kept by default
     assert not selector.icon.pixmap().isNull()
@@ -452,7 +453,7 @@ def test_the_selector_follows_the_indent_preference(prepare_db, monkeypatch):
     from jal.db.settings import JalSettings
     from jal.widgets.reference_selector import ReferenceSelectorWidget
     from jal.widgets.account_dialog import AccountListDialog
-    from jal.db.common_models import AccountListModel
+    from jal.models.common_models import AccountListModel
     monkeypatch.setattr(QApplication, 'topLevelWidgets', staticmethod(lambda: []))
     monkeypatch.setattr(QApplication, 'allWidgets', staticmethod(lambda: []))
 
@@ -482,7 +483,7 @@ TRX_ADDRESS = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t'   # the USDT contract on Tron
 def test_a_wallet_is_marked_by_its_blockchain(prepare_db):
     from jal.constants import AssetLocation, PredefinedAccountType
     from jal.db.account import JalAccount
-    from jal.db.common_models import account_mark, chain_icon
+    from jal.models.common_models import account_mark, chain_icon
     from jal.widgets.icons import JalIcon, CHAIN_PREFIX
     JalIcon()   # the glyph table is built by MainWindow in the application, and by hand where there is none
 
@@ -507,7 +508,7 @@ def test_a_wallet_is_marked_by_its_blockchain(prepare_db):
 # The account type column of the accounts list is where that mark is shown
 def test_the_accounts_list_shows_the_chain_of_a_wallet(prepare_db):
     from jal.constants import AssetLocation, PredefinedAccountType
-    from jal.db.common_models import AccountListModel
+    from jal.models.common_models import AccountListModel
     from jal.widgets.icons import JalIcon, CHAIN_PREFIX
     JalIcon()
 
@@ -524,7 +525,7 @@ def test_the_accounts_list_shows_the_chain_of_a_wallet(prepare_db):
 # And the 'Blockchain' attribute of an account states a chain, so it shows it too
 def test_the_chain_attribute_carries_its_glyph(prepare_db):
     from jal.constants import AccountData, AssetLocation, PredefinedAccountType
-    from jal.db.common_models import AccountDataModel, chain_icon
+    from jal.models.common_models import AccountDataModel, chain_icon
     from jal.widgets.icons import JalIcon
     JalIcon()
 
@@ -550,7 +551,7 @@ def test_the_chain_attribute_carries_its_glyph(prepare_db):
 # type column beside it already says.
 def test_an_account_row_falls_back_to_its_chain(prepare_db):
     from jal.constants import AssetLocation, PredefinedAccountType
-    from jal.db.common_models import account_row_icon, chain_icon
+    from jal.models.common_models import account_row_icon, chain_icon
     from jal.widgets.icons import JalIcon
     JalIcon()
 
@@ -567,7 +568,7 @@ def test_an_account_row_falls_back_to_its_chain(prepare_db):
     assert not own.isNull()
     # An account that states no chain keeps the blank: its type is said elsewhere on the same row
     blank = account_row_icon(card)
-    assert blank.pixmap(JalIcons.grid_size()).toImage().pixelColor(0, 0).alpha() == 0
+    assert blank.pixmap(ElementIcons.grid_size()).toImage().pixelColor(0, 0).alpha() == 0
 
 
 # Which is what puts a chain on the wallet rows of the balances tree
@@ -575,7 +576,7 @@ def test_the_balances_tree_marks_a_wallet_with_its_chain(prepare_db):
     from jal.widgets.custom.treeview_with_footer import TreeViewWithFooter
     from jal.constants import AssetLocation, PredefinedAccountType, PredefinedCategory
     from jal.models.balances_model import BalancesModel
-    from jal.db.common_models import chain_icon
+    from jal.models.common_models import chain_icon
     from jal.db.ledger import Ledger
     from jal.widgets.icons import JalIcon
     JalIcon()
@@ -609,7 +610,7 @@ def test_the_staking_report_marks_the_chain_column(prepare_db):
     from PySide6.QtWidgets import QTableView
     from jal.constants import AssetLocation, PredefinedAccountType
     from jal.db.account import JalAccount
-    from jal.db.common_models import chain_icon
+    from jal.models.common_models import chain_icon
     from jal.db.staking import JalStakingBox
     from jal.reports.staking import StakingListModel
     from jal.widgets.icons import JalIcon
@@ -641,7 +642,7 @@ def test_the_staking_report_marks_the_name_column(prepare_db):
     from PySide6.QtWidgets import QTableView
     from jal.constants import AssetLocation, PredefinedAccountType
     from jal.db.account import JalAccount
-    from jal.db.common_models import chain_icon
+    from jal.models.common_models import chain_icon
     from jal.db.staking import JalStakingBox
     from jal.reports.staking import StakingListModel
     from jal.widgets.icons import JalIcon
@@ -663,13 +664,13 @@ def test_the_staking_report_marks_the_name_column(prepare_db):
     JalIcons.store(IconOwner.Account, box.id(), _png(), IconSource.User)
     icon = model.data(name, Qt.DecorationRole)
     assert not icon.isNull() and icon.cacheKey() != chain_icon(AssetLocation.TRX_BLOCKCHAIN).cacheKey()
-    size = JalIcons.grid_size()
-    assert icon.pixmap(size).toImage() == JalIcons.icon(IconOwner.Account, box.id(), size).pixmap(size).toImage()
+    size = ElementIcons.grid_size()
+    assert icon.pixmap(size).toImage() == ElementIcons.icon(IconOwner.Account, box.id(), size).pixmap(size).toImage()
 
 
 def test_the_token_blacklist_marks_the_chain_column(prepare_db):
     from jal.constants import AssetLocation
-    from jal.db.common_models import TokenBlacklistModel, chain_icon
+    from jal.models.common_models import TokenBlacklistModel, chain_icon
     from jal.db.token_blacklist import JalTokenBlacklist
     from jal.widgets.icons import JalIcon
     JalIcon()
@@ -703,7 +704,7 @@ def test_the_lookup_combo_shows_the_icon_of_its_rows(prepare_db):
     rows = {model.record(row).value("id"): row for row in range(model.rowCount())}
     icon = model.data(model.index(rows[2], model.fieldIndex("symbol")), Qt.DecorationRole)
     assert isinstance(icon, QIcon) and not icon.isNull()
-    assert combo.iconSize().height() == JalIcons.grid_size()
+    assert combo.iconSize().height() == ElementIcons.grid_size()
 
     peers = DbLookupComboBox(parent)                     # a table whose rows have no icons yet (S6)
     peers.setKeyField("id")
@@ -756,18 +757,18 @@ def test_only_a_picture_that_dissolves_gets_a_plate(prepare_db):
     colored = JalAccountCreator(currency_id=2, number='U2', name='Orange mark', organization=1).commit()
     JalIcons.store(IconOwner.Account, account.id(), _mark(Qt.black), IconSource.User)
     JalIcons.store(IconOwner.Account, colored.id(), _mark(QColor("#F7931A")), IconSource.User)
-    size = JalIcons.grid_size()
+    size = ElementIcons.grid_size()
 
     QApplication.setPalette(_light_palette())
     JalIcons.invalidate_cache()
-    assert not _is_plated(JalIcons.icon(IconOwner.Account, account.id(), size), size)     # black on white is fine
-    assert not _is_plated(JalIcons.icon(IconOwner.Account, colored.id(), size), size)
+    assert not _is_plated(ElementIcons.icon(IconOwner.Account, account.id(), size), size)     # black on white is fine
+    assert not _is_plated(ElementIcons.icon(IconOwner.Account, colored.id(), size), size)
 
     QApplication.setPalette(_dark_palette())
     JalIcons.invalidate_cache()
-    assert _is_plated(JalIcons.icon(IconOwner.Account, account.id(), size), size)         # black on dark is not
+    assert _is_plated(ElementIcons.icon(IconOwner.Account, account.id(), size), size)         # black on dark is not
     # ... while an orange mark is told from a dark ground by its COLOUR, and is left alone
-    assert not _is_plated(JalIcons.icon(IconOwner.Account, colored.id(), size), size)
+    assert not _is_plated(ElementIcons.icon(IconOwner.Account, colored.id(), size), size)
 
     QApplication.setPalette(_light_palette())
     JalIcons.invalidate_cache()
@@ -779,13 +780,13 @@ def test_the_plate_changes_neither_the_size_nor_what_is_stored(prepare_db):
     account = JalAccountCreator(currency_id=2, number='U1', name='Black mark', organization=1).commit()
     stored = _mark(Qt.black)
     JalIcons.store(IconOwner.Account, account.id(), stored, IconSource.User)
-    size = JalIcons.grid_size()
+    size = ElementIcons.grid_size()
 
     QApplication.setPalette(_dark_palette())
     JalIcons.invalidate_cache()
-    pixmap = JalIcons.icon(IconOwner.Account, account.id(), size).pixmap(size)
+    pixmap = ElementIcons.icon(IconOwner.Account, account.id(), size).pixmap(size)
 
-    assert _is_plated(JalIcons.icon(IconOwner.Account, account.id(), size), size)
+    assert _is_plated(ElementIcons.icon(IconOwner.Account, account.id(), size), size)
     assert pixmap.width() == pixmap.height() == size
     assert JalIcons.image(IconOwner.Account, account.id()) == stored     # the database is untouched
 
@@ -798,17 +799,17 @@ def test_a_theme_change_drops_the_painted_icons(prepare_db):
     from PySide6.QtWidgets import QApplication
     account = JalAccountCreator(currency_id=2, number='U1', name='Black mark', organization=1).commit()
     JalIcons.store(IconOwner.Account, account.id(), _mark(Qt.black), IconSource.User)
-    size = JalIcons.grid_size()
+    size = ElementIcons.grid_size()
 
     QApplication.setPalette(_light_palette())
     JalIcons.invalidate_cache()
-    assert not _is_plated(JalIcons.icon(IconOwner.Account, account.id(), size), size)
+    assert not _is_plated(ElementIcons.icon(IconOwner.Account, account.id(), size), size)
 
     QApplication.setPalette(_dark_palette())          # no invalidate_cache() here - the palette change is the signal
-    assert _is_plated(JalIcons.icon(IconOwner.Account, account.id(), size), size)
+    assert _is_plated(ElementIcons.icon(IconOwner.Account, account.id(), size), size)
 
     QApplication.setPalette(_light_palette())
-    assert not _is_plated(JalIcons.icon(IconOwner.Account, account.id(), size), size)
+    assert not _is_plated(ElementIcons.icon(IconOwner.Account, account.id(), size), size)
     JalIcons.invalidate_cache()
 
 
@@ -858,8 +859,8 @@ def test_a_cutout_that_mostly_dissolves_gets_a_plate(prepare_db):
     for number, draw in enumerate((_lock, _house, _ring, _dark_square)):
         accounts[draw] = JalAccountCreator(currency_id=2, number=f'C{number}', name=f'Mark {number}', organization=1).commit()
         JalIcons.store(IconOwner.Account, accounts[draw].id(), _drawn(draw), IconSource.User)
-    size = JalIcons.grid_size()
-    plated = lambda draw: _is_plated(JalIcons.icon(IconOwner.Account, accounts[draw].id(), size), size)
+    size = ElementIcons.grid_size()
+    plated = lambda draw: _is_plated(ElementIcons.icon(IconOwner.Account, accounts[draw].id(), size), size)
 
     QApplication.setPalette(_dark_palette())
     JalIcons.invalidate_cache()
@@ -880,12 +881,12 @@ def test_a_cutout_that_mostly_dissolves_gets_a_plate(prepare_db):
 def test_a_currency_listing_wears_its_sign(prepare_db):
     from jal.widgets.icons import JalIcon
     JalIcon()   # the glyph table is built by MainWindow in the application, and by hand where there is none
-    size = JalIcons.grid_size()
+    size = ElementIcons.grid_size()
 
     for asset_id, ticker in ((1, 'RUB'), (2, 'USD'), (3, 'EUR')):
         sign = JalIcon.money_glyph(ticker)
         assert not sign.isNull(), f"jal/img carries no sign for {ticker}"
-        assert JalIcons.decoration(IconOwner.Symbol, symbol_id_for(asset_id), size).cacheKey() == sign.cacheKey()
+        assert ElementIcons.decoration(IconOwner.Symbol, symbol_id_for(asset_id), size).cacheKey() == sign.cacheKey()
     # ... and the ticker is the whole of the lookup, so a currency the package has no file for simply has no sign
     assert JalIcon.money_glyph('XYZ').isNull()
 
@@ -896,37 +897,37 @@ def test_a_currency_added_later_wears_its_sign_too(prepare_db):
     from jal.db.asset import JalAssetCreator
     from jal.widgets.icons import JalIcon
     JalIcon()
-    size = JalIcons.grid_size()
-    JalIcons.decoration(IconOwner.Symbol, symbol_id_for(2), size)      # fills that map
+    size = ElementIcons.grid_size()
+    ElementIcons.decoration(IconOwner.Symbol, symbol_id_for(2), size)      # fills that map
 
     # A listing is what makes an asset a currency here, so it is added the way an import adds one. The ticker is
     # deliberately one that already exists: it is the whole of the lookup, and this listing is new to the map.
     asset = JalAssetCreator(PredefinedAsset.Money, 'US dollar, as an import would add it').commit()
     added = asset.add_symbol('USD', asset.id(), location_id=AssetLocation.BANK_ACCOUNT)
 
-    assert JalIcons.decoration(IconOwner.Symbol, added, size).cacheKey() == JalIcon.money_glyph('USD').cacheKey()
+    assert ElementIcons.decoration(IconOwner.Symbol, added, size).cacheKey() == JalIcon.money_glyph('USD').cacheKey()
 
 
 # The sign fills a gap and overrides nothing that was decided about this listing
 def test_a_stored_picture_wins_over_the_currency_sign(prepare_db):
     from jal.widgets.icons import JalIcon
     JalIcon()
-    size = JalIcons.grid_size()
+    size = ElementIcons.grid_size()
     listing, sign = symbol_id_for(2), JalIcon.money_glyph('USD')
 
     JalIcons.store(IconOwner.Symbol, listing, _png(), IconSource.User)
-    assert JalIcons.decoration(IconOwner.Symbol, listing, size).cacheKey() != sign.cacheKey()
+    assert ElementIcons.decoration(IconOwner.Symbol, listing, size).cacheKey() != sign.cacheKey()
 
     JalIcons.forget(IconOwner.Symbol, listing)
-    assert JalIcons.decoration(IconOwner.Symbol, listing, size).cacheKey() == sign.cacheKey()
+    assert ElementIcons.decoration(IconOwner.Symbol, listing, size).cacheKey() == sign.cacheKey()
 
     # "the source was asked and had none" says nothing about what the user wants - the sign still fills the gap
     JalIcons.store(IconOwner.Symbol, listing, b'', IconSource.Downloaded)
-    assert JalIcons.decoration(IconOwner.Symbol, listing, size).cacheKey() == sign.cacheKey()
+    assert ElementIcons.decoration(IconOwner.Symbol, listing, size).cacheKey() == sign.cacheKey()
 
     # "this element shows no icon" is the user's decision, and it leaves the row with the empty space of an icon
     JalIcons.store(IconOwner.Symbol, listing, b'', IconSource.User)
-    bare = JalIcons.decoration(IconOwner.Symbol, listing, size)
+    bare = ElementIcons.decoration(IconOwner.Symbol, listing, size)
     assert bare.cacheKey() != sign.cacheKey()
     assert bare.pixmap(size).toImage().pixelColor(0, 0).alpha() == 0
 
@@ -936,10 +937,10 @@ def test_a_stored_picture_wins_over_the_currency_sign(prepare_db):
 def test_a_security_is_given_no_currency_sign(prepare_db):
     from jal.widgets.icons import JalIcon
     JalIcon()
-    size = JalIcons.grid_size()
+    size = ElementIcons.grid_size()
     create_assets([('AAPL', 'Apple Inc.', 'US0378331005', 2, PredefinedAsset.Stock, 0)])
 
-    decoration = JalIcons.decoration(IconOwner.Symbol, symbol_id_for(4), size)
+    decoration = ElementIcons.decoration(IconOwner.Symbol, symbol_id_for(4), size)
     assert decoration.cacheKey() != JalIcon.money_glyph('USD').cacheKey()
     assert decoration.pixmap(size).toImage().pixelColor(0, 0).alpha() == 0
 
@@ -962,11 +963,11 @@ def test_the_assets_list_shows_a_currency_sign(prepare_db):
 # A row may say two things at once: which GROUP an account was put in by its tag, and WHICH account it is. The tag
 # mark is answered on a role of its own so that it is drawn before - and never instead of - the icon the row wears
 # already, which for a wallet is the logo of its chain.
-# JalIcons.icon() wraps its cached pixmap in a fresh QIcon on every call, so two icons of one element differ by
+# ElementIcons.icon() wraps its cached pixmap in a fresh QIcon on every call, so two icons of one element differ by
 # cacheKey() and are told apart by what they draw instead (unlike the file glyphs of JalIcon, which are cached
 # whole and compared by key elsewhere in this file).
 def _same_picture(first: QIcon, second: QIcon) -> bool:
-    size = JalIcons.grid_size()
+    size = ElementIcons.grid_size()
     return first.pixmap(size).toImage() == second.pixmap(size).toImage()
 
 
@@ -983,7 +984,7 @@ def _tagged_wallet(tag_name: str = 'Cash', with_picture: bool = True):
 
 
 def test_a_tagged_account_wears_its_tag_mark_beside_its_own_icon(prepare_db):
-    from jal.db.common_models import account_tag_icon, account_row_icon, chain_icon
+    from jal.models.common_models import account_tag_icon, account_row_icon, chain_icon
     from jal.constants import AssetLocation
     from jal.widgets.icons import JalIcon
     JalIcon()
@@ -992,8 +993,8 @@ def test_a_tagged_account_wears_its_tag_mark_beside_its_own_icon(prepare_db):
 
     mark = account_tag_icon(wallet.tag().id())
     assert isinstance(mark, QIcon) and not mark.isNull()
-    assert _same_picture(mark, JalIcons.icon(IconOwner.Tag, tag_id, JalIcons.grid_size()))
-    assert mark.availableSizes()[0].width() == JalIcons.grid_size()
+    assert _same_picture(mark, ElementIcons.icon(IconOwner.Tag, tag_id, ElementIcons.grid_size()))
+    assert mark.availableSizes()[0].width() == ElementIcons.grid_size()
     # ... and the icon that says WHICH account this is has not changed - the wallet still wears its chain
     assert account_row_icon(wallet).cacheKey() == chain_icon(AssetLocation.TRX_BLOCKCHAIN).cacheKey()
 
@@ -1002,7 +1003,7 @@ def test_a_tagged_account_wears_its_tag_mark_beside_its_own_icon(prepare_db):
 # line, an untagged row gives that space back to its name - and it does so whether or not rows are aligned by
 # icons, because that preference is about lining names up, not about marking groups.
 def test_an_untagged_row_keeps_no_space_for_a_tag(prepare_db):
-    from jal.db.common_models import account_tag_icon
+    from jal.models.common_models import account_tag_icon
     from jal.db.settings import JalSettings
 
     account = JalAccountCreator(currency_id=2, number='U9', name='Untagged', organization=1).commit()
@@ -1017,7 +1018,7 @@ def test_an_untagged_row_keeps_no_space_for_a_tag(prepare_db):
 # A tag with no picture stored marks nothing either: there is no glyph to fall back on the way an account falls
 # back on its chain, and a mark nobody can tell from another is worse than none.
 def test_a_tag_without_a_picture_marks_nothing(prepare_db):
-    from jal.db.common_models import account_tag_icon
+    from jal.models.common_models import account_tag_icon
     wallet, _ = _tagged_wallet(with_picture=False)
     assert account_tag_icon(wallet.tag().id()).isNull()
 
@@ -1027,7 +1028,7 @@ def test_the_balances_tree_answers_the_tag_mark_beside_the_chain(prepare_db):
     from jal.widgets.custom.treeview_with_footer import TreeViewWithFooter
     from jal.constants import AssetLocation, PredefinedCategory
     from jal.models.balances_model import BalancesModel
-    from jal.db.common_models import chain_icon
+    from jal.models.common_models import chain_icon
     from jal.db.ledger import Ledger
     from jal.widgets.delegates import TAG_ICON_ROLE
     from jal.widgets.icons import JalIcon
@@ -1056,7 +1057,7 @@ def test_the_balances_tree_answers_the_tag_mark_beside_the_chain(prepare_db):
             chains[model.data(leaf, Qt.DisplayRole)] = model.data(leaf, Qt.DecorationRole)
 
     assert not marks['Tron wallet'].isNull()
-    assert _same_picture(marks['Tron wallet'], JalIcons.icon(IconOwner.Tag, tag_id, JalIcons.grid_size()))
+    assert _same_picture(marks['Tron wallet'], ElementIcons.icon(IconOwner.Tag, tag_id, ElementIcons.grid_size()))
     assert marks['Untagged'].isNull()
     # ... and the chain logo of the wallet is untouched by any of it
     assert chains['Tron wallet'].cacheKey() == chain_icon(AssetLocation.TRX_BLOCKCHAIN).cacheKey()
@@ -1078,7 +1079,7 @@ def test_the_delegate_asks_for_room_only_where_there_is_a_mark(prepare_db):
             if role == Qt.DisplayRole:
                 return "Same text"
             if role == TAG_ICON_ROLE and index.row() == 0:
-                return JalIcons.blank(JalIcons.grid_size())
+                return ElementIcons.blank(ElementIcons.grid_size())
             return None
 
     parent = QWidget()
@@ -1091,7 +1092,7 @@ def test_the_delegate_asks_for_room_only_where_there_is_a_mark(prepare_db):
 
     marked = delegate.sizeHint(option, rows.index(0, 0)).width()
     plain = delegate.sizeHint(option, rows.index(1, 0)).width()
-    assert marked - plain == JalIcons.grid_size() + option.fontMetrics.horizontalAdvance(" ")
+    assert marked - plain == ElementIcons.grid_size() + option.fontMetrics.horizontalAdvance(" ")
     parent.deleteLater()
 
 
@@ -1105,7 +1106,7 @@ def test_the_mark_fades_when_the_view_is_disabled(prepare_db):
     from PySide6.QtGui import QPainter, QPixmap
     from jal.widgets.delegates import TaggedIconDelegate, TAG_ICON_ROLE
 
-    size = JalIcons.grid_size()
+    size = ElementIcons.grid_size()
     picture = QPixmap(size, size)
     picture.fill(Qt.red)
 
@@ -1222,13 +1223,13 @@ def test_the_portfolio_can_group_accounts_by_their_tag(prepare_db):
     model.updateView(currency_id=2, date=now_dt().date(), grouping="account_id", min_status=AccountStatus.Active)
     group = model.index(0, column, model.index(-1, -1))
     assert model.data(group, Qt.DisplayRole) == 'Tagged'
-    assert _same_picture(model.data(group, TAG_ICON_ROLE), JalIcons.icon(IconOwner.Tag, cash, JalIcons.grid_size()))
+    assert _same_picture(model.data(group, TAG_ICON_ROLE), ElementIcons.icon(IconOwner.Tag, cash, ElementIcons.grid_size()))
 
     # Grouped BY the tag: the group row above says it once, so nothing under it repeats the mark
     model.updateView(currency_id=2, date=now_dt().date(), grouping="account_tag_id;account_id", min_status=AccountStatus.Active)
     tag_group = model.index(0, column, model.index(-1, -1))
     assert model.data(tag_group, Qt.DisplayRole) == 'Cash'
-    assert _same_picture(model.data(tag_group, Qt.DecorationRole), JalIcons.icon(IconOwner.Tag, cash, JalIcons.grid_size()))
+    assert _same_picture(model.data(tag_group, Qt.DecorationRole), ElementIcons.icon(IconOwner.Tag, cash, ElementIcons.grid_size()))
     account_row = model.index(0, column, tag_group)
     assert model.data(account_row, Qt.DisplayRole) == 'Tagged'
     assert model.data(account_row, TAG_ICON_ROLE) is None
@@ -1260,9 +1261,9 @@ def test_the_deposits_report_marks_the_name_column(prepare_db):
     name = model.index(0, 0)
 
     assert model.data(name, Qt.DisplayRole) == "Deposit A"
-    size = JalIcons.grid_size()
-    assert model.data(name, Qt.DecorationRole).pixmap(size).toImage() == JalIcons.spacer(size).pixmap(size).toImage()
+    size = ElementIcons.grid_size()
+    assert model.data(name, Qt.DecorationRole).pixmap(size).toImage() == ElementIcons.spacer(size).pixmap(size).toImage()
     # ... and an icon of its own replaces that spacer, which is what makes a deposit's icon worth setting
     JalIcons.store(IconOwner.Account, box.id(), _png(), IconSource.User)
     icon = model.data(name, Qt.DecorationRole)
-    assert icon.pixmap(size).toImage() == JalIcons.icon(IconOwner.Account, box.id(), size).pixmap(size).toImage()
+    assert icon.pixmap(size).toImage() == ElementIcons.icon(IconOwner.Account, box.id(), size).pixmap(size).toImage()

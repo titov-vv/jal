@@ -24,7 +24,7 @@ from jal.db.asset import JalAsset
 from jal.models.balances_model import BalancesModel
 from jal.models.holdings_model import AccountHoldingsModel
 from jal.models.operations_model import OperationsModel, OperationsFilterModel
-from jal.db.common_models import TagTreeModel
+from jal.models.common_models import TagTreeModel
 from jal.db.operations import LedgerTransaction
 from jal.db.tax_override import JalTaxOverride
 from jal.db.transfer_settlement import TransferSettlement

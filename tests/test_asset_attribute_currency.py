@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QWidget, QStyleOptionViewItem
 
 from tests.fixtures import project_root, data_path, prepare_db
 from jal.constants import AssetData
-from jal.db.asset_models import AssetDataModel
+from jal.models.asset_models import AssetDataModel
 from jal.widgets.symbol_dialog import AssetAttributeDelegate
 
 USD, EUR = 2, 3

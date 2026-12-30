@@ -5,11 +5,11 @@ from PySide6.QtWidgets import QMessageBox
 from jal.constants import CmColumn, CmWidth, CmDelegate, CmReference, IconOwner, PredefinedAccountType, \
     PredefinedAgents, AccountStatus, AccountData, AssetLocation, ImportIdentity
 from jal.db.category import JalCategory
-from jal.db.icon import JalIcons
+from jal.widgets.element_icons import ElementIcons
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.country import JalCountry
-from jal.db.common_models_abstract import AbstractReferenceListModel, AttributeListModel, SqlTreeModel
+from jal.models.common_models_abstract import AbstractReferenceListModel, AttributeListModel, SqlTreeModel
 from jal.db.peer import JalPeer
 from jal.db.residence import JalResidence
 from jal.db.tag import JalTag
@@ -36,14 +36,14 @@ def account_mark(account: JalAccount) -> QIcon:
 # nothing, if the user turned that off). Never the glyph of its TYPE: in every place this is used the type is
 # already said - by the group row above it, or by the type column beside it.
 def account_row_icon(account: JalAccount) -> QIcon:
-    size = JalIcons.grid_size()
-    icon = JalIcons.icon(IconOwner.Account, account.id(), size)
+    size = ElementIcons.grid_size()
+    icon = ElementIcons.icon(IconOwner.Account, account.id(), size)
     if not icon.isNull():
         return icon
     chain = chain_icon(account.chain())    # any account that states a chain, which is a wallet or a staking box
     if not chain.isNull():
         return chain
-    return JalIcons.spacer(size)
+    return ElementIcons.spacer(size)
 
 
 # The mark of the group an account was put into by its tag, drawn BEFORE the icon that says which account it is -
@@ -51,7 +51,7 @@ def account_row_icon(account: JalAccount) -> QIcon:
 # is deliberately not a spacer: an untagged row gives the space back to its name instead of holding a column of
 # blanks for the few accounts that are tagged (unlike the identity icon, which lines a whole list up).
 def account_tag_icon(tag_id: int) -> QIcon:
-    return JalIcons.icon(IconOwner.Tag, tag_id, JalIcons.grid_size()) if tag_id else QIcon()
+    return ElementIcons.icon(IconOwner.Tag, tag_id, ElementIcons.grid_size()) if tag_id else QIcon()
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -175,7 +175,7 @@ class AccountDataModel(AttributeListModel):
                     return None
             if datatype == AccountData.Tag:
                 try:
-                    return JalIcons.icon(IconOwner.Tag, int(super().data(index, Qt.EditRole)), JalIcons.grid_size())
+                    return ElementIcons.icon(IconOwner.Tag, int(super().data(index, Qt.EditRole)), ElementIcons.grid_size())
                 except (TypeError, ValueError):
                     return None
         return super().data(index, role)

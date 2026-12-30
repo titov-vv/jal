@@ -6,7 +6,7 @@ from PySide6.QtSql import QSqlTableModel
 
 from tests.fixtures import project_root, data_path, prepare_db
 from jal.data_export.xlsx import XLSX
-from jal.db.common_models import AccountListModel, PeerTreeModel
+from jal.models.common_models import AccountListModel, PeerTreeModel
 from jal.db.db import JalDB
 from jal.widgets.helpers import prepend_record
 

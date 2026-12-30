@@ -2,10 +2,10 @@ from PySide6.QtCore import Qt, QModelIndex
 from PySide6.QtSql import QSqlQueryModel, QSqlTableModel
 from PySide6.QtWidgets import QMessageBox
 from jal.db.db import JalDB, JalQueryError
-from jal.db.common_models_abstract import AbstractReferenceListModel, AttributeListModel
+from jal.models.common_models_abstract import AbstractReferenceListModel, AttributeListModel
 from jal.db.asset import JalAsset
-from jal.db.icon import JalIcons
-from jal.db.name_completer import NameCompleter
+from jal.widgets.element_icons import ElementIcons
+from jal.models.name_completer import NameCompleter
 from jal.db.symbol import JalSymbol
 from jal.constants import CmColumn, CmWidth, AssetData, IconOwner, SymbolId, AssetLocation
 
@@ -70,7 +70,7 @@ class SymbolsListModel(QSqlQueryModel, JalDB):
     # common case ("this listing has none") without reaching the database at all.
     def data(self, index, role=Qt.DisplayRole):
         if role == Qt.DecorationRole and index.isValid() and index.column() == self.fieldIndex("symbol"):
-            return JalIcons.decoration(IconOwner.Symbol, self.getId(index), JalIcons.grid_size())
+            return ElementIcons.decoration(IconOwner.Symbol, self.getId(index), ElementIcons.grid_size())
         return super().data(index, role)
 
     def fieldIndex(self, field):

@@ -4,6 +4,7 @@ from decimal import Decimal
 from bip_utils.utils.crypto import Kekkak256
 
 from jal.constants import AssetLocation
+from jal.db.protocols import STAKE_LINK
 
 # ----------------------------------------------------------------------------------------------------------------------
 # How stake.link reports what it holds for an account, and nothing else - the module knows the protocol, not JAL's
@@ -26,7 +27,6 @@ from jal.constants import AssetLocation
 # carries, which is what chooses the balance reader - see EvmReader.reads().
 PRIORITY_POOL = '0xddc796a66e8b83d0bccd97df33a6ccfba8fd60ea'
 
-PROTOCOL = 'stake.link'    # AssetData.Protocol of stLINK
 LINK = '0x514910771af9ca656af840dff83e8264ecf986ca'      # what the pool takes
 STLINK = '0xb8b295df2cd735b15be5eb419517aa626fc43cd5'    # what it stakes it into: rebasing, the quantity grows
 
@@ -155,7 +155,7 @@ def position(queued: int, unclaimed: int, decimals: int) -> Decimal:
 # The marks of stLINK as (rebasing, protocol), None for any other contract - the shape lido.receipt_marks() has
 def receipt_marks(location_id: int, contract: str):
     if location_id == AssetLocation.ETH_BLOCKCHAIN and contract == STLINK:
-        return True, PROTOCOL
+        return True, STAKE_LINK
     return None
 
 

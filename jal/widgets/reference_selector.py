@@ -1,7 +1,7 @@
 from PySide6.QtCore import Qt, Signal, Property, Slot, QEvent, QModelIndex
 from PySide6.QtWidgets import QApplication, QWidget, QHBoxLayout, QLabel, QToolButton
 from PySide6.QtGui import QPalette
-from jal.db.icon import JalIcons
+from jal.widgets.element_icons import ElementIcons
 from jal.widgets.custom.elided_edit import ElidedEdit
 from jal.widgets.icons import JalIcon
 from jal.widgets.helpers import layout_step
@@ -156,15 +156,15 @@ class ReferenceSelectorWidget(QWidget):
 
     # Shows the icon of the selected element, if its kind has icons at all and this one has one. A kind that has
     # none (a peer, a category - until S6) and an empty selection show nothing; the space of a missing icon is kept
-    # or not exactly as it is in a grid, because it is the same preference (see JalIcons.decoration).
+    # or not exactly as it is in a grid, because it is the same preference (see ElementIcons.decoration).
     def _update_icon(self):
         entity = self._model.icon_entity() if hasattr(self._model, 'icon_entity') else None
         decoration = None
         if entity is not None and self.p_selected_id:
-            decoration = JalIcons.decoration(entity, self.p_selected_id, JalIcons.grid_size())
+            decoration = ElementIcons.decoration(entity, self.p_selected_id, ElementIcons.grid_size())
         self.icon.setVisible(decoration is not None)
         if decoration is not None:
-            self.icon.setPixmap(decoration.pixmap(JalIcons.grid_size()))
+            self.icon.setPixmap(decoration.pixmap(ElementIcons.grid_size()))
 
     # Highlights input field with red color if widget is empty or was marked invalid.
     def _update_view(self):

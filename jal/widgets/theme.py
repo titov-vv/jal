@@ -144,7 +144,7 @@ class Theme:
         return cls._derive('separator', None, ground)
 
     # The plate that goes under a picture which would otherwise dissolve into the ground it is painted on - a dark
-    # logo on a dark row (see JalIcons.icon), for example.
+    # logo on a dark row (see ElementIcons.icon), for example.
     @classmethod
     def plate(cls, ground: QColor = None) -> QColor:
         return cls._derive('plate', None, ground)

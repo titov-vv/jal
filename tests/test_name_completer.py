@@ -9,8 +9,8 @@ from PySide6.QtWidgets import QApplication, QWidget
 from tests.fixtures import project_root, data_path, prepare_db, prepare_db_fifo
 from tests.helpers import create_actions, create_stocks, d2t
 from jal.constants import PredefinedCategory
-from jal.db.asset_models import SymbolsListModel
-from jal.db.common_models import PeerTreeModel
+from jal.models.asset_models import SymbolsListModel
+from jal.models.common_models import PeerTreeModel
 from jal.db.db import JalDB
 from jal.db.peer import JalPeer
 from jal.widgets.reference_dialogs import PeerListDialog

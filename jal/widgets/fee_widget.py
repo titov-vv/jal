@@ -6,11 +6,11 @@ from PySide6.QtSql import QSqlTableModel
 
 from jal.constants import PredefinedAsset
 from jal.db.account import JalAccount
-from jal.db.asset_models import SymbolsListModel
-from jal.db.common_models import AccountListModel
+from jal.models.asset_models import SymbolsListModel
+from jal.models.common_models import AccountListModel
 from jal.db.operations import FeeKind
 from jal.db.symbol import JalSymbol
-from jal.db.view_model import JalViewModel
+from jal.models.view_model import JalViewModel
 from jal.widgets.account_select import AccountCurrencyLabel
 from jal.widgets.assets_dialogs import SymbolListDialog
 from jal.widgets.delegates import WidgetMapperDelegateBase, FloatDelegate

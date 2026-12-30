@@ -15,7 +15,7 @@ from jal.db.db import JalDB
 from jal.db.ledger import Ledger
 from jal.db.lots import LedgerLotStore, ScratchLotStore
 from jal.db.basis_policy import JalPolicy
-from jal.db.asset_models import SymbolsListModel
+from jal.models.asset_models import SymbolsListModel
 from jal.db.operations import LedgerTransaction, LedgerError, AssetIncome, CorporateAction
 from jal.data_export.taxes import TaxReportStop, TaxReportCancelled
 from jal.db.tax_override import JalTaxOverride, TaxOverride

@@ -30,6 +30,7 @@ from jal.widgets.preferences_dialog import PreferencesDialog, near_database_path
 from jal.constants import Setup, JalGlobals
 from jal.db.db import JalDB
 from jal.db.backup_restore import JalBackup
+from jal.widgets.database_questions import create_backup, restore_backup
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.symbol import JalSymbol
@@ -54,8 +55,8 @@ class MainWindow(QMainWindow):
         super().__init__()
         self._translator = translator
         self.globals = JalGlobals()  # Initialize and keep global values
-        self.icons = JalIcon()  # This variable is used to initialize JalIcons class and keep its cache in memory.
-                                # It is not used directly but icons are accessed via @classmethod of JalIcons class
+        self.icons = JalIcon()  # This variable is used to initialize JalIcon class and keep its cache in memory.
+                                # It is not used directly but icons are accessed via @classmethod of JalIcon class
                                 # Should be called before ui-initialization
         self.running = False
         self._operations_running = 0   # Number of long operations in flight - see onToggleProgressDisplay()
@@ -86,7 +87,7 @@ class MainWindow(QMainWindow):
         self.statements = Statements(self, ImportDialogs())
         self.chain_fetchers = ChainFetchers(self, ImportDialogs())
         self.reports = Reports(self, self.ui.windowArea)
-        self.backup = JalBackup(self)
+        self.backup = JalBackup()
         self.backup.start_session()
         self.estimator = None
         self.price_chart = None
@@ -127,8 +128,8 @@ class MainWindow(QMainWindow):
         self.ui.actionImportShopReceipt.triggered.connect(self.importShopReceipt)
         self.ui.actionExportCsv.triggered.connect(self.exportCsv)
         self.ui.actionMergeRuTaxFiles.triggered.connect(self.mergeRuTaxFiles)
-        self.ui.actionBackup.triggered.connect(self.backup.create)
-        self.ui.actionRestore.triggered.connect(self.backup.restore)
+        self.ui.actionBackup.triggered.connect(self.createBackup)
+        self.ui.actionRestore.triggered.connect(self.restoreBackup)
         self.ui.action_Re_build_Ledger.triggered.connect(self.showRebuildDialog)
         self.ui.actionDeleteAllData.triggered.connect(self.onCleanDB)
         self.ui.actionAccounts.triggered.connect(partial(self.onDataDialog, AccountListDialog))
@@ -460,6 +461,14 @@ class MainWindow(QMainWindow):
     @Slot()
     def onSlipImportFinished(self):
         self.ledger.rebuild()
+
+    @Slot()
+    def createBackup(self):
+        create_backup(self.backup)
+
+    @Slot()
+    def restoreBackup(self):
+        restore_backup(self.backup, self)
 
     @Slot()
     def exportCsv(self):

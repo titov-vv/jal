@@ -4,7 +4,7 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFormLayout, QLineEdit
 
 from jal.constants import PredefinedAgents, PredefinedCategory
 from jal.db.account import JalAccount
-from jal.db.common_models import AccountListModel, PeerTreeModel
+from jal.models.common_models import AccountListModel, PeerTreeModel
 from jal.db.deposit import JalDepositBox
 from jal.db.clock import local_zone, now_dt
 from jal.db.helpers import now_ts

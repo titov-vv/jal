@@ -3,8 +3,8 @@ from PySide6.QtCore import Qt, Signal, Slot, QPoint
 from PySide6.QtWidgets import QAbstractItemView, QDialog, QMenu, QMessageBox
 from jal.ui.ui_asset_list_dlg import Ui_AssetsListDialog
 from jal.db.asset import JalAsset
-from jal.db.asset_models import SymbolsListModel
-from jal.db.common_models import QuotesListModel
+from jal.models.asset_models import SymbolsListModel
+from jal.models.common_models import QuotesListModel
 from jal.db.ledger import Ledger
 from jal.db.symbol import JalSymbol
 from jal.constants import IconOwner, PredefinedAsset, AssetLocation, CmReference

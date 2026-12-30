@@ -147,7 +147,7 @@ def test_failure_keeps_the_earlier_file(folder, monkeypatch, fault, message):
     folder.mkdir()
     (folder / TODAY).write_text("earlier")
     JalSettings().setValue(AUTO_BACKUP_FOLDER_SETTING, str(folder))
-    backup = JalBackup(None)
+    backup = JalBackup()
     if fault == "damaged copy":     # the header stays valid, only the check can tell
         with open(backup.file, 'rb') as db:
             data = bytearray(db.read())
@@ -164,7 +164,7 @@ def test_failure_keeps_the_earlier_file(folder, monkeypatch, fault, message):
 
 
 def test_missing_database_is_not_replaced_by_an_empty_one(folder, tmp_path):
-    backup = JalBackup(None)
+    backup = JalBackup()
     backup.file = str(tmp_path / "gone.sqlite")
     assert backup.save_automatic()
     assert not (tmp_path / "gone.sqlite").exists()
@@ -183,10 +183,10 @@ def test_automatic_backup_can_be_restored(folder, monkeypatch, warnings):
     content = archive.read_bytes()
     window = MainWindow(None)
     _probe('lost')
-    monkeypatch.setattr(window.backup, 'get_filename', lambda save: setattr(window.backup, 'backup_name', str(archive)))
+    monkeypatch.setattr(QFileDialog, 'getOpenFileName', lambda *args, **kwargs: (str(archive), ''))
     monkeypatch.setattr(QMessageBox, 'information', lambda *args, **kwargs: QMessageBox.Ok)
     window.show()
-    window.backup.restore()
+    window.ui.actionRestore.trigger()
     window.deleteLater()
     assert archive.read_bytes() == content and not warnings    # closing after a restore writes no backup
     assert JalDB().init_db().code == JalDBError.NoError
@@ -216,7 +216,7 @@ def test_cleanup_day_by_day(folder):
     others = ["jal_v93.sqlite", "my_backup.tgz", "jal_auto_2026-13-45.tgz", "jal_auto_2001-01-01.tgz.old"]
     for name in others:
         (folder / name).write_text("x")
-    backup = JalBackup(None)
+    backup = JalBackup()
     days = [date(2021, 1, 1) + timedelta(days=x) for x in range((date(2026, 12, 25) - date(2021, 1, 1)).days + 1)]
     for day in days:
         (folder / f"jal_auto_{day.isoformat()}.tgz").write_text("x")
@@ -283,7 +283,7 @@ def test_owner_is_told_by_the_relative_place(folder, tmp_path):
     owners = []
     for db, backups in [("linux/jal", "linux/backups"), ("windows/jal", "windows/backups"),
                         ("linux/test/jal", "linux/backups")]:
-        backup = JalBackup(None)
+        backup = JalBackup()
         backup.file = str(tmp_path / db / Setup.DB_PATH)
         owners.append(backup._owner_id(str(tmp_path / backups)))
     assert owners == ["../jal/jal.sqlite", "../jal/jal.sqlite", "../test/jal/jal.sqlite"]

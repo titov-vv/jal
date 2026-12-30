@@ -13,7 +13,7 @@ import shutil
 from tempfile import TemporaryDirectory, mkstemp
 import tarfile
 from PySide6.QtCore import QT_TRANSLATE_NOOP
-from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
+from PySide6.QtWidgets import QApplication
 from jal.db.db import JalDB
 from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingsRegistry, SettingDescriptor, SettingType
@@ -41,8 +41,7 @@ class JalBackup:
     owner_file = 'jal_auto_owner.txt'   # names the database the automatic backups of the folder belong to
     auto_name = re.compile(r'jal_auto_(\d{4}-\d{2}-\d{2})\.tgz')
 
-    def __init__(self, parent):
-        self.parent = parent
+    def __init__(self):
         self.file = JalSettings.path(JalSettings.PATH_DB_FILE)
         self.backup_name = None
         self._backup_label_date = ''
@@ -268,24 +267,9 @@ class JalBackup:
             return False
         return True
 
-    def get_filename(self, save=True):
-        self.backup_name = None
-        if save:
-            filename, filter = QFileDialog.getSaveFileName(None, self.tr("Save backup to:"),
-                                                           ".", self.tr("Archives (*.tgz)"))
-            if filename:
-                if filter == self.tr("Archives (*.tgz)") and filename[-4:] != '.tgz':
-                    filename = filename + '.tgz'
-        else:
-            filename, _filter = QFileDialog.getOpenFileName(None, self.tr("Select file with backup"),
-                                                            ".", self.tr("Archives (*.tgz)"))
-        if filename:
-            self.backup_name = filename
-
-    def create(self):
-        self.get_filename(True)
-        if self.backup_name is None:
-            return
+    # Saves the database into the given file; a failure is reported in the log
+    def save_to(self, filename: str) -> None:
+        self.backup_name = filename
         try:
             self.do_backup()
         except (sqlite3.Error, tarfile.TarError, OSError) as e:
@@ -293,37 +277,21 @@ class JalBackup:
             return
         logging.info(self.tr("Backup saved in: ") + self.backup_name)
 
-    # Asks if the database may be changed although its copy wasn't saved because of the 'error'
-    @staticmethod
-    def go_on_without_copy(error: str) -> bool:
-        return QMessageBox().warning(None, JalDB.tr("No backup copy"),
-                                     JalDB.tr("Can't save a copy of the database: ") + f"{error}\n" +
-                                     JalDB.tr("Do you want to continue without it?"),
-                                     QMessageBox.Yes, QMessageBox.No) == QMessageBox.Yes
-
-    def restore(self):
-        self.get_filename(False)
-        if self.backup_name is None:
-            return
+    # Replaces the database with the given backup and returns True if it did: the connection is closed then and the
+    # application has to be restarted. 'go_on_without_copy' - see JalDB.copy_before_change()
+    def restore_from(self, filename: str, go_on_without_copy=None) -> bool:
+        self.backup_name = filename
         if not self.validate_backup():
             logging.error(self.tr("Wrong format of backup file"))
-            return
-
+            return False
         if not JalDB().copy_before_change("before_restore_", datetime.now().strftime("%Y%m%d_%H%M%S"),
-                                          self.go_on_without_copy):
-            return
+                                          go_on_without_copy):
+            return False
         JalDB.connection().close()
         if not self.do_restore():
             JalDB.connection().open()   # Original database is intact - continue with it
-            return
+            return False
         self.restored = True
         logging.info(self.tr("Backup restored from: ") + self.backup_name + self._backup_label_date
                      + self.tr(" into ") + self.file)
-
-        QMessageBox().information(self.parent, self.tr("Data restored"),
-                                  self.tr("Database was loaded from the backup.\n") +
-                                  self.tr("You should restart application to apply changes\n"
-                                                    "Application will be terminated now"),
-                                  QMessageBox.Ok)
-        self.parent.close()
-
+        return True

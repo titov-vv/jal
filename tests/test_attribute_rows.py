@@ -9,8 +9,8 @@ from PySide6.QtWidgets import QWidget, QStyleOptionViewItem, QComboBox
 from tests.fixtures import project_root, data_path, prepare_db
 from jal.constants import AssetData, AccountData, AssetLocation, PredefinedAccountType, YesNo
 from jal.db.account import JalAccountCreator
-from jal.db.asset_models import AssetDataModel
-from jal.db.common_models import AccountDataModel
+from jal.models.asset_models import AssetDataModel
+from jal.models.common_models import AccountDataModel
 from jal.widgets.symbol_dialog import AssetAttributeDelegate
 from jal.widgets.account_dialog import AccountAttributeDelegate
 

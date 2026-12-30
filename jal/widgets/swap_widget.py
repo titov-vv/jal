@@ -10,8 +10,8 @@ from jal.constants import SwapTreatment
 from jal.db.operations import LedgerTransaction, FeeKind, Swap
 from jal.db.helpers import db_row2dict, now_ts, is_positive
 from jal.db.symbol import JalSymbol
-from jal.db.common_models import AccountListModel
-from jal.db.asset_models import SymbolsListModel
+from jal.models.common_models import AccountListModel
+from jal.models.asset_models import SymbolsListModel
 
 
 # ----------------------------------------------------------------------------------------------------------------------

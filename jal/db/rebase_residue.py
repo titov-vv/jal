@@ -8,7 +8,7 @@ from jal.db.db import JalDB
 from jal.db.helpers import remove_exponent
 from jal.db.operations import AssetIncome, LedgerAssetShortage, LedgerTransaction
 from jal.db.symbol import JalSymbol
-from jal.net import lido, stakelink
+from jal.db.protocols import LIDO, STAKE_LINK
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -101,7 +101,7 @@ class RebaseResidue(JalDB):
         accrued = self._accrued(shortage)
         income = AssetIncome.LendingInterest
         note = self.tr("Interest accrued on a rebasing balance, realized on withdrawal")
-        if symbol.asset().protocol() in (lido.PROTOCOL, stakelink.PROTOCOL):
+        if symbol.asset().protocol() in (LIDO, STAKE_LINK):
             income = AssetIncome.StakingReward
             note = self.tr("Staking reward accrued on a rebasing balance, realized on withdrawal")
         # One second before the operation that revealed it, exactly as the crumb is booked: the quantity has to be on

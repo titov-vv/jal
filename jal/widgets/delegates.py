@@ -12,6 +12,7 @@ from jal.db.helpers import is_day_marker, localize_decimal, localize_compact_amo
     reads_as_decimal
 from jal.db.account import JalAccount
 from jal.db.icon import JalIcons
+from jal.widgets.element_icons import ElementIcons
 from jal.db.asset import JalAsset
 from jal.db.symbol import JalSymbol
 from jal.widgets.custom.elided_edit import ElidedEdit
@@ -667,7 +668,7 @@ class TaggedIconDelegate(GridLinesDelegate):
     # account_tag_icon), which is the one way this delegate changes the layout of the cell.
     @staticmethod
     def _indent(option) -> int:
-        return JalIcons.grid_size() + option.fontMetrics.horizontalAdvance(" ")
+        return ElementIcons.grid_size() + option.fontMetrics.horizontalAdvance(" ")
 
     def paint(self, painter, option, index):
         mark = self._mark(index)
@@ -676,7 +677,7 @@ class TaggedIconDelegate(GridLinesDelegate):
             return
         self.paint_grid(painter, option, index)
         draw_item_panel(painter, option)   # the strip the mark takes needs the row highlight as much as the text does
-        size = JalIcons.grid_size()
+        size = ElementIcons.grid_size()
         mark.paint(painter, QRect(option.rect.left(), option.rect.top() + int((option.rect.height() - size) / 2),
                                   size, size), Qt.AlignCenter, item_icon_mode(option))
         shifted = QStyleOptionViewItem(option)
@@ -700,7 +701,7 @@ FEE_VALUE_ROLE = Qt.UserRole + 105      # Text of a fee row's market value in it
 
 # The mark of a portfolio: its tag's picture, or the tag glyph for a tag that has none
 def portfolio_icon(tag_id: int) -> QIcon:
-    icon = JalIcons.icon(IconOwner.Tag, tag_id, JalIcons.grid_size())
+    icon = ElementIcons.icon(IconOwner.Tag, tag_id, ElementIcons.grid_size())
     return icon if not icon.isNull() else JalIcon[JalIcon.TAG]
 
 
@@ -838,7 +839,7 @@ class TickerIconsDelegate(GridLinesDelegate):
         listings = index.model().data(index, Qt.DecorationRole)
         if not isinstance(listings, list) or len(listings) != len(lines):
             listings = [0] * len(lines)    # a column that says nothing about its listings gets no icons, not wrong ones
-        size = JalIcons.grid_size()
+        size = ElementIcons.grid_size()
         gap = painter.fontMetrics().horizontalAdvance(" ")
         painter.save()
         if option.state & QStyle.State_Selected:
@@ -848,7 +849,7 @@ class TickerIconsDelegate(GridLinesDelegate):
         height = option.rect.height() / cell_bands(index, len(lines))
         for i, line in enumerate(lines):
             top = int(option.rect.top() + i * height)
-            icon = JalIcons.decoration(IconOwner.Symbol, listings[i], size)
+            icon = ElementIcons.decoration(IconOwner.Symbol, listings[i], size)
             indent = gap
             if icon is not None:   # None where a line has no icon - a missing one takes no space of its own
                 # The mode is spelled out because this delegate paints the icon itself: a glyph takes its colour

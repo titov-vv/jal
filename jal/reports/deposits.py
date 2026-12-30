@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QDialog, QMenu
 
 from jal.constants import Setup, AccountData, ImportIdentity
 from jal.db.clock import day_finish, now_dt
-from jal.db.common_models import account_row_icon
+from jal.models.common_models import account_row_icon
 from jal.db.deposit import JalDepositBox
 from jal.db.helpers import localize_decimal
 from jal.db.operations import LedgerTransaction

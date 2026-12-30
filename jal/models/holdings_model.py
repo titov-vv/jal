@@ -10,11 +10,11 @@ from jal.db.clock import day_finish, local_reading, today_finish
 from jal.db.helpers import localize_decimal, now_ts
 from jal.models.tree_model import AbstractTreeItem, ReportTreeModel
 from jal.db.account import JalAccount
-from jal.db.common_models import account_row_icon, account_tag_icon
+from jal.models.common_models import account_row_icon, account_tag_icon
 from jal.db.asset import JalAsset
 from jal.db.chain_balance import JalChainBalance
 from jal.db.held_returns import HeldReturns
-from jal.db.icon import JalIcons
+from jal.widgets.element_icons import ElementIcons
 from jal.db.operations import LedgerTransaction, Transfer, CorporateAction
 from jal.db.portfolio import JalPortfolio, PortfolioLots
 from jal.db.receivable import JalReceivable
@@ -208,15 +208,15 @@ class HoldingsModel(ReportTreeModel):
         details = item.details()
         group = item.getGroup()
         if group is None or group[0] == 'asset_id':
-            return JalIcons.decoration(IconOwner.Symbol, details.get('symbol_id', 0), JalIcons.grid_size())
+            return ElementIcons.decoration(IconOwner.Symbol, details.get('symbol_id', 0), ElementIcons.grid_size())
         if group[0] == 'account_id':
             return account_row_icon(JalAccount(details.get('account_id', 0)))
         if group[0] == 'account_tag_id':
-            return JalIcons.decoration(IconOwner.Tag, details.get('account_tag_id', 0), JalIcons.grid_size())
+            return ElementIcons.decoration(IconOwner.Tag, details.get('account_tag_id', 0), ElementIcons.grid_size())
         if group[0] == 'currency_id':
-            return JalIcons.decoration(IconOwner.Symbol, JalAsset(details.get('currency_id', 0)).listing_id(),
-                                       JalIcons.grid_size())
-        return JalIcons.spacer(JalIcons.grid_size())
+            return ElementIcons.decoration(IconOwner.Symbol, JalAsset(details.get('currency_id', 0)).listing_id(),
+                                       ElementIcons.grid_size())
+        return ElementIcons.spacer(ElementIcons.grid_size())
 
     # The mark of the tag group an account was put in, drawn before the picture above. Only a row that stands for
     # one account carries it: a holding row under it would repeat the mark of its account on every line. And when

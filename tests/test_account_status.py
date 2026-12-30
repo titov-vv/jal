@@ -14,7 +14,7 @@ from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.db import JalDB
 from jal.db.ledger import Ledger
 from jal.models.balances_model import BalancesModel
-from jal.db.common_models import AccountListModel, AccountRecordModel
+from jal.models.common_models import AccountListModel, AccountRecordModel
 from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.custom.treeview_with_footer import TreeViewWithFooter
 

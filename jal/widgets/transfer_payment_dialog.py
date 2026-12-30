@@ -1,5 +1,5 @@
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QGridLayout, QLabel, QLineEdit, QDialogButtonBox, QMessageBox
-from jal.db.common_models import PeerTreeModel, CategoryTreeModel
+from jal.models.common_models import PeerTreeModel, CategoryTreeModel
 from jal.db.helpers import remove_exponent
 from jal.db.operations import Transfer
 from jal.db.transfer_settlement import TransferSettlement

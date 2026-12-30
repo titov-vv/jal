@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QApplication, QHeaderView, QMenu, QDialog
 from jal.constants import Setup
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
-from jal.db.common_models import TagTreeModel
+from jal.models.common_models import TagTreeModel
 from jal.db.portfolio import JalPortfolio
 from jal.db.tag import JalTag
 from jal.models.trades_model import ClosedTradesModel

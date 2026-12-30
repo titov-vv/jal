@@ -7,7 +7,7 @@ from tests.helpers import create_actions, create_quotes, d2t
 from jal.constants import AccountData, PredefinedCategory
 from jal.db.db import JalDB
 from jal.db.settings import JalSettings
-from jal.db.common_models import CategoryTreeModel, PeerTreeModel, TagTreeModel
+from jal.models.common_models import CategoryTreeModel, PeerTreeModel, TagTreeModel
 from jal.db.portfolio import JalPortfolio
 from jal.db.tag import JalTag
 from jal.db.account import JalAccount, JalAccountCreator

@@ -75,17 +75,17 @@
 <context>
     <name>AbstractReferenceListModel</name>
     <message>
-        <location filename="../db/common_models_abstract.py" line="192"/>
+        <location filename="../models/common_models_abstract.py" line="192"/>
         <source>Data are incomplete</source>
         <translation>Данные неполные</translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="193"/>
+        <location filename="../models/common_models_abstract.py" line="193"/>
         <source>Column has no valid value: </source>
         <translation>Неверное значение в столбце: </translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="199"/>
+        <location filename="../models/common_models_abstract.py" line="199"/>
         <source>Submit failed: </source>
         <translation>Ошибка записи: </translation>
     </message>
@@ -239,12 +239,12 @@
 <context>
     <name>AccountDataModel</name>
     <message>
-        <location filename="../db/common_models.py" line="160"/>
+        <location filename="../models/common_models.py" line="160"/>
         <source>Attribute</source>
         <translation>Атрибут</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="161"/>
+        <location filename="../models/common_models.py" line="161"/>
         <source>Value</source>
         <translation>Значение</translation>
     </message>
@@ -431,62 +431,62 @@
 <context>
     <name>AccountListModel</name>
     <message>
-        <location filename="../db/common_models.py" line="71"/>
+        <location filename="../models/common_models.py" line="71"/>
         <source>Name</source>
         <translation>Наименование</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="72"/>
+        <location filename="../models/common_models.py" line="72"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="74"/>
+        <location filename="../models/common_models.py" line="74"/>
         <source>Invest.</source>
         <translation>Инвест.</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="77"/>
+        <location filename="../models/common_models.py" line="77"/>
         <source>Type</source>
         <translation>Тип</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="75"/>
+        <location filename="../models/common_models.py" line="75"/>
         <source>Reconciled @</source>
         <translation>Сверен @</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="73"/>
+        <location filename="../models/common_models.py" line="73"/>
         <source>Status</source>
         <translation>Статус</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="76"/>
+        <location filename="../models/common_models.py" line="76"/>
         <source>Bank/Broker</source>
         <translation>Банк/Брокер</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="122"/>
+        <location filename="../models/common_models.py" line="122"/>
         <source>Warning</source>
         <translation>Предупреждение</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="115"/>
+        <location filename="../models/common_models.py" line="115"/>
         <source>Account &apos;{}&apos; will be deleted together with all its operations (total: {}).</source>
         <translation>Счёт &apos;{}&apos; будет удалён вместе со всеми его операциями (всего: {}).</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="118"/>
+        <location filename="../models/common_models.py" line="118"/>
         <source>Transfers and exchanges that other accounts lose too: {}</source>
         <translation>Переводы и обмены, которые исчезнут и с других счетов: {}</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="120"/>
+        <location filename="../models/common_models.py" line="120"/>
         <source>Operations of other accounts that lose a fee: {}</source>
         <translation>Операции других счетов, которые потеряют комиссию: {}</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="121"/>
+        <location filename="../models/common_models.py" line="121"/>
         <source>Do you want to delete the account anyway?</source>
         <translation>Всё равно удалить счёт?</translation>
     </message>
@@ -494,37 +494,37 @@
 <context>
     <name>AccountRecordModel</name>
     <message>
-        <location filename="../db/common_models.py" line="137"/>
+        <location filename="../models/common_models.py" line="137"/>
         <source>Name</source>
         <translation>Наименование</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="138"/>
+        <location filename="../models/common_models.py" line="138"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="139"/>
+        <location filename="../models/common_models.py" line="139"/>
         <source>Status</source>
         <translation>Статус</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="140"/>
+        <location filename="../models/common_models.py" line="140"/>
         <source>Investing</source>
         <translation>Инвестиционный</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="141"/>
+        <location filename="../models/common_models.py" line="141"/>
         <source>Reconciled @</source>
         <translation>Сверен @</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="142"/>
+        <location filename="../models/common_models.py" line="142"/>
         <source>Bank/Broker</source>
         <translation>Банк/Брокер</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="143"/>
+        <location filename="../models/common_models.py" line="143"/>
         <source>Type</source>
         <translation>Тип</translation>
     </message>
@@ -755,12 +755,12 @@
 <context>
     <name>AssetDataModel</name>
     <message>
-        <location filename="../db/asset_models.py" line="222"/>
+        <location filename="../models/asset_models.py" line="222"/>
         <source>Attribute</source>
         <translation>Атрибут</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="223"/>
+        <location filename="../models/asset_models.py" line="223"/>
         <source>Value</source>
         <translation>Значение</translation>
     </message>
@@ -1196,17 +1196,17 @@
 <context>
     <name>AssetRecordModel</name>
     <message>
-        <location filename="../db/asset_models.py" line="159"/>
+        <location filename="../models/asset_models.py" line="159"/>
         <source>Type</source>
         <translation>Тип</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="160"/>
+        <location filename="../models/asset_models.py" line="160"/>
         <source>Name</source>
         <translation>Наименование</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="161"/>
+        <location filename="../models/asset_models.py" line="161"/>
         <source>Country</source>
         <translation>Страна</translation>
     </message>
@@ -1214,32 +1214,32 @@
 <context>
     <name>AssetSymbolsModel</name>
     <message>
-        <location filename="../db/asset_models.py" line="174"/>
+        <location filename="../models/asset_models.py" line="174"/>
         <source>Symbol</source>
         <translation>Символ</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="175"/>
+        <location filename="../models/asset_models.py" line="175"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="176"/>
+        <location filename="../models/asset_models.py" line="176"/>
         <source>Location</source>
         <translation>Место</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="177"/>
+        <location filename="../models/asset_models.py" line="177"/>
         <source>Act.</source>
         <translation>Акт.</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="188"/>
+        <location filename="../models/asset_models.py" line="188"/>
         <source>Row not added</source>
         <translation>Строка не добавлена</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="189"/>
+        <location filename="../models/asset_models.py" line="189"/>
         <source>Please fill in the previously added symbol before adding a new one</source>
         <translation>Перед добавлением нового, пожалуйста, заполните данные предыдущего символа</translation>
     </message>
@@ -1395,12 +1395,12 @@
 <context>
     <name>AttributeListModel</name>
     <message>
-        <location filename="../db/common_models_abstract.py" line="250"/>
+        <location filename="../models/common_models_abstract.py" line="250"/>
         <source>Row not added</source>
         <translation>Строка не добавлена</translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="251"/>
+        <location filename="../models/common_models_abstract.py" line="251"/>
         <source>All possible attributes are present already</source>
         <translation>Все возможные атрибуты уже добавлены</translation>
     </message>
@@ -2242,34 +2242,34 @@
 <context>
     <name>CategoryTreeModel</name>
     <message>
-        <location filename="../db/common_models.py" line="279"/>
+        <location filename="../models/common_models.py" line="279"/>
         <source>Name</source>
         <translation>Наименование</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="282"/>
+        <location filename="../models/common_models.py" line="282"/>
         <source>New category</source>
         <translation>Новая категория</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="287"/>
-        <location filename="../db/common_models.py" line="291"/>
-        <location filename="../db/common_models.py" line="300"/>
+        <location filename="../models/common_models.py" line="287"/>
+        <location filename="../models/common_models.py" line="291"/>
+        <location filename="../models/common_models.py" line="300"/>
         <source>Warning</source>
         <translation>Предупреждение</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="287"/>
+        <location filename="../models/common_models.py" line="287"/>
         <source>You can&apos;t delete a predefined category.</source>
         <translation>Вы не можете удалить предопределённую категорию</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="292"/>
+        <location filename="../models/common_models.py" line="292"/>
         <source>&apos;{}&apos; contains the built-in category &apos;{}&apos;. Move it out first.</source>
         <translation>&apos;{}&apos; содержит встроенную категорию &apos;{}&apos;. Сначала переместите её.</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="297"/>
+        <location filename="../models/common_models.py" line="297"/>
         <source>Category &apos;{}&apos; can&apos;t be deleted: it or its subcategories are used in operations (total: {}).
 To move them, open the list of categories from the &apos;Data&apos; menu, right-click the category and choose &apos;Replace with...&apos;. Subcategories are kept.</source>
         <translation>Категорию &apos;{}&apos; нельзя удалить: она или её подкатегории используются в операциях (всего: {}).
@@ -5444,19 +5444,18 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>JalBackup</name>
     <message>
-        <location filename="../db/backup_restore.py" line="274"/>
+        <location filename="../widgets/database_questions.py" line="26"/>
         <source>Save backup to:</source>
         <translation>Сохранить резервную копию в:</translation>
     </message>
     <message>
-        <location filename="../db/backup_restore.py" line="275"/>
-        <location filename="../db/backup_restore.py" line="277"/>
-        <location filename="../db/backup_restore.py" line="281"/>
+        <location filename="../widgets/database_questions.py" line="25"/>
+        <location filename="../widgets/database_questions.py" line="37"/>
         <source>Archives (*.tgz)</source>
         <translation>Архивы (*.tgz)</translation>
     </message>
     <message>
-        <location filename="../db/backup_restore.py" line="280"/>
+        <location filename="../widgets/database_questions.py" line="36"/>
         <source>Select file with backup</source>
         <translation>Выберите файл с резервной копией</translation>
     </message>
@@ -5493,19 +5492,19 @@ one for ParentCo and second for Subsidiary</source>
         <translation> в </translation>
     </message>
     <message>
-        <location filename="../db/backup_restore.py" line="323"/>
+        <location filename="../widgets/database_questions.py" line="40"/>
         <source>Data restored</source>
         <translation>Данные восстановлены</translation>
     </message>
     <message>
-        <location filename="../db/backup_restore.py" line="324"/>
+        <location filename="../widgets/database_questions.py" line="41"/>
         <source>Database was loaded from the backup.
 </source>
         <translation>Данные были загружены из бэкапа.
 </translation>
     </message>
     <message>
-        <location filename="../db/backup_restore.py" line="325"/>
+        <location filename="../widgets/database_questions.py" line="42"/>
         <source>You should restart application to apply changes
 Application will be terminated now</source>
         <translation>Вы должны перезапустить приложение, чтобы применить изменения
@@ -5556,18 +5555,17 @@ Application will be terminated now</source>
         <translation>Сохранена копия базы данных: </translation>
     </message>
     <message>
-        <location filename="../db/backup_restore.py" line="300"/>
-        <location filename="../db/db.py" line="557"/>
+        <location filename="../widgets/database_questions.py" line="11"/>
         <source>Can&apos;t save a copy of the database: </source>
         <translation>Не удалось сохранить копию базы данных: </translation>
     </message>
     <message>
-        <location filename="../db/backup_restore.py" line="299"/>
+        <location filename="../widgets/database_questions.py" line="10"/>
         <source>No backup copy</source>
         <translation>Нет резервной копии</translation>
     </message>
     <message>
-        <location filename="../db/backup_restore.py" line="301"/>
+        <location filename="../widgets/database_questions.py" line="12"/>
         <source>Do you want to continue without it?</source>
         <translation>Продолжить без неё?</translation>
     </message>
@@ -5794,12 +5792,12 @@ do you want to save them?</source>
         <translation>Невозможно построить порядок обработки, итоги оставлены без изменений</translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="288"/>
+        <location filename="../widgets/database_questions.py" line="18"/>
         <source>Confirmation</source>
         <translation>Подтверждение</translation>
     </message>
     <message>
-        <location filename="../db/ledger.py" line="289"/>
+        <location filename="../widgets/database_questions.py" line="19"/>
         <source> operations require rebuild. Do you want to do it right now?</source>
         <translation> операций требуют перерасчета. Вы хотите выполнить его прямо сейчас?</translation>
     </message>
@@ -8323,54 +8321,54 @@ The old names are kept in the notes of the operations. The merged peers are dele
 <context>
     <name>PeerTreeModel</name>
     <message>
-        <location filename="../db/common_models.py" line="199"/>
+        <location filename="../models/common_models.py" line="199"/>
         <source>Name</source>
         <translation>Наименование</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="200"/>
+        <location filename="../models/common_models.py" line="200"/>
         <source>Location</source>
         <translation>Место</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="201"/>
+        <location filename="../models/common_models.py" line="201"/>
         <source>Docs count</source>
         <translation>Кол-во документов</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="202"/>
+        <location filename="../models/common_models.py" line="202"/>
         <source>Last used</source>
         <translation>Последнее использование</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="203"/>
+        <location filename="../models/common_models.py" line="203"/>
         <source>Group</source>
         <translation>Группа</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="206"/>
+        <location filename="../models/common_models.py" line="206"/>
         <source>New peer</source>
         <translation>Новый контрагент</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="257"/>
-        <location filename="../db/common_models.py" line="261"/>
-        <location filename="../db/common_models.py" line="270"/>
+        <location filename="../models/common_models.py" line="257"/>
+        <location filename="../models/common_models.py" line="261"/>
+        <location filename="../models/common_models.py" line="270"/>
         <source>Warning</source>
         <translation>Предупреждение</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="257"/>
+        <location filename="../models/common_models.py" line="257"/>
         <source>You can&apos;t delete a predefined peer.</source>
         <translation>Вы не можете удалить предопределённого контрагента.</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="262"/>
+        <location filename="../models/common_models.py" line="262"/>
         <source>&apos;{}&apos; contains the built-in peer &apos;{}&apos;. Move it out first.</source>
         <translation>&apos;{}&apos; содержит встроенного контрагента &apos;{}&apos;. Сначала переместите его.</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="267"/>
+        <location filename="../models/common_models.py" line="267"/>
         <source>Peer &apos;{}&apos; can&apos;t be deleted: it or its child peers are used (operations: {}, accounts: {}).
 To move them, open the list of peers from the &apos;Data&apos; menu, right-click the peer and choose &apos;Replace with...&apos;. Child peers are kept.</source>
         <translation>Контрагента &apos;{}&apos; нельзя удалить: он или его дочерние контрагенты используются (операции: {}, счета: {}).
@@ -9949,22 +9947,22 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>QuotesListModel</name>
     <message>
-        <location filename="../db/common_models.py" line="335"/>
+        <location filename="../models/common_models.py" line="335"/>
         <source>Date</source>
         <translation>Дата</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="336"/>
+        <location filename="../models/common_models.py" line="336"/>
         <source>Asset</source>
         <translation>Актив</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="337"/>
+        <location filename="../models/common_models.py" line="337"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="338"/>
+        <location filename="../models/common_models.py" line="338"/>
         <source>Quote</source>
         <translation>Котировка</translation>
     </message>
@@ -10591,22 +10589,22 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>ResidenceListModel</name>
     <message>
-        <location filename="../db/common_models.py" line="352"/>
+        <location filename="../models/common_models.py" line="352"/>
         <source>Date</source>
         <translation>Дата</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="353"/>
+        <location filename="../models/common_models.py" line="353"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="354"/>
+        <location filename="../models/common_models.py" line="354"/>
         <source>Country</source>
         <translation>Страна</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="355"/>
+        <location filename="../models/common_models.py" line="355"/>
         <source>Timezone</source>
         <translation>Часовой пояс</translation>
     </message>
@@ -11451,27 +11449,27 @@ Choose another asset, create a new one or discard the token.</source>
 <context>
     <name>SqlTreeModel</name>
     <message>
-        <location filename="../db/common_models_abstract.py" line="436"/>
+        <location filename="../models/common_models_abstract.py" line="436"/>
         <source>Name is empty</source>
         <translation>Наименование пустое</translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="436"/>
+        <location filename="../models/common_models_abstract.py" line="436"/>
         <source>An item can&apos;t be left without a name.</source>
         <translation>Элемент не может не иметь имени.</translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="438"/>
+        <location filename="../models/common_models_abstract.py" line="438"/>
         <source>Name is not unique</source>
         <translation>Имя не уникально</translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="439"/>
+        <location filename="../models/common_models_abstract.py" line="439"/>
         <source>This name is already given to: </source>
         <translation>Это наименование уже используется: </translation>
     </message>
     <message>
-        <location filename="../db/common_models_abstract.py" line="513"/>
+        <location filename="../models/common_models_abstract.py" line="513"/>
         <source>New</source>
         <translation>Новый</translation>
     </message>
@@ -14134,12 +14132,12 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>SymbolIdentifiersModel</name>
     <message>
-        <location filename="../db/asset_models.py" line="207"/>
+        <location filename="../models/asset_models.py" line="207"/>
         <source>Type</source>
         <translation>Тип</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="208"/>
+        <location filename="../models/asset_models.py" line="208"/>
         <source>Value</source>
         <translation>Значение</translation>
     </message>
@@ -14197,33 +14195,33 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>SymbolsListModel</name>
     <message>
-        <location filename="../db/asset_models.py" line="19"/>
+        <location filename="../models/asset_models.py" line="19"/>
         <source>Symbol</source>
         <translation>Символ</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="20"/>
+        <location filename="../models/asset_models.py" line="20"/>
         <source>Asset</source>
         <translation>Актив</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="21"/>
+        <location filename="../models/asset_models.py" line="21"/>
         <source>Asset type</source>
         <translation>Тип ЦБ</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="22"/>
-        <location filename="../db/asset_models.py" line="23"/>
+        <location filename="../models/asset_models.py" line="22"/>
+        <location filename="../models/asset_models.py" line="23"/>
         <source>Currency</source>
         <translation>Валюта</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="24"/>
+        <location filename="../models/asset_models.py" line="24"/>
         <source>Location</source>
         <translation>Место</translation>
     </message>
     <message>
-        <location filename="../db/asset_models.py" line="25"/>
+        <location filename="../models/asset_models.py" line="25"/>
         <source>Name</source>
         <translation>Наименование</translation>
     </message>
@@ -14283,22 +14281,22 @@ Everything it recorded stays in place - it simply stops being listed as staked.<
 <context>
     <name>TagTreeModel</name>
     <message>
-        <location filename="../db/common_models.py" line="309"/>
+        <location filename="../models/common_models.py" line="309"/>
         <source>Tag</source>
         <translation>Метка</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="312"/>
+        <location filename="../models/common_models.py" line="312"/>
         <source>New tag</source>
         <translation>Новая метка</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="324"/>
+        <location filename="../models/common_models.py" line="324"/>
         <source>Warning</source>
         <translation>Предупреждение</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="318"/>
+        <location filename="../models/common_models.py" line="318"/>
         <source>Tag &apos;{}&apos; or one of its child tags is in use.
 It will be removed from: lines of operations - {}, accounts - {}, portfolio assignments - {}, remembered receipt items - {}.
 To set another tag instead, open the list of tags from the &apos;Data&apos; menu, right-click the tag and choose &apos;Replace with...&apos;.
@@ -14923,27 +14921,27 @@ Do you want to delete the tag anyway?</source>
 <context>
     <name>TokenBlacklistModel</name>
     <message>
-        <location filename="../db/common_models.py" line="379"/>
+        <location filename="../models/common_models.py" line="379"/>
         <source>Chain</source>
         <translation>Блокчейн</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="380"/>
+        <location filename="../models/common_models.py" line="380"/>
         <source>Address</source>
         <translation>Адрес</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="381"/>
+        <location filename="../models/common_models.py" line="381"/>
         <source>Token</source>
         <translation>Токен</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="382"/>
+        <location filename="../models/common_models.py" line="382"/>
         <source>Added @</source>
         <translation>Добавлено @</translation>
     </message>
     <message>
-        <location filename="../db/common_models.py" line="383"/>
+        <location filename="../models/common_models.py" line="383"/>
         <source>Auto</source>
         <translation>Авто</translation>
     </message>

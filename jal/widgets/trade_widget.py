@@ -8,8 +8,8 @@ from jal.widgets.theme import Theme, Meaning
 from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.assets_dialogs import SymbolListDialog
 from jal.db.operations import LedgerTransaction, FeeKind
-from jal.db.common_models import AccountListModel
-from jal.db.asset_models import SymbolsListModel
+from jal.models.common_models import AccountListModel
+from jal.models.asset_models import SymbolsListModel
 from jal.db.account import JalAccount
 from jal.db.helpers import db_row2dict, now_ts, delocalize_decimal, derived_price, format_decimal, localize_decimal, \
     reads_as_decimal

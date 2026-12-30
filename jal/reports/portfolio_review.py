@@ -5,7 +5,7 @@ from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QHeaderView, QMenu, QDialog
 from jal.constants import Setup
 from jal.reports.reports import Reports, ReportSection
-from jal.db.common_models import TagTreeModel
+from jal.models.common_models import TagTreeModel
 from jal.db.operations import LedgerTransaction
 from jal.db.portfolio import JalPortfolio, PortfolioReview
 from jal.db.tag import JalTag

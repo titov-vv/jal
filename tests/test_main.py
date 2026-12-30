@@ -173,7 +173,7 @@ def test_invalid_backup(tmp_path, project_root):
     copyfile(src_path, target_path)
     JalDB().init_db()
 
-    invalid_backup = JalBackup(None)
+    invalid_backup = JalBackup()
     invalid_backup.backup_name = project_root + os.sep + "tests" + os.sep + "test_data" + os.sep + "invalid_backup.tgz"
     assert not invalid_backup.validate_backup()
 
@@ -192,7 +192,7 @@ def test_backup_load(tmp_path, project_root):
 
     # Here backup is created without parent window - need to use with care of 'file' member variable
     db_file_name = str(tmp_path) + os.sep + Setup.DB_PATH
-    backup = JalBackup(None)
+    backup = JalBackup()
     backup.backup_name = project_root + os.sep + "tests" + os.sep + "test_data" + os.sep + "deals_set.tgz"
 
     assert backup.validate_backup()
@@ -253,7 +253,7 @@ def test_malicious_backup(tmp_path, monkeypatch, bad_members):
     members = [(n, k, v.format(victim=victim) if isinstance(v, str) else v) for n, k, v in bad_members]
     _make_backup(tmp_path / "bad.tgz", members)
 
-    backup = JalBackup(None)
+    backup = JalBackup()
     backup.backup_name = str(tmp_path / "bad.tgz")
     backup.file = str(ledger)
     assert not backup.validate_backup()
@@ -265,7 +265,7 @@ def test_malicious_backup(tmp_path, monkeypatch, bad_members):
 
 def test_backup_restore_roundtrip(tmp_path):
     _make_backup(tmp_path / "good.tgz", [_LABEL, _DB])
-    backup = JalBackup(None)
+    backup = JalBackup()
     backup.backup_name = str(tmp_path / "good.tgz")
     backup.file = str(tmp_path / "ledger.sqlite")
     assert backup.validate_backup()

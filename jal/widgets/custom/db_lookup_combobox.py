@@ -3,7 +3,7 @@ from PySide6.QtWidgets import QComboBox
 from jal.constants import IconOwner
 from jal.db.asset import JalAsset
 from jal.db.db import JalModel
-from jal.db.icon import JalIcons
+from jal.widgets.element_icons import ElementIcons
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -15,7 +15,7 @@ def lookup_row_icon(table: str, row_id):
     if not row_id:
         return None
     if table == "currencies":
-        return JalIcons.decoration(IconOwner.Symbol, JalAsset(int(row_id)).listing_id(), JalIcons.grid_size())
+        return ElementIcons.decoration(IconOwner.Symbol, JalAsset(int(row_id)).listing_id(), ElementIcons.grid_size())
     return None
 
 
@@ -111,4 +111,4 @@ class DbLookupComboBox(QComboBox):
         self.setModelColumn(field_idx)
         # A combo box that was never told an icon size clamps every icon to the style's 16 px, exactly as a view
         # does - and this is the same size a grid paints an icon at, so a row of the popup keeps its height.
-        self.setIconSize(QSize(JalIcons.grid_size(), JalIcons.grid_size()))
+        self.setIconSize(QSize(ElementIcons.grid_size(), ElementIcons.grid_size()))

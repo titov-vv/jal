@@ -1,6 +1,10 @@
 from jal.constants import AssetLocation
 from jal.db.token_blacklist import normalize_address
 
+# AssetData.Protocol of the receipt tokens whose growing balance is a staking reward and not interest
+LIDO = 'Lido'                # stETH and wstETH
+STAKE_LINK = 'stake.link'    # stLINK
+
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Registry that maps a DeFi contract address (the "Interacted With / To" of a wallet-initiated transaction) to the kind

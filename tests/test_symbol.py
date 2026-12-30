@@ -12,7 +12,7 @@ from jal.db.symbol import JalSymbol
 from jal.db.receivable import JalReceivable
 from jal.db.ledger import Ledger
 from jal.db.operations import LedgerTransaction, AssetPayment, LedgerError, AssetIncome
-from jal.db.asset_models import SymbolsListModel
+from jal.models.asset_models import SymbolsListModel
 from tests.helpers import d2t
 
 

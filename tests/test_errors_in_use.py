@@ -6,12 +6,13 @@ from PySide6.QtWidgets import QMessageBox
 
 from tests.fixtures import project_root, data_path, prepare_db, prepare_db_fifo
 from tests.helpers import create_stocks, create_trades, d2t
-from jal.db.asset_models import SymbolsListModel
-from jal.db.common_models import PeerTreeModel
+from jal.models.asset_models import SymbolsListModel
+from jal.models.common_models import PeerTreeModel
 from jal.db.db import JalDB, JalQueryError
 from jal.db.ledger import Ledger
 from jal.db.operations import LedgerError, Trade
 from jal.db.settings import JalSettings
+from jal.widgets.database_questions import rebuild_is_confirmed
 
 SHARE = 4
 FIRST, SECOND = d2t(220101), d2t(220102)
@@ -113,6 +114,7 @@ def test_a_cancelled_rebuild_can_be_finished_later(failing_trade, shown, caplog)
 def test_a_declined_rebuild_is_remembered(failing_trade, shown, monkeypatch):
     before = _dump()
     monkeypatch.setattr(Ledger, 'SILENT_REBUILD_THRESHOLD', 0)
+    monkeypatch.setattr(Ledger, '_confirm_rebuild', staticmethod(rebuild_is_confirmed))
     asked = []
     monkeypatch.setattr(QMessageBox, 'warning', lambda *args: asked.append(args[-3]) or QMessageBox.No)
     create_trades(1, [(SECOND + 60, SECOND + 60, SHARE, Decimal('1'), Decimal('100'), Decimal('0'))])

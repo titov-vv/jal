@@ -10,7 +10,7 @@ from jal.db.helpers import localize_decimal
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.portfolio import PortfolioLots
-from jal.db.common_models import AccountListModel
+from jal.models.common_models import AccountListModel
 from jal.ui.reports.ui_assets_payments_report import Ui_AssetsPaymentsReportWidget
 from jal.widgets.delegates import FloatDelegate, set_grids_metrics
 from jal.widgets.mdi import MdiWidget

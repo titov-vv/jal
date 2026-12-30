@@ -9,7 +9,7 @@ from jal.constants import PredefinedAsset, PredefinedAccountType, AccountStatus,
 from jal.db.account import JalAccount, JalAccountCreator
 from jal.db.asset import JalAsset
 from jal.db.db import JalDB
-from jal.db.common_models import AccountListModel
+from jal.models.common_models import AccountListModel
 from jal.db.ledger import Ledger
 from jal.db.operations import LedgerTransaction, Transfer
 from jal.db.staking import JalStakingBox

@@ -9,10 +9,10 @@ from PySide6.QtWidgets import QDialog, QMessageBox, QMenu
 from jal.constants import AssetLocation, IconOwner, Setup
 from jal.db.clock import day_finish, now_dt
 from jal.db.asset import JalAsset
-from jal.db.icon import JalIcons
+from jal.widgets.element_icons import ElementIcons
 from jal.db.account import JalAccount
 from jal.db.chain_balance import JalChainBalance
-from jal.db.common_models import account_row_icon, account_tag_icon
+from jal.models.common_models import account_row_icon, account_tag_icon
 from jal.db.helpers import localize_decimal
 from jal.db.operations import LedgerTransaction
 from jal.db.receivable import JalReceivable
@@ -100,9 +100,9 @@ class StakingListModel(QAbstractTableModel):
     # for by the row's own currency and chain
     def _asset_icon(self, record: dict):
         if record['asset'] is None:
-            return JalIcons.spacer(JalIcons.grid_size())
+            return ElementIcons.spacer(ElementIcons.grid_size())
         listing = record['asset'].listing_id(currency=record['currency_id'], location=record['chain'])
-        return JalIcons.decoration(IconOwner.Symbol, listing, JalIcons.grid_size())
+        return ElementIcons.decoration(IconOwner.Symbol, listing, ElementIcons.grid_size())
 
     def data_text(self, record: dict, column: int):
         if column == 0:
@@ -335,7 +335,7 @@ class StakingDetailsModel(QAbstractTableModel):
     def data(self, index, role=Qt.DisplayRole):
         if role == Qt.DecorationRole and index.column() == 2:
             listing = self._data[index.row()]['asset'].listing_id(currency=self._currency_id, location=self._chain)
-            return JalIcons.decoration(IconOwner.Symbol, listing, JalIcons.grid_size())
+            return ElementIcons.decoration(IconOwner.Symbol, listing, ElementIcons.grid_size())
         if role != Qt.DisplayRole:
             return None
         record = self._data[index.row()]

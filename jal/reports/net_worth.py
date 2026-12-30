@@ -11,7 +11,7 @@ from jal.reports.reports import Reports
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.clock import day_finish, local_datetime, today_finish
-from jal.db.common_models import AccountListModel
+from jal.models.common_models import AccountListModel
 from jal.db.helpers import localize_decimal
 from jal.db.net_worth import NetWorthHistory
 from jal.db.staking import JalStakingBox

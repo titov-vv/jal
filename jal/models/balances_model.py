@@ -12,7 +12,7 @@ from jal.db.settings import JalSettings
 from jal.db.clock import day_finish, today_finish
 from jal.db.asset import JalAsset
 from jal.db.account import JalAccount
-from jal.db.common_models import account_row_icon, account_tag_icon
+from jal.models.common_models import account_row_icon, account_tag_icon
 from jal.db.staking import JalStakingBox
 from jal.db.valuation import ValuationGaps
 from jal.widgets.delegates import GridLinesDelegate, FloatDelegate, TaggedIconDelegate, TAG_ICON_ROLE

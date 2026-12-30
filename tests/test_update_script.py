@@ -285,13 +285,9 @@ def test_only_the_last_copies_are_kept(prepare_db, tmp_path):
 
 def test_restore_saves_the_current_database(prepare_db, project_root, tmp_path, monkeypatch):
     JalDB._exec("INSERT INTO settings(name, value) VALUES('probe', 'mine')", commit=True)
-    closed = []
-    backup = JalBackup(types.SimpleNamespace(close=lambda: closed.append(True)))
+    backup = JalBackup()
     archive = os.path.join(project_root, "tests", "test_data", "deals_set.tgz")
-    monkeypatch.setattr(backup, 'get_filename', lambda save: setattr(backup, 'backup_name', archive))
-    monkeypatch.setattr(QMessageBox, 'information', lambda *args, **kwargs: QMessageBox.Ok)
-    backup.restore()
-    assert closed
+    assert backup.restore_from(archive)
     copies = list((tmp_path / Setup.BACKUP_FOLDER).glob("jal_before_restore_*.sqlite"))
     assert len(copies) == 1
     db = sqlite3.connect(copies[0])

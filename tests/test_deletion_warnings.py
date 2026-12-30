@@ -5,9 +5,9 @@ from tests.fixtures import project_root, data_path, prepare_db
 from tests.helpers import create_actions, create_stocks, create_trades, create_transfers, d2t, symbol_id_for
 from jal.constants import PredefinedCategory
 from jal.db.account import JalAccount, JalAccountCreator
-from jal.db.asset_models import SymbolsListModel
+from jal.models.asset_models import SymbolsListModel
 from jal.db.category import JalCategory
-from jal.db.common_models import AccountListModel, CategoryTreeModel, PeerTreeModel
+from jal.models.common_models import AccountListModel, CategoryTreeModel, PeerTreeModel
 from jal.db.db import JalDB
 from jal.db.peer import JalPeer
 from jal.db.symbol import JalSymbol

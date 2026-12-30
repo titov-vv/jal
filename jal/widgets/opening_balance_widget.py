@@ -7,8 +7,8 @@ from jal.widgets.delegates import WidgetMapperDelegateBase
 from jal.db.clock import local_reading
 from jal.db.helpers import db_row2dict, day_begin, now_ts
 from jal.db.operations import LedgerTransaction, OpeningBalance
-from jal.db.common_models import AccountListModel
-from jal.db.asset_models import SymbolsListModel
+from jal.models.common_models import AccountListModel
+from jal.models.asset_models import SymbolsListModel
 from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.assets_dialogs import SymbolListDialog
 

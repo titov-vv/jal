@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QMessageBox, QWidget
 
 from tests.fixtures import project_root, data_path, prepare_db
 from jal.db.db import JalDB
-from jal.db.common_models import ResidenceListModel
+from jal.models.common_models import ResidenceListModel
 from jal.db.residence import JalResidence
 from jal.widgets.delegates import TimezoneDelegate
 

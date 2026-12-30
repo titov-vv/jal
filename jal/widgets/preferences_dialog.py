@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (QDialog, QWidget, QFormLayout, QHBoxLayout, QVBox
                                QTreeWidgetItem)
 from jal.ui.ui_preferences_dlg import Ui_PreferencesDlg
 import jal.db.currency   # registers its page
-from jal.db.common_models import AccountListModel
+from jal.models.common_models import AccountListModel
 from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingsRegistry, SettingType
 from jal.widgets.account_dialog import AccountListDialog

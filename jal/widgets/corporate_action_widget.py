@@ -11,12 +11,12 @@ from jal.constants import Setup
 from jal.widgets.helpers import restore_columns, prepend_record
 from jal.widgets.icons import JalIcon
 from jal.widgets.delegates import WidgetMapperDelegateBase, LookupSelectorDelegate, FloatDelegate, BoolDelegate
-from jal.db.view_model import JalViewModel
+from jal.models.view_model import JalViewModel
 from jal.db.helpers import localize_decimal, db_row2dict, now_ts
 from jal.db.operations import LedgerTransaction, CorporateAction
 from jal.db.symbol import JalSymbol
-from jal.db.common_models import AccountListModel
-from jal.db.asset_models import SymbolsListModel
+from jal.models.common_models import AccountListModel
+from jal.models.asset_models import SymbolsListModel
 from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.assets_dialogs import SymbolListDialog
 

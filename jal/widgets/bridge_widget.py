@@ -9,8 +9,8 @@ from jal.widgets.assets_dialogs import SymbolListDialog
 from jal.db.operations import LedgerTransaction, FeeKind
 from jal.db.helpers import db_row2dict, now_ts, is_positive
 from jal.db.symbol import JalSymbol
-from jal.db.common_models import AccountListModel
-from jal.db.asset_models import SymbolsListModel
+from jal.models.common_models import AccountListModel
+from jal.models.asset_models import SymbolsListModel
 
 
 # ----------------------------------------------------------------------------------------------------------------------

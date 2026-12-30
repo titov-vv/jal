@@ -3,7 +3,7 @@ from PySide6.QtCore import Qt, Slot, Signal, Property, QDate, QModelIndex
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QMenu, QDialog, QMessageBox
 from jal.constants import CmDelegate, CmReference
-from jal.db.common_models import PeerTreeModel, CategoryTreeModel, TagTreeModel, ResidenceListModel, \
+from jal.models.common_models import PeerTreeModel, CategoryTreeModel, TagTreeModel, ResidenceListModel, \
     TokenBlacklistModel
 from jal.db.db import JalDB
 from jal.db.clock import today_finish, day_start

@@ -11,6 +11,7 @@ from jal.constants import IconOwner, IconSource, PredefinedAsset, PredefinedAcco
 from jal.db.db import JalDB
 from jal.db.account import JalAccountCreator
 from jal.db.icon import JalIcons
+from jal.widgets.element_icons import ElementIcons
 
 PNG = b'\x89PNG\r\n\x1a\n' + b'fake image data'
 
@@ -133,25 +134,25 @@ def test_the_cache_follows_what_is_stored(prepare_db, monkeypatch):
 # picture on every repaint of every row.
 def test_icon_is_scaled_and_cached(prepare_db):
     symbol_id = _apple(prepare_db)
-    assert JalIcons.icon(IconOwner.Symbol, symbol_id, 17).isNull()   # nothing stored - nothing to paint
+    assert ElementIcons.icon(IconOwner.Symbol, symbol_id, 17).isNull()   # nothing stored - nothing to paint
     JalIcons.store(IconOwner.Symbol, symbol_id, _png_image(), IconSource.Downloaded)
 
-    icon = JalIcons.icon(IconOwner.Symbol, symbol_id, 17)
+    icon = ElementIcons.icon(IconOwner.Symbol, symbol_id, 17)
     assert isinstance(icon, QIcon) and not icon.isNull()
     assert max(icon.availableSizes()[0].width(), icon.availableSizes()[0].height()) == 17
-    assert list(JalIcons._pixmaps) == [(IconOwner.Symbol, symbol_id, 17)]
-    JalIcons.icon(IconOwner.Symbol, symbol_id, 17)
-    assert len(JalIcons._pixmaps) == 1                               # asked twice, decoded once
+    assert list(ElementIcons._pixmaps) == [(IconOwner.Symbol, symbol_id, 17)]
+    ElementIcons.icon(IconOwner.Symbol, symbol_id, 17)
+    assert len(ElementIcons._pixmaps) == 1                               # asked twice, decoded once
     # A different size is a different picture, and forgetting the element drops both
-    assert JalIcons.icon(IconOwner.Symbol, symbol_id, 32).availableSizes()[0].width() == 32
-    assert len(JalIcons._pixmaps) == 2
+    assert ElementIcons.icon(IconOwner.Symbol, symbol_id, 32).availableSizes()[0].width() == 32
+    assert len(ElementIcons._pixmaps) == 2
     JalIcons.forget(IconOwner.Symbol, symbol_id)
-    assert JalIcons._pixmaps == {}
-    assert JalIcons.icon(IconOwner.Symbol, symbol_id, 17).isNull()
+    assert ElementIcons._pixmaps == {}
+    assert ElementIcons.icon(IconOwner.Symbol, symbol_id, 17).isNull()
 
     # What can't be decoded is not painted, and doesn't take the row down with it
     JalIcons.store(IconOwner.Symbol, symbol_id, b'this is not an image', IconSource.User)
-    assert JalIcons.icon(IconOwner.Symbol, symbol_id, 17).isNull()
+    assert ElementIcons.icon(IconOwner.Symbol, symbol_id, 17).isNull()
 
 
 # ----------------------------------------------------------------------------------------------------------------------

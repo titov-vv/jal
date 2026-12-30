@@ -11,8 +11,9 @@ from tests.fixtures import project_root, data_path, prepare_db
 from tests.helpers import create_assets, symbol_id_for
 from jal.constants import AssetLocation, IconOwner, IconSource, PredefinedAsset, SymbolId, Setup
 from jal.db.asset import JalAsset, JalAssetCreator
-from jal.db.asset_models import SymbolsListModel
+from jal.models.asset_models import SymbolsListModel
 from jal.db.icon import JalIcons
+from jal.widgets.element_icons import ElementIcons
 from jal.db.symbol import JalSymbol
 from jal.net.asset_icons import icon_url, eip55_address, coingecko_icons_urls, parse_coingecko_icons
 from jal.net.downloader import QuoteDownloader
@@ -231,7 +232,7 @@ def test_symbol_list_displays_icon_before_the_ticker(prepare_db):
     assert isinstance(icon, QIcon)
     assert not icon.isNull()
     # The stored image is painted at the size of a grid row - one 256x256 logo must not set the height of every row
-    assert max(icon.availableSizes()[0].width(), icon.availableSizes()[0].height()) == JalIcons.grid_size()
+    assert max(icon.availableSizes()[0].width(), icon.availableSizes()[0].height()) == ElementIcons.grid_size()
 
     # A listing with no icon (and one the source had no icon for) reserves the same space and shows nothing in it.
     # A currency is no example of that any more - it wears the sign of its ticker (see test_icon_display.py).
@@ -242,8 +243,8 @@ def test_symbol_list_displays_icon_before_the_ticker(prepare_db):
         if model.record(row).value('id') == symbol_id_for(5):
             blank = model.data(model.index(row, model.fieldIndex("symbol")), Qt.DecorationRole)
             assert isinstance(blank, QIcon)
-            assert blank.availableSizes()[0].width() == JalIcons.grid_size()
-            assert blank.pixmap(JalIcons.grid_size()).toImage().pixelColor(0, 0).alpha() == 0   # space, not a picture
+            assert blank.availableSizes()[0].width() == ElementIcons.grid_size()
+            assert blank.pixmap(ElementIcons.grid_size()).toImage().pixelColor(0, 0).alpha() == 0   # space, not a picture
 
 
 # ----------------------------------------------------------------------------------------------------------------------
