@@ -25,6 +25,7 @@ class PaperRead:
     engine: str = ''                                  # what recognized the text
     body: tuple = ()                                  # indices of the rows between the first and the last item
     confirmed: bool = False                           # True if another engine read the very same amounts
+    printed: Optional[Decimal] = None                 # the total that a receipt without a code prints twice
 
     # True if the items give the signed figure and nothing that was read contradicts them
     @property
@@ -66,13 +67,13 @@ def read_paper(fragments: list, signed: Optional[Signed] = None, engine: str = '
     # By its header and shape first; if that misses a signed bucket then by the figures themselves
     if signed is not None and (table is None or not is_complete(table, signed)):
         table = find_table(rows, sections.roles, separator, signed) or table
-    table = table or []
-    if signed is None and (total := printed_total(rows, sections.roles, table, separator)) is not None:
-        signed = Signed(total)
+    table, printed = table or [], None
+    if signed is None and (printed := printed_total(rows, sections.roles, table, separator)) is not None:
+        signed = Signed(printed)
         sections = find_sections(rows, total_rows(rows, separator, signed))
     paper = Paper(rows, sections, separator, stitched.frames)
     return PaperRead(stitched.lines, reconcile(paper, table, signed), _shop_name(rows, sections.roles), table,
-                     stitched.joins, engine, tuple(i for i in range(len(rows)) if paper.is_body(i)))
+                     stitched.joins, engine, tuple(i for i in range(len(rows)) if paper.is_body(i)), printed=printed)
 
 
 # The figure of a total row that the payment or the VAT table gives too; None if there is none or more than one

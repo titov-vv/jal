@@ -25,6 +25,7 @@ from jal.db.settings import JalSettings
 from jal.db.operations import IncomeSpending, LedgerTransaction
 from jal.data_import.receipt_api.pt_at_qr import AtQr
 from jal.data_import.receipt import LineTrust, Verdict
+from jal.data_import.receipt_codes import CodeSearch
 from jal.data_import.receipt_inbox import JalrFile
 from jal.data_import.receipt_api.offline_receipt import ReceiptOffline, paper_lines, line_of_row
 from jal.data_import.receipt_ocr import ReceiptOcr, SECOND_READING_SETTING
@@ -304,16 +305,30 @@ def owner(prepare_db_ledger):
 
 
 @pytest.fixture
-def inbox(tmp_path):
+def inbox(tmp_path, monkeypatch):
     folder = tmp_path / "inbox"
     folder.mkdir()
     JalSettings().setValue(RECEIPT_INBOX_SETTING, str(folder))
     JalSettings().setValue(SECOND_READING_SETTING, False)
+    monkeypatch.setattr(CodeSearch, "enabled", staticmethod(lambda: False))
     return folder
 
 
+# The window with all the files of its inbox read
 def _dialog(owner) -> ImportReceiptDialog:
-    return ImportReceiptDialog(owner)
+    dialog = ImportReceiptDialog(owner)
+    _read_inbox(dialog)
+    return dialog
+
+
+def _read_inbox(dialog):
+    while dialog._queue.work():
+        pass
+
+
+# What the list says of a file: (shop, total, state)
+def _listed(dialog, row=0) -> tuple:
+    return tuple(dialog.ui.InboxList.item(row, x).text() for x in (dialog.SHOP, dialog.TOTAL, dialog.STATE))
 
 
 def _load_and_add(dialog, row=0):
@@ -344,8 +359,8 @@ def test_inbox_is_listed(owner, inbox):
     assert dialog.ui.InboxFolderLbl.text() == str(inbox)
     assert dialog.ui.InboxList.rowCount() == 2
     assert dialog.ui.InboxList.item(0, 1).text() == "Paper scan"
-    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR: NIF 503340855, 11.94"
-    assert dialog.ui.InboxList.item(1, 2).text() == "Unsupported: no QR code found"
+    assert _listed(dialog)[:2] == ("NIF 503340855", "11.94")
+    assert _listed(dialog, 1) == ('', '', "Unsupported: no QR code found")
 
 
 def test_image_imported_days_later_takes_the_printed_time(owner, inbox):
@@ -514,7 +529,7 @@ def test_fns_number_comes_from_the_qr(owner):
 def test_fns_file_goes_to_the_fns_download(owner, inbox, monkeypatch):
     path = make_jalr(inbox, "20240115-183000-00000003.jalr", codes=["4607035400014", FNS])
     dialog = _dialog(owner)
-    assert dialog.ui.InboxList.item(0, 2).text() == "Russian QR"
+    assert _listed(dialog)[2] == "Russian receipt, its lines are downloaded"
     monkeypatch.setattr(dialog, "downloadSlipJSON", lambda: None)   # FNS itself is not asked
     dialog.ui.InboxList.setCurrentCell(0, 0)
     dialog.loadInboxReceipt()
@@ -588,7 +603,7 @@ def test_pdf_file_brings_its_items(owner, inbox):
     path = make_jalr(inbox, "20260814-190000-00000005.jalr", source="pdf", codes=[QR],
                      pdf=make_pdf(lidl_receipt(), form=True))
     dialog = _dialog(owner)
-    assert dialog.ui.InboxList.item(0, 2).text() == "PDF document"
+    assert _listed(dialog)[2].startswith("Proven")
     dialog.ui.InboxList.setCurrentCell(0, 0)
     dialog.loadInboxReceipt()
     assert dialog.slip_lines['name'].tolist() == ["TOMATE REDONDO (0.744 x 1.89)", "MORANGO 300G",
@@ -634,7 +649,7 @@ def test_green_paper_scan_brings_its_items(owner, inbox):
                           "40 LEITE | 520 8,34 | 640 A\n40 Promoção Lidl Plus | 502 -1,00 | 640 A")
     path = make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL], text=text)
     dialog = _dialog(owner)
-    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR: NIF 503340855, 11.94"
+    assert _listed(dialog)[:2] == ("NIF 503340855", "11.94")
     dialog.ui.InboxList.setCurrentCell(0, 0)
     dialog.loadInboxReceipt()
     assert dialog.slip_lines['name'].tolist() == ["LEITE", "VINHO"]
@@ -658,7 +673,7 @@ def test_green_paper_scan_brings_its_items(owner, inbox):
 def test_green_shared_image_brings_its_items(owner, inbox):
     make_jalr(inbox, "20260814-184200-00000001.jalr", source="image", codes=[LIDL], text=PROVEN)
     dialog = _dialog(owner)
-    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR: NIF 503340855, 11.94"
+    assert _listed(dialog)[:2] == ("NIF 503340855", "11.94")
     dialog.ui.InboxList.setCurrentCell(0, 0)
     dialog.loadInboxReceipt()
     assert dialog.slip_lines['name'].tolist() == ["LEITE", "VINHO"]
@@ -676,7 +691,7 @@ def test_receipt_discount_line_comes_with_its_category(owner, inbox):
 def test_scan_without_items_is_one_line_of_the_total(owner, inbox):
     make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL], text="40 LOJA")
     dialog = _dialog(owner)
-    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR: NIF 503340855, 11.94"
+    assert _listed(dialog)[:2] == ("NIF 503340855", "11.94")
     _load(dialog)
     assert dialog.slip_lines['name'].tolist() == ["NIF 503340855"]
     assert dialog.slip_lines['amount'].tolist() == [Decimal('-11.94')]
@@ -691,7 +706,7 @@ def _unreconciled(inbox, codes=(LIDL,), shop="LOJA") -> str:
 def test_amber_paper_scan_brings_its_lines_to_check(owner, inbox):
     _unreconciled(inbox)
     dialog = _dialog(owner)
-    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR: NIF 503340855, 11.94"
+    assert _listed(dialog)[:2] == ("NIF 503340855", "11.94")
     assert not dialog.ui.AddLineBtn.isEnabled() and not dialog.ui.DeleteLineBtn.isEnabled()
     _load(dialog)
     assert dialog.slip_lines['amount'].tolist() == [Decimal('-10.00'), Decimal('-1.00')]
@@ -1046,12 +1061,13 @@ def test_code_missed_by_the_phone_is_found_on_load(owner, inbox, monkeypatch):
     monkeypatch.setattr("jal.data_import.receipt_codes.image_codes", lambda pages: searched.append(pages) or [(1, LIDL)])
     monkeypatch.setattr(QMessageBox, "question", lambda *args: asked.append(1) or QMessageBox.No)
     dialog = _dialog(owner)
-    assert dialog.ui.InboxList.item(0, 2).text() == "Not verified, no fiscal code"
+    assert _listed(dialog)[2] == "Check the lines, there is no fiscal code"
     _load(dialog)
-    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR: NIF 503340855, 11.94"
+    _read_inbox(dialog)
+    assert _listed(dialog) == ("NIF 503340855", "11.94", "Check the lines")
     assert dialog.receipt_api.number() == NUMBER and not asked
-    dialog.refreshInbox()                                     # the file keeps what was found
-    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR: NIF 503340855, 11.94"
+    dialog = _dialog(owner)                                   # the file keeps what was found
+    assert _listed(dialog) == ("NIF 503340855", "11.94", "Check the lines")
     path = _unreconciled(inbox, codes=())      # ... and that nothing was
     monkeypatch.setattr("jal.data_import.receipt_codes.image_codes", lambda pages: searched.append(pages) or [])
     dialog.refreshInbox()
@@ -1095,7 +1111,7 @@ def test_category_is_guessed_by_the_ledger(owner, inbox):
 def test_red_scan_without_a_code_brings_its_lines_alone(owner, inbox, monkeypatch):
     path = _unreconciled(inbox, codes=(), shop="MERCADO DA ESQUINA")
     dialog = _dialog(owner)
-    assert dialog.ui.InboxList.item(0, 2).text() == "Not verified, no fiscal code"
+    assert _listed(dialog)[2] == "Check the lines, there is no fiscal code"
     asked = []
     monkeypatch.setattr(QMessageBox, "question", lambda *args: asked.append(args[3]) or QMessageBox.Yes)
     _load(dialog)
@@ -1127,7 +1143,8 @@ def test_scan_without_a_code_is_proven_by_its_printed_total(owner, inbox, monkey
     for path in paths:
         _load(dialog)
         assert dialog.slip_lines['trust'].tolist() == [LineTrust.PROVEN, LineTrust.PROVEN]
-        assert "Proven by the printed total" in dialog.ui.VerdictLbl.text()
+        verdict = "This receipt is in the ledger already" if _operations() else "Proven by the printed total"
+        assert verdict in dialog.ui.VerdictLbl.text()
         assert dialog.ui.DifferenceLbl.text() == "Difference: 0.00"
         dialog.ui.AccountEdit.selected_id = dialog.ui.PeerEdit.selected_id = 1
         dialog.slip_lines['category'] = PredefinedCategory.Fees
@@ -1284,10 +1301,11 @@ def test_pdf_of_the_computer_joins_the_inbox(owner, inbox, tmp_path, monkeypatch
     dialog = _dialog(owner)
     assert dialog.ui.InboxAddPdfBtn.isEnabled()
     dialog.addPdfReceipts()
+    _read_inbox(dialog)
     assert len(shown) == 1 and f"{broken}: File isn't a readable PDF" in shown[0] and str(source) not in shown[0]
     assert dialog.ui.InboxList.rowCount() == 2 and dialog.ui.InboxList.currentRow() == 0
     assert dialog.ui.InboxList.item(0, 1).text() == "PDF"
-    assert dialog.ui.InboxList.item(0, 2).text() == "PDF document"
+    assert _listed(dialog)[2].startswith("Proven")
     assert source.exists()
     dialog.loadInboxReceipt()
     assert dialog.receipt_api.slip_lines()[0]["name"].startswith("TOMATE REDONDO")
@@ -1400,6 +1418,7 @@ def test_second_reading_that_is_no_better_or_fails(owner, inbox, second_reading)
 def test_scan_without_text_is_read_by_jal(owner, inbox, second_reading):
     path = make_jalr(inbox, "20260814-184200-00000001.jalr", source="image")
     dialog = _dialog(owner)
-    assert dialog.ui.InboxList.item(0, 2).text() == "Unsupported: no QR code found"
+    assert _listed(dialog) == ('', '', "Unsupported: no QR code found")
     second_reading(dialog, path, UNPROVEN)
-    assert dialog.ui.InboxList.item(0, 2).text() == "Not verified, no fiscal code"
+    _read_inbox(dialog)
+    assert _listed(dialog)[2] == "Check the lines, there is no fiscal code"

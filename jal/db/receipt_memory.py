@@ -66,6 +66,8 @@ class JalReceiptMemory(JalDB):
 # The same note tells it alone. Otherwise the most similar notes and the words of the item vote, and nothing is told
 # unless they agree well enough: a note a third alike is enough, or a word used five times in one category
 class JalLedgerHistory(JalDB):
+    SAME_NOTE = "same_note"
+    GUESS = "ledger"
     NEAREST = 5           # similar notes that vote, each by the share of three-letter pieces it has in common
     SIMILARITY = 0.25     # ... if it is at least this
     WORD_VOTE = 0.3       # vote of a word that is well known, shared by the categories it was used in
@@ -105,6 +107,10 @@ class JalLedgerHistory(JalDB):
     def _split_words(text: str) -> set:
         return set(re.findall(r'[^\W\d_]{3,}', _QUANTITY_TAIL.sub('', text).casefold()))
 
+    # Category of the last line that has the text for its note, 0 if there is none
+    def known(self, printed: str) -> int:
+        return self._categories.get(item_key(printed), 0)
+
     # Category of a printed text, 0 if the ledger doesn't tell it
     def category(self, printed: str) -> int:
         key = item_key(printed)
@@ -133,3 +139,17 @@ class JalLedgerHistory(JalDB):
                 common.update(notes)
         alike = [(count / len(pieces | self._pieces[note]), note) for note, count in common.items()]
         return sorted((x for x in alike if x[0] >= self.SIMILARITY), reverse=True)[:self.NEAREST]
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# What a printed item should become: {'name', 'category_id', 'tag_id'} by the shop's earlier receipts ('memory', None
+# without a shop) or else by the notes of the whole ledger, and how it is known; (None, '') if nothing tells it
+def recall_item(printed: str, memory: Optional[JalReceiptMemory], history: JalLedgerHistory) -> tuple:
+    if memory is not None:
+        item, how = memory.find(printed)
+        if item is not None:
+            return item, how
+    for category, how in ((history.known(printed), history.SAME_NOTE), (history.category(printed), history.GUESS)):
+        if category:
+            return {'name': '', 'category_id': category, 'tag_id': None}, how
+    return None, ''
