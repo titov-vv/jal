@@ -3,6 +3,7 @@ import logging
 import os
 import sys
 from PySide6.QtCore import QObject, QProcess, QT_TRANSLATE_NOOP, Signal
+from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingDescriptor, SettingsRegistry, SettingType
 from jal.optional_packages import OptionalPackage, OptionalPackages
 
@@ -37,9 +38,11 @@ class ReceiptOcr(QObject):
         self._process = None
         self._closing = False      # the process was told that no more requests come
 
+    # True if the user wants the second reading and what it needs is installed
     @staticmethod
-    def available() -> bool:
-        return all(x.state() == OptionalPackage.INSTALLED for x in _OCR)
+    def enabled() -> bool:
+        return JalSettings().getBool(SECOND_READING_SETTING, True) \
+            and all(x.state() == OptionalPackage.INSTALLED for x in _OCR)
 
     # 'pages' is a list of (page, name of the image in the file)
     def add(self, path: str, pages: list):
@@ -53,6 +56,14 @@ class ReceiptOcr(QObject):
 
     def is_busy(self) -> bool:
         return bool(self._queue)
+
+    # True if the receipt is still to be read
+    def waits(self, path: str) -> bool:
+        return any(x["file"] == path for x in self._queue)
+
+    # The receipt goes next after the one in work
+    def hurry(self, path: str):
+        self._queue[1:] = sorted(self._queue[1:], key=lambda x: x["file"] != path)
 
     # Drops what is not read yet
     def stop(self):

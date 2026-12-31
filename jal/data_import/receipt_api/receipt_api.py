@@ -53,3 +53,7 @@ class ReceiptAPI(QObject):
     # Returns the code of the currency the receipt itself prints, empty if it prints none
     def currency(self) -> str:
         return ''
+
+    # Returns what the lines were read from on a scan (a PaperRead), None if they come from anything else
+    def paper(self):
+        return None

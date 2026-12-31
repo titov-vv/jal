@@ -15,6 +15,7 @@ from jal.data_import.receipt_api.receipt_api import ReceiptAPI
 from jal.data_import.receipt_api.offline_receipt import ReceiptOffline, voucher_lines, with_vat
 from jal.data_import.receipt_api.pt_at_qr import AtQr
 from jal.data_import.receipt_inbox import ReceiptCode
+from jal.data_import.receipts.tax_table import TaxRow
 from jal.data_import import receipt_codes
 from jal.optional_packages import OptionalPackage, OptionalPackages
 try:
@@ -207,8 +208,8 @@ class GenericReceipt:
                 items[-1].name += ' ' + values['name']
         return start, items, len(lines) if columns is not None else 0
 
-    # Returns the subtotal, the total, the amount paid (None where not printed) and the tax rows as
-    # {'code', 'rate', 'base', 'tax'}, 'code' being the rate as an item's tax column prints it
+    # Returns the subtotal, the total, the amount paid (None where not printed) and the tax rows, whose code is the rate
+    # as an item's tax column prints it
     def _parse_summary(self, lines: list) -> tuple:
         amounts, taxes = {}, []
         for line in lines:
@@ -226,10 +227,10 @@ class GenericReceipt:
                 amounts.setdefault('paid', value[0])
             elif not label.startswith('total') and (match := self._TAX.search(cells[0])):
                 base = money(match['base']) if match['base'] else None
-                taxes.append({'code': match['rate'] + '%', 'rate': Decimal(match['rate'].replace(',', '.')),
-                              'base': base[0] if base is not None else None, 'tax': value[0]})
-        if len(taxes) == 1 and taxes[0]['base'] is None:
-            taxes[0]['base'] = amounts.get('subtotal')
+                taxes.append(TaxRow(match['rate'] + '%', Decimal(match['rate'].replace(',', '.')),
+                                    base[0] if base is not None else None, value[0]))
+        if len(taxes) == 1 and taxes[0].base is None:
+            taxes[0].base = amounts.get('subtotal')
         return amounts.get('subtotal'), amounts.get('total'), amounts.get('paid'), taxes
 
     # Returns what every item was paid with and what doesn't add up. Items that add up to the total less its tax
@@ -239,7 +240,7 @@ class GenericReceipt:
         if not self.items:
             problems.append("no items found")
         items = sum((x.amount for x in self.items), Decimal('0'))
-        tax = sum((x['tax'] for x in self._taxes), Decimal('0'))
+        tax = sum((x.tax for x in self._taxes), Decimal('0'))
         if self._subtotal is not None and items != self._subtotal:
             problems.append(f"subtotal: items {items}, receipt {self._subtotal}")
         if self._amount_paid is not None and self._amount_paid != self.total:
@@ -247,7 +248,7 @@ class GenericReceipt:
         if tax and self.total is not None and items + tax == self.total:
             if len(self._taxes) == 1:
                 for x in self.items:
-                    x.vat = x.vat or self._taxes[0]['code']
+                    x.vat = x.vat or self._taxes[0].code
             paid = with_vat(paid, self._taxes, problems)
         if self.total is None or sum((amount for _, amount in paid), Decimal('0')) != self.total:
             problems.append(f"total: items {items}, tax {tax}, receipt {self.total}")

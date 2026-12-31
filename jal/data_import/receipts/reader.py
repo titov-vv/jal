@@ -22,11 +22,22 @@ class PaperRead:
     tax_table: list = field(default_factory=list)
     joins: list = field(default_factory=list)         # how the pages were joined
     engine: str = ''                                  # what recognized the text
+    body: tuple = ()                                  # indices of the rows between the first and the last item
 
     # True if the items give the signed figure and every row of the VAT table
     @property
     def proven(self) -> bool:
         return self.items.reconciled and self.items.buckets is not None and self.items.buckets.matched
+
+    @property
+    def texts(self) -> list:
+        return [x.text for x in self.lines]
+
+    # Indices of the rows among the items that are of none of them
+    @property
+    def unread_rows(self) -> list:
+        used = {i for x in self.items.items for i in x.rows}
+        return [i for i in self.body if i not in used]
 
     # How far the items are from the signed figure
     def gap(self, signed: Signed) -> Decimal:
@@ -49,15 +60,16 @@ def read_paper(fragments: list, signed: Optional[Signed] = None, engine: str = '
     if signed is not None and (table is None or not is_complete(table, signed)):
         table = find_table(rows, sections.roles, separator, signed) or table
     table = table or []
-    items = reconcile(Paper(rows, sections, separator, stitched.frames), table, signed)
-    return PaperRead(stitched.lines, items, _shop_name(rows, sections.roles), table, stitched.joins, engine)
+    paper = Paper(rows, sections, separator, stitched.frames)
+    return PaperRead(stitched.lines, reconcile(paper, table, signed), _shop_name(rows, sections.roles), table,
+                     stitched.joins, engine, tuple(i for i in range(len(rows)) if paper.is_body(i)))
 
 
 # The best of several recognitions of the same receipt: the first one that is proven, or else the one that is closest
-# to the signed figure, the earlier one if they are equal
+# to the signed figure, the earlier one if they are equal. Without a figure it is the first one that has items.
 def best_reading(reads: list, signed: Optional[Signed]) -> PaperRead:
     if signed is None:
-        return reads[0]
+        return next((x for x in reads if x.items.items), reads[0])
     return next((x for x in reads if x.proven), None) or min(reads, key=lambda x: (not x.items.items, x.gap(signed)))
 
 

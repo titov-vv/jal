@@ -8,8 +8,8 @@ from typing import Optional
 from PySide6.QtCore import Qt, Slot, QAbstractTableModel, QCoreApplication, QEvent, QModelIndex, QRect, \
     QT_TRANSLATE_NOOP
 from PySide6.QtGui import QPalette
-from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox, QFileDialog, QHeaderView, QLineEdit, \
-    QMessageBox, QStyle, QTableWidgetItem
+from PySide6.QtWidgets import QAbstractItemView, QApplication, QDialog, QDialogButtonBox, QFileDialog, \
+    QHeaderView, QLineEdit, QMessageBox, QStyle, QTableWidgetItem
 from jal.constants import Setup
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 from jal.widgets.delegates import draw_item_panel, KbSafeItemDelegate, set_grids_metrics
@@ -34,6 +34,7 @@ from jal.ui.ui_receipt_import_dlg import Ui_ImportShopReceiptDlg
 from jal.data_import.receipt_api.offline_receipt import line_of_row
 from jal.data_import.receipt_api.ru_fns import ReceiptRuFNS
 from jal.data_import.receipt import LineTrust, Verdict, parse_card
+from jal.data_import.receipt_ocr import ReceiptOcr
 from jal.data_import.receipt_pdf import pdf_codes
 from jal.data_import.receipt_reader import read_receipt, receipt_text
 from jal.data_import import receipt_codes
@@ -65,6 +66,7 @@ class PandasLinesModel(QAbstractTableModel):
         super().__init__(parent)
         self._data = data
         self._expected_total = expected_total
+        self.edited = False           # True once the user has changed a line, added or deleted one
 
     def flags(self, index):
         if not index.isValid():
@@ -89,6 +91,7 @@ class PandasLinesModel(QAbstractTableModel):
     def setData(self, index, value, role=Qt.EditRole):
         if index.isValid():
             if role == Qt.EditRole:
+                self.edited = True
                 self._data.iloc[index.row(), index.column()] = value
                 if index.column() == self.AMOUNT:     # an amount the user has set is nobody's reading any more
                     self._data.iloc[index.row(), self.TRUST] = ''
@@ -138,7 +141,7 @@ class PandasLinesModel(QAbstractTableModel):
             self._data.iat[row, self.MEMORY] = how
             self.dataChanged.emit(self.index(row, 0), self.index(row, self.AMOUNT))
 
-    # Rows of the scan's 'ocr.lines' the line was read from, () for a line that has none
+    # Rows of the scan the line was read from, () for a line that has none
     def source(self, row: int) -> tuple:
         return self._data.iat[row, self.SOURCE]
 
@@ -160,6 +163,7 @@ class PandasLinesModel(QAbstractTableModel):
 
     # Appends a line, an empty one by default, and returns its row
     def add_line(self, name: str = '', amount: Decimal = Decimal('0'), trust: str = '', source: tuple = ()) -> int:
+        self.edited = True
         row = self.rowCount()
         self.beginInsertRows(QModelIndex(), row, row)
         self._data.loc[row] = pd.Series([name, 0, None, amount, trust, tuple(source), name, ''],
@@ -169,6 +173,7 @@ class PandasLinesModel(QAbstractTableModel):
 
     # Gives the value to the lines that have none in the column (CATEGORY or TAG) yet
     def fill_empty(self, column: int, value: int):
+        self.edited = True
         for row in range(self.rowCount()):
             if not self._data.iat[row, column]:
                 self._data.iat[row, column] = value
@@ -177,6 +182,7 @@ class PandasLinesModel(QAbstractTableModel):
     def removeRows(self, row, count, parent=QModelIndex()):
         if row < 0 or count < 1 or row + count > self.rowCount():
             return False
+        self.edited = True
         self.beginRemoveRows(parent, row, row + count - 1)
         self._data.drop(index=self._data.index[row:row + count], inplace=True)
         self._data.reset_index(drop=True, inplace=True)
@@ -303,10 +309,15 @@ class ImportReceiptDialog(QDialog):
         self._inbox_file = ''         # path of the inbox file the loaded receipt came from
         self._history = None          # JalLedgerHistory, read once a receipt needs it
         self._scan = None             # JalrFile of the loaded receipt if it has page images
+        self._paper = None            # PaperRead of the scan its lines were read from
         self._scan_sign = Decimal('-1')     # of a line added from the scan: spent, or money back for a credit note
-        self._scan_offers = False     # the rows of the scan's body that are no line are offered for adding
         self._scan_width = JalSettings().getInt(self.SCAN_WIDTH_KEY, self.ui.ScanView.sizeHint().width())
         self._scan_borrowed = 0       # of the scan pane's width, what was taken from the form as the screen had no room
+        self._better_reading = False  # another reading of the scan gives better lines than those the user works on
+        self._unreadable = set()      # paths of the receipts whose second reading has failed
+        self._ocr = ReceiptOcr(self)
+        self._ocr.read.connect(self._second_reading)
+        self._ocr.failed.connect(self._no_second_reading)
 
         # 'Clear' and 'Add' join the button box rather than sit next to it: neither ends the dialog - one throws the
         # loaded receipt away, the other writes an operation and leaves the window open for the next receipt - so
@@ -340,6 +351,7 @@ class ImportReceiptDialog(QDialog):
 
     # Every exit (Close, window X, Esc) ends here; closeEvent() alone misses Esc
     def done(self, result):
+        self._ocr.stop()
         self._set_scan_pane(False)      # the stored geometry is that of the form alone
         JalSettings().setValue(self.GEOMETRY_KEY, base64.encodebytes(self.saveGeometry().data()).decode('utf-8'))
         JalSettings().setValue(self.SCAN_WIDTH_KEY, self._scan_width)
@@ -361,27 +373,25 @@ class ImportReceiptDialog(QDialog):
         for row, (receipt, receipt_route) in enumerate(self._inbox):
             captured = ts2dt(int(receipt.captured_at.timestamp()))
             self.ui.InboxList.setItem(row, 0, QTableWidgetItem(captured))
-            self.ui.InboxList.setItem(row, 1, QTableWidgetItem(self._source_name(receipt.kind)))
+            self.ui.InboxList.setItem(row, 1, QTableWidgetItem(self._source_name(receipt.source)))
             self.ui.InboxList.setItem(row, 2, QTableWidgetItem(self._route_text(receipt_route)))
         self.ui.InboxLoadBtn.setEnabled(bool(self._inbox))
         self.ui.InboxSkipBtn.setEnabled(bool(self._inbox))
         self.ui.InboxAddPdfBtn.setEnabled(os.path.isdir(folder))
+        self._read_scans()
 
-    def _source_name(self, kind: str) -> str:
+    def _source_name(self, source: str) -> str:
         names = {
-            JalrFile.PAPER_SCAN: self.tr("Paper scan"),
-            JalrFile.IMAGE_IMPORT: self.tr("Image"),
-            JalrFile.PDF_IMPORT: self.tr("PDF")
+            JalrFile.CAMERA: self.tr("Paper scan"),
+            JalrFile.IMAGE: self.tr("Image"),
+            JalrFile.PDF: self.tr("PDF")
         }
-        return names[kind]
+        return names[source]
 
     def _route_text(self, receipt_route: Route) -> str:
         if receipt_route.kind == Route.PT_QR:
             qr = receipt_route.at_qr
             return self.tr("Portuguese QR") + f": NIF {qr.nif}, {localize_decimal(qr.total)}"
-        if receipt_route.kind == Route.PT_ITEMS:
-            qr = receipt_route.at_qr
-            return self.tr("Portuguese QR and items") + f": NIF {qr.nif}, {localize_decimal(qr.total)}"
         if receipt_route.kind == Route.UNVERIFIED:
             return self.tr("Not verified, no fiscal code")
         if receipt_route.kind == Route.FNS:
@@ -410,32 +420,33 @@ class ImportReceiptDialog(QDialog):
         if receipt_route.kind == Route.UNSUPPORTED:
             self._load_failed(receipt, self.tr("Receipt can't be imported") + ": " + self._route_text(receipt_route))
             return
-        if receipt_route.kind == Route.UNVERIFIED:
-            if QMessageBox().question(self, self.tr("Receipt without a usable fiscal code"),
-                                      self.tr("The scan has no fiscal code that could be relied on, so nothing proves "
-                                              "its lines. A rescan is recommended. Load it anyway?"),
-                                      QMessageBox.Yes, QMessageBox.No) != QMessageBox.Yes:
-                return
         try:
             if receipt_route.kind == Route.FNS:
                 receipt_api = ReceiptRuFNS(qr_text=receipt_route.code)
             else:
                 receipt_api = read_receipt(receipt, receipt_route)
-            text = receipt_text(receipt)
+            text = receipt_text(receipt, receipt_api)
         except OSError as e:
             self._load_failed(receipt, self.tr("Receipt file can't be read") + f": {e}")
             return
         except ValueError as e:
             self._load_failed(receipt, str(e))
             return
+        if receipt_route.kind == Route.UNVERIFIED:
+            if QMessageBox().question(self, self.tr("Receipt without a usable fiscal code"),
+                                      self.tr("The scan has no fiscal code that could be relied on, so nothing proves "
+                                              "its lines. A rescan is recommended. Load it anyway?"),
+                                      QMessageBox.Yes, QMessageBox.No) != QMessageBox.Yes:
+                return
+        self._ocr.hurry(receipt.path)
         self._select_account_by_card(text, receipt_route.currency or receipt_api.currency())
         self.receipt_api = receipt_api
         self._inbox_file = receipt.path
-        self._scan = receipt if receipt.image_names else None
+        self._scan = receipt if receipt.images else None
+        self._paper = receipt_api.paper()
+        self._better_reading = False
         self._scan_sign = Decimal('1') if receipt_route.at_qr is not None and receipt_route.at_qr.is_return \
             else Decimal('-1')
-        self._scan_offers = receipt_route.kind in (Route.PT_ITEMS, Route.UNVERIFIED) \
-            and receipt_api.verdict() != Verdict.RECONCILED
         self.receipt_api.slip_load_ok.connect(self.slip_loaded)
         self.receipt_api.slip_load_failed.connect(self.slip_failed)
         self.downloadSlipJSON()
@@ -456,6 +467,59 @@ class ImportReceiptDialog(QDialog):
         finally:
             QApplication.restoreOverrideCursor()
         return bool(codes)
+
+    # Asks for the second reading of the scans that have a single one
+    def _read_scans(self):
+        if not ReceiptOcr.enabled():
+            return
+        for receipt, receipt_route in self._inbox:
+            wanted = receipt_route.kind in (Route.PT_QR, Route.UNVERIFIED) \
+                or receipt_route.reason in (Route.NO_CODE, Route.UNKNOWN_CODE)
+            if wanted and receipt.text_to_read and receipt.path not in self._unreadable:
+                self._ocr.add(receipt.path, receipt.images)
+
+    # Keeps the second reading in the file and shows its lines if they are better than the loaded ones, unless the user
+    # has worked on those already
+    @Slot(str, dict)
+    def _second_reading(self, path: str, reading: dict):
+        row = next((i for i, (receipt, _route) in enumerate(self._inbox) if receipt.path == path), -1)
+        if row < 0:                   # it has left the inbox meanwhile
+            return
+        receipt = self._inbox[row][0]
+        try:
+            receipt.store_reading(reading)
+        except OSError as e:
+            self._no_second_reading(path, str(e))
+            return
+        receipt_route = route(receipt)
+        self._inbox[row] = (receipt, receipt_route)
+        self.ui.InboxList.item(row, 2).setText(self._route_text(receipt_route))
+        if path == self._inbox_file and self.slip_lines is not None:
+            self._take_reading(receipt, receipt_route)
+            self._show_verdict()
+
+    def _take_reading(self, receipt: JalrFile, receipt_route: Route):
+        if self.receipt_api.verdict() == Verdict.RECONCILED:
+            return
+        try:
+            content = read_receipt(receipt, receipt_route)
+        except (OSError, ValueError) as e:
+            logging.warning(self.tr("Receipt file can't be read") + f": {e}")
+            return
+        if self._paper is not None and content.paper().engine == self._paper.engine:
+            return                    # the lines are of the best reading already
+        if self.model.edited or self.ui.LinesTableView.state() == QAbstractItemView.EditingState:
+            self._better_reading = True
+            return
+        self.receipt_api, self._paper = content, content.paper()
+        self._load_lines()
+
+    @Slot(str, str)
+    def _no_second_reading(self, path: str, reason: str):
+        self._unreadable.add(path)
+        logging.warning(self.tr("The scan can't be read a second time") + f" ({os.path.basename(path)}): {reason}")
+        if path == self._inbox_file:
+            self._show_verdict()
 
     # A receipt loaded before stays on the form: nothing of the failed file replaced it
     def _load_failed(self, receipt: JalrFile, reason: str):
@@ -532,12 +596,15 @@ class ImportReceiptDialog(QDialog):
         QMessageBox().warning(self, self.tr("Receipt wasn't loaded"), reason, QMessageBox.Ok)
 
     def parseJSON(self):
-        self.slip_lines = pd.DataFrame(self.receipt_api.slip_lines())
         self.ui.SlipShopName.setText(self.receipt_api.shop_name())
         peer_id = JalPeer.get_id_by_mapped_name(self.ui.SlipShopName.text())
         self.ui.PeerEdit.selected_id = peer_id if peer_id is not None else 0   # the last receipt's peer isn't reused
         self.ui.SlipDateTime.setDateTime(self.receipt_api.datetime())
         self.ui.NoteEdit.clear()     # the last receipt's note isn't reused
+        self._load_lines()
+
+    def _load_lines(self):
+        self.slip_lines = pd.DataFrame(self.receipt_api.slip_lines())
         # A line may come with its category, the others get an empty one
         if 'category' in self.slip_lines:
             self.slip_lines['category'] = self.slip_lines['category'].fillna(0).astype(int)
@@ -586,6 +653,11 @@ class ImportReceiptDialog(QDialog):
         }
         loaded = self.slip_lines is not None
         text, meaning = verdicts.get(self.receipt_api.verdict() if loaded else '', ('', None))
+        if loaded and self._better_reading:
+            text += ". " + self.tr("There is a better reading of the scan: load the receipt again to use it")
+        elif loaded and self._inbox_file and self.receipt_api.verdict() != Verdict.RECONCILED \
+                and self._ocr.waits(self._inbox_file):
+            text += ". " + self.tr("The scan is being read once more")
         self.ui.VerdictLbl.setText(text)
         self._color_label(self.ui.VerdictLbl, meaning)
         self.ui.AddLineBtn.setEnabled(loaded)
@@ -639,9 +711,12 @@ class ImportReceiptDialog(QDialog):
         pages = self._scan.page_images() if self._scan is not None else []
         self.ui.ScanView.set_pages(pages)
         self._set_scan_pane(self.ui.ScanView.has_pages())
-        if self._scan is not None and self._scan_offers:
-            boxes = self._scan.ocr_boxes
-            self.ui.ScanView.offer_rows({i: boxes[i] for i in self._scan.unread_body_rows if boxes[i] is not None})
+        if self._paper is not None and self.receipt_api.verdict() != Verdict.RECONCILED:
+            self.ui.ScanView.offer_rows({i: self._row_box(i) for i in self._paper.unread_rows})
+
+    # Where the row is on the scan, as ScanView takes it
+    def _row_box(self, row: int) -> tuple:
+        return self._paper.lines[row].page, list(self._paper.lines[row].bbox)
 
     # The scan pane widens the window by its own width instead of taking it from the form
     def _set_scan_pane(self, shown: bool):
@@ -670,24 +745,22 @@ class ImportReceiptDialog(QDialog):
     # The rows the line was read from are marked on the scan
     @Slot(QModelIndex, QModelIndex)
     def _show_line_on_scan(self, current: QModelIndex, _previous: QModelIndex):
-        if self._scan is None or self.model is None or not current.isValid():
+        if self._paper is None or self.model is None or not current.isValid():
             self.ui.ScanView.show_rows([])
             return
-        boxes = self._scan.ocr_boxes
-        rows = [boxes[i] for i in self.model.source(current.row()) if 0 <= i < len(boxes) and boxes[i] is not None]
-        self.ui.ScanView.show_rows(rows)
+        self.ui.ScanView.show_rows([self._row_box(i) for i in self.model.source(current.row())])
 
-    # A row of the scan that the phone read as no item becomes a line
+    # A row of the scan that was read as no item becomes a line
     @Slot(int)
-    def addScanRow(self, ocr_row: int):
-        if self.model is None or self.slip_lines is None or self._scan is None:
+    def addScanRow(self, scan_row: int):
+        if self.model is None or self.slip_lines is None or self._paper is None:
             return
-        texts = self._scan.ocr_texts
-        if not 0 <= ocr_row < len(texts):
+        texts = self._paper.texts
+        if not 0 <= scan_row < len(texts):
             return
-        line = line_of_row(texts[ocr_row], self._scan_sign)
-        row = self.model.add_line(line['name'], line['amount'], line['trust'], (ocr_row,))
-        self.ui.ScanView.withdraw_row(ocr_row)
+        line = line_of_row(texts[scan_row], self._scan_sign)
+        row = self.model.add_line(line['name'], line['amount'], line['trust'], (scan_row,))
+        self.ui.ScanView.withdraw_row(scan_row)
         self.ui.LinesTableView.setCurrentIndex(self.model.index(row, 0))
 
     @Slot()
@@ -804,6 +877,8 @@ class ImportReceiptDialog(QDialog):
         self.slip_lines = None
         self._inbox_file = ''
         self._scan = None
+        self._paper = None
+        self._better_reading = False
         self.ui.ScanView.clear()
         self._set_scan_pane(False)
         self.ui.NoteEdit.clear()

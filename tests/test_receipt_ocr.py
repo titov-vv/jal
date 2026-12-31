@@ -11,7 +11,9 @@ from PySide6.QtCore import QBuffer, QEventLoop, QTimer, Qt
 from PySide6.QtGui import QColor, QFont, QImage, QPainter
 
 from tests.fixtures import project_root, data_path, prepare_db
-from jal.data_import.receipt_ocr import ReceiptOcr
+from jal.db.settings import JalSettings
+from jal.optional_packages import OptionalPackage
+from jal.data_import.receipt_ocr import ReceiptOcr, SECOND_READING_SETTING
 from jal.data_import.receipt_ocr_worker import fragment
 
 # A worker that answers at once: 'bad' files fail and a 'crash' file ends it
@@ -50,6 +52,16 @@ def _wait(ocr, count):
     QTimer.singleShot(10000, loop.quit)
     loop.exec()
     assert len(ocr.answers) == count
+
+
+def test_second_reading_takes_the_packages_and_the_setting(prepare_db, monkeypatch):
+    monkeypatch.setattr(OptionalPackage, "state", lambda self: OptionalPackage.INSTALLED)
+    assert ReceiptOcr.enabled()                                  # on, unless the user turns it off
+    JalSettings().setValue(SECOND_READING_SETTING, False)
+    assert not ReceiptOcr.enabled()
+    JalSettings().setValue(SECOND_READING_SETTING, True)
+    monkeypatch.setattr(OptionalPackage, "state", lambda self: "missing")
+    assert not ReceiptOcr.enabled()
 
 
 def test_receipts_are_read_one_after_another(ocr):

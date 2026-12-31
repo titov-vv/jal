@@ -33,9 +33,9 @@ class Signed:
 class TaxRow:
     code: str
     rate: Optional[Decimal]
-    base: Decimal
+    base: Optional[Decimal]
     tax: Decimal
-    total: Decimal
+    total: Optional[Decimal] = None
     row: int = 0
 
 

@@ -88,9 +88,9 @@ def read_file(path: str, cache: dict) -> dict:
     receipt_route = route(receipt)
     without_code = receipt_route.kind == Route.UNVERIFIED or receipt_route.reason in (Route.NO_CODE, Route.UNKNOWN_CODE)
     if without_code and receipt.codes_to_search:
-        receipt._codes = receipt._codes + find_codes(receipt, cache)     # in memory only
+        receipt.codes.extend(find_codes(receipt, cache))     # in memory only
         receipt_route = route(receipt)
-    result = {'file': receipt.name, 'kind': receipt.kind, 'route': receipt_route.kind, 'state': receipt_route.reason,
+    result = {'file': receipt.name, 'kind': receipt.source, 'route': receipt_route.kind, 'state': receipt_route.reason,
               'number': receipt_route.at_qr.number if receipt_route.at_qr else ''}
     try:
         content = read_receipt(receipt, receipt_route)
@@ -169,7 +169,7 @@ def documents(results: list) -> dict:
 
 def report(docs: dict) -> str:
     text = []
-    for kind in ('paper_scan', 'image_import', 'pdf_import'):
+    for kind in ('camera', 'image', 'pdf'):
         group = [x for x in docs.values() if x.get('kind') == kind]
         if not group:
             continue
@@ -179,7 +179,7 @@ def report(docs: dict) -> str:
     shops = defaultdict(list)
     for x in docs.values():
         if 'booked' in x:
-            shops[(x['kind'].split('_')[0], x['peer'])].append(x)
+            shops[(x['kind'], x['peer'])].append(x)
     text.append("")
     for (kind, peer), group in sorted(shops.items(), key=lambda x: -sum(d['touch'] for d in x[1])):
         text.append(summary(f"{kind} {peer}", group))

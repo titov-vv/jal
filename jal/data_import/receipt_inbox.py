@@ -1,5 +1,4 @@
 import os
-import re
 import json
 import uuid
 import shutil
@@ -7,9 +6,9 @@ import logging
 import zipfile
 from dataclasses import dataclass
 from datetime import datetime
-from decimal import Decimal
 from typing import Optional
 from jal.data_import.receipt_api.pt_at_qr import AtQr
+from jal.data_import.receipts.rows import Fragment
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -21,97 +20,38 @@ class ReceiptCode:
     page: int = 0
 
 
-# One item or discount line of 'paper.items': as printed, the amount is always positive
-@dataclass
-class PaperItem:
-    ITEM = "item"
-    DISCOUNT = "discount"
-    UNDER_ITEM = "item"          # 'scope' of a discount printed under an item
-    RECEIPT = "receipt"          # 'scope' of a discount printed below a subtotal row: off the whole receipt
-    POSITIVE = "positive"        # 'sign_printed' of an amount printed without a minus or parentheses
-    CHARGE = "charge"            # 'effect' values, written by the phone on GREEN files only
-    DEDUCTION = "deduction"
-    NO_EFFECT = "none"
-    UNREAD = "unread"            # 'amount_source' of a named line whose amount wasn't read: it comes as 0.00
-
-    role: str
-    text: str
-    amount: Decimal
-    sign_printed: str
-    quantity: Optional[Decimal] = None
-    unit_price: Optional[Decimal] = None
-    unit: str = ''
-    tax_code: str = ''
-    department: str = ''
-    source_lines: tuple = ()     # indexes of its rows in 'ocr.lines'
-    scope: str = ''              # of a discount: 'item' or 'receipt'; '' in files written before the phone told
-    effect: str = ''             # what the line did to the total, proven by the phone; '' unless the file is GREEN
-    confidence: Optional[Decimal] = None     # of the OCR, 0..1; None where the recognizer gave none
-    amount_source: str = ''      # '' for an amount as printed, else how the phone came by it
-
-
-def _money(value) -> Optional[Decimal]:
-    return None if value is None else Decimal(value)
-
-
 # ----------------------------------------------------------------------------------------------------------------------
-# A '.jalr' container written by the ReceiptScan app: a zip of 'receipt.json' plus page images or 'original.pdf'.
-# What jal itself reads off the images is added as members of its own under 'jal/', the app's part is never changed.
+# A '.jalr' container written by the ReceiptScan app: a zip of 'receipt.json', the page images or 'original.pdf', and the
+# readings of the images. What jal adds of its own are members under 'jal/', the app's part is never changed.
 class JalrFile:
     EXTENSION = ".jalr"
     SCHEMA = "jal.receipt"
-    SCHEMA_MAJOR = "1"
-    PAPER_SCAN = "paper_scan"
-    IMAGE_IMPORT = "image_import"
-    PDF_IMPORT = "pdf_import"
+    SCHEMA_MAJOR = "2"
+    CAMERA = "camera"
+    IMAGE = "image"
+    PDF = "pdf"
     PDF_NAME = "original.pdf"
+    PHONE_READINGS = ("readings/mlkit.json", "readings/mlkit-clean.json")     # of the images as taken and cleaned
     JAL_CODES = "jal/codes.json"     # codes jal has found in the page images; an empty list if it found none
-    GREEN = "green"
-    RED = "red"
-    NO_VALUE = "no_value"
-    UNCHECKED = "unchecked"
-    _PRINTED_AT = re.compile(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?')
+    JAL_READING = "jal/ppocr.json"   # the text jal has recognized in the page images
 
-    # 'jal_codes' is the content of JAL_CODES, None if jal hasn't searched the images
-    def __init__(self, path: str, data: dict, jal_codes: Optional[list] = None):
+    # 'members' are the names of everything in the container, 'jal_codes' is the content of JAL_CODES
+    def __init__(self, path: str, data: dict, members: list, jal_codes: list):
         self._path = path
-        self._data = data
-        self._kind = data['source']['kind']
+        self._source = data['source']
         self._captured_at = self._timestamp(data['captured_at'])
-        self._codes = [ReceiptCode(x.get('format', ''), x['raw'], x.get('page', 0))
-                       for x in data['codes'] + (jal_codes or [])]
-        self._codes_searched = jal_codes is not None
-        self._paper_items, self._tax_table = self._read_paper(path, data.get('paper') or {})
-        self._shop_name = (data.get('paper') or {}).get('shop_name') or ''
-
-    # A malformed 'paper' block is dropped rather than the file: the fiscal code alone still imports it
-    @staticmethod
-    def _read_paper(path: str, paper: dict) -> tuple:
-        try:
-            items = [PaperItem(role=x['role'], text=x['text'], amount=Decimal(x['amount']),
-                               sign_printed=x['sign_printed'], quantity=_money(x.get('quantity')),
-                               unit_price=_money(x.get('unit_price')), unit=x.get('unit') or '',
-                               tax_code=x.get('tax_code') or '', department=x.get('department') or '',
-                               source_lines=tuple(x.get('source_lines') or ()), scope=x.get('scope') or '',
-                               effect=x.get('effect') or '', confidence=_money(x.get('confidence')),
-                               amount_source=x.get('amount_source') or '')
-                     for x in paper.get('items') or []]
-            tax_table = [{'code': x['code'], 'rate': _money(x.get('rate')), 'base': _money(x.get('base')),
-                          'tax': _money(x.get('tax')), 'total': _money(x.get('total'))}
-                         for x in paper.get('tax_table') or []]
-        except (ArithmeticError, AttributeError, KeyError, TypeError, ValueError) as e:
-            logging.warning(f"Receipt file has malformed 'paper' block, it is ignored, {path}: {e!r}")
-            return [], []
-        return items, tax_table
+        self._pages = [(x['page'], x.get('file')) for x in data['pages']]
+        self._codes = [ReceiptCode(x.get('format', ''), x['raw'], x.get('page', 0)) for x in data['codes'] + jal_codes]
+        self._members = set(members)
 
     # Returns None for a file that isn't a finished container (half-uploaded, not a zip) or has an unknown format
     @classmethod
     def open(cls, path: str) -> Optional['JalrFile']:
         try:
             with zipfile.ZipFile(path) as container:
-                data = json.loads(container.read("receipt.json"), parse_float=Decimal)
-                searched = cls.JAL_CODES in container.namelist()
-                jal_codes = json.loads(container.read(cls.JAL_CODES)) if searched else None
+                members = container.namelist()
+                data = json.loads(container.read("receipt.json"))
+                jal_codes = json.loads(container.read(cls.JAL_CODES)) if cls.JAL_CODES in members else []
         except (OSError, KeyError, ValueError, zipfile.BadZipFile) as e:
             logging.debug(f"Receipt file skipped, {path}: {e}")
             return None
@@ -120,10 +60,10 @@ class JalrFile:
             if name != cls.SCHEMA or version.split('.')[0] != cls.SCHEMA_MAJOR:
                 logging.warning(f"Receipt file has unsupported format '{data['schema']}': {path}")
                 return None
-            if data['source']['kind'] not in (cls.PAPER_SCAN, cls.IMAGE_IMPORT, cls.PDF_IMPORT):
-                logging.warning(f"Receipt file has unknown source '{data['source']['kind']}': {path}")
+            if data['source'] not in (cls.CAMERA, cls.IMAGE, cls.PDF):
+                logging.warning(f"Receipt file has unknown source '{data['source']}': {path}")
                 return None
-            return cls(path, data, jal_codes)
+            return cls(path, data, members, jal_codes)
         except (AttributeError, KeyError, TypeError, ValueError) as e:
             logging.warning(f"Receipt file is malformed, {path}: {e!r}")
             return None
@@ -147,8 +87,8 @@ class JalrFile:
         return os.path.basename(self._path)
 
     @property
-    def kind(self) -> str:
-        return self._kind
+    def source(self) -> str:
+        return self._source
 
     @property
     def captured_at(self) -> datetime:
@@ -158,93 +98,68 @@ class JalrFile:
     def codes(self) -> list:
         return self._codes
 
+    # (page, name of its image in the container) in page order; none for a document
     @property
-    def pages(self) -> int:
-        return self._data['source'].get('pages', 0)
-
-    @property
-    def image_names(self) -> list:
-        return [x['file'] for x in self._data['source'].get('images', [])]
-
-    @property
-    def paper_items(self) -> list:
-        return self._paper_items
-
-    @property
-    def tax_table(self) -> list:
-        return self._tax_table
-
-    @property
-    def validation_status(self) -> str:
-        return (self._data.get('validation') or {}).get('status') or ''
-
-    # Text of every printed row the phone's OCR read, in reading order; empty for a file made without OCR
-    @property
-    def ocr_texts(self) -> list:
-        return [x.get('text', '') for x in (self._data.get('ocr') or {}).get('lines') or []]
-
-    # (page, [x, y, width, height]) of every row of 'ocr.lines' in the pixels of its page image; None for a row
-    # without a usable box
-    @property
-    def ocr_boxes(self) -> list:
-        boxes = []
-        for x in (self._data.get('ocr') or {}).get('lines') or []:
-            box = x.get('bbox')
-            usable = isinstance(x.get('page'), int) and isinstance(box, list) and len(box) == 4 \
-                and all(isinstance(v, (int, Decimal)) for v in box)
-            boxes.append((x['page'], [float(v) for v in box]) if usable else None)
-        return boxes
-
-    # Indexes in 'ocr.lines' of the rows of the receipt's body that the phone read as no item ('paper.layout');
-    # empty in files written before the phone told the body
-    @property
-    def unread_body_rows(self) -> list:
-        body = ((self._data.get('paper') or {}).get('layout') or {}).get('body')
-        if not isinstance(body, list) or len(body) != 2 or not all(isinstance(x, int) for x in body):
-            return []
-        used = {i for x in self._paper_items for i in x.source_lines}
-        return [i for i in range(max(body[0], 0), min(body[1] + 1, len(self.ocr_texts))) if i not in used]
+    def images(self) -> list:
+        return sorted((page, name) for page, name in self._pages if name)
 
     # (page, bytes) of the page images, in page order; an image that can't be read is left out
     def page_images(self) -> list:
         images = []
         try:
             with zipfile.ZipFile(self._path) as container:
-                for x in sorted(self._data['source'].get('images', []), key=lambda x: x.get('page', 0)):
+                for page, name in self.images:
                     try:
-                        images.append((x.get('page', 0), container.read(x['file'])))
+                        images.append((page, container.read(name)))
                     except KeyError:
-                        logging.warning(f"Receipt file has no page image '{x.get('file')}': {self._path}")
+                        logging.warning(f"Receipt file has no page image '{name}': {self._path}")
         except (OSError, zipfile.BadZipFile) as e:
             logging.warning(f"Receipt file can't be read, {self._path}: {e}")
         return images
 
-    # Shop name as printed in the header of a paper receipt
+    # True if somebody has read the text of the images
     @property
-    def shop_name(self) -> str:
-        return self._shop_name
+    def has_text(self) -> bool:
+        return not self._members.isdisjoint(self.PHONE_READINGS + (self.JAL_READING,))
 
-    # Moment printed on the receipt, on the shop's clock; None unless the phone wrote it as 'YYYY-MM-DDTHH:MM[:SS]'
-    @property
-    def printed_at(self) -> Optional[datetime]:
-        text = (self._data.get('paper') or {}).get('printed_at')
-        if not isinstance(text, str) or not self._PRINTED_AT.fullmatch(text):
-            return None
+    # {'engine', 'fragments'} of every reading of the images, those of the phone first. Raises OSError if the file
+    # can't be read; a malformed reading is left out
+    def readings(self) -> list:
+        readings = []
         try:
-            return datetime.fromisoformat(text)
-        except ValueError:
-            return None
+            with zipfile.ZipFile(self._path) as container:
+                for name in self.PHONE_READINGS + (self.JAL_READING,):
+                    if name not in self._members:
+                        continue
+                    try:
+                        data = json.loads(container.read(name))
+                        readings.append({'engine': data['engine'],
+                                         'fragments': [Fragment.load(x) for x in data['fragments']]})
+                    except (KeyError, TypeError, ValueError) as e:
+                        logging.warning(f"Receipt file has a malformed '{name}', {self._path}: {e!r}")
+        except zipfile.BadZipFile as e:
+            raise OSError(str(e)) from e
+        return readings
 
     # True if the page images may hold a fiscal code that neither the phone nor jal has looked for hard enough
     @property
     def codes_to_search(self) -> bool:
-        return not self._codes_searched and bool(self.image_names)
+        return self.JAL_CODES not in self._members and bool(self.images)
 
     # Keeps the codes that jal has found in the page images, so they are searched once only
     def store_codes(self, codes: list):
         self._codes = self._codes + codes
-        self._codes_searched = True
+        self._members.add(self.JAL_CODES)     # isn't searched again even if it can't be stored
         self._add_member(self.JAL_CODES, [{"format": x.format, "raw": x.raw, "page": x.page} for x in codes])
+
+    # True if jal has not read the text of the page images yet
+    @property
+    def text_to_read(self) -> bool:
+        return self.JAL_READING not in self._members and bool(self.images)
+
+    # Keeps the text that jal has recognized in the page images: {'engine', 'fragments'}
+    def store_reading(self, reading: dict):
+        self._add_member(self.JAL_READING, reading)
 
     # Adds a member of jal's own to the container, which is replaced as a whole: it is never left half-written
     def _add_member(self, name: str, content):
@@ -254,6 +169,7 @@ class JalrFile:
             with zipfile.ZipFile(unfinished, 'a', zipfile.ZIP_DEFLATED) as container:
                 container.writestr(name, json.dumps(content, ensure_ascii=False))
             os.replace(unfinished, self._path)
+            self._members.add(name)
         except OSError:
             if os.path.exists(unfinished):
                 os.remove(unfinished)
@@ -287,10 +203,9 @@ def wrap_pdf(folder: str, data: bytes, codes: list, pages: int, captured_at: dat
         "id": receipt_id,
         "captured_at": captured_at.isoformat(timespec='seconds'),
         "device": {"model": "jal"},
-        "source": {"kind": JalrFile.PDF_IMPORT, "pages": pages},
-        "codes": [{"format": x.format, "raw": x.raw, "page": x.page} for x in codes],
-        "receipt": {"country": None, "total": None, "tax_lines": []},
-        "validation": {"status": JalrFile.UNCHECKED, "checks": []}
+        "source": JalrFile.PDF,
+        "pages": [{"page": x} for x in range(1, pages + 1)],
+        "codes": [{"format": x.format, "raw": x.raw, "page": x.page} for x in codes]
     }
     path = os.path.join(folder, f"{captured_at.strftime('%Y%m%d-%H%M%S')}-{receipt_id[:8]}{JalrFile.EXTENSION}")
     unfinished = path + ".part"     # scan_inbox() lists a file only under its final name
@@ -322,9 +237,8 @@ def is_fns_qr(raw: str) -> bool:
 class Route:
     FNS = "fns"                  # Russian QR: the receipt is downloaded from FNS
     PDF = "pdf"                  # the document itself is parsed by a shop profile
-    PT_QR = "pt_qr"              # only the Portuguese QR is readable: date, shop and total
-    PT_ITEMS = "pt_items"        # Portuguese QR plus the items the phone read
-    UNVERIFIED = "unverified"    # a scan with items but no fiscal code, imported on confirmation only
+    PT_QR = "pt_qr"              # a scan with the Portuguese QR, which gives the date, the shop and the total
+    UNVERIFIED = "unverified"    # a scan with text but no fiscal code, imported on confirmation only
     UNSUPPORTED = "unsupported"
     NO_CODE = "no_code"                   # reasons for UNSUPPORTED
     UNKNOWN_CODE = "unknown_code"
@@ -351,19 +265,16 @@ def route(receipt: JalrFile) -> Route:
         if is_fns_qr(code.raw):
             return Route(Route.FNS, code=code.raw)
     at_qr = next((x for x in (AtQr.parse(c.raw) for c in receipt.codes) if x is not None), None)
-    if receipt.kind == JalrFile.PDF_IMPORT:
+    if receipt.source == JalrFile.PDF:
         return Route(Route.PDF, at_qr=at_qr)
-    has_items = any(x.role == PaperItem.ITEM for x in receipt.paper_items)
     if at_qr is None:
-        if has_items:
+        if receipt.has_text:
             return Route(Route.UNVERIFIED)
         return Route(Route.UNSUPPORTED, reason=Route.UNKNOWN_CODE if receipt.codes else Route.NO_CODE)
-    if at_qr.total == 0:     # decided by the QR itself, so files older than the phone's 'no_value' status agree
+    if at_qr.total == 0:
         return Route(Route.UNSUPPORTED, reason=Route.NO_VALUE, at_qr=at_qr)
-    if receipt.validation_status == JalrFile.NO_VALUE:
-        logging.warning(f"Receipt file is marked 'no_value' but its QR total is {at_qr.total}: {receipt.path}")
     if at_qr.doc_type not in AtQr.PURCHASES + AtQr.RETURNS:
         return Route(Route.UNSUPPORTED, reason=Route.DOCUMENT_TYPE, at_qr=at_qr)
     if at_qr.status != AtQr.NORMAL:
         return Route(Route.UNSUPPORTED, reason=Route.DOCUMENT_STATUS, at_qr=at_qr)
-    return Route(Route.PT_ITEMS if has_items else Route.PT_QR, at_qr=at_qr)
+    return Route(Route.PT_QR, at_qr=at_qr)

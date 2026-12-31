@@ -12,7 +12,8 @@ from PySide6.QtTest import QTest
 
 from tests.fixtures import project_root, data_path, prepare_db, prepare_db_ledger
 from tests.test_at_qr import LIDL
-from tests.test_receipt_inbox import make_jalr, paper_scan, FNS
+from tests.test_receipt_inbox import make_jalr, reading_of, FNS
+from tests.test_receipt_reading import rows_of
 from tests.test_receipt_pdf import make_pdf, lidl_receipt, QR, invoice, invoice_fragments
 from jal.constants import PredefinedCategory, PredefinedAccountType, AccountData
 from jal.db.account import JalAccountCreator
@@ -26,6 +27,10 @@ from jal.data_import.receipt_api.pt_at_qr import AtQr
 from jal.data_import.receipt import LineTrust, Verdict
 from jal.data_import.receipt_inbox import JalrFile
 from jal.data_import.receipt_api.offline_receipt import ReceiptOffline, paper_lines, line_of_row
+from jal.data_import.receipt_ocr import ReceiptOcr, SECOND_READING_SETTING
+from jal.data_import.receipt_reader import signed
+from jal.data_import.receipts.reader import read_paper
+from jal.data_import.receipts.rows import Fragment
 from jal.data_import.receipt_api.ru_fns import ReceiptRuFNS
 from jal.data_import.shop_receipt import ImportReceiptDialog, RECEIPT_INBOX_SETTING
 from jal.widgets.reference_dialogs import CategoryListDialog, TagsListDialog
@@ -34,6 +39,15 @@ from jal.widgets.receipt_scan_view import ReceiptScanView
 LISBON_SUMMER = timezone(timedelta(hours=1))
 RUB, USD, EUR = 1, 2, 3       # currency ids of the test database
 NUMBER = "503340855:FS 0421/000317"
+
+# The total and the VAT table that the LIDL code signs
+TOTALS = """
+    40 TOTAL A PAGAR | 520 11,94
+    40 Taxa Base Imp. Val.Total Val.IVA
+    40 A | 120 6% | 300 6,92 | 460 7,34 | 620 0,42
+    40 C | 120 23% | 300 3,74 | 460 4,60 | 620 0,86"""
+PROVEN = "40 LOJA\n40 LEITE | 520 7,34 | 640 A\n40 VINHO | 520 4,60 | 640 C" + TOTALS
+UNPROVEN = "40 LOJA\n40 LEITE | 520 10,00\n~40 PAO | 520 1,00\n40 TOTAL | 520 11,94"
 
 
 def _local(year, month, day, hour=0, minute=0) -> QDateTime:
@@ -54,22 +68,19 @@ def test_tier0_scanned_on_a_later_day_has_no_time(prepare_db):
     assert receipt.datetime() == _local(2026, 8, 14)
 
 
-def test_tier0_printed_time_wins_over_the_scan_time(prepare_db):
-    later = datetime(2026, 8, 20, 9, 5, tzinfo=LISBON_SUMMER)
-    receipt = ReceiptOffline.from_at_qr(AtQr.parse(LIDL), later, printed_at=datetime(2026, 8, 14, 16, 25, 9))
-    assert receipt.datetime() == QDateTime(QDate(2026, 8, 14), QTime(16, 25, 9), local_zone())
-    same_day = datetime(2026, 8, 14, 18, 42, tzinfo=LISBON_SUMMER)
-    receipt = ReceiptOffline.from_at_qr(AtQr.parse(LIDL), same_day, printed_at=datetime(2026, 8, 14, 18, 37))
-    assert receipt.datetime() == _local(2026, 8, 14, 18, 37)
+def _paper(text, qr=None):
+    lines = rows_of(text)
+    return read_paper([Fragment(x.page, x.words, x.bbox) for x in lines], signed(AtQr.parse(qr)) if qr else None)
 
 
-def test_tier0_printed_time_of_another_day_is_ignored(prepare_db):
-    same_day = datetime(2026, 8, 14, 18, 42, tzinfo=LISBON_SUMMER)
-    receipt = ReceiptOffline.from_at_qr(AtQr.parse(LIDL), same_day, printed_at=datetime(2026, 8, 13, 16, 25))
-    assert receipt.datetime() == _local(2026, 8, 14, 18, 42)
-    later = datetime(2026, 8, 20, 9, 5, tzinfo=LISBON_SUMMER)
-    receipt = ReceiptOffline.from_at_qr(AtQr.parse(LIDL), later, printed_at=datetime(2026, 8, 13, 16, 25))
-    assert receipt.datetime() == _local(2026, 8, 14)
+@pytest.mark.parametrize("printed, captured, moment", [
+    ("14/08/2026 16:25", datetime(2026, 8, 20, 9, 5, tzinfo=LISBON_SUMMER), (2026, 8, 14, 16, 25)),
+    ("14/08/2026 18:37", datetime(2026, 8, 14, 18, 42, tzinfo=LISBON_SUMMER), (2026, 8, 14, 18, 37)),
+    ("13/08/2026 16:25", datetime(2026, 8, 14, 18, 42, tzinfo=LISBON_SUMMER), (2026, 8, 14, 18, 42)),     # another day
+    ("13/08/2026 16:25", datetime(2026, 8, 20, 9, 5, tzinfo=LISBON_SUMMER), (2026, 8, 14))])
+def test_tier0_printed_time_wins_over_the_scan_time(prepare_db, printed, captured, moment):
+    receipt = ReceiptOffline.from_at_qr(AtQr.parse(LIDL), captured, paper=_paper(f"40 {printed}"))
+    assert receipt.datetime() == _local(*moment)
 
 
 def test_tier0_credit_note_is_money_back(prepare_db):
@@ -82,52 +93,53 @@ def test_tier0_credit_note_is_money_back(prepare_db):
 PHARMACY = LIDL.replace("A:503340855", "A:509103774")     # a shop without a profile
 
 
-# Lines of a GREEN scan whose items say what they did ('effect'), and whether they are proven
-def _proven(tmp_path, qr, items, total=None, tax_table=()) -> tuple:
-    qr = qr if total is None else qr.replace("O:11.94", f"O:{total}")
-    extra = paper_scan(items, tax_table=tax_table, effect=True)
-    return paper_lines(JalrFile.open(make_jalr(tmp_path, "a.jalr", codes=[qr], extra=extra)), AtQr.parse(qr))
+# A code of a shop without a profile, by the total and the (base, tax) at 6% and at 23%
+def _qr(total, reduced, normal=None, nif="509103774", doc_type="FS") -> str:
+    tax = sum(Decimal(x[1]) for x in (reduced, normal) if x)
+    return f"A:{nif}*B:999999990*C:PT*D:{doc_type}*E:N*F:20260814*G:FS 0421/000317*H:JFXK7T2P-317*I1:PT" \
+        f"*I3:{reduced[0]}*I4:{reduced[1]}" + (f"*I7:{normal[0]}*I8:{normal[1]}" if normal else '') \
+        + f"*N:{tax}*O:{total}*Q:aB3d*R:9999"
+
+
+# Lines of a scan with the code, or without any, and whether they are proven
+def _lines(text, qr=None) -> tuple:
+    return paper_lines(_paper(text, qr), AtQr.parse(qr) if qr else None)
 
 
 def _amounts(result: tuple) -> list:
-    return [x['amount'] for x in result[0]]
+    return [str(x['amount']) for x in result[0]]
 
 
-def _proven_line(name, amount, **kwargs) -> dict:
-    return dict(name=name, amount=Decimal(amount), trust=LineTrust.PROVEN, **kwargs)
+def _proven_line(name, amount, source, **kwargs) -> dict:
+    return dict(name=name, amount=Decimal(amount), trust=LineTrust.PROVEN, source=source, **kwargs)
 
 
-def test_paper_items_are_lines(prepare_db, tmp_path):
-    items = [{"role": "item", "text": "BANANA", "amount": "1.41", "sign_printed": "positive", "quantity": "0.705",
-              "unit_price": "2.00", "tax_code": "A"},
-             ("item", "LEITE", "10.53")]
-    assert _proven(tmp_path, PHARMACY, items) == (
-        [_proven_line("BANANA (0.705 x 2.00)", '-1.41'), _proven_line("LEITE", '-10.53')], True)
+def test_paper_items_are_lines(prepare_db):
+    text = "40 LOJA\n40 LEITE | 520 5,93 | 640 A\n40 BANANA | 200 0,705 x 2,00 | 520 1,41 | 640 A\n" \
+           "40 VINHO | 520 4,60 | 640 C"
+    assert _lines(text + TOTALS, PHARMACY) == ([
+        _proven_line("LEITE", '-5.93', (1,)), _proven_line("BANANA (0.705 x 2.00)", '-1.41', (2,)),
+        _proven_line("VINHO", '-4.60', (3,))], True)
+    assert _amounts(_lines(PROVEN, PHARMACY.replace("D:FS", "D:NC"))) == ['7.34', '4.60']     # money back
 
 
-def test_paper_items_of_a_credit_note_are_money_back(prepare_db, tmp_path):
-    assert _proven(tmp_path, PHARMACY.replace("D:FS", "D:NC"), [("item", "LEITE", "11.94")]) == \
-        ([_proven_line("LEITE", '11.94')], True)
-
-
-# Lines that say what they did but miss the QR's total are loaded as read, nothing folded, for the user to check
-def test_effect_lines_that_miss_the_total_are_not_proven(prepare_db, tmp_path):
-    items = [("item", "LEITE", "12.94"), ("discount", "Promo", "1.00")]
-    lines, proven = _proven(tmp_path, PHARMACY, items, total="11.90")
+# Lines that miss the total of the code are loaded as read, nothing folded, for the user to check
+def test_lines_that_miss_the_total_are_not_proven(prepare_db):
+    lines, proven = _lines("40 LOJA\n40 LEITE | 520 12,94\n40 Promo | 520 1,00\n40 TOTAL | 520 11,90",
+                           _qr("11.90", ("11.23", "0.67")))
     assert not proven
     assert [(x['name'], x['amount']) for x in lines] == [("LEITE", Decimal('-12.94')), ("Promo", Decimal('1.00'))]
-    assert {x['trust'] for x in lines} == {LineTrust.UNRELIABLE}      # the fixture gives no OCR confidence
+    assert {x['trust'] for x in lines} == {LineTrust.READ}
 
 
 PINGO_DOCE = PHARMACY.replace("A:" + PHARMACY[2:11], "A:500829993")
-PAYMENTS = {"ocr": {"lines": [{"text": x} for x in ("Resumo", "TOTAL A PAGAR 11,94", "V. Deposito Volta 0,60",
-                                                    "Multibanco 11,34")]}}
+PAYMENTS = "\n40 V. Deposito Volta | 520 0,60\n40 Multibanco | 520 11,34"
 
 
 def test_paper_voucher_is_a_discount_line(owner, inbox):
-    extra = dict(paper_scan([("item", "LEITE", "11.94")], effect=True), **PAYMENTS)
-    make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[PINGO_DOCE], extra=extra)
-    make_jalr(inbox, "20260814-184300-00000002.jalr", codes=[PINGO_DOCE.replace("G:", "G:X")], extra=PAYMENTS)
+    make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[PINGO_DOCE], text=PROVEN + PAYMENTS)
+    make_jalr(inbox, "20260814-184300-00000002.jalr", codes=[PINGO_DOCE.replace("G:", "G:X")],
+              text="40 Resumo\n40 TOTAL A PAGAR | 520 11,94" + PAYMENTS)
     dialog = _dialog(owner)
     voucher = {'name': "V. Deposito Volta", 'category': PredefinedCategory.Discounts, 'tag': None,
                'amount': Decimal('0.60'), 'trust': '', 'source': (), 'printed': "V. Deposito Volta", 'memory': ''}
@@ -141,251 +153,146 @@ def test_paper_voucher_is_a_discount_line(owner, inbox):
 
 
 # Items priced net of VAT add up to the QR's base 10.66: 6% 6.92 + 0.42, 23% 3.74 + 0.86 (items' own VAT 0.87)
-NET_TAX_TABLE = [{"code": "6,00%", "rate": "6.00", "base": "6.92", "tax": "0.42", "total": "7.34"},
-                 {"code": "23,00%", "rate": "23.00", "base": "3.74", "tax": "0.86", "total": "4.60"}]
+NET = """40 LOJA
+         40 LEITE | 400 6% | 520 6,92
+         40 VINHO | 400 {} | 520 1,25
+         40 CERVEJA | 400 23% | 520 1,24
+         40 SUMO | 400 23% | 520 1,25
+         40 TOTAL A PAGAR | 520 11,94"""
+NET_TABLE = """
+         40 Taxa Base Imp. Val.Total Val.IVA
+         40 6,00% | 300 6,92 | 460 7,34 | 620 0,42
+         40 23,00% | 300 3,74 | 460 4,60 | 620 0,86"""
 
 
-def _net_scan(tmp_path, tax_table=NET_TAX_TABLE, codes=("6%", "23%", "23%", "23%")) -> tuple:
-    items = [dict(role="item", text=text, amount=amount, sign_printed="positive", tax_code=code)
-             for text, amount, code in zip(("LEITE", "VINHO", "CERVEJA", "SUMO"), ("6.92", "1.25", "1.24", "1.25"),
-                                           codes)]
-    return _proven(tmp_path, PHARMACY, items, tax_table=tax_table)
+def test_items_net_of_vat_get_it_added(prepare_db):
+    result = _lines(NET.format("23%") + NET_TABLE, PHARMACY)
+    assert result[1] and _amounts(result) == ['-7.34', '-1.53', '-1.53', '-1.54']
 
 
-def test_items_net_of_vat_get_it_added(prepare_db, tmp_path):
-    result = _net_scan(tmp_path)
-    assert result[1] and _amounts(result) == [Decimal('-7.34'), Decimal('-1.53'), Decimal('-1.53'), Decimal('-1.54')]
+# Lines that need a row of the VAT table for their VAT and have none stay as read
+@pytest.mark.parametrize("text", [NET.format("23%"), NET.format("13%") + NET_TABLE, NET.format("6%") + NET_TABLE])
+def test_items_net_of_vat_need_their_vat_table_row(prepare_db, text):
+    result = _lines(text, PHARMACY)
+    assert not result[1] and _amounts(result) == ['-6.92', '-1.25', '-1.24', '-1.25']
 
 
-def test_items_net_of_vat_need_their_vat_table_row(prepare_db, tmp_path):
-    net = [Decimal('-6.92'), Decimal('-1.25'), Decimal('-1.24'), Decimal('-1.25')]     # as read, VAT not added
-    for result in (_net_scan(tmp_path, tax_table=()), _net_scan(tmp_path, codes=("6%", "13%", "23%", "23%")),
-                   _net_scan(tmp_path, codes=("23%", "6%", "23%", "23%"))):     # the last: rows' bases don't match
-        assert not result[1] and _amounts(result) == net
+# Each item's own VAT rounding puts net items a cent off the signed base: 10.95 at 6% against 10.94 + 0.66; the cent
+# goes to the largest line. One VAT row holds an item of a misread code too.
+@pytest.mark.parametrize("printed, proven, amounts", [
+    (("1,75", "2,64", "3,02", "3,54"), True, ['-1.86', '-2.80', '-3.20', '-3.74']),
+    (("1,75", "2,64", "3,02", "3,56"), False, ['-1.75', '-2.64', '-3.02', '-3.56']),      # 3 cents over, 2 allowed
+    (("1,86", "2,80", "3,20", "3,73"), False, ['-1.86', '-2.80', '-3.20', '-3.73'])])     # with VAT nothing is allowed
+def test_rounding_of_items_net_of_vat(prepare_db, printed, proven, amounts):
+    items = '\n'.join(f"40 ITEM{i} | 400 {code} | 520 {amount}"
+                      for i, (amount, code) in enumerate(zip(printed, ("1,75%", "6%", "6%", "6%"))))
+    text = f"40 LOJA\n{items}\n40 TOTAL A PAGAR | 520 11,60\n40 Taxa Base Imp. Val.Total Val.IVA\n" \
+           "40 6% | 300 10,94 | 460 11,60 | 620 0,66"
+    result = _lines(text, _qr("11.60", ("10.94", "0.66")))
+    assert result[1] == proven and _amounts(result) == amounts
 
 
-# Each item's own VAT rounding puts net items a cent off the signed base (the phone passes half a cent an item):
-# 10.95 at 6% against the QR's 10.94 + 0.66; the cent goes to the largest line. One VAT row holds a misread code too.
-ROUNDED_QR = PHARMACY.replace("I3:6.92*I4:0.42*I7:3.74*I8:0.86*N:1.28", "I3:10.94*I4:0.66*N:0.66")
-ROUNDED_TAX_TABLE = [{"code": "6%", "rate": "6.00", "base": "10.94", "tax": "0.66", "total": "11.60"}]
+# A discount off the whole receipt: 5.00 and 7.00 less 1.00, which the VAT rows share as 0.42 and 0.58
+RECEIPT_DISCOUNT = """40 LOJA
+                      40 (A) LEITE | 620 5,00
+                      40 (C) SALMAO | 620 7,00
+                      40 SUBTOTAL | 620 12,00
+                      40 Desconto Cartao | 620 1,00
+                      40 TOTAL A PAGAR | 620 11,00
+                      100 %IVA Total Liq. IVA Total
+                      20 (A) | 100 6,00% | 320 4,32 | 520 0,26 | 640 4,58
+                      20 (C) | 100 23,00% | 320 5,22 | 520 1,20 | 640 6,42"""
 
 
-def _rounded_scan(tmp_path, amounts=("1.75", "2.64", "3.02", "3.54"), total="11.60") -> tuple:
-    items = [dict(role="item", text=f"ITEM{i}", amount=amount, sign_printed="positive", tax_code=code)
-             for i, (amount, code) in enumerate(zip(amounts, ("1,75%", "6%", "6%", "6%")))]
-    return _proven(tmp_path, ROUNDED_QR, items, total=total, tax_table=ROUNDED_TAX_TABLE)
+def _discounted_qr(**kwargs) -> str:
+    return _qr("11.00", ("4.32", "0.26"), ("5.22", "1.20"), **kwargs)
 
 
-def test_items_net_of_vat_within_the_rounding_allowance_are_proven(prepare_db, tmp_path):
-    result = _rounded_scan(tmp_path)
-    assert result[1] and _amounts(result) == [Decimal('-1.86'), Decimal('-2.80'), Decimal('-3.20'), Decimal('-3.74')]
+def test_receipt_discount_is_a_line_of_its_own(prepare_db):
+    assert _lines(RECEIPT_DISCOUNT, _discounted_qr()) == ([
+        _proven_line("LEITE", '-5.00', (1,)), _proven_line("SALMAO", '-7.00', (2,)),
+        _proven_line("Desconto Cartao", '1.00', (4,), category=PredefinedCategory.Discounts)], True)
+    result = _lines(RECEIPT_DISCOUNT, _discounted_qr(doc_type="NC"))
+    assert result[1] and _amounts(result) == ['5.00', '7.00', '-1.00']
 
 
-def test_items_net_of_vat_beyond_the_rounding_allowance_are_not_proven(prepare_db, tmp_path):
-    result = _rounded_scan(tmp_path, amounts=("1.75", "2.64", "3.02", "3.56"))     # 3 cents over, 2 allowed for 4 items
-    assert not result[1] and _amounts(result) == [Decimal('-1.75'), Decimal('-2.64'), Decimal('-3.02'), Decimal('-3.56')]
+# What was taken off an item is folded into it, money back on an item is a line, a saving that is in the price already
+# is left out
+def test_item_discounts_are_folded_where_the_total_proves_them(prepare_db):
+    table = "\n40 Taxa Base Imp. Val.Total Val.IVA\n40 A | 120 6% | 300 10,57 | 460 11,20 | 620 0,63"
+    text = "40 LOJA\n40 LEITE | 520 5,00 | 640 A\n40 Promo | 520 0,50\n40 SALMAO | 520 7,00 | 640 A\n" \
+           "40 TARA | 502 -0,30 | 640 A\n40 TOTAL | 520 11,20" + table
+    assert _lines(text, _qr("11.20", ("10.57", "0.63"))) == ([
+        _proven_line("LEITE", '-4.50', (1, 2)), _proven_line("SALMAO", '-7.00', (3,)),
+        _proven_line("TARA", '0.30', (4,))], True)
+    text = "40 LOJA\n40 LEITE | 520 5,00 | 640 A\n40 POUPANCA | 520 0,22\n40 SALMAO | 520 6,20 | 640 A\n" \
+           "40 TOTAL | 520 11,20" + table
+    assert _lines(text, _qr("11.20", ("10.57", "0.63"))) == ([
+        _proven_line("LEITE", '-5.00', (1,)), _proven_line("SALMAO", '-6.20', (3,))], True)
 
 
-# Items priced with VAT get no allowance: a cent off the QR's total isn't proven
-def test_items_with_vat_must_add_up_to_the_cent(prepare_db, tmp_path):
-    result = _rounded_scan(tmp_path, amounts=("1.86", "2.80", "3.20", "3.73"))
-    assert not result[1]
+# A Continente receipt: POUPANCA under an item is already in its price, 'Desconto Cartao' below SUBTOTAL is money off.
+# What the total proves goes over that.
+CONTINENTE = "502011475"
 
 
-# A fabricated shop that prints a discount off the whole receipt: A = 5.00 - 0.60, C = 7.00 - 0.40
-def _receipt_discount(qr=PHARMACY, vat=("4.40", "6.60")) -> tuple:
-    items = [dict(role="item", text="LEITE", amount="5.00", sign_printed="positive", tax_code="A", source_lines=[1]),
-             dict(role="item", text="SALMAO", amount="7.00", sign_printed="positive", tax_code="C", source_lines=[2]),
-             dict(role="discount", text="Desconto Cartao", amount="1.00", sign_printed="positive", source_lines=[4],
-                  scope="receipt")]
-    tax_table = [{"code": "A", "total": vat[0]}, {"code": "C", "total": vat[1]}]
-    extra = paper_scan(items, tax_table=tax_table, effect=True)
-    extra.update(_ocr("SHOP", "(A) LEITE 5,00", "(C) SALMAO 7,00", "SUBTOTAL 12,00", "Desconto Cartao 1,00",
-                      "TOTAL A PAGAR 11,00"))
-    return qr.replace("O:11.94", "O:11.00"), extra
-
-
-def _receipt_discount_scan(tmp_path, **kwargs) -> tuple:
-    qr, extra = _receipt_discount(**kwargs)
-    return paper_lines(JalrFile.open(make_jalr(tmp_path, "a.jalr", codes=[qr], extra=extra)), AtQr.parse(qr))
-
-
-def test_receipt_discount_is_a_line_of_its_own(prepare_db, tmp_path):
-    assert _receipt_discount_scan(tmp_path) == ([
-        _proven_line("LEITE", '-5.00', source=(1,)), _proven_line("SALMAO", '-7.00', source=(2,)),
-        _proven_line("Desconto Cartao", '1.00', category=PredefinedCategory.Discounts, source=(4,))], True)
-    result = _receipt_discount_scan(tmp_path, qr=PHARMACY.replace("D:FS", "D:NC"))
-    assert result[1] and _amounts(result) == [Decimal('5.00'), Decimal('7.00'), Decimal('-1.00')]
-
-
-# SACO's VAT code wasn't read: its 0.20 may be in either row, the rest must still add up to the discount
-def test_item_without_vat_code_beside_a_receipt_discount(prepare_db, tmp_path):
-    def scan(vat):
-        qr, extra = _receipt_discount(vat=vat)
-        extra['paper']['items'].insert(0, dict(role="item", text="SACO", amount="0.20", sign_printed="positive",
-                                               source_lines=[0], effect="charge"))
-        qr = qr.replace("O:11.00", "O:11.20")
-        return paper_lines(JalrFile.open(make_jalr(tmp_path, "a.jalr", codes=[qr], extra=extra)), AtQr.parse(qr))
-    amounts = [Decimal('-0.20'), Decimal('-5.00'), Decimal('-7.00'), Decimal('1.00')]
-    result = scan(("4.60", "6.60"))
-    assert result[1] and _amounts(result) == amounts
-    result = scan(("4.40", "6.60"))      # the table is 0.20 short of the items less the discount
-    assert not result[1] and _amounts(result) == amounts
-
-
-def test_receipt_discount_must_be_shared_by_the_vat_table(prepare_db, tmp_path):
-    assert not _receipt_discount_scan(tmp_path, vat=("3.90", "7.10"))[1]      # C would be dearer than its items
-    assert not _receipt_discount_scan(tmp_path, vat=("4.50", "6.60"))[1]      # the shares make 0.90, not 1.00
-
-
-def test_receipt_discount_shared_by_vat_rows_of_the_items_rates(prepare_db, tmp_path):
-    qr, extra = _receipt_discount()
-    for item, code in zip(extra['paper']['items'], ("6%", "23%")):
-        item['tax_code'] = code
-    extra['paper']['tax_table'] = [{"code": "6,00%", "rate": "6.00", "total": "4.40"},
-                                   {"code": "23,00%", "rate": "23.00", "total": "6.60"}]
-    result = paper_lines(JalrFile.open(make_jalr(tmp_path, "a.jalr", codes=[qr], extra=extra)), AtQr.parse(qr))
-    assert result[1] and _amounts(result) == [Decimal('-5.00'), Decimal('-7.00'), Decimal('1.00')]
-
-
-# A GREEN file says what each line did ('effect'); jal follows it with no reading, no subtotal words and no profile
-def _effect_scan(tmp_path, qr, lines, total) -> tuple:
-    items = [dict(role=role, text=text, amount=amount, sign_printed="negative" if role == "item" and effect == "deduction"
-                  else "positive", effect=effect, source_lines=[n], **({"scope": scope} if scope else {}))
-             for n, (role, text, amount, effect, scope) in enumerate(lines)]
-    qr = qr.replace("O:11.94", f"O:{total}")
-    return paper_lines(JalrFile.open(make_jalr(tmp_path, "a.jalr", codes=[qr], extra=paper_scan(items))),
-                       AtQr.parse(qr))
-
-
-def test_effect_folds_item_deductions_and_keeps_receipt_ones(prepare_db, tmp_path):
-    lines = [("item", "LEITE", "5.00", "charge", None),
-             ("discount", "Promo", "0.50", "deduction", "item"),
-             ("item", "SALMAO", "7.00", "charge", None),
-             ("discount", "POUPANCA", "0.22", "none", "item"),          # already in SALMAO's price
-             ("item", "TARA", "0.30", "deduction", None),               # money back on an item line
-             ("discount", "Desconto Global", "1.00", "deduction", "receipt")]
-    assert _effect_scan(tmp_path, PHARMACY, lines, "10.20") == ([
-        _proven_line("LEITE", '-4.50', source=(0, 1)), _proven_line("SALMAO", '-7.00', source=(2,)),      # LEITE with Promo
-        _proven_line("TARA", '0.30', source=(4,)),
-        _proven_line("Desconto Global", '1.00', category=PredefinedCategory.Discounts, source=(5,))], True)
-    result = _effect_scan(tmp_path, PHARMACY, lines, "10.42")     # lines that don't give the QR total: all six as read
-    assert not result[1] and _amounts(result) == [Decimal('-5.00'), Decimal('0.50'), Decimal('-7.00'), Decimal('0.22'),
-                                                  Decimal('0.30'), Decimal('1.00')]
-
-
-# A Continente scan: POUPANCA under an item is already in its price, 'Desconto Cartao' below SUBTOTAL is money off
-CONTINENTE = PHARMACY.replace("A:" + PHARMACY[2:11], "A:502011475")
-
-
-def test_effect_is_taken_over_the_shop_profile(prepare_db, tmp_path):
-    lines = [("item", "LEITE", "5.00", "charge", None), ("discount", "POUPANCA", "0.22", "deduction", "item"),
-             ("item", "SALMAO", "7.00", "charge", None)]
-    assert _effect_scan(tmp_path, CONTINENTE, lines, "11.78") == (          # Continente's profile wouldn't net it
-        [_proven_line("LEITE", '-4.78', source=(0, 1)), _proven_line("SALMAO", '-7.00', source=(2,))], True)
+def test_proof_is_taken_over_the_shop_profile(prepare_db):
+    text = "40 LOJA\n40 (A) LEITE | 520 5,00\n40 POUPANCA | 520 0,22\n40 (A) SALMAO | 520 7,00\n" \
+           "40 TOTAL | 520 11,78\n100 %IVA Total Liq. IVA Total\n20 (A) | 100 6,00% | 320 11,11 | 520 0,67 | 640 11,78"
+    result = _lines(text, _qr("11.78", ("11.11", "0.67"), nif=CONTINENTE))
+    assert result[1] and _amounts(result) == ['-4.78', '-7.00']
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# A file without 'effect' (AMBER, RED, or written before the phone stamped it) is loaded as read: items as spent,
-# every discount a line of its own, each line marked by how well it was read
-def _as_read(tmp_path, qr, items, status="amber") -> tuple:
-    jalr = JalrFile.open(make_jalr(tmp_path, "a.jalr", codes=[qr] if qr else [], extra=paper_scan(items, status)))
-    return paper_lines(jalr, AtQr.parse(qr) if qr else None)
+# What nothing proves is loaded as read: items as spent, every discount a line of its own, each line marked by how well
+# it was read
+def test_unproven_lines_are_loaded_as_read_and_marked_by_confidence(prepare_db):
+    text = "40 LOJA\n40 LEITE | 520 12,94\n40 Promo | 520 1,00\n~40 PAO | 520 0,50\n" \
+           "40 TARA | 502 -0,30\n40 TOTAL | 520 11,94"
+    assert _lines(text, PHARMACY) == ([
+        {'name': "LEITE", 'amount': Decimal('-12.94'), 'source': (1,), 'trust': LineTrust.READ},
+        {'name': "Promo", 'amount': Decimal('1.00'), 'category': PredefinedCategory.Discounts, 'source': (2,),
+         'trust': LineTrust.READ},
+        {'name': "PAO", 'amount': Decimal('-0.50'), 'source': (3,), 'trust': LineTrust.UNRELIABLE},
+        {'name': "TARA", 'amount': Decimal('0.30'), 'source': (4,), 'trust': LineTrust.READ}], False)
+    assert _amounts(_lines(text, PHARMACY.replace("D:FS", "D:NC"))) == ['12.94', '-1.00', '0.50', '-0.30']
 
 
-def _read_item(role, text, amount, confidence=None, sign="positive", scope=None) -> dict:
-    item = dict(role=role, text=text, amount=amount, sign_printed=sign, confidence=confidence)
-    return dict(item, scope=scope) if scope else item
+# Continente prints item savings that are in the price already: its profile leaves out those under an item
+def test_shop_profile_leaves_out_item_discounts_already_in_the_price(prepare_db):
+    text = "40 LOJA\n40 LEITE | 520 5,00\n40 POUPANCA | 520 0,22\n40 SUBTOTAL | 520 5,00\n" \
+           "40 Desconto Cartao Utilizado | 520 1,00\n40 TOTAL | 520 9,99"
+    amounts = {nif: _amounts(_lines(text, _qr("9.99", ("9.42", "0.57"), nif=nif)))
+               for nif in (CONTINENTE, "509103774", "503340855")}
+    assert amounts == {CONTINENTE: ['-5.00', '1.00'], "509103774": ['-5.00', '0.22', '1.00'],
+                       "503340855": ['-5.00', '0.22', '1.00']}          # Lidl nets its discounts
 
 
-def test_unproven_lines_are_loaded_as_read_and_marked_by_confidence(prepare_db, tmp_path):
-    items = [_read_item("item", "LEITE", "12.94", 0.9), _read_item("discount", "Promo", "1.00", 0.5, scope="item"),
-             _read_item("item", "PAO", "0.50", 0.49), _read_item("item", "TARA", "0.30", 0.8, sign="negative"),
-             _read_item("item", "SACO", "0.10")]
-    assert _as_read(tmp_path, PHARMACY, items) == ([
-        {'name': "LEITE", 'amount': Decimal('-12.94'), 'trust': LineTrust.READ},
-        {'name': "Promo", 'amount': Decimal('1.00'), 'category': PredefinedCategory.Discounts, 'trust': LineTrust.READ},
-        {'name': "PAO", 'amount': Decimal('-0.50'), 'trust': LineTrust.UNRELIABLE},
-        {'name': "TARA", 'amount': Decimal('0.30'), 'trust': LineTrust.READ},
-        {'name': "SACO", 'amount': Decimal('-0.10'), 'trust': LineTrust.UNRELIABLE}], False)     # confidence unknown
-    result = _as_read(tmp_path, PHARMACY.replace("D:FS", "D:NC"), items)
-    assert _amounts(result) == [Decimal('12.94'), Decimal('-1.00'), Decimal('0.50'), Decimal('-0.30'), Decimal('0.10')]
-
-
-# A GREEN file older than 'effect' is not proven to jal either, though its lines happen to add up
-def test_green_file_without_effect_is_loaded_as_read(prepare_db, tmp_path):
-    lines, proven = _as_read(tmp_path, PHARMACY, [_read_item("item", "LEITE", "11.94", 0.9)], status="green")
-    assert not proven and lines == [{'name': "LEITE", 'amount': Decimal('-11.94'), 'trust': LineTrust.READ}]
-
-
-# Continente prints item savings that are already in the price: its profile leaves them out, but only where the
-# phone says the discount was printed under an item
-def test_shop_profile_leaves_out_item_discounts_already_in_the_price(prepare_db, tmp_path):
-    items = [_read_item("item", "LEITE", "5.00", 0.9), _read_item("discount", "POUPANCA", "0.22", 0.9, scope="item"),
-             _read_item("discount", "Desconto Cartao Utilizado", "1.00", 0.9, scope="receipt"),
-             _read_item("discount", "Desconto", "0.10", 0.9)]
-    assert _amounts(_as_read(tmp_path, CONTINENTE, items)) == [Decimal('-5.00'), Decimal('1.00'), Decimal('0.10')]
-    assert _amounts(_as_read(tmp_path, PHARMACY, items)) == \
-        [Decimal('-5.00'), Decimal('0.22'), Decimal('1.00'), Decimal('0.10')]
-    assert _amounts(_as_read(tmp_path, LIDL, items)) == \
-        [Decimal('-5.00'), Decimal('0.22'), Decimal('1.00'), Decimal('0.10')]          # Lidl nets its discounts
-
-
-# Nothing proves a scan without a fiscal code, however well it was read, and it is a purchase; a RED scan with one is
-# checked against its total like any other
-def test_scan_without_a_code_has_unreliable_lines(prepare_db, tmp_path):
-    items = [_read_item("item", "LEITE", "12.94", 0.95), _read_item("discount", "Promo", "1.00", 0.95)]
+# Nothing proves a scan without a fiscal code, however well it was read, and it is a purchase
+def test_scan_without_a_code_has_unreliable_lines(prepare_db):
+    text = "40 LOJA\n40 LEITE | 520 12,94\n40 Promo | 520 1,00\n40 TOTAL | 520 9,99"
     for qr, trust in ((PHARMACY, LineTrust.READ), (None, LineTrust.UNRELIABLE)):
-        lines, proven = _as_read(tmp_path, qr, items, status="red")
+        lines, proven = _lines(text, qr)
         assert not proven and [x['amount'] for x in lines] == [Decimal('-12.94'), Decimal('1.00')]
         assert {x['trust'] for x in lines} == {trust}
 
 
-# An AMBER scan priced net of VAT: its lines give the QR's base, so the VAT is added and they give what was paid.
-# One bucket takes the QR's own tax to base: 18.16 + 1.09 = 19.25
-NET_QR = PHARMACY.replace("I3:6.92*I4:0.42*I7:3.74*I8:0.86*N:1.28", "I3:18.16*I4:1.09*N:1.09").replace("O:11.94", "O:19.25")
-NET_AMOUNTS = ("3.02", "2.64", "1.75", "3.54", "2.64", "1.93", "2.64")
+# A scan priced net of VAT without a VAT table: one bucket takes the QR's own tax to its base, 18.16 + 1.09 = 19.25
+def test_unproven_lines_net_of_vat_get_it_added(prepare_db):
+    qr, prices = _qr("19.25", ("18.16", "1.09")), ("3,02", "2,64", "1,75", "3,54", "2,64", "1,93", "2,64")
+    items = [f"40 ITEM{i} | 520 {x}" for i, x in enumerate(prices)]
+    result = _lines('\n'.join(["40 LOJA"] + items + ["40 TOTAL | 520 19,25"]), qr)
+    assert not result[1] and {x['trust'] for x in result[0]} == {LineTrust.READ}
+    assert _amounts(result) == ['-3.20', '-2.80', '-1.86', '-3.74', '-2.80', '-2.05', '-2.80']     # 3.54 gives a cent
+    result = _lines('\n'.join(["40 LOJA"] + items[:-1] + ["40 TOTAL | 520 19,25"]), qr)
+    assert sum(Decimal(x) for x in _amounts(result)) == Decimal('-15.52')     # neither the base nor the total: as read
 
 
-def test_unproven_lines_net_of_vat_get_it_added(prepare_db, tmp_path):
-    items = [_read_item("item", f"ITEM{i}", amount, 0.9) for i, amount in enumerate(NET_AMOUNTS)]
-    lines, proven = _as_read(tmp_path, NET_QR, items)
-    assert not proven and {x['trust'] for x in lines} == {LineTrust.READ}
-    assert [x['amount'] for x in lines] == [Decimal(x) for x in ("-3.20", "-2.80", "-1.86", "-3.74", "-2.80", "-2.05",
-                                                                 "-2.80")]     # lines' own VAT 1.10: 3.54 gives a cent
-    assert sum(x['amount'] for x in lines) == Decimal('-19.25')
-
-
-# Lines that are neither the QR's base nor its total stay as read
-def test_unproven_lines_that_are_not_the_base_get_no_vat(prepare_db, tmp_path):
-    items = [_read_item("item", f"ITEM{i}", amount, 0.9) for i, amount in enumerate(NET_AMOUNTS[:-1])]
-    assert sum(_amounts(_as_read(tmp_path, NET_QR, items))) == Decimal('-15.52')
-
-
-# A document of several VAT buckets needs the VAT table and each line's row in it
-def test_unproven_lines_net_of_vat_of_two_buckets_need_the_vat_table(prepare_db, tmp_path):
-    qr = PHARMACY                 # 6.92 + 0.42 and 3.74 + 0.86
-    items = [dict(_read_item("item", text, amount, 0.9), tax_code=code) for text, amount, code in
-             zip(("LEITE", "VINHO", "CERVEJA", "SUMO"), ("6.92", "1.25", "1.24", "1.25"), ("6%", "23%", "23%", "23%"))]
-    net = [Decimal('-6.92'), Decimal('-1.25'), Decimal('-1.24'), Decimal('-1.25')]
-    assert _amounts(_as_read(tmp_path, qr, items)) == net                     # no VAT table
-    extra = paper_scan(items, status="amber", tax_table=NET_TAX_TABLE)
-    result = paper_lines(JalrFile.open(make_jalr(tmp_path, "a.jalr", codes=[qr], extra=extra)), AtQr.parse(qr))
-    assert _amounts(result) == [Decimal('-7.34'), Decimal('-1.53'), Decimal('-1.53'), Decimal('-1.54')]
-    items[1]['tax_code'] = ''
-    extra = paper_scan(items, status="amber", tax_table=NET_TAX_TABLE)
-    result = paper_lines(JalrFile.open(make_jalr(tmp_path, "a.jalr", codes=[qr], extra=extra)), AtQr.parse(qr))
-    assert _amounts(result) == net                                            # a line without its row
-
-
-# A line the phone named without reading its amount comes as 0 and is marked so, however well its name was read
-def test_line_with_unread_amount_is_marked_missing(prepare_db, tmp_path):
-    items = [_read_item("item", "LEITE", "10.00", 0.9),
-             dict(_read_item("item", "PAO", "0.00", 0.9), amount_source="unread"),
-             dict(_read_item("item", "SUMO", "1.00", 0.9), amount_source="quantity")]
-    lines, proven = _as_read(tmp_path, PHARMACY, items)
-    assert not proven and [(x['amount'], x['trust']) for x in lines] == [
-        (Decimal('-10.00'), LineTrust.READ), (Decimal('0.00'), LineTrust.MISSING), (Decimal('-1.00'), LineTrust.READ)]
+# A line whose name was read without its amount comes as 0 and is marked so, however well the name was read
+def test_line_with_unread_amount_is_marked_missing(prepare_db):
+    lines, proven = _lines("40 LOJA\n40 (A) LEITE | 520 10,00\n40 (A) PAO\n40 TOTAL | 520 11,94", PHARMACY)
+    assert not proven and [(x['name'], x['amount'], x['trust']) for x in lines] == [
+        ("LEITE", Decimal('-10.00'), LineTrust.READ), ("PAO", Decimal('0.00'), LineTrust.MISSING)]
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -401,6 +308,7 @@ def inbox(tmp_path):
     folder = tmp_path / "inbox"
     folder.mkdir()
     JalSettings().setValue(RECEIPT_INBOX_SETTING, str(folder))
+    JalSettings().setValue(SECOND_READING_SETTING, False)
     return folder
 
 
@@ -431,7 +339,7 @@ def test_no_inbox_folder(owner):
 
 def test_inbox_is_listed(owner, inbox):
     make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL])
-    make_jalr(inbox, "20260814-184300-00000002.jalr", kind="image_import")
+    make_jalr(inbox, "20260814-184300-00000002.jalr", source="image")
     dialog = _dialog(owner)
     assert dialog.ui.InboxFolderLbl.text() == str(inbox)
     assert dialog.ui.InboxList.rowCount() == 2
@@ -441,9 +349,8 @@ def test_inbox_is_listed(owner, inbox):
 
 
 def test_image_imported_days_later_takes_the_printed_time(owner, inbox):
-    extra = {"paper": {"shop_name": None, "printed_at": "2026-08-14T16:25:09", "tax_table": [], "items": []}}
-    make_jalr(inbox, "20260818-103810-00000001.jalr", kind="image_import", codes=[LIDL],
-              captured_at="2026-08-18T10:38:10+01:00", extra=extra)
+    make_jalr(inbox, "20260818-103810-00000001.jalr", source="image", codes=[LIDL],
+              captured_at="2026-08-18T10:38:10+01:00", text="40 14/08/2026 16:25:09")
     dialog = _dialog(owner)
     dialog.ui.InboxList.setCurrentCell(0, 0)
     dialog.loadInboxReceipt()
@@ -491,8 +398,7 @@ def test_note_goes_to_the_operation_and_is_not_reused(owner, inbox):
 
 
 def test_category_is_set_for_lines_without_one(owner, inbox, monkeypatch):
-    make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL],
-              extra=paper_scan([("item", "LEITE", "1.41"), ("item", "PAO", "10.53")], effect=True))
+    make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL], text=PROVEN)
     dialog = _dialog(owner)
     assert not dialog.ui.AssignCategoryBtn.isEnabled()   # nothing to categorize yet
     dialog.ui.InboxList.setCurrentCell(0, 0)
@@ -515,8 +421,7 @@ def test_tag_is_set_for_lines_without_one(owner, inbox, monkeypatch):
     JalDB._exec("INSERT INTO tags (id, tag) VALUES (101, 'Trip')", commit=True)
     JalDB._exec("INSERT INTO tags (id, tag) VALUES (102, 'Gift')", commit=True)
     tag_id = 101
-    make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL],
-              extra=paper_scan([("item", "LEITE", "1.41"), ("item", "PAO", "10.53")], effect=True))
+    make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL], text=PROVEN)
     dialog = _dialog(owner)
     assert not dialog.ui.AssignTagBtn.isEnabled()        # nothing to tag yet
     dialog.ui.InboxList.setCurrentCell(0, 0)
@@ -549,7 +454,7 @@ def test_tag_is_set_for_lines_without_one(owner, inbox, monkeypatch):
 
 def test_the_same_receipt_twice_is_refused(owner, inbox):
     make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL])
-    make_jalr(inbox, "20260814-190000-00000002.jalr", kind="image_import", codes=[LIDL])   # its screenshot as well
+    make_jalr(inbox, "20260814-190000-00000002.jalr", source="image", codes=[LIDL])   # its screenshot as well
     dialog = _dialog(owner)
     before = _operations()
     _load_and_add(dialog)
@@ -584,7 +489,7 @@ def test_peer_of_the_last_receipt_is_not_reused(owner, inbox):
 
 
 def test_unsupported_file_loads_nothing(owner, inbox, monkeypatch):
-    path = make_jalr(inbox, "20260814-184300-00000002.jalr", kind="image_import")
+    path = make_jalr(inbox, "20260814-184300-00000002.jalr", source="image")
     shown = []
     monkeypatch.setattr(QMessageBox, "warning", lambda box, parent, title, text, *args: shown.append(text))
     dialog = _dialog(owner)
@@ -661,8 +566,8 @@ def test_malformed_fns_code_loads_nothing(owner, inbox, monkeypatch):
 
 def test_file_that_fails_to_load_is_shown_and_keeps_the_form(owner, inbox, monkeypatch):
     make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL])
-    make_jalr(inbox, "20260814-184300-00000002.jalr", kind="pdf_import", pdf=b"%PDF-1.3 truncated")
-    make_jalr(inbox, "20260814-184400-00000003.jalr", kind="image_import")
+    make_jalr(inbox, "20260814-184300-00000002.jalr", source="pdf", pdf=b"%PDF-1.3 truncated")
+    make_jalr(inbox, "20260814-184400-00000003.jalr", source="image")
     shown = []
     monkeypatch.setattr(QMessageBox, "warning", lambda box, parent, title, text, *args: shown.append(text))
     dialog = _dialog(owner)
@@ -680,7 +585,7 @@ def test_file_that_fails_to_load_is_shown_and_keeps_the_form(owner, inbox, monke
 
 # ----------------------------------------------------------------------------------------------------------------------
 def test_pdf_file_brings_its_items(owner, inbox):
-    path = make_jalr(inbox, "20260814-190000-00000005.jalr", kind="pdf_import", codes=[QR],
+    path = make_jalr(inbox, "20260814-190000-00000005.jalr", source="pdf", codes=[QR],
                      pdf=make_pdf(lidl_receipt(), form=True))
     dialog = _dialog(owner)
     assert dialog.ui.InboxList.item(0, 2).text() == "PDF document"
@@ -701,7 +606,7 @@ def test_pdf_file_brings_its_items(owner, inbox):
 
 
 def test_paper_scan_of_a_receipt_imported_as_pdf_is_refused(owner, inbox):
-    make_jalr(inbox, "20260814-190000-00000005.jalr", kind="pdf_import", pdf=make_pdf(lidl_receipt()))  # no QR read
+    make_jalr(inbox, "20260814-190000-00000005.jalr", source="pdf", pdf=make_pdf(lidl_receipt()))  # no QR read
     make_jalr(inbox, "20260814-190100-00000006.jalr", codes=[QR])
     dialog = _dialog(owner)
     before = _operations()
@@ -712,7 +617,7 @@ def test_paper_scan_of_a_receipt_imported_as_pdf_is_refused(owner, inbox):
 
 
 def test_unreadable_pdf_loads_nothing(owner, inbox, monkeypatch):
-    path = make_jalr(inbox, "20260814-190000-00000007.jalr", kind="pdf_import")
+    path = make_jalr(inbox, "20260814-190000-00000007.jalr", source="pdf")
     shown = []
     monkeypatch.setattr(QMessageBox, "warning", lambda box, parent, title, text, *args: shown.append(text))
     dialog = _dialog(owner)
@@ -725,16 +630,16 @@ def test_unreadable_pdf_loads_nothing(owner, inbox, monkeypatch):
 
 # ----------------------------------------------------------------------------------------------------------------------
 def test_green_paper_scan_brings_its_items(owner, inbox):
-    items = [("item", "LEITE", "12.94"), dict(role="discount", text="Promoção Lidl Plus", amount="1.00",
-                                              sign_printed="negative", scope="item")]
-    path = make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL], extra=paper_scan(items, effect=True))
+    text = PROVEN.replace("40 LEITE | 520 7,34 | 640 A",
+                          "40 LEITE | 520 8,34 | 640 A\n40 Promoção Lidl Plus | 502 -1,00 | 640 A")
+    path = make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL], text=text)
     dialog = _dialog(owner)
-    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR and items: NIF 503340855, 11.94"
+    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR: NIF 503340855, 11.94"
     dialog.ui.InboxList.setCurrentCell(0, 0)
     dialog.loadInboxReceipt()
-    assert dialog.slip_lines['name'].tolist() == ["LEITE"]
-    assert dialog.slip_lines['amount'].tolist() == [Decimal('-11.94')]
-    assert dialog.slip_lines['trust'].tolist() == [LineTrust.PROVEN]
+    assert dialog.slip_lines['name'].tolist() == ["LEITE", "VINHO"]
+    assert dialog.slip_lines['amount'].tolist() == [Decimal('-7.34'), Decimal('-4.60')]
+    assert dialog.slip_lines['trust'].tolist() == [LineTrust.PROVEN, LineTrust.PROVEN]
     assert dialog.ui.SlipDateTime.dateTime() == _local(2026, 8, 14, 18, 42)
     assert dialog.ui.VerdictLbl.text() == "Reconciled automatically"
     assert dialog.ui.TotalsLbl.text() == "Lines: -11.94    Receipt total: -11.94"
@@ -751,28 +656,25 @@ def test_green_paper_scan_brings_its_items(owner, inbox):
 
 
 def test_green_shared_image_brings_its_items(owner, inbox):
-    items = [("item", "LEITE", "11.94")]
-    make_jalr(inbox, "20260814-184200-00000001.jalr", kind="image_import", codes=[LIDL],
-              extra=paper_scan(items, effect=True))
+    make_jalr(inbox, "20260814-184200-00000001.jalr", source="image", codes=[LIDL], text=PROVEN)
     dialog = _dialog(owner)
-    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR and items: NIF 503340855, 11.94"
+    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR: NIF 503340855, 11.94"
     dialog.ui.InboxList.setCurrentCell(0, 0)
     dialog.loadInboxReceipt()
-    assert dialog.slip_lines['name'].tolist() == ["LEITE"]
-    assert dialog.slip_lines['trust'].tolist() == [LineTrust.PROVEN]
+    assert dialog.slip_lines['name'].tolist() == ["LEITE", "VINHO"]
+    assert dialog.slip_lines['trust'].tolist() == [LineTrust.PROVEN, LineTrust.PROVEN]
     assert dialog.ui.VerdictLbl.text() == "Reconciled automatically"
 
 
 def test_receipt_discount_line_comes_with_its_category(owner, inbox):
-    qr, extra = _receipt_discount()
-    make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[qr], extra=extra)
+    make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[_discounted_qr()], text=RECEIPT_DISCOUNT)
     dialog = _dialog(owner)
     _load(dialog)
     assert dialog.slip_lines['category'].tolist() == [0, 0, PredefinedCategory.Discounts]
 
 
 def test_scan_without_items_is_one_line_of_the_total(owner, inbox):
-    make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL], extra=paper_scan([], status="amber"))
+    make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL], text="40 LOJA")
     dialog = _dialog(owner)
     assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR: NIF 503340855, 11.94"
     _load(dialog)
@@ -782,16 +684,14 @@ def test_scan_without_items_is_one_line_of_the_total(owner, inbox):
     assert dialog.ui.VerdictLbl.text() == "Not reconciled, check the lines"
 
 
-def _unreconciled(inbox, status="amber", codes=(LIDL,), **kwargs) -> str:
-    items = [_read_item("item", "LEITE", "10.00", 0.9), _read_item("item", "PAO", "1.00", 0.3)]
-    return make_jalr(inbox, "20260814-184200-00000001.jalr", codes=list(codes),
-                     extra=paper_scan(items, status=status, **kwargs))
+def _unreconciled(inbox, codes=(LIDL,), shop="LOJA") -> str:
+    return make_jalr(inbox, "20260814-184200-00000001.jalr", codes=list(codes), text=UNPROVEN.replace("LOJA", shop))
 
 
 def test_amber_paper_scan_brings_its_lines_to_check(owner, inbox):
     _unreconciled(inbox)
     dialog = _dialog(owner)
-    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR and items: NIF 503340855, 11.94"
+    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR: NIF 503340855, 11.94"
     assert not dialog.ui.AddLineBtn.isEnabled() and not dialog.ui.DeleteLineBtn.isEnabled()
     _load(dialog)
     assert dialog.slip_lines['amount'].tolist() == [Decimal('-10.00'), Decimal('-1.00')]
@@ -852,18 +752,24 @@ def _jpeg(width=200, height=300) -> bytes:
     return bytes(data)
 
 
-SCAN_ROWS = ("SHOP", "LEITE 10,00", "PAO DE FORMA", "SACO 0,10 A", "Desc. cupao -0,50", "TOTAL 11,94")
+# LEITE is read, PAO only by its name; SACO and the coupon aren't in the column of the amounts and are read as no item
+SCAN = """40 SHOP
+          40 (A) LEITE | 520 10,00
+          40 (A) PAO DE FORMA
+          40 SACO | 300 0,10 | 400 A
+          40 Desc. cupao | 260 -0,50
+          40 TOTAL | 520 11,94"""
 
 
-# An AMBER scan with its page image: LEITE was read, PAO only by name, SACO and the coupon as no item
-def _scan_with_picture(inbox, items=None, status="amber") -> str:
-    items = items or [dict(_read_item("item", "LEITE", "10.00", 0.9), source_lines=[1]),
-                      dict(_read_item("item", "PAO DE FORMA", "0.00", 0.9), source_lines=[2], amount_source="unread")]
-    extra = paper_scan(items, status=status)
-    extra["paper"]["layout"] = {"body": [1, 4], "total": 5}
-    extra["ocr"] = {"engine": "test", "lines": [{"page": 1, "text": x, "bbox": [10, 40 * i, 150, 30]}
-                                                for i, x in enumerate(SCAN_ROWS)]}
-    return make_jalr(inbox, "20260814-184200-8f2a1c44.jalr", codes=[LIDL], extra=extra, image=_jpeg())
+# A scan with its page image
+def _scan_with_picture(inbox, text=SCAN) -> str:
+    return make_jalr(inbox, "20260814-184200-8f2a1c44.jalr", codes=[LIDL], text=text, image=_jpeg(700, 500))
+
+
+# Rows of the scan that are marked on its picture
+def _marked(view, text=SCAN) -> list:
+    boxes = [x.bbox for x in rows_of(text)]
+    return [boxes.index(tuple(int(v) for v in x.rect().getRect())) for x in view._marks]
 
 
 def test_scan_is_shown_beside_the_lines_and_the_selected_line_is_marked(owner, inbox):
@@ -873,12 +779,12 @@ def test_scan_is_shown_beside_the_lines_and_the_selected_line_is_marked(owner, i
     assert view.isHidden() and not view.has_pages()
     _load(dialog)
     assert not view.isHidden() and view.has_pages()
-    assert view.scene().sceneRect().size().toTuple() == (200, 300)
+    assert view.scene().sceneRect().size().toTuple() == (700, 500)
     assert view.offered_rows() == [3, 4]                               # the body rows that are no line
     dialog.ui.LinesTableView.setCurrentIndex(dialog.model.index(0, 0))
-    assert [x.rect().getRect() for x in view._marks] == [(10, 40, 150, 30)]
+    assert _marked(view) == [1]
     dialog.ui.LinesTableView.setCurrentIndex(dialog.model.index(1, 0))
-    assert [x.rect().getRect() for x in view._marks] == [(10, 80, 150, 30)]
+    assert _marked(view) == [2]
     dialog.clearSlipData()
     assert view.isHidden() and not view.has_pages()
 
@@ -967,8 +873,8 @@ def test_scan_view_width_does_not_depend_on_the_picture(owner):
 
 
 def test_scan_without_a_readable_picture_and_a_pdf_show_no_pane(owner, inbox):
-    make_jalr(inbox, "20260814-184200-8f2a1c44.jalr", codes=[LIDL], extra=paper_scan([("item", "LEITE", "11.94")]))
-    make_jalr(inbox, "20260814-190000-ab12cd34.jalr", kind="pdf_import", pdf=make_pdf(lidl_receipt()))
+    make_jalr(inbox, "20260814-184200-8f2a1c44.jalr", codes=[LIDL], text=PROVEN)
+    make_jalr(inbox, "20260814-190000-ab12cd34.jalr", source="pdf", pdf=make_pdf(lidl_receipt()))
     dialog = _dialog(owner)
     for row in (0, 1):
         _load(dialog, row)
@@ -976,8 +882,7 @@ def test_scan_without_a_readable_picture_and_a_pdf_show_no_pane(owner, inbox):
 
 
 def test_proven_scan_offers_no_rows(owner, inbox):
-    _scan_with_picture(inbox, items=[dict(role="item", text="LEITE", amount="11.94", sign_printed="positive",
-                                          effect="charge", source_lines=[1])], status="green")
+    _scan_with_picture(inbox, text=PROVEN)
     dialog = _dialog(owner)
     _load(dialog)
     assert dialog.ui.VerdictLbl.text() == "Reconciled automatically"
@@ -996,7 +901,7 @@ def test_row_of_the_scan_becomes_a_line(owner, inbox):
         ["Desc. cupao", Decimal('0.50'), LineTrust.UNRELIABLE, (4,)]]
     assert dialog.slip_lines['category'].dtype == int
     assert view.offered_rows() == [] and dialog.ui.LinesTableView.currentIndex().row() == 3
-    assert [x.rect().getRect() for x in view._marks] == [(10, 160, 150, 30)]
+    assert _marked(view) == [4]
 
 
 def test_row_of_the_scan_is_read_for_its_amount():
@@ -1036,15 +941,14 @@ def test_missing_amount_is_offered_the_difference(owner, inbox):
 
 # ----------------------------------------------------------------------------------------------------------------------
 # What a receipt's lines became is remembered per peer and comes back with the shop's next receipt
-def _visit(inbox, name, number, items) -> str:
+def _visit(inbox, name, number, *rows) -> str:
     qr = LIDL.replace("G:FS 0421/000317", f"G:FS 0421/{number}")
-    return make_jalr(inbox, name, codes=[qr], extra=paper_scan(items, effect=True))
+    return make_jalr(inbox, name, codes=[qr], text='\n'.join(("40 LOJA",) + rows + ("40 TOTAL | 520 11,94",)))
 
 
 def test_item_names_and_categories_are_remembered_per_peer(owner, inbox):
-    banana = {"role": "item", "text": "BANANA KG", "amount": "1.41", "sign_printed": "positive", "quantity": "0.705",
-              "unit_price": "2.00", "tax_code": "A"}
-    _visit(inbox, "20260814-184200-00000001.jalr", "000317", [banana, ("item", "HUGGS CUECAS T5 24U", "10.53")])
+    _visit(inbox, "20260814-184200-00000001.jalr", "000317", "40 BANANA KG | 260 0,705 x 2,00 | 520 1,41",
+           "40 HUGGS CUECAS T5 24U | 502 10,53")
     dialog = _dialog(owner)
     _load(dialog)
     assert dialog.slip_lines['category'].tolist() == [0, 0] and dialog.slip_lines['memory'].tolist() == ['', '']
@@ -1059,9 +963,8 @@ def test_item_names_and_categories_are_remembered_per_peer(owner, inbox):
     assert _operations() == 1
 
     # the next visit: another weight of bananas, the diapers read a letter off, and a new item
-    banana = dict(banana, amount="3.00", quantity="1.500")
-    _visit(inbox, "20260821-184200-00000002.jalr", "000400",
-           [banana, ("item", "HUGS CUECAS T5 24U", "8.44"), ("item", "LEITE", "0.50")])
+    _visit(inbox, "20260821-184200-00000002.jalr", "000400", "40 BANANA KG | 260 1,500 x 2,00 | 520 3,00",
+           "40 HUGS CUECAS T5 24U | 520 8,44", "40 LEITE | 520 0,50")
     dialog.refreshInbox()
     _load(dialog)                                                      # the peer is known by the shop's name
     assert dialog.slip_lines[['name', 'category', 'tag', 'memory']].values.tolist() == [
@@ -1089,7 +992,7 @@ def test_item_names_and_categories_are_remembered_per_peer(owner, inbox):
 def test_lines_are_recalled_when_the_peer_is_chosen(owner, inbox):
     JalReceiptMemory(1).remember("LEITE", "milk", PredefinedCategory.Taxes, None)
     JalReceiptMemory(1).remember("PAO", "", PredefinedCategory.Taxes, None)
-    _visit(inbox, "20260814-184200-00000001.jalr", "000317", [("item", "LEITE", "1.41"), ("item", "PAO", "10.53")])
+    _visit(inbox, "20260814-184200-00000001.jalr", "000317", "40 LEITE | 520 1,41", "40 PAO | 502 10,53")
     dialog = _dialog(owner)
     _load(dialog)
     assert dialog.ui.PeerEdit.selected_id == 0 and dialog.slip_lines['category'].tolist() == [0, 0]
@@ -1127,8 +1030,7 @@ def test_receipt_without_lines_is_not_added(owner, inbox):
 
 
 def test_green_items_that_dont_add_up_are_loaded_as_read(owner, inbox):
-    make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL],
-              extra=paper_scan([("item", "LEITE", "1.94")], effect=True))
+    make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL], text="40 LEITE | 520 1,94\n40 TOTAL | 520 11,94")
     dialog = _dialog(owner)
     _load(dialog)
     assert dialog.slip_lines['amount'].tolist() == [Decimal('-1.94')]
@@ -1136,20 +1038,9 @@ def test_green_items_that_dont_add_up_are_loaded_as_read(owner, inbox):
     assert dialog.ui.DifferenceLbl.text() == "Difference: 10.00"
 
 
-# A RED scan whose code jal can parse (its VAT parts may not add up) is checked against the code's total, unasked
-def test_red_scan_with_a_code_is_checked_against_its_total(owner, inbox):
-    _unreconciled(inbox, status="red")
-    dialog = _dialog(owner)
-    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR and items: NIF 503340855, 11.94"
-    _load(dialog)
-    assert dialog.slip_lines['amount'].tolist() == [Decimal('-10.00'), Decimal('-1.00')]
-    assert dialog.ui.VerdictLbl.text() == "Not reconciled, check the lines"
-    assert dialog.ui.DifferenceLbl.text() == "Difference: 0.94"
-
-
 # The page images of a scan without a code are searched for it when it is loaded, once per file
 def test_code_missed_by_the_phone_is_found_on_load(owner, inbox, monkeypatch):
-    path = _unreconciled(inbox, status="red", codes=())
+    path = _unreconciled(inbox, codes=())
     searched, asked = [], []
     monkeypatch.setattr("jal.data_import.receipt_codes.pyzbar", True)
     monkeypatch.setattr("jal.data_import.receipt_codes.image_codes", lambda pages: searched.append(pages) or [(1, LIDL)])
@@ -1157,11 +1048,11 @@ def test_code_missed_by_the_phone_is_found_on_load(owner, inbox, monkeypatch):
     dialog = _dialog(owner)
     assert dialog.ui.InboxList.item(0, 2).text() == "Not verified, no fiscal code"
     _load(dialog)
-    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR and items: NIF 503340855, 11.94"
+    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR: NIF 503340855, 11.94"
     assert dialog.receipt_api.number() == NUMBER and not asked
     dialog.refreshInbox()                                     # the file keeps what was found
-    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR and items: NIF 503340855, 11.94"
-    path = _unreconciled(inbox, status="red", codes=())      # ... and that nothing was
+    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR: NIF 503340855, 11.94"
+    path = _unreconciled(inbox, codes=())      # ... and that nothing was
     monkeypatch.setattr("jal.data_import.receipt_codes.image_codes", lambda pages: searched.append(pages) or [])
     dialog.refreshInbox()
     _load(dialog)
@@ -1172,9 +1063,7 @@ def test_code_missed_by_the_phone_is_found_on_load(owner, inbox, monkeypatch):
 
 # A slip without a code is dated by what it prints
 def test_scan_without_a_code_takes_its_printed_time(owner, inbox, monkeypatch):
-    rows = [{"page": 1, "text": x} for x in ("PARQUE", "26-08-12 17:23:58", "COMPRA 2,70")]
-    make_jalr(inbox, "20260814-184200-00000001.jalr",
-              extra=dict(paper_scan([("item", "COMPRA", "2.70")], "red"), ocr={"lines": rows}))
+    make_jalr(inbox, "20260814-184200-00000001.jalr", text="40 PARQUE\n40 26-08-12 17:23:58\n40 COMPRA | 520 2,70")
     monkeypatch.setattr("jal.data_import.receipt_codes.pyzbar", None)
     monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.Yes)
     dialog = _dialog(owner)
@@ -1189,8 +1078,8 @@ def test_category_is_guessed_by_the_ledger(owner, inbox):
         "timestamp": 1785542400, "account_id": 1, "peer_id": 1, "lines": [
             {"category_id": PredefinedCategory.Fees, "amount": "-1.00", "note": "Leite meio gordo 1L"}]})
     JalReceiptMemory(1).remember("LEITE MEIO GORDO", "milk", PredefinedCategory.Taxes, None)
-    _visit(inbox, "20260814-184200-00000001.jalr", "000317",
-           [("item", "LEITE MEIO GORDO", "1.41"), ("item", "PARAFUSOS", "10.53")])
+    _visit(inbox, "20260814-184200-00000001.jalr", "000317", "40 LEITE MEIO GORDO | 520 1,41",
+           "40 PARAFUSOS | 502 10,53")
     dialog = _dialog(owner)
     _load(dialog)
     assert dialog.slip_lines[['name', 'category', 'memory']].values.tolist() == [
@@ -1204,7 +1093,7 @@ def test_category_is_guessed_by_the_ledger(owner, inbox):
 
 # Without a code there is no total, no date and no document number: the scan's own time, and no second-import guard
 def test_red_scan_without_a_code_brings_its_lines_alone(owner, inbox, monkeypatch):
-    path = _unreconciled(inbox, status="red", codes=(), shop_name="MERCADO DA ESQUINA")
+    path = _unreconciled(inbox, codes=(), shop="MERCADO DA ESQUINA")
     dialog = _dialog(owner)
     assert dialog.ui.InboxList.item(0, 2).text() == "Not verified, no fiscal code"
     asked = []
@@ -1225,7 +1114,7 @@ def test_red_scan_without_a_code_brings_its_lines_alone(owner, inbox, monkeypatc
 
 def test_skipped_file_leaves_the_inbox_without_an_operation(owner, inbox):
     first = make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL])
-    second = make_jalr(inbox, "20260814-184300-00000002.jalr", kind="image_import")
+    second = make_jalr(inbox, "20260814-184300-00000002.jalr", source="image")
     dialog = _dialog(owner)
     before = _operations()
     dialog.ui.InboxList.setCurrentCell(0, 0)
@@ -1250,10 +1139,6 @@ def _card_account(cards="1234", currency_id=EUR, name='Card bank') -> int:
     return account.id()
 
 
-def _ocr(*rows) -> dict:
-    return {"ocr": {"engine": "test", "lines": [{"page": 1, "text": x} for x in rows]}}
-
-
 def _load(dialog, row=0):
     dialog.ui.InboxList.setCurrentCell(row, 0)
     dialog.loadInboxReceipt()
@@ -1261,7 +1146,7 @@ def _load(dialog, row=0):
 
 def test_account_is_chosen_by_the_card_a_pdf_prints(owner, inbox):
     account_id = _card_account()
-    make_jalr(inbox, "20260814-190000-00000005.jalr", kind="pdf_import", codes=[QR],
+    make_jalr(inbox, "20260814-190000-00000005.jalr", source="pdf", codes=[QR],
               pdf=make_pdf(lidl_receipt() + [(10, 500, "CARTAO: ****1234     TC:9E1F0B3C")], form=True))
     dialog = _dialog(owner)
     _load(dialog)
@@ -1270,7 +1155,8 @@ def test_account_is_chosen_by_the_card_a_pdf_prints(owner, inbox):
 
 def test_account_is_chosen_by_the_card_a_paper_scan_reads(owner, inbox):
     account_id = _card_account()
-    make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL], extra=_ocr("MULTIBANCO 11,94", "CARTA0: ****1234"))
+    make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL],
+              text="40 MULTIBANCO | 520 11,94\n40 CARTA0: ****1234")
     dialog = _dialog(owner)
     _load(dialog)
     assert dialog.ui.AccountEdit.selected_id == account_id
@@ -1280,9 +1166,9 @@ def test_card_account_is_the_one_in_the_currency_of_the_qr(owner, inbox, monkeyp
     _card_account(currency_id=USD, name='Card.USD')
     eur_id = _card_account(currency_id=EUR, name='Card.EUR')
     rub_id = _card_account(currency_id=RUB, name='Card.RUB')
-    make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL], extra=_ocr("CARTAO: ****1234"))
-    make_jalr(inbox, "20260814-184300-00000002.jalr", codes=[FNS], extra=_ocr("CARTAO: ****1234"))
-    make_jalr(inbox, "20260814-184400-00000003.jalr", kind="pdf_import",
+    make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL], text="40 CARTAO: ****1234")
+    make_jalr(inbox, "20260814-184300-00000002.jalr", codes=[FNS], text="40 CARTAO: ****1234")
+    make_jalr(inbox, "20260814-184400-00000003.jalr", source="pdf",
               pdf=make_pdf(lidl_receipt() + [(10, 500, "CARTAO: ****1234")]))       # no QR read: any currency
     dialog = _dialog(owner)
     monkeypatch.setattr(dialog, "downloadSlipJSON", lambda: None)   # FNS itself is not asked
@@ -1297,7 +1183,7 @@ def test_card_account_is_the_one_in_the_currency_of_the_qr(owner, inbox, monkeyp
 def test_card_account_is_the_one_in_the_currency_a_pdf_without_a_code_prints(owner, inbox):
     _card_account(cards="4321", currency_id=USD, name='Card.USD')
     eur_id = _card_account(cards="4321", currency_id=EUR, name='Card.EUR')
-    make_jalr(inbox, "20260820-090500-00000001.jalr", kind="pdf_import", pdf=make_pdf(invoice_fragments(invoice())))
+    make_jalr(inbox, "20260820-090500-00000001.jalr", source="pdf", pdf=make_pdf(invoice_fragments(invoice())))
     dialog = _dialog(owner)
     _load(dialog)
     assert dialog.ui.AccountEdit.selected_id == eur_id
@@ -1306,8 +1192,8 @@ def test_card_account_is_the_one_in_the_currency_a_pdf_without_a_code_prints(own
 
 def test_account_of_the_previous_receipt_is_not_kept(owner, inbox):
     _card_account()
-    make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL], extra=_ocr("MULTIBANCO 11,94"))
-    make_jalr(inbox, "20260814-184300-00000002.jalr", codes=[PHARMACY], extra=_ocr("CARTAO: ****9999"))
+    make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL], text="40 MULTIBANCO | 520 11,94")
+    make_jalr(inbox, "20260814-184300-00000002.jalr", codes=[PHARMACY], text="40 CARTAO: ****9999")
     dialog = _dialog(owner)
     for row in (0, 1):                     # no card printed; a card no account holds
         dialog.ui.AccountEdit.selected_id = 1
@@ -1380,3 +1266,84 @@ def test_pdf_of_the_computer_joins_the_inbox(owner, inbox, tmp_path, monkeypatch
     dialog.loadInboxReceipt()
     assert dialog.receipt_api.slip_lines()[0]["name"].startswith("TOMATE REDONDO")
     assert dialog._inbox_file.startswith(str(inbox))
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# A second reading of the scans that is never made: the tests give its results
+@pytest.fixture
+def second_reading(monkeypatch):
+    monkeypatch.setattr(ReceiptOcr, "enabled", staticmethod(lambda: True))
+    monkeypatch.setattr(ReceiptOcr, "_start", lambda self: None)
+
+    def give(dialog, path, text=None):
+        dialog._ocr._queue = [x for x in dialog._ocr._queue if x["file"] != path]
+        if text is None:
+            dialog._ocr.failed.emit(path, "no reason")
+        else:
+            dialog._ocr.read.emit(path, reading_of(text, engine="second"))
+    return give
+
+
+def test_second_reading_replaces_the_lines_it_proves(owner, inbox, second_reading):
+    make_jalr(inbox, "20260814-184100-00000000.jalr", source="pdf", pdf=make_pdf(lidl_receipt()))
+    other = make_jalr(inbox, "20260814-184100-00000001.jalr", codes=[PHARMACY], text=PROVEN)
+    path = make_jalr(inbox, "20260814-184200-00000002.jalr", codes=[LIDL], text=UNPROVEN)
+    dialog = _dialog(owner)
+    assert dialog._ocr.waits(path) and dialog._ocr.waits(other) and len(dialog._ocr._queue) == 2     # not the PDF
+    _load(dialog, 2)
+    assert dialog.ui.VerdictLbl.text() == "Not reconciled, check the lines. The scan is being read once more"
+    dialog.ui.AccountEdit.selected_id = 1
+    dialog.ui.PeerEdit.selected_id = 1
+    dialog.ui.NoteEdit.setText("Weekly shopping")
+    second_reading(dialog, path, PROVEN)
+    assert dialog.slip_lines['name'].tolist() == ["LEITE", "VINHO"]
+    assert dialog.ui.VerdictLbl.text() == "Reconciled automatically"
+    assert dialog.ui.AccountEdit.selected_id == dialog.ui.PeerEdit.selected_id == 1     # what the user has set stays
+    assert dialog.ui.NoteEdit.text() == "Weekly shopping"
+    assert not JalrFile.open(path).text_to_read
+    dialog.refreshInbox()
+    assert not dialog._ocr.waits(path)
+
+
+def test_second_reading_leaves_the_lines_the_user_works_on(owner, inbox, second_reading):
+    path = make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL], text=UNPROVEN)
+    dialog = _dialog(owner)
+    _load(dialog)
+    dialog.model.setData(dialog.model.index(0, 0), "milk")
+    second_reading(dialog, path, PROVEN)
+    assert dialog.slip_lines['name'].tolist() == ["milk", "PAO"]
+    assert "There is a better reading" in dialog.ui.VerdictLbl.text()
+    _load(dialog)
+    assert dialog.slip_lines['name'].tolist() == ["LEITE", "VINHO"]
+    assert dialog.ui.VerdictLbl.text() == "Reconciled automatically"
+
+
+def test_second_reading_that_is_no_better_or_fails(owner, inbox, second_reading):
+    path = make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL], text=UNPROVEN)
+    dialog = _dialog(owner)
+    _load(dialog)
+    second_reading(dialog, path, "40 LOJA")
+    assert dialog.slip_lines['name'].tolist() == ["LEITE", "PAO"]
+    assert dialog.ui.VerdictLbl.text() == "Not reconciled, check the lines"
+    path = make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL], text=UNPROVEN)
+    dialog.refreshInbox()
+    _load(dialog)
+    assert dialog._ocr.waits(path)
+    second_reading(dialog, path)
+    assert dialog.ui.VerdictLbl.text() == "Not reconciled, check the lines"
+    dialog.refreshInbox()
+    assert not dialog._ocr.waits(path)                        # it isn't tried again
+    path = make_jalr(inbox, "20260814-184300-00000002.jalr", codes=[PHARMACY], text=UNPROVEN)
+    dialog.refreshInbox()
+    os.remove(path)
+    second_reading(dialog, path, PROVEN)                      # a file that has gone meanwhile
+    assert dialog.ui.VerdictLbl.text() == "Not reconciled, check the lines"
+
+
+# A scan that nobody has read yet can be imported once it has a reading
+def test_scan_without_text_is_read_by_jal(owner, inbox, second_reading):
+    path = make_jalr(inbox, "20260814-184200-00000001.jalr", source="image")
+    dialog = _dialog(owner)
+    assert dialog.ui.InboxList.item(0, 2).text() == "Unsupported: no QR code found"
+    second_reading(dialog, path, UNPROVEN)
+    assert dialog.ui.InboxList.item(0, 2).text() == "Not verified, no fiscal code"

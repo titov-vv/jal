@@ -15,16 +15,16 @@ from jal.data_import.receipts.tokens import Kind, QUANTITY_EXPRESSION, decimal_s
 
 
 # The printed rows of a receipt: '40 LEITE | 520 1,41 | 640 B' is a row with words at x of 40, 520 and 640.
-# The content is made up, the geometry is of real receipts: 18 pixels for a character
+# The content is made up, the geometry is of real receipts: 18 pixels for a character. A row after '~' is read poorly.
 def rows_of(text: str, page: int = 1) -> list:
     lines = []
     for i, printed in enumerate(x.strip() for x in text.strip().splitlines()):
-        y, words = 50 * (i + 1), []
-        for part in printed.split(' | '):
+        y, words, confidence = 50 * (i + 1), [], 0.3 if printed.startswith('~') else 0.9
+        for part in printed.lstrip('~').split(' | '):
             at, part = part.split(' ', 1)
             at = int(at)
             for word in part.split(' '):
-                words.append(Word(word, 0.9, (at, y, len(word) * 18, 40)))
+                words.append(Word(word, confidence, (at, y, len(word) * 18, 40)))
                 at += (len(word) + 1) * 18
         left, right = min(x.left for x in words), max(x.right for x in words)
         lines.append(Line(page, ' '.join(x.text for x in words), words, (left, y, right - left, 40)))
