@@ -295,6 +295,17 @@ def test_codes_found_by_jal_are_kept_in_the_file(tmp_path):
     assert os.listdir(tmp_path) == ["a.jalr"]
 
 
+def test_file_that_cant_be_changed_stays_as_it_was(tmp_path, monkeypatch):
+    path = make_jalr(tmp_path, "a.jalr", extra=paper_scan([("item", "BANANA", "11.94")], "red"))
+    before = open(path, 'rb').read()
+    def refuse(*args):
+        raise PermissionError("read-only")
+    monkeypatch.setattr("jal.data_import.receipt_inbox.os.replace", refuse)
+    with pytest.raises(OSError):
+        JalrFile.open(path).store_codes([])
+    assert os.listdir(tmp_path) == ["a.jalr"] and open(path, 'rb').read() == before
+
+
 @pytest.mark.parametrize("rows, day, captured, expected", [
     (["26-09- 23 17:23:58"], None, date(2026, 9, 26), (date(2026, 9, 23), time(17, 23, 58))),     # not 26 Sep 2023
     (["Data: 23/09/2026", "Hora 10:00"], None, date(2026, 9, 26), (date(2026, 9, 23), None)),

@@ -249,10 +249,15 @@ class JalrFile:
     # Adds a member of jal's own to the container, which is replaced as a whole: it is never left half-written
     def _add_member(self, name: str, content):
         unfinished = self._path + ".part"
-        shutil.copy(self._path, unfinished)
-        with zipfile.ZipFile(unfinished, 'a', zipfile.ZIP_DEFLATED) as container:
-            container.writestr(name, json.dumps(content, ensure_ascii=False))
-        os.replace(unfinished, self._path)
+        try:
+            shutil.copy(self._path, unfinished)
+            with zipfile.ZipFile(unfinished, 'a', zipfile.ZIP_DEFLATED) as container:
+                container.writestr(name, json.dumps(content, ensure_ascii=False))
+            os.replace(unfinished, self._path)
+        except OSError:
+            if os.path.exists(unfinished):
+                os.remove(unfinished)
+            raise
 
     def pdf_bytes(self) -> bytes:
         with zipfile.ZipFile(self._path) as container:
