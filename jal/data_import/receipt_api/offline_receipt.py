@@ -9,6 +9,7 @@ from jal.data_import.receipt_api.pt_at_qr import AtQr
 from jal.data_import.receipt_inbox import JalrFile, PaperItem
 from jal.data_import.receipt import ReceiptItem, LineTrust, Verdict, shop_profile, line_name, vat_problems, \
     discount_line, parse_vouchers, printed_moment
+from jal.constants import PredefinedCategory
 from jal.db.clock import local_zone
 
 OCR_CONFIDENCE_THRESHOLD = Decimal('0.5')     # provisional: the phone's own 'ocr_confidence' bar
@@ -29,11 +30,17 @@ class ReceiptOffline(ReceiptAPI):
         super().__init__()
         self._shop_name = shop_name
         self._date_time = date_time
-        self._lines = lines
+        self._lines = [self._categorized(x, total is not None and total > 0) for x in lines]
         self._number = number
         self._total = total
         self._verdict = verdict
         self._currency = currency
+
+    # A line against the receipt's own direction is money off
+    @staticmethod
+    def _categorized(line: dict, is_return: bool) -> dict:
+        money_off = line['amount'] < 0 if is_return else line['amount'] > 0
+        return {'category': PredefinedCategory.Discounts} | line if money_off else line
 
     # A receipt of the Portuguese fiscal QR, for the day it gives: the 'lines' given or one line of its total,
     # then the vouchers its 'text' shows as paid. Its time is the printed one, else that of a same-day scan, else 00:00.

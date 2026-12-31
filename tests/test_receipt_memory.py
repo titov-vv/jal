@@ -72,10 +72,17 @@ def test_category_by_the_notes_of_the_ledger(prepare_db_ledger):
     spend(2, "LEITE UHT MEIO GORDO", FEES)                   # the last use of the same note counts
     spend(3, "Bilhete de comboio", TAXES)
     spend(4, "Venda de garagem", TAXES, amount="5.00")       # money in tells nothing of a purchase
+    for i, note in enumerate(("Banana Madeira", "Banana bio", "Chips banana", "Doce de banana", "Banana seca")):
+        spend(5 + i, note, FEES)
+    spend(10, "Doce para o gato", TAXES)
+    spend(11, "Queijo flamengo fatiado", TAXES)
     history = JalLedgerHistory()
     assert history.category("leite uht meio-gordo (2 x 0.89)") == FEES
-    assert history.category("LEITE MEI0 GORDO UHT") == FEES
+    assert history.category("QUEIJ0 FLAMENGO FAT") == TAXES                       # by a similar note
     assert history.category("BILHETE COMBOIO") == TAXES
+    assert JalLedgerHistory(before=2).category("LEITE UHT MEIO GORDO") == TAXES
+    assert history.category("BANANA AMERICA LATINA 1KG") == FEES                 # by a word always used for one category
+    assert history.category("COMIDA GATO") == history.category("DOCE XPTO") == 0   # used once; for two categories
     assert history.category("PARAFUSOS") == history.category("VENDA DE GARAGEM") == history.category("-") == 0
 
 

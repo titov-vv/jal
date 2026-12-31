@@ -448,7 +448,7 @@ def test_pdf_receipt_of_an_unknown_shop_is_read_as_a_till_receipt(prepare_db):
     receipt = pdf_receipt(make_pdf(lidl_receipt(nif="509999999")), None, CAPTURED)
     assert receipt.slip_lines() == [dict(x, trust=LineTrust.PROVEN) for x in (
         {'name': "TOMATE REDONDO", 'amount': Decimal('-1.41')},
-        {'name': "Promocao Lidl Plus", 'amount': Decimal('0.41')},
+        {'name': "Promocao Lidl Plus", 'amount': Decimal('0.41'), 'category': PredefinedCategory.Discounts},
         {'name': "MORANGO 300G", 'amount': Decimal('-1.99')},
         {'name': "CROISSANT CHOCOLATE 80GR", 'amount': Decimal('-1.70')},
         {'name': "Saco de Papel", 'amount': Decimal('-0.15')})]
