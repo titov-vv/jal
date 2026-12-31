@@ -12,6 +12,7 @@ from jal.data_import.receipts.reconcile import Items, allowance
 from jal.data_import.receipts.tax_table import TaxRow
 from jal.data_import.receipt import ReceiptItem, LineTrust, Verdict, shop_profile, line_name, \
     discount_line, parse_vouchers, printed_moment, printed_number
+from jal.data_import.receipt_slip import Slip
 from jal.constants import PredefinedCategory
 from jal.db.clock import local_zone
 
@@ -24,7 +25,7 @@ CENT = Decimal('0.01')
 class ReceiptOffline(ReceiptAPI):
     def __init__(self, shop_name: str, date_time: QDateTime, lines: list, number: str = '',
                  total: Optional[Decimal] = None, verdict: str = '', currency: str = '',
-                 paper: Optional[PaperRead] = None):
+                 paper: Optional[PaperRead] = None, card: str = ''):
         super().__init__()
         self._shop_name = shop_name
         self._date_time = date_time
@@ -34,6 +35,7 @@ class ReceiptOffline(ReceiptAPI):
         self._verdict = verdict
         self._currency = currency
         self._paper = paper
+        self._card = card
 
     # A line against the receipt's own direction is money off
     @staticmethod
@@ -82,6 +84,17 @@ class ReceiptOffline(ReceiptAPI):
                    -paper.total if paper.proven else None, Verdict.PRINTED if paper.proven else Verdict.NO_CODE,
                    paper=paper)
 
+    # A slip is one line of what was paid; that of a cash machine is no spending and has no lines
+    @classmethod
+    def from_slip(cls, slip: Slip, captured_at: datetime, paper: PaperRead) -> 'ReceiptOffline':
+        moment = slip.moment or captured_at
+        date_time = QDateTime(QDate(moment.year, moment.month, moment.day),
+                              QTime(moment.hour, moment.minute, moment.second), local_zone())
+        line = {'name': slip.shop, 'amount': -slip.amount, 'source': (slip.row,),
+                'trust': LineTrust.READ if slip.agreed else LineTrust.UNRELIABLE}
+        return cls(slip.shop, date_time, [] if slip.is_cash else [line], '', -slip.amount,
+                   Verdict.CASH if slip.is_cash else Verdict.SLIP, paper=paper, card=slip.card)
+
     def activate_session(self) -> bool:
         return True
 
@@ -108,6 +121,9 @@ class ReceiptOffline(ReceiptAPI):
 
     def currency(self) -> str:
         return self._currency
+
+    def card(self) -> str:
+        return self._card
 
     def paper(self) -> Optional[PaperRead]:
         return self._paper

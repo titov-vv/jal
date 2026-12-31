@@ -103,7 +103,7 @@ def read_file(path: str, cache: dict) -> dict:
     if receipt_route.kind == Route.PT_QR:
         result['without_code'] = hidden_code_result(receipt, receipt_route.at_qr)
     result['state'] = {Verdict.RECONCILED: 'proven', Verdict.PRINTED: 'proven by print',
-                       Verdict.NO_CODE: 'no code'}.get(content.verdict(), 'check')
+                       Verdict.NO_CODE: 'no code', Verdict.SLIP: 'slip', Verdict.CASH: 'cash slip'}.get(content.verdict(), 'check')
     result['lines'] = [(x['name'], str(x['amount']), x.get('category', 0)) for x in content.slip_lines()]
     return dict(result, **compare(result)) if (result['number']) else result
 

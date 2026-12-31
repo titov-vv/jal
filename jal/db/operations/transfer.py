@@ -251,6 +251,16 @@ class Transfer(FeeCarrier, LedgerTransaction):
                  'amount': Decimal(amount)}
                 for oid, incoming, timestamp, amount in rows]
 
+    # The money transfer that took this amount from any account, the closest to the time and not more than 'distance'
+    # seconds away from it; 0 if there is none
+    @classmethod
+    def find_withdrawal(cls, amount: Decimal, timestamp: int, distance: int) -> int:
+        rows = cls._read_to_list("SELECT oid, withdrawal_timestamp, withdrawal FROM transfers "
+                                 "WHERE symbol_id IS NULL AND ABS(withdrawal_timestamp - :timestamp) <= :distance",
+                                 [(":timestamp", timestamp), (":distance", distance)], cast=[int, int, Decimal])
+        return min(((abs(moment - timestamp), oid) for oid, moment, value in rows if value == amount),
+                   default=(0, 0))[1]
+
     # oid of the money transfer that records the movement the one-ended 'data' describes, or 0 if there is none.
     # The far end may have been filled in since (by hand or by settlement), so only the known side is compared;
     # 'number' stays in the key, as it is all that tells two same-day payments of one amount apart.

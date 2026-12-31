@@ -54,6 +54,10 @@ class ReceiptAPI(QObject):
     def currency(self) -> str:
         return ''
 
+    # Returns the last digits of the card that paid if the source has them apart from its text, empty if it doesn't
+    def card(self) -> str:
+        return ''
+
     # Returns what the lines were read from on a scan (a PaperRead), None if they come from anything else
     def paper(self):
         return None

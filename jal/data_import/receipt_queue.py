@@ -2,20 +2,21 @@ import os
 from decimal import Decimal
 from typing import Optional
 from PySide6.QtCore import QDateTime, QObject, QTimer, Signal
-from jal.data_import.receipt import LineTrust, Verdict, parse_card
+from jal.data_import.receipt import LineTrust, Verdict
 from jal.data_import.receipt_api.receipt_api import ReceiptAPI
 from jal.data_import.receipt_api.ru_fns import ReceiptRuFNS
 from jal.data_import.receipt_inbox import JalrFile, Route, move_done, route, scan_inbox
-from jal.data_import.receipt_reader import read_receipt, receipt_text
+from jal.data_import.receipt_reader import read_receipt, receipt_card
 from jal.data_import.receipts.tokens import folded_code
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.clock import local_zone
-from jal.db.operations import IncomeSpending, LedgerTransaction
+from jal.db.operations import IncomeSpending, LedgerTransaction, Transfer
 from jal.db.peer import JalPeer
 from jal.db.receipt_memory import JalLedgerHistory, JalReceiptMemory, recall_item
 
 DAY = 86400
+SAME_PAYMENT = 4 * 3600      # seconds between two records of one payment, at most
 
 
 # The account whose card has these last digits, 0 if there is none; 'currency' is a code, any currency if empty
@@ -30,6 +31,16 @@ def account_by_card(digits: Optional[str], currency: str) -> int:
 def is_imported(number: str, timestamp: int, is_printed: bool) -> bool:
     return bool(IncomeSpending.find_by_number(number)
                 or is_printed and IncomeSpending.find_by_printed_number(number, timestamp))
+
+
+# The operation that may be of the same payment: it has the same amount and is close in time. A receipt with a number
+# isn't one of those that have another. 'content' is a ReceiptAPI; 0 if there is none.
+def similar_operation(content: ReceiptAPI, amount: Decimal, timestamp: int) -> int:
+    if not amount:
+        return 0
+    if content.verdict() == Verdict.CASH:
+        return Transfer.find_withdrawal(abs(amount), timestamp, SAME_PAYMENT)
+    return IncomeSpending.find_by_amount(amount, timestamp, SAME_PAYMENT, unnumbered=bool(content.number()))
 
 
 # Writes a receipt into the ledger and remembers the shop and what its items became. 'lines' are {'name', 'amount',
@@ -65,6 +76,8 @@ class InboxEntry:
     CHECK = "check"
     NO_CODE = "no_code"
     DOWNLOAD = "download"          # its lines come from the tax service
+    SLIP = "slip"                  # of a card terminal: the payment without its items
+    CASH = "cash"                  # of a cash machine: not imported
     IMPORTED = "imported"          # its document is in the ledger
     REPEAT = "repeat"              # another file of the inbox has the same document
     UNSUPPORTED = "unsupported"
@@ -76,6 +89,7 @@ class InboxEntry:
         self.problem = ''                              # why there is no content
         self.original: Optional['InboxEntry'] = None   # the better file of the same document
         self.imported = False
+        self.similar = 0                               # the operation of the ledger that may be of the same payment
         self.account_id = self.peer_id = 0
         self.lines = []                                # as store_receipt() takes them
         self.unknown = 0                               # lines whose category is a guess at most
@@ -114,17 +128,20 @@ class InboxEntry:
                 self.content = ReceiptRuFNS(qr_text=self.route.code)
             else:
                 self.content = read_receipt(self.receipt, self.route)
-            self.card = parse_card(receipt_text(self.receipt, self.content))
+            self.card = receipt_card(self.receipt, self.content)
         except (OSError, ValueError) as e:
             self.content, self.problem = None, str(e)
 
     # Finds in the ledger all that it tells of the receipt
     def judge(self, history: JalLedgerHistory):
         self.is_judged, self.imported, self.lines, self.unknown = True, False, [], 0
-        self.account_id = self.peer_id = 0
+        self.account_id = self.peer_id = self.similar = 0
         if self.content is None:
             return
         self.imported = is_imported(self.number, self.timestamp, not self.is_coded)
+        if self.total is not None:
+            is_return = self.content.total() is not None and self.content.total() > 0
+            self.similar = similar_operation(self.content, self.total if is_return else -self.total, self.timestamp)
         self.peer_id = JalPeer.get_id_by_mapped_name(self.content.shop_name()) or 0
         self.account_id = account_by_card(self.card, self.route.currency or self.content.currency())
         if self.route.kind == Route.FNS:
@@ -176,6 +193,10 @@ class InboxEntry:
         return self.content.paper().printed if self.content.paper() is not None else None
 
     @property
+    def is_slip(self) -> bool:
+        return self.content is not None and self.content.verdict() in (Verdict.SLIP, Verdict.CASH)
+
+    @property
     def is_proven(self) -> bool:
         return self.content is not None and self.content.verdict() == Verdict.RECONCILED
 
@@ -195,19 +216,21 @@ class InboxEntry:
             return self.DOWNLOAD
         if self.is_proven:
             return self.READY if self._is_ready() else self.PROVEN
-        return {Verdict.PRINTED: self.PRINTED, Verdict.NO_CODE: self.NO_CODE}.get(self.content.verdict(), self.CHECK)
+        return {Verdict.PRINTED: self.PRINTED, Verdict.NO_CODE: self.NO_CODE, Verdict.SLIP: self.SLIP,
+                Verdict.CASH: self.CASH}.get(self.content.verdict(), self.CHECK)
 
     def _is_ready(self) -> bool:
         return self.route.at_qr is not None and self.account_id and self.peer_id and self.lines and not self.unknown \
-            and not any(x['trust'] == LineTrust.MISSING for x in self.lines) \
+            and not self.similar and not any(x['trust'] == LineTrust.MISSING for x in self.lines) \
             and sum((x['amount'] for x in self.lines), Decimal('0')) == self.content.total()
 
     # True if both files are of one document. A number that was read off the paper may have misread characters or no tax
-    # number; where there is none the same total on the same day tells it
+    # number; where there is none the same total on the same day tells it. A slip belongs to a receipt of its time.
     def is_same(self, other: 'InboxEntry') -> bool:
         if self.is_coded and other.is_coded:
             return self.number == other.number
-        if abs(self.timestamp - other.timestamp) >= DAY:
+        slips = self.is_slip + other.is_slip
+        if abs(self.timestamp - other.timestamp) >= (DAY, SAME_PAYMENT, 60)[slips]:
             return False
         if self.number and other.number:
             return self.has_number_of(other)
@@ -219,7 +242,7 @@ class InboxEntry:
 
     # Which of the files of one document is the one to import: the one whose lines are proven
     def rank(self) -> tuple:
-        return self.is_proven, self.content.verdict() == Verdict.PRINTED, self.is_coded
+        return self.is_proven, self.content.verdict() == Verdict.PRINTED, self.is_coded, not self.is_slip
 
     def store(self):
         store_receipt(self.lines, self.timestamp, self.account_id, self.peer_id, self.content.shop_name(), self.number)

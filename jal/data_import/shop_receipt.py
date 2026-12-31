@@ -17,6 +17,7 @@ from jal.db.display_format import ts2dt
 from jal.widgets.helpers import set_date_formats, restore_columns, save_columns
 from jal.widgets.theme import Theme, Meaning
 from jal.db.helpers import localize_decimal
+from jal.db.operations import IncomeSpending
 from jal.db.peer import JalPeer
 from jal.db.receipt_memory import JalLedgerHistory, JalReceiptMemory, recall_item
 from jal.db.clock import local_zone
@@ -30,11 +31,12 @@ from jal.widgets.account_dialog import AccountListDialog
 from jal.ui.ui_receipt_import_dlg import Ui_ImportShopReceiptDlg
 from jal.data_import.receipt_api.offline_receipt import line_of_row
 from jal.data_import.receipt_api.ru_fns import ReceiptRuFNS
-from jal.data_import.receipt import LineTrust, Verdict, parse_card
+from jal.data_import.receipt import LineTrust, Verdict
 from jal.data_import.receipt_ocr import ReceiptOcr
 from jal.data_import.receipt_pdf import pdf_codes
-from jal.data_import.receipt_reader import read_receipt, receipt_text
-from jal.data_import.receipt_queue import InboxEntry, ReceiptQueue, account_by_card, is_imported, store_receipt
+from jal.data_import.receipt_reader import read_receipt, receipt_card
+from jal.data_import.receipt_queue import InboxEntry, ReceiptQueue, account_by_card, is_imported, similar_operation, \
+    store_receipt
 from jal.data_import.receipt_ready_dlg import ReadyReceiptsDialog
 from jal.data_import import receipt_codes
 from jal.data_import.receipt_inbox import JalrFile, ReceiptCode, Route, move_done, wrap_pdf
@@ -290,7 +292,8 @@ class ImportReceiptDialog(QDialog):
     CAPTURED, SOURCE, SHOP, DATE, TOTAL, LINES, STATE = range(7)      # columns of InboxList
     STATE_MEANING = {InboxEntry.READY: Meaning.POSITIVE, InboxEntry.PROVEN: Meaning.POSITIVE,
                      InboxEntry.PRINTED: Meaning.POSITIVE, InboxEntry.CHECK: Meaning.WARNING,
-                     InboxEntry.NO_CODE: Meaning.WARNING, InboxEntry.FAILED: Meaning.NEGATIVE,
+                     InboxEntry.NO_CODE: Meaning.WARNING, InboxEntry.SLIP: Meaning.INFO,
+                     InboxEntry.CASH: Meaning.MUTED, InboxEntry.FAILED: Meaning.NEGATIVE,
                      InboxEntry.WAITING: Meaning.MUTED, InboxEntry.IMPORTED: Meaning.MUTED,
                      InboxEntry.REPEAT: Meaning.MUTED, InboxEntry.UNSUPPORTED: Meaning.MUTED}
 
@@ -410,7 +413,7 @@ class ImportReceiptDialog(QDialog):
                 if column == self.STATE:
                     item.setToolTip(text)
                     if entry.state in self.STATE_MEANING:
-                        item.setForeground(Theme.text(self.STATE_MEANING[entry.state]))
+                        item.setForeground(Theme.text(self._state_meaning(entry)))
                 self.ui.InboxList.setItem(row, column, item)
         self._show_ready()
 
@@ -431,6 +434,18 @@ class ImportReceiptDialog(QDialog):
         }
         return names[source]
 
+    # A payment that the ledger may have already is worth a look, and so is taken cash that it doesn't have
+    def _state_meaning(self, entry: InboxEntry) -> Meaning:
+        is_odd = not entry.similar if entry.state == InboxEntry.CASH else entry.similar and entry.state in (
+            InboxEntry.SLIP, InboxEntry.PROVEN, InboxEntry.PRINTED, InboxEntry.DOWNLOAD)
+        return Meaning.WARNING if is_odd else self.STATE_MEANING[entry.state]
+
+    # What the ledger has of the same payment
+    @staticmethod
+    def _similar_text(oid: int) -> str:
+        operation = IncomeSpending(oid)
+        return f"{ts2dt(operation.timestamp())}, {JalPeer(operation.peer()).name()}, {operation.account_name()}"
+
     def _state_text(self, entry: InboxEntry) -> str:
         states = {
             InboxEntry.WAITING: self.tr("Is being read"),
@@ -440,6 +455,9 @@ class ImportReceiptDialog(QDialog):
             InboxEntry.CHECK: self.tr("Check the lines"),
             InboxEntry.NO_CODE: self.tr("Check the lines, there is no fiscal code"),
             InboxEntry.DOWNLOAD: self.tr("Russian receipt, its lines are downloaded"),
+            InboxEntry.SLIP: self.tr("Card slip"),
+            InboxEntry.CASH: self.tr("Cash withdrawal, the ledger has its transfer") if entry.similar
+            else self.tr("Cash withdrawal, the ledger has no transfer of this amount at that time"),
             InboxEntry.IMPORTED: self.tr("In the ledger already"),
             InboxEntry.FAILED: entry.problem
         }
@@ -457,6 +475,8 @@ class ImportReceiptDialog(QDialog):
             missing += [] if entry.account_id else [self.tr("account")]
             missing += [self.tr("categories") + f" ({entry.unknown})"] if entry.unknown else []
             text += ", " + self.tr("to be set") + ": " + ", ".join(missing) if missing else ''
+        if entry.similar and entry.state not in (InboxEntry.CASH, InboxEntry.IMPORTED):
+            text += ". " + self.tr("The ledger has the same amount") + ": " + self._similar_text(entry.similar)
         return text
 
     def _unsupported_text(self, receipt_route: Route) -> str:
@@ -486,14 +506,18 @@ class ImportReceiptDialog(QDialog):
                 receipt_api = ReceiptRuFNS(qr_text=receipt_route.code)
             else:
                 receipt_api = read_receipt(receipt, receipt_route)
-            text = receipt_text(receipt, receipt_api)
+            card = receipt_card(receipt, receipt_api)
         except OSError as e:
             self._load_failed(receipt, self.tr("Receipt file can't be read") + f": {e}")
             return
         except ValueError as e:
             self._load_failed(receipt, str(e))
             return
-        if receipt_route.kind == Route.UNVERIFIED and receipt_api.verdict() not in Verdict.PROVEN:
+        if receipt_api.verdict() == Verdict.CASH:
+            self._load_failed(receipt, self.tr("It is a slip of a cash machine, which isn't imported: add a transfer to "
+                                               "your cash account if the ledger doesn't have it"))
+            return
+        if receipt_api.verdict() == Verdict.NO_CODE:
             if QMessageBox().question(self, self.tr("Receipt without a usable fiscal code"),
                                       self.tr("The scan has no fiscal code that could be relied on, and its lines "
                                               "don't add up to a printed total. A rescan is recommended. "
@@ -501,7 +525,7 @@ class ImportReceiptDialog(QDialog):
                                       QMessageBox.Yes, QMessageBox.No) != QMessageBox.Yes:
                 return
         self._ocr.hurry(receipt.path)
-        self._select_account_by_card(text, receipt_route.currency or receipt_api.currency())
+        self._select_account_by_card(card, receipt_route.currency or receipt_api.currency())
         self.receipt_api = receipt_api
         self._inbox_file = receipt.path
         self._scan = receipt if receipt.images else None
@@ -610,8 +634,8 @@ class ImportReceiptDialog(QDialog):
 
     # The account whose card the receipt prints; none without a match, so the last receipt's account isn't reused.
     # 'currency' is a code, any currency if empty
-    def _select_account_by_card(self, text: list, currency: str):
-        self.ui.AccountEdit.selected_id = account_by_card(parse_card(text), currency)
+    def _select_account_by_card(self, card: Optional[str], currency: str):
+        self.ui.AccountEdit.selected_id = account_by_card(card, currency)
 
     # PDF files of this computer join the inbox as the containers the phone would have made of them
     @Slot()
@@ -730,12 +754,16 @@ class ImportReceiptDialog(QDialog):
                                       "the date"), Meaning.POSITIVE),
             Verdict.NOT_RECONCILED: (self.tr("Check the lines: they don't add up to the total"), Meaning.WARNING),
             Verdict.NO_CODE: (self.tr("Check the lines: there is no usable fiscal code, a rescan is recommended"),
-                              Meaning.NEGATIVE)
+                              Meaning.NEGATIVE),
+            Verdict.SLIP: (self.tr("Card slip: one line of what was paid, the items aren't known"), Meaning.INFO)
         }
         loaded = self.slip_lines is not None
         text, meaning = verdicts.get(self.receipt_api.verdict() if loaded else '', ('', None))
         if loaded and self._is_imported(self.receipt_api.number()):
             text, meaning = self.tr("This receipt is in the ledger already"), Meaning.NEGATIVE
+        elif loaded and (similar := self._similar()):
+            warning = self.tr("The ledger has the same amount") + ": " + self._similar_text(similar)
+            text, meaning = f"{text}. {warning}" if text else warning, Meaning.WARNING
         elif loaded and self._better_reading:
             text += ". " + self.tr("There is a better reading of the scan: load the receipt again to use it")
         elif loaded and self._inbox_file and self.receipt_api.verdict() not in Verdict.PROVEN \
@@ -754,6 +782,11 @@ class ImportReceiptDialog(QDialog):
     def _is_imported(self, number: str) -> bool:
         return is_imported(number, self.ui.SlipDateTime.dateTime().toSecsSinceEpoch(),
                            self.receipt_api.verdict() in (Verdict.PRINTED, Verdict.NO_CODE))
+
+    # The operation of the ledger that may be of the same payment as the receipt in the form, 0 if there is none
+    def _similar(self) -> int:
+        amount = self._lines_total() if self._expected_total() is None else self._expected_total()
+        return similar_operation(self.receipt_api, amount, self.ui.SlipDateTime.dateTime().toSecsSinceEpoch())
 
     def _color_label(self, label, meaning):
         palette = QPalette(self.palette())
@@ -818,7 +851,7 @@ class ImportReceiptDialog(QDialog):
         pages = self._scan.page_images() if self._scan is not None else []
         self.ui.ScanView.set_pages(pages)
         self._set_scan_pane(self.ui.ScanView.has_pages())
-        if self._paper is not None and self.receipt_api.verdict() not in Verdict.PROVEN:
+        if self._paper is not None and self.receipt_api.verdict() not in Verdict.PROVEN + (Verdict.SLIP,):
             self.ui.ScanView.offer_rows({i: self._row_box(i) for i in self._paper.unread_rows})
 
     # Where the row is on the scan, as ScanView takes it
@@ -934,6 +967,13 @@ class ImportReceiptDialog(QDialog):
             logging.warning(self.tr("Not possible to import receipt: it is imported already") + f" ({number})")
             self._finish_inbox_file()
             return
+
+        if similar := self._similar():
+            if QMessageBox().question(self, self.tr("The payment may be in the ledger already"),
+                                      self.tr("The ledger has the same amount") + f": {self._similar_text(similar)}. "
+                                      + self.tr("Add the operation anyway?"),
+                                      QMessageBox.Yes, QMessageBox.No) != QMessageBox.Yes:
+                return
 
         expected = self._expected_total()
         if expected is not None and self._lines_total() != expected:

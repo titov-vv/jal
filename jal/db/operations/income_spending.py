@@ -1,4 +1,5 @@
 import logging
+from collections import defaultdict
 from decimal import Decimal
 from jal.constants import BookAccount, PredefinedCategory
 import jal.db.account
@@ -143,6 +144,20 @@ class IncomeSpending(LedgerTransaction):
                         "AND ABS(timestamp - :timestamp) < 86400",
                         [(":number", number), (":timestamp", timestamp)])
         return int(oid) if oid else 0
+
+    # The operation of this total, spent or got back, that is the closest to the time and not more than 'distance'
+    # seconds away from it, on any account; 0 if there is none. 'unnumbered' skips those with a document number.
+    @classmethod
+    def find_by_amount(cls, amount: Decimal, timestamp: int, distance: int, unnumbered: bool = False) -> int:
+        rows = cls._read_to_list("SELECT a.oid, a.timestamp, d.amount FROM actions AS a "
+                                 "JOIN action_details AS d ON d.pid=a.oid "
+                                 "WHERE ABS(a.timestamp - :timestamp) <= :distance AND (a.number='' OR :any=1)",
+                                 [(":timestamp", timestamp), (":distance", distance), (":any", int(not unnumbered))],
+                                 cast=[int, int, Decimal])
+        totals = defaultdict(Decimal)
+        for oid, moment, value in rows:
+            totals[(abs(moment - timestamp), oid)] += value
+        return min((x for x, total in totals.items() if total == amount), default=(0, 0))[1]
 
     # Every amount the account has in the category, as (timestamp, amount)
     @classmethod

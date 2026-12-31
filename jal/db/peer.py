@@ -59,9 +59,13 @@ class JalPeer(JalDB):
     # Returns possible peer_id by a given name
     @classmethod
     def get_id_by_mapped_name(cls, name: str) -> int:
+        if not name:       # a receipt that has no name of the shop tells nothing of it
+            return 0
         return cls._read("SELECT mapped_to FROM map_peer WHERE value=:name", [(":name", name)])
 
     def add_or_update_mapped_name(self, name: str) -> None:
+        if not name:
+            return
         _ = self._exec("INSERT OR REPLACE INTO map_peer (value, mapped_to) VALUES (:peer_name, :peer_id)",
                        [(":peer_name", name), (":peer_id", self._id)])
 

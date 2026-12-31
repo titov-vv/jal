@@ -144,7 +144,7 @@ def printed_number(lines: list) -> str:
     return f"{nif}:{number}" if number and nif else number
 
 
-_CARD = re.compile(r'CART[AÃ][O0]\s*:?\s*[*#Xx]{2,}\s*([0-9lIOo]{4})(?![0-9A-Za-z])', re.I)
+_CARD = re.compile(r'CART[AÃ][O0]+\s*:?\s*[*#Xx]{2,}\s*([0-9lIOo]{4})(?![0-9A-Za-z])', re.I)
 _CARD_DIGITS = str.maketrans('lIOo', '1100')     # OCR reads '1' and '0' as letters
 _CARD_BRAND = re.compile(r'\b(?:Mastercard|Visa|Maestro|American Express|Amex)\s*[-–]\s*(\d{4})\b', re.I)
 
@@ -243,6 +243,8 @@ class Verdict:
     PRINTED = "printed"                  # ... or, without a code, the total that the receipt prints twice
     NOT_RECONCILED = "not_reconciled"
     NO_CODE = "no_code"                  # there is neither a code nor such a total
+    SLIP = "slip"                        # it is what a card terminal printed: the payment and nothing of the items
+    CASH = "cash"                        # ... or a cash machine
 
     PROVEN = (RECONCILED, PRINTED)
 
