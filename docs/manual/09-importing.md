@@ -302,8 +302,10 @@ nothing close enough. A category that is known is shown in one colour, a guess t
 tooltip tells where it comes from and shows the text as printed. Changing a line makes it yours, and
 what you add is what is remembered next time.
 
-Choose the account and the peer and press **Add**. The account is chosen for you when the receipt names a
-card whose last four digits are recorded in an account's details (*Card (last 4 digits)*). A receipt
+Choose the account and the peer and press **Add**. JAL remembers the peer you chose for the shop: if it was
+the wrong one, choose another on the next receipt and that one is remembered instead. A receipt that
+doesn't tell its shop leaves the peer to you every time. The account is chosen for you when the receipt
+names a card whose last four digits are recorded in an account's details (*Card (last 4 digits)*). A receipt
 without a fiscal code asks you to confirm its shop, date and number first. The imported file moves into
 the inbox's `done` subfolder, as does one you dismiss with **Skip**. The operation keeps the receipt's
 fiscal number in its **#** field, and a receipt whose number is in the ledger already is refused, so

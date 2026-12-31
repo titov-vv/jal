@@ -66,7 +66,9 @@ class JalPeer(JalDB):
     def add_or_update_mapped_name(self, name: str) -> None:
         if not name:
             return
-        _ = self._exec("INSERT OR REPLACE INTO map_peer (value, mapped_to) VALUES (:peer_name, :peer_id)",
+        with self.transaction():     # the names of a new database aren't unique, REPLACE would leave the old one there
+            self._exec("DELETE FROM map_peer WHERE value=:peer_name", [(":peer_name", name)])
+            self._exec("INSERT INTO map_peer (value, mapped_to) VALUES (:peer_name, :peer_id)",
                        [(":peer_name", name), (":peer_id", self._id)])
 
     def _valid_data(self, data: dict) -> bool:

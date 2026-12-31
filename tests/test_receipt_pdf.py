@@ -570,6 +570,8 @@ def test_generic_receipt_adds_the_tax_to_items_priced_net_of_it():
     assert receipt.total == Decimal('43.05') and receipt.currency == "EUR"
     assert receipt.timestamp == datetime(2026, 8, 18)
     assert receipt.shop == "VAT IE1234567AB" and receipt.number == "IE1234567AB:ABCD1234-0007"
+    text = [x.replace("VAT Registration  EU VAT  IE1234567AB", "IE VAT  IE1234567AB") for x in invoice()]
+    assert GenericReceipt(text, date(2026, 8, 20)).number == "IE1234567AB:ABCD1234-0007"
 
 
 def test_generic_receipt_gives_the_rounding_of_the_tax_to_the_largest_item():

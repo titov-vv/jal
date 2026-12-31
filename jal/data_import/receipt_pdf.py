@@ -159,7 +159,7 @@ class GenericReceipt:
     NUMBERS = ['invoice number', 'receipt number']
     DATES = ['date paid', 'date of issue', 'invoice date', 'receipt date', 'date']
     _BODY_END = re.compile(r'^\s*(sub-?\s?total|total)\b', re.I)
-    _SELLER = re.compile(r'^(vat|tax) ', re.I)
+    _SELLER = re.compile(r'^([a-z]{2} )?(vat|tax)\b', re.I)     # 'VAT Registration', 'Tax ID', 'IE VAT'
     _TAX_ID = re.compile(r'\b[A-Z]{2}\d[0-9A-Z]{7,11}\b')
     _TAX = re.compile(r'\b(vat|tax|gst|iva)\b.*?(?P<rate>\d+(?:[.,]\d+)?)\s*%(?:\s*on\s+(?P<base>[^\d\s]*\s?[\d.,]*\d))?',
                       re.I)

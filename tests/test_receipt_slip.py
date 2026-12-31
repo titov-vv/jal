@@ -143,6 +143,14 @@ def test_empty_shop_name_maps_to_no_peer(prepare_db_ledger):
     assert JalPeer.get_id_by_mapped_name('') == 0
 
 
+def test_last_chosen_peer_of_a_shop_is_remembered(prepare_db_ledger):
+    other = JalPeer(data={'name': 'Another shop', 'parent': 0}, create=True)
+    for peer in (JalPeer(1), other):
+        peer.add_or_update_mapped_name("NIF 503340855")
+        assert JalPeer.get_id_by_mapped_name("NIF 503340855") == peer.id()
+    assert JalDB._read("SELECT COUNT(*) FROM map_peer WHERE value='NIF 503340855'") == 1
+
+
 def test_slip_is_one_line_at_its_printed_time(owner, inbox):
     account_id = _card_account()
     make_jalr(inbox, "20260814-190000-00000001.jalr", text=_printed(CARD_SLIP), captured_at="2026-08-15T10:00:00+01:00")
