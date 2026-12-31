@@ -270,10 +270,10 @@ def test_shop_profile_leaves_out_item_discounts_already_in_the_price(prepare_db)
 
 # Nothing proves a scan without a fiscal code, however well it was read, and it is a purchase
 def test_scan_without_a_code_has_unreliable_lines(prepare_db):
-    text = "40 LOJA\n40 LEITE | 520 12,94\n40 Promo | 520 1,00\n40 TOTAL | 520 9,99"
+    text = "40 LOJA\n40 LEITE | 520 13,94\n40 Promo | 520 1,00\n40 TOTAL | 520 9,99"
     for qr, trust in ((PHARMACY, LineTrust.READ), (None, LineTrust.UNRELIABLE)):
         lines, proven = _lines(text, qr)
-        assert not proven and [x['amount'] for x in lines] == [Decimal('-12.94'), Decimal('1.00')]
+        assert not proven and [x['amount'] for x in lines] == [Decimal('-13.94'), Decimal('1.00')]
         assert {x['trust'] for x in lines} == {trust}
 
 

@@ -24,10 +24,10 @@ class PaperRead:
     engine: str = ''                                  # what recognized the text
     body: tuple = ()                                  # indices of the rows between the first and the last item
 
-    # True if the items give the signed figure and every row of the VAT table
+    # True if the items give the signed figure and nothing that was read contradicts them
     @property
     def proven(self) -> bool:
-        return self.items.reconciled and self.items.buckets is not None and self.items.buckets.matched
+        return self.items.proven
 
     @property
     def texts(self) -> list:

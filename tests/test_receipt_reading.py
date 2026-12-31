@@ -873,3 +873,117 @@ def test_best_of_several_readings():
     assert best_reading([empty, far, near], signed) is near
     assert best_reading([near, near], signed) is near
     assert best_reading([far, right], None) is far
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Two items and a VAT table, whose codes are what the parameters say
+def coded(first: str, second: str, prices=("7,34", "4,60")) -> str:
+    return f"""40 LOJA
+               40 LEITE | 520 {prices[0]}{first}
+               40 VINHO | 520 {prices[1]}{second}
+               40 TOTAL A PAGAR | 520 11,94
+               40 Taxa Base Imp. Val.Total Val.IVA
+               40 A | 120 6% | 300 6,92 | 460 7,34 | 620 0,42
+               40 C | 120 23% | 300 3,74 | 460 4,60 | 620 0,86"""
+
+
+@pytest.mark.parametrize("text, proven", [
+    (coded(" | 640 A", " | 640 C"), True),
+    (coded("", ""), True),
+    (coded(" | 640 A", ""), True),
+    (coded(" | 640 X", " | 640 C"), True),                          # a code that is of no row
+    ('\n'.join(coded("", "").splitlines()[:4]), True),              # no VAT table at all
+    (coded(" | 640 C", " | 640 A"), False),                         # the codes tell of other items
+    (coded("", "", ("7,30", "4,64")), False),                       # ... and so do the rows that no item fits
+    (coded(" | 640 A", "", ("7,30", "4,64")), False),
+    (coded("", "", ("7,34", "4,64")), False),                       # not the total
+])
+def test_vat_codes_that_were_not_read_do_not_block_a_proof(text, proven):
+    paper = read(text, "11.94", ("6.92", "0.42"), ("3.74", "0.86"))
+    assert paper.proven == proven
+
+
+def test_single_item_must_be_more_than_the_total():
+    text = "40 LOJA\n40 {}\n40 TOTAL | 520 11,16\n40 TAXA BASE IVA TOTAL\n40 6,00% | 200 10,53 | 360 0,63 | 520 11,16"
+    for row, proven in (("ZOVIRAX | 520 11,16", False), ("ZOVIRAX | 520 11,16 | 640 6%", True),
+                        ("ZOVIRAX 2 X 5,58 | 520 11,16", True), ("ZOVIRAX | 520 11,16 | 640 23%", False)):
+        paper = read(text.format(row), "11.16", ("10.53", "0.63"))
+        assert paper.items.reconciled and paper.proven == proven, row
+
+
+def test_discounts_that_are_left_out_need_the_vat_table():
+    text = """40 CONTINENTE
+              40 (A) LEITE | 620 5,00
+              60 POUPANCA | 620 0,22
+              40 (C) SALMAO | 620 7,00
+              40 TOTAL A PAGAR | 620 12,00"""
+    paper = read(text, "12.00")
+    assert paper.items.reading == Reading.INFORMATIONAL and not paper.proven
+    table = """
+              100 %IVA Total Liq. IVA Total
+              20 (A) | 100 6,00% | 320 4,72 | 520 0,28 | 640 5,00
+              20 (C) | 100 23,00% | 320 5,69 | 520 1,31 | 640 7,00"""
+    assert read(text + table, "12.00", ("4.72", "0.28"), ("5.69", "1.31")).proven
+
+
+def test_vat_row_among_the_items_is_no_proof():
+    text = """40 BEBE GOURMET
+              40 Sopa de Legumes | 640 10,60€
+              40 Babete | 640 7,56€
+              40 Reduzido | 640 1,09€
+              40 Total | 640 19,25€"""
+    paper = read(text, "19.25", ("18.16", "1.09"))
+    assert paper.items.reconciled and not paper.proven
+
+
+def test_misread_digit_is_no_price_without_vat():
+    table = "\n40 TAXA BASE IVA TOTAL\n40 6% | 200 6,55 | 360 0,39 | 520 6,94"
+    text = "40 FARMACIA\n40 ALPHA | 520 3,47 | 640 6%\n40 BETA | 520 {} | 640 6%\n40 TOTAL | 520 6,94" + table
+    assert read(text.format("3,47"), "6.94", ("6.55", "0.39")).proven
+    paper = read(text.format("3,07"), "6.94", ("6.55", "0.39"))
+    assert paper.items.net_of_vat and not paper.proven
+
+
+# The discounts are printed under the items and summed up again under the total
+RECAP = """40 AUCHAN
+           40 IVA ARTIGO/QT/LT PRECO VALOR
+           40 I1 CARNE | 484 7,59
+           40 PROMO | 466 -0,61
+           40 I2 PATANISCAS | 484 8,19
+           40 Desc Clube | 466 -0,82
+           40 TOTAL PAGO | 484 {}
+           40 GANHOU NESTA COMPRA
+           40 Descontos Imediatos | 484 0,61
+           40 Desc. Cliente | 484 0,82"""
+
+
+def test_recap_of_the_discounts_counts_once():
+    paper = read(RECAP.format("14,35"), "14.35")
+    assert paper.proven and effects(paper) == ["7.59", "-0.61", "8.19", "-0.82"]
+    # They count once in a receipt that doesn't add up too
+    paper = read(RECAP.format("14,30"), "14.30")
+    assert not paper.items.reconciled and effects(paper) == ["7.59", "-0.61", "8.19", "-0.82"]
+    # One that is off the whole receipt is printed under the last item, and the recap tells it isn't of that item
+    paper = read("""40 AUCHAN
+                    40 IVA ARTIGO/QT/LT PRECO VALOR
+                    40 I2 GEL | 484 6,88
+                    40 I1 KEFIR | 484 2,00
+                    40 Desc. Cliente | 466 -5,00
+                    40 TOTAL PAGO | 484 3,88
+                    40 Desc. Cliente | 484 5,00
+                    40 TAXA BASE VALOR
+                    40 06,00% | 160 (I1) | 300 0,83 | 420 0,05
+                    40 23,00% | 160 (I2) | 300 2,44 | 420 0,56""", "3.88", ("0.83", "0.05"), ("2.44", "0.56"))
+    assert paper.proven and paper.items.reading == Reading.RECEIPT_NETTED
+
+
+def test_vat_letter_between_the_quantity_and_the_amount():
+    paper = read("""40 EL CORTE INGLES
+                    40 PEPINO BABY 1 A | 520 2,49
+                    40 SNACK CHOCOLA 1C | 520 3,39
+                    40 VITAMINA C | 520 4,00
+                    40 TOTAL | 520 9,88
+                    40 (A) IMP | 200 6,00% | 340 2,35 | 440 0,14 | 540 2,49
+                    40 (C) IMP | 200 23,00% | 340 6,01 | 440 1,38 | 540 7,39""", "9.88")
+    assert of(paper.items.items, "tax_code") == ["A", "C", ""]
+    assert of(paper.items.items, "text")[:2] == ["PEPINO BABY", "SNACK CHOCOLA"]

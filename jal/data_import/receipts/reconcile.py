@@ -6,6 +6,9 @@ from jal.data_import.receipts.columns import find_columns
 from jal.data_import.receipts.tax_table import CENT, Signed, TableCodes, TaxRow
 
 
+_MANY = 12       # items of unread VAT codes that can make up any sum
+
+
 # How the discounts of a receipt count. None of it is a judgement: a shop may print what is already in its prices.
 class Reading:
     NO_DISCOUNTS = "no discounts"
@@ -19,6 +22,7 @@ class Reading:
 class Buckets:
     matched: bool
     problems: str = ''
+    unread: bool = False       # True if what is wrong may be no more than VAT codes or rows that weren't read
 
 
 @dataclass
@@ -29,6 +33,7 @@ class Items:
     receipt_wide: frozenset = frozenset()
     buckets: Optional[Buckets] = None    # None if no VAT table was read
     candidates: list = field(default_factory=list)     # (number of items, their sum) of everything that was tried
+    proven: bool = False                 # True if no wrong items are likely to give the signed figure too
 
     @property
     def reconciled(self) -> bool:
@@ -62,12 +67,20 @@ def reconcile(paper: Paper, table: list, signed: Optional[Signed]) -> Items:
     columns = [x for x in find_columns(paper.rows, paper.frames) if any(paper.is_body(i) for i in x.amounts)]
     codes = TableCodes(table)
     # A discount below the total may be off the total, a voucher, or a way to pay it: tried with those rows and without
-    tried = []
+    tried, recaps, savings = [], [], 0
     for column in columns:
         variants = []
         for by_product in (False, True):
-            blocks = [make_blocks(paper, column, codes, x, column is columns[0], by_product) for x in (True, False)]
-            variants += blocks[:1] if len(blocks[0].items) == len(blocks[1].items) else blocks
+            whole, above = [make_blocks(paper, column, codes, x, column is columns[0], by_product)
+                            for x in (True, False)]
+            savings = max(savings, sum(x.role == PaperItem.DISCOUNT for x in above.items))
+            if len(whole.items) == len(above.items):
+                variants.append(whole)
+            elif _is_recap(whole, above):
+                variants += [above, whole]
+                recaps.append(whole)
+            else:
+                variants += [whole, above]
         seen = []
         for x in variants:
             key = [(item.amount, item.rows) for item in x.items]
@@ -77,21 +90,57 @@ def reconcile(paper: Paper, table: list, signed: Optional[Signed]) -> Items:
     candidates = [(len(x.items), _netted(x)) for x in tried]
     # The total with VAT first, as that is how prices are printed mostly
     for net, target in ((False, signed.total), (True, signed.base)) if signed is not None else ():
-        proven = [(gap, _items(x, reading, net, table)) for x in tried if target is not None
-                  for reading, gap in _balances(x, target, net)]
-        if proven:
-            _, best = min(proven, key=lambda x: (x[1].buckets is not None and not x[1].buckets.matched, x[0]))
+        balanced = [(gap, _items(x, reading, net, table)) for x in tried if target is not None
+                    for reading, gap in _balances(x, target, net)]
+        for _, x in balanced:
+            x.proven = _is_proven(x, table, signed, savings)
+        if balanced:
+            _, best = min(balanced, key=lambda x: (
+                not x[1].proven, x[1].buckets is not None and not x[1].buckets.matched, x[0]))
             best.candidates = candidates
             return best
     if not tried:
         return Items([])
-    longest = max(tried, key=lambda x: len(x.items))
+    longest = max((x for x in tried if not any(x is y for y in recaps)), key=lambda x: len(x.items))
     result = _items(longest, '', False, table)
     # Nothing adds up: the items that have a name and no amount are told of too
     result.items = sorted(result.items + longest.unread, key=lambda x: x.rows[-1])
     result.receipt_wide = frozenset()       # it was of the items without those
     result.candidates = candidates
     return result
+
+
+# True if the discounts under the total repeat the ones above it: 'Ganhou nesta compra' sums up what is subtracted
+def _is_recap(whole, above) -> bool:
+    printed, extra = [sum((x.amount for x in items if x.role == PaperItem.DISCOUNT), Decimal('0'))
+                      for items in (above.items, whole.items[len(above.items):])]
+    return printed > 0 and printed == extra
+
+
+# Items that give the signed figure may still be wrong ones. The VAT table tells, as far as it was read; without it the
+# sum alone is enough unless there is another way to come to it. 'savings': how many discounts are above the total.
+def _is_proven(result: Items, table: list, signed: Signed, savings: int) -> bool:
+    counted = [x for i, x in enumerate(result.items) if result.counts(i)]
+    # The total itself may be taken for a single item
+    if len(counted) == 1 and counted[0].unit_price is None \
+            and not any(in_bucket(counted[0].tax_code, x) for x in table):
+        return False
+    matched = result.buckets is not None and result.buckets.matched
+    vat = signed.total - signed.base if signed.base is not None else Decimal('0')
+    if result.net_of_vat:
+        return matched and not _is_misread_digit(vat, allowance(True, len(counted)))
+    if matched:
+        return True
+    # Discounts that are left out may make up for a missed item, and the row of the VAT may be read as an item
+    return (result.buckets is None or result.buckets.unread) \
+        and sum(x.role == PaperItem.DISCOUNT for x in counted) >= savings \
+        and not (vat and any(x.amount == vat for x in counted))
+
+
+# True if one digit of an amount read wrong makes the difference: 0.39 is 3.47 read as 3.07
+def _is_misread_digit(difference: Decimal, slack: Decimal) -> bool:
+    return any(abs(difference - digit * place) <= slack
+               for digit in range(1, 10) for place in (CENT, 10 * CENT, 100 * CENT, 1000 * CENT))
 
 
 def _items(blocks, reading: str, net: bool, table: list) -> Items:
@@ -130,11 +179,11 @@ def _buckets(result: Items, table: list) -> Optional[Buckets]:
         return None
     items, net = result.items, result.net_of_vat
     counted = [i for i in range(len(items)) if result.counts(i)]
+    total, printed = _sum(items[i] for i in counted), sum((x.base if net else x.total for x in table), Decimal('0'))
+    is_whole = abs(total - printed) <= allowance(net, len(counted))
     # All items are in the only row, whatever their codes were read as
     if len(table) == 1 and result.reconciled:
-        total, printed = _sum(items[i] for i in counted), table[0].base if net else table[0].total
-        matched = abs(total - printed) <= allowance(net, len(counted))
-        return Buckets(matched, '' if matched else f"{table[0].code}: items {total}, table {printed}")
+        return Buckets(is_whole, '' if is_whole else f"{table[0].code}: items {total}, table {printed}", not is_whole)
     # A discount without a code is of the item it is under; one off the whole receipt, and an amount printed negative,
     # are shared by the rows in proportion
     owners, item = {}, None
@@ -168,7 +217,34 @@ def _buckets(result: Items, table: list) -> Optional[Buckets]:
         problems = []
     strangers = {x.tax_code for x in items if x.tax_code and not any(in_bucket(x.tax_code, row) for row in table)}
     problems += [f"{x} isn't in the table" for x in sorted(strangers)]
-    return Buckets(not problems, '; '.join(problems))
+    unread = bool(problems) and (not is_whole or _can_fill(result, table, owners, shared))
+    return Buckets(not problems, '; '.join(problems), unread)
+
+
+# True if the items whose VAT codes weren't read can be what the rows of the table are short of
+def _can_fill(result: Items, table: list, owners: dict, shared: list) -> bool:
+    known, loose = [Decimal('0')] * len(table), []
+    for i in range(len(result.items)):
+        if i in shared or not result.counts(i):
+            continue
+        rows = [n for n, row in enumerate(table) if in_bucket(result.items[owners.get(i, i)].tax_code, row)]
+        if rows:
+            known[rows[0]] += result.effect(i)
+        else:
+            loose.append(result.effect(i))
+    if not loose or len(loose) > _MANY:
+        return bool(loose)
+    # A discount off the whole receipt is shared in proportion, an amount printed negative may be of any one row
+    printed = [x.base if result.net_of_vat else x.total for x in table]
+    off_all = sum((result.items[i].amount for i in shared if i in result.receipt_wide), Decimal('0'))
+    off_one = sum((result.items[i].amount for i in shared if i not in result.receipt_wide), Decimal('0'))
+    grossed = 1 + off_all / sum(printed) if sum(printed) else Decimal('1')
+    slack = allowance(result.net_of_vat, len(result.items)) + (2 * CENT if off_all else 0)
+    sums = {Decimal('0')}
+    for amount in loose:
+        sums |= {x + amount for x in sums}
+    short = [x * grossed - y for x, y in zip(printed, known)]
+    return all(any(x - slack <= y <= x + off_one + slack for y in sums) for x in short)
 
 
 # True if an item of the VAT code is of the row: the code is the same, or the rate however it is printed

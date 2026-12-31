@@ -242,7 +242,8 @@ def _item(paper: Paper, entry: _Entry, department: str, codes: TableCodes) -> Pa
         text=entry.name or ' '.join(_name_of_row(x, codes) for x in entry.name_rows).strip(),
         amount=entry.amount, source=entry.source,
         negative=entry.token is not None and (entry.token.parenthesised or entry.token.text.startswith('-')),
-        tax_code=_tax_code(row) or (leading[0] if leading else ''), department=department,
+        tax_code=_tax_code(row) or (leading[0] if leading else '') or _code_by_amount(row, codes)[1],
+        department=department,
         rows=tuple(x.index for x in entry.rows),
         confidence=row.line.confidence)
     if entry.role == Role.DISCOUNT:
@@ -275,8 +276,8 @@ def _name_of_row(row: Row, codes: TableCodes) -> str:
 # A single letter is a code at the ends of the row and beside a number, and a part of the name inside the words. None
 # if nothing is left, then the name is printed above.
 def _name(row: Row, codes: TableCodes) -> Optional[str]:
-    code = _leading_code(row, codes)
-    tokens = [x for x in row.tokens if code is None or x is not code[0]]
+    codes_on_row = [x[0] for x in (_leading_code(row, codes), _code_by_amount(row, codes)) if x is not None]
+    tokens = [x for x in row.tokens if not any(x is code for code in codes_on_row)]
     text = _spaced(tokens)
     if match := QUANTITY_EXPRESSION.search(text):
         text = text.replace(match[0], ' ')
@@ -305,6 +306,16 @@ def _tax_code(row: Row) -> str:
     if marker is None:
         return ''
     return marker.rate if marker.kind == Kind.RATE else to_letter(marker.text)
+
+
+# (token, code) of a VAT letter between the quantity and the amount: '2 C 6,58', '1C 3,39'; (None, '') without one
+def _code_by_amount(row: Row, codes: TableCodes) -> tuple:
+    at = next((i for i, x in enumerate(row.tokens) if x.kind == Kind.MONEY), 0)
+    if at < 2 or len(row.amounts) != 1:
+        return None, ''
+    token, before = row.tokens[at - 1], row.tokens[at - 2]
+    letter = codes.letter(token.text)
+    return (token, letter) if letter and (len(token.text) > 1 or before.text[-1:].isdigit()) else (None, '')
 
 
 # (token, code as the VAT table prints it) of a VAT code at the start of the row; the code is '' if it looks like the

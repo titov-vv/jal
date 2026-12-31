@@ -128,6 +128,7 @@ class TableCodes:
     def __init__(self, table: list):
         codes = [x.code for x in table]
         self._long = {folded_code(x): x for x in codes if len(x) > 1 and not x.endswith('%')}
+        self._letters = {x for x in codes if len(x) == 1 and x.isalpha()}
         # '(I1)' read as '(I)' in the table: a code of one character beside longer ones is the start of one
         self._cut = {folded_code(x): x for x in codes if len(x) == 1} if self._long else {}
 
@@ -135,6 +136,10 @@ class TableCodes:
     def printed(self, text: str) -> Optional[str]:
         code = self._folded(text)
         return self._long.get(code) or (self._cut.get(code[:1]) if len(code) == 2 else None)
+
+    # The letter of the table that the text ends with, after a quantity or alone: '1C', 'C'; '' if it is something else
+    def letter(self, text: str) -> str:
+        return text[-1] if text[-1:] in self._letters and (text[:-1] == '' or text[:-1].isdigit()) else ''
 
     # True if the text has the shape of the table's codes, though it is of no row that was read
     def shaped(self, text: str) -> bool:
