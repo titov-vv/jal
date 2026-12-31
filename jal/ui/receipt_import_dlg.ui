@@ -139,12 +139,12 @@
            </widget>
           </item>
           <item row="3" column="1">
-           <widget class="QPushButton" name="InboxAddPdfBtn">
+           <widget class="QPushButton" name="InboxAddFilesBtn">
             <property name="toolTip">
-             <string>Put PDF receipts of this computer into the inbox</string>
+             <string>Put receipts of this computer, PDF, JPG or PNG files, into the inbox. Files can be dropped onto the window too</string>
             </property>
             <property name="text">
-             <string>Add P&amp;DF...</string>
+             <string>A&amp;dd files...</string>
             </property>
            </widget>
           </item>
@@ -415,7 +415,7 @@
   <tabstop>InboxLoadBtn</tabstop>
   <tabstop>InboxRefreshBtn</tabstop>
   <tabstop>InboxSkipBtn</tabstop>
-  <tabstop>InboxAddPdfBtn</tabstop>
+  <tabstop>InboxAddFilesBtn</tabstop>
   <tabstop>InboxAddReadyBtn</tabstop>
   <tabstop>SlipDateTime</tabstop>
   <tabstop>PeerEdit</tabstop>

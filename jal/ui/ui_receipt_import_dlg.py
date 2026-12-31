@@ -98,10 +98,10 @@ class Ui_ImportShopReceiptDlg(object):
 
         self.gridLayout_3.addWidget(self.InboxSkipBtn, 2, 1, 1, 1)
 
-        self.InboxAddPdfBtn = QPushButton(self.InboxGroup)
-        self.InboxAddPdfBtn.setObjectName(u"InboxAddPdfBtn")
+        self.InboxAddFilesBtn = QPushButton(self.InboxGroup)
+        self.InboxAddFilesBtn.setObjectName(u"InboxAddFilesBtn")
 
-        self.gridLayout_3.addWidget(self.InboxAddPdfBtn, 3, 1, 1, 1)
+        self.gridLayout_3.addWidget(self.InboxAddFilesBtn, 3, 1, 1, 1)
 
         self.InboxAddReadyBtn = QPushButton(self.InboxGroup)
         self.InboxAddReadyBtn.setObjectName(u"InboxAddReadyBtn")
@@ -278,8 +278,8 @@ class Ui_ImportShopReceiptDlg(object):
         QWidget.setTabOrder(self.InboxList, self.InboxLoadBtn)
         QWidget.setTabOrder(self.InboxLoadBtn, self.InboxRefreshBtn)
         QWidget.setTabOrder(self.InboxRefreshBtn, self.InboxSkipBtn)
-        QWidget.setTabOrder(self.InboxSkipBtn, self.InboxAddPdfBtn)
-        QWidget.setTabOrder(self.InboxAddPdfBtn, self.InboxAddReadyBtn)
+        QWidget.setTabOrder(self.InboxSkipBtn, self.InboxAddFilesBtn)
+        QWidget.setTabOrder(self.InboxAddFilesBtn, self.InboxAddReadyBtn)
         QWidget.setTabOrder(self.InboxAddReadyBtn, self.SlipDateTime)
         QWidget.setTabOrder(self.SlipDateTime, self.PeerEdit)
         QWidget.setTabOrder(self.PeerEdit, self.SlipShopName)
@@ -322,9 +322,9 @@ class Ui_ImportShopReceiptDlg(object):
 #endif // QT_CONFIG(tooltip)
         self.InboxSkipBtn.setText(QCoreApplication.translate("ImportShopReceiptDlg", u"S&kip", None))
 #if QT_CONFIG(tooltip)
-        self.InboxAddPdfBtn.setToolTip(QCoreApplication.translate("ImportShopReceiptDlg", u"Put PDF receipts of this computer into the inbox", None))
+        self.InboxAddFilesBtn.setToolTip(QCoreApplication.translate("ImportShopReceiptDlg", u"Put receipts of this computer, PDF, JPG or PNG files, into the inbox. Files can be dropped onto the window too", None))
 #endif // QT_CONFIG(tooltip)
-        self.InboxAddPdfBtn.setText(QCoreApplication.translate("ImportShopReceiptDlg", u"Add P&DF...", None))
+        self.InboxAddFilesBtn.setText(QCoreApplication.translate("ImportShopReceiptDlg", u"A&dd files...", None))
 #if QT_CONFIG(tooltip)
         self.InboxAddReadyBtn.setToolTip(QCoreApplication.translate("ImportShopReceiptDlg", u"List the receipts that need nothing from you, and add them to the ledger together", None))
 #endif // QT_CONFIG(tooltip)

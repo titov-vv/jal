@@ -348,7 +348,7 @@ def test_no_inbox_folder(owner):
     dialog = _dialog(owner)
     assert dialog.ui.InboxList.rowCount() == 0
     assert not dialog.ui.InboxLoadBtn.isEnabled()
-    assert not dialog.ui.InboxAddPdfBtn.isEnabled()
+    assert not dialog.ui.InboxAddFilesBtn.isEnabled()
     assert "Preferences" in dialog.ui.InboxFolderLbl.text()
 
 
@@ -360,7 +360,7 @@ def test_inbox_is_listed(owner, inbox):
     assert dialog.ui.InboxList.rowCount() == 2
     assert dialog.ui.InboxList.item(0, 1).text() == "Paper scan"
     assert _listed(dialog)[:2] == ("NIF 503340855", "11.94")
-    assert _listed(dialog, 1) == ('', '', "Unsupported: no QR code found")
+    assert _listed(dialog, 1)[2].startswith("Unsupported: no QR code found")
 
 
 def test_image_imported_days_later_takes_the_printed_time(owner, inbox):
@@ -1299,10 +1299,10 @@ def test_pdf_of_the_computer_joins_the_inbox(owner, inbox, tmp_path, monkeypatch
     shown = []
     monkeypatch.setattr(QMessageBox, "warning", lambda box, parent, title, text, *args: shown.append(text))
     dialog = _dialog(owner)
-    assert dialog.ui.InboxAddPdfBtn.isEnabled()
-    dialog.addPdfReceipts()
+    assert dialog.ui.InboxAddFilesBtn.isEnabled()
+    dialog.selectFiles()
     _read_inbox(dialog)
-    assert len(shown) == 1 and f"{broken}: File isn't a readable PDF" in shown[0] and str(source) not in shown[0]
+    assert len(shown) == 1 and f"{broken}: File isn't a readable PDF, JPG or PNG" in shown[0] and str(source) not in shown[0]
     assert dialog.ui.InboxList.rowCount() == 2 and dialog.ui.InboxList.currentRow() == 0
     assert dialog.ui.InboxList.item(0, 1).text() == "PDF"
     assert _listed(dialog)[2].startswith("Proven")
@@ -1418,7 +1418,7 @@ def test_second_reading_that_is_no_better_or_fails(owner, inbox, second_reading)
 def test_scan_without_text_is_read_by_jal(owner, inbox, second_reading):
     path = make_jalr(inbox, "20260814-184200-00000001.jalr", source="image")
     dialog = _dialog(owner)
-    assert _listed(dialog) == ('', '', "Unsupported: no QR code found")
+    assert _listed(dialog) == ('', '', "The text of the image is being read")
     second_reading(dialog, path, UNPROVEN)
     _read_inbox(dialog)
     assert _listed(dialog)[2] == "Check the lines, there is no fiscal code"

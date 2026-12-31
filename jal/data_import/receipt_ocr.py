@@ -41,8 +41,11 @@ class ReceiptOcr(QObject):
     # True if the user wants the second reading and what it needs is installed
     @staticmethod
     def enabled() -> bool:
-        return JalSettings().getBool(SECOND_READING_SETTING, True) \
-            and all(x.state() == OptionalPackage.INSTALLED for x in _OCR)
+        return JalSettings().getBool(SECOND_READING_SETTING, True) and ReceiptOcr.is_installed()
+
+    @staticmethod
+    def is_installed() -> bool:
+        return all(x.state() == OptionalPackage.INSTALLED for x in _OCR)
 
     # 'pages' is a list of (page, name of the image in the file)
     def add(self, path: str, pages: list):

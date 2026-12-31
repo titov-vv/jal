@@ -2,7 +2,6 @@ import os
 import base64
 import logging
 import pandas as pd
-from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from typing import Optional
 from PySide6.QtCore import Qt, Slot, QAbstractTableModel, QCoreApplication, QEvent, QModelIndex, QRect, \
@@ -33,13 +32,13 @@ from jal.data_import.receipt_api.offline_receipt import line_of_row
 from jal.data_import.receipt_api.ru_fns import ReceiptRuFNS
 from jal.data_import.receipt import LineTrust, Verdict
 from jal.data_import.receipt_ocr import ReceiptOcr
-from jal.data_import.receipt_pdf import pdf_codes
 from jal.data_import.receipt_reader import read_receipt, receipt_card
+from jal.data_import.receipt_files import FILE_TYPES, add_file
 from jal.data_import.receipt_queue import InboxEntry, ReceiptQueue, account_by_card, is_imported, similar_operation, \
     store_receipt
 from jal.data_import.receipt_ready_dlg import ReadyReceiptsDialog
 from jal.data_import import receipt_codes
-from jal.data_import.receipt_inbox import JalrFile, ReceiptCode, Route, move_done, wrap_pdf
+from jal.data_import.receipt_inbox import JalrFile, ReceiptCode, Route, move_done
 
 
 RECEIPT_INBOX_SETTING = "ReceiptInboxFolder"
@@ -340,7 +339,8 @@ class ImportReceiptDialog(QDialog):
         self.ui.InboxLoadBtn.clicked.connect(self.loadInboxReceipt)
         self.ui.InboxRefreshBtn.clicked.connect(self.refreshInbox)
         self.ui.InboxSkipBtn.clicked.connect(self.skipInboxReceipt)
-        self.ui.InboxAddPdfBtn.clicked.connect(self.addPdfReceipts)
+        self.ui.InboxAddFilesBtn.clicked.connect(self.selectFiles)
+        self.setAcceptDrops(True)
         self.ui.InboxAddReadyBtn.clicked.connect(self.addReadyReceipts)
         self.ui.InboxList.itemDoubleClicked.connect(self.loadInboxReceipt)
         self.ui.AddLineBtn.clicked.connect(self.addLine)
@@ -384,7 +384,7 @@ class ImportReceiptDialog(QDialog):
             self.ui.InboxFolderLbl.setText(self.tr("Set the phone receipt inbox folder in Preferences"))
         self.ui.InboxLoadBtn.setEnabled(bool(self._queue.entries))
         self.ui.InboxSkipBtn.setEnabled(bool(self._queue.entries))
-        self.ui.InboxAddPdfBtn.setEnabled(os.path.isdir(folder))
+        self.ui.InboxAddFilesBtn.setEnabled(os.path.isdir(folder))
         self._read_scans()
         self._search_scans()
         self._show_inbox()
@@ -466,10 +466,13 @@ class ImportReceiptDialog(QDialog):
                 else self.tr("The same day and total as in the receipt captured at")
             return f"{text} {ts2dt(int(entry.original.receipt.captured_at.timestamp()))}"
         if entry.state == InboxEntry.UNSUPPORTED:
-            return self._unsupported_text(entry.route)
+            return self._unsupported_text(entry)
         text = states[entry.state]
-        if entry.state in (InboxEntry.CHECK, InboxEntry.NO_CODE) and self._ocr.waits(entry.receipt.path):
-            text += ". " + self.tr("The scan is being read once more")
+        if entry.state in (InboxEntry.CHECK, InboxEntry.NO_CODE):
+            if unread := self._unread_text(entry):
+                text += ". " + unread
+            elif self._ocr.waits(entry.receipt.path):
+                text += ". " + self.tr("The scan is being read once more")
         if entry.state == InboxEntry.PROVEN:
             missing = [] if entry.peer_id else [self.tr("shop")]
             missing += [] if entry.account_id else [self.tr("account")]
@@ -479,7 +482,20 @@ class ImportReceiptDialog(QDialog):
             text += ". " + self.tr("The ledger has the same amount") + ": " + self._similar_text(entry.similar)
         return text
 
-    def _unsupported_text(self, receipt_route: Route) -> str:
+    # Why there is no text of an image that nobody has read, '' if there is some
+    def _unread_text(self, entry: InboxEntry) -> str:
+        if entry.receipt.has_text or not entry.receipt.images:
+            return ''
+        if self._ocr.waits(entry.receipt.path):
+            return self.tr("The text of the image is being read")
+        if not ReceiptOcr.is_installed():
+            return self.tr("The text of the image can't be read without the packages 'rapidocr' and 'onnxruntime', "
+                           "see Optional packages in Preferences")
+        if not ReceiptOcr.enabled():
+            return self.tr("The text of the image isn't read as this is turned off in Preferences")
+        return self.tr("No text could be read on the image")
+
+    def _unsupported_text(self, entry: InboxEntry) -> str:
         reasons = {
             Route.NO_CODE: self.tr("no QR code found"),
             Route.UNKNOWN_CODE: self.tr("QR code isn't recognized"),
@@ -487,7 +503,10 @@ class ImportReceiptDialog(QDialog):
             Route.DOCUMENT_STATUS: self.tr("document is annulled or not final"),
             Route.NO_VALUE: self.tr("no money moved (signed total 0.00)")
         }
-        return self.tr("Unsupported") + ": " + reasons[receipt_route.reason]
+        text = self.tr("Unsupported") + ": " + reasons[entry.route.reason]
+        if entry.route.reason in (Route.NO_CODE, Route.UNKNOWN_CODE) and (unread := self._unread_text(entry)):
+            return unread if self._ocr.waits(entry.receipt.path) else f"{text}. {unread}"
+        return text
 
     @Slot()
     def loadInboxReceipt(self):
@@ -499,7 +518,7 @@ class ImportReceiptDialog(QDialog):
         receipt, receipt_route = entry.receipt, entry.route
         if receipt_route.kind == Route.UNSUPPORTED:
             self._load_failed(receipt,
-                              self.tr("Receipt can't be imported") + ": " + self._unsupported_text(receipt_route))
+                              self.tr("Receipt can't be imported") + ": " + self._unsupported_text(entry))
             return
         try:
             if receipt_route.kind == Route.FNS:
@@ -637,28 +656,43 @@ class ImportReceiptDialog(QDialog):
     def _select_account_by_card(self, card: Optional[str], currency: str):
         self.ui.AccountEdit.selected_id = account_by_card(card, currency)
 
-    # PDF files of this computer join the inbox as the containers the phone would have made of them
     @Slot()
-    def addPdfReceipts(self):
+    def selectFiles(self):
+        names, _filter = QFileDialog.getOpenFileNames(self, self.tr("Select receipts"), '',
+                                                      self.tr("Receipts") + f" (*{' *'.join(FILE_TYPES)})")
+        if names:
+            self.addFiles(names)
+
+    # Files of receipts may be dropped anywhere on the window
+    def dragEnterEvent(self, event):
+        if self.ui.InboxAddFilesBtn.isEnabled() and self._files_of(event):
+            event.acceptProposedAction()
+
+    def dropEvent(self, event):
+        event.acceptProposedAction()
+        self.addFiles(self._files_of(event))
+
+    @staticmethod
+    def _files_of(event) -> list:
+        names = [x.toLocalFile() for x in event.mimeData().urls()]
+        return [x for x in names if x.lower().endswith(FILE_TYPES)]
+
+    # Files of this computer join the inbox
+    def addFiles(self, names: list):
         folder = JalSettings().getStr(RECEIPT_INBOX_SETTING)
-        names, _filter = QFileDialog.getOpenFileNames(self, self.tr("Select PDF receipts"), '',
-                                                      self.tr("PDF files (*.pdf)"))
         added, failed = '', []
-        for name in names:
-            try:
-                with open(name, 'rb') as pdf_file:
-                    data = pdf_file.read()
-                codes, pages = pdf_codes(data)
-                if not pages:
-                    failed.append(f"{name}: " + self.tr("File isn't a readable PDF"))
-                    continue
-                captured_at = datetime.fromtimestamp(os.path.getmtime(name)).astimezone()
-                added = wrap_pdf(folder, data, codes, pages, captured_at)
-            except OSError as e:
-                failed.append(f"{name}: {e}")
-        self.refreshInbox()
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            for name in names:
+                try:
+                    added = add_file(folder, name)
+                except (OSError, ValueError) as e:
+                    failed.append(f"{name}: {e}")
+            self.refreshInbox()
+        finally:
+            QApplication.restoreOverrideCursor()
         if failed:
-            QMessageBox().warning(self, self.tr("PDF receipts not added"),
+            QMessageBox().warning(self, self.tr("Files not added"),
                                   self.tr("These files weren't put into the inbox:") + "\n\n" + "\n".join(failed),
                                   QMessageBox.Ok)
         row = self._queue.find(added)

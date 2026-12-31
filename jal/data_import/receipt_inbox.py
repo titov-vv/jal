@@ -197,21 +197,33 @@ def scan_inbox(folder: str) -> list:
 # Wraps a PDF into a '.jalr' container in 'folder' the way the phone does for a shared PDF and returns its path.
 # 'codes' are the ReceiptCode read from it, 'captured_at' carries a time zone
 def wrap_pdf(folder: str, data: bytes, codes: list, pages: int, captured_at: datetime) -> str:
+    return _wrap(folder, JalrFile.PDF, [{"page": x} for x in range(1, pages + 1)], codes, JalrFile.PDF_NAME, data,
+                 captured_at)
+
+
+# ... and an image, whose codes and text are looked for later. 'extension' is the image's own one.
+def wrap_image(folder: str, data: bytes, extension: str, width: int, height: int, captured_at: datetime) -> str:
+    name = f"scan-1.{extension}"
+    return _wrap(folder, JalrFile.IMAGE, [{"page": 1, "file": name, "width": width, "height": height}], [], name, data,
+                 captured_at)
+
+
+def _wrap(folder: str, source: str, pages: list, codes: list, name: str, data: bytes, captured_at: datetime) -> str:
     receipt_id = str(uuid.uuid4())
     content = {
         "schema": f"{JalrFile.SCHEMA}/{JalrFile.SCHEMA_MAJOR}",
         "id": receipt_id,
         "captured_at": captured_at.isoformat(timespec='seconds'),
         "device": {"model": "jal"},
-        "source": JalrFile.PDF,
-        "pages": [{"page": x} for x in range(1, pages + 1)],
+        "source": source,
+        "pages": pages,
         "codes": [{"format": x.format, "raw": x.raw, "page": x.page} for x in codes]
     }
     path = os.path.join(folder, f"{captured_at.strftime('%Y%m%d-%H%M%S')}-{receipt_id[:8]}{JalrFile.EXTENSION}")
     unfinished = path + ".part"     # scan_inbox() lists a file only under its final name
     with zipfile.ZipFile(unfinished, 'w', zipfile.ZIP_DEFLATED) as container:
         container.writestr("receipt.json", json.dumps(content))
-        container.writestr(JalrFile.PDF_NAME, data)
+        container.writestr(name, data)
     os.replace(unfinished, path)
     return path
 
