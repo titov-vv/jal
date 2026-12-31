@@ -11,7 +11,7 @@ from jal.data_import.receipts.reader import PaperRead
 from jal.data_import.receipts.reconcile import Items, allowance
 from jal.data_import.receipts.tax_table import TaxRow
 from jal.data_import.receipt import ReceiptItem, LineTrust, Verdict, shop_profile, line_name, \
-    discount_line, parse_vouchers, printed_moment
+    discount_line, parse_vouchers, printed_moment, printed_number
 from jal.constants import PredefinedCategory
 from jal.db.clock import local_zone
 
@@ -68,8 +68,8 @@ class ReceiptOffline(ReceiptAPI):
         return cls(shop, date_time, lines, at_qr.number, amount + sum(x['amount'] for x in vouchers), verdict,
                    paper=paper)
 
-    # A scan without a fiscal code: only what is read off it, at the time printed on it or else of the scan; nothing
-    # to check the lines against and no document number to tell a second import by
+    # A scan without a fiscal code: only what is read off it, at the time printed on it or else of the scan. The lines
+    # have a total to add up to if it proves them.
     @classmethod
     def unverified(cls, captured_at: datetime, lines: list, paper: PaperRead) -> 'ReceiptOffline':
         moment = captured_at
@@ -78,7 +78,9 @@ class ReceiptOffline(ReceiptAPI):
             moment = datetime.combine(printed[0], printed[1] or time(0, 0))
         date_time = QDateTime(QDate(moment.year, moment.month, moment.day),
                               QTime(moment.hour, moment.minute, moment.second), local_zone())
-        return cls(paper.shop_name, date_time, lines, verdict=Verdict.NO_CODE, paper=paper)
+        return cls(paper.shop_name, date_time, lines, printed_number(paper.texts),
+                   -paper.total if paper.proven else None, Verdict.PRINTED if paper.proven else Verdict.NO_CODE,
+                   paper=paper)
 
     def activate_session(self) -> bool:
         return True
@@ -127,11 +129,11 @@ def voucher_lines(text: list, nif: str, total: Optional[Decimal], sign: Decimal)
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Returns (lines, proven) of the items of a paper receipt; 'at_qr' is None without a fiscal code. Items that the code
-# proves are what was paid, any others are loaded as read, for the user to check.
+# or the printed total proves are what was paid, any others are loaded as read, for the user to check.
 def paper_lines(paper: PaperRead, at_qr: Optional[AtQr]) -> tuple:
     sign = Decimal('1') if at_qr is not None and at_qr.is_return else Decimal('-1')
-    if at_qr is not None and paper.proven:
-        lines, problems = proven_lines(paper, at_qr, sign)
+    if paper.proven:
+        lines, problems = proven_lines(paper, at_qr.total if at_qr is not None else paper.total, sign)
         if not problems:
             return lines, True
         logging.warning(ReceiptAPI.tr("Receipt items don't add up, check the lines")
@@ -146,14 +148,14 @@ def paper_lines(paper: PaperRead, at_qr: Optional[AtQr]) -> tuple:
 
 # Lines of the items as they count in the total, and what doesn't add up in them. Items that are priced net of VAT get
 # it added.
-def proven_lines(paper: PaperRead, at_qr: AtQr, sign: Decimal) -> tuple:
+def proven_lines(paper: PaperRead, expected: Decimal, sign: Decimal) -> tuple:
     problems = []
     paid, discounts = counted_items(paper.items)
     if paper.items.net_of_vat:
         paid = with_vat(paid, paper.tax_table, problems)
     total = sum((x for _, x in paid), Decimal('0')) - sum((x for _, x, _ in discounts), Decimal('0'))
-    if total != at_qr.total:
-        problems.append(f"total: items {total}, QR code {at_qr.total}")
+    if total != expected:
+        problems.append(f"total: items {total}, receipt {expected}")
     lines = [_sourced({'name': line_name(x), 'amount': sign * amount}, x.source_lines) for x, amount in paid]
     lines += [_sourced(discount_line(label, amount, sign), source) for label, amount, source in discounts]
     return [dict(x, trust=LineTrust.PROVEN) for x in lines], problems
@@ -180,8 +182,8 @@ def read_items(paper_items: list, nif: str) -> list:
 
 
 # Lines as they were read, nothing folded: an item is spent (money back if printed negative), a discount is a
-# line of its own, an item whose amount wasn't read is marked so. 'reliable' is False for a scan without a usable
-# fiscal code.
+# line of its own, an item whose amount wasn't read is marked so. A line is trusted if another reading has it too; if
+# there is no other then by how well it was read, and 'reliable' is False for a scan without a usable fiscal code.
 def lines_as_read(items: list, sign: Decimal, reliable: bool) -> list:
     lines = []
     for x in items:
@@ -192,7 +194,8 @@ def lines_as_read(items: list, sign: Decimal, reliable: bool) -> list:
             line = discount_line(x.text, x.amount, sign)
         if x.source == PaperItem.UNREAD:
             trust = LineTrust.MISSING
-        elif reliable and x.confidence is not None and x.confidence >= OCR_CONFIDENCE_THRESHOLD:
+        elif x.agreed or x.agreed is None and reliable and x.confidence is not None \
+                and x.confidence >= OCR_CONFIDENCE_THRESHOLD:
             trust = LineTrust.READ
         else:
             trust = LineTrust.UNRELIABLE

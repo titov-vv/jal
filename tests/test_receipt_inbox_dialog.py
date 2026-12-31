@@ -7,7 +7,7 @@ from decimal import Decimal
 import pytest
 from PySide6.QtCore import Qt, QDateTime, QDate, QTime, QBuffer, QByteArray, QRect
 from PySide6.QtGui import QImage
-from PySide6.QtWidgets import QApplication, QWidget, QFileDialog, QHeaderView, QLineEdit, QMessageBox
+from PySide6.QtWidgets import QApplication, QWidget, QFileDialog, QHeaderView, QInputDialog, QLineEdit, QMessageBox
 from PySide6.QtTest import QTest
 
 from tests.fixtures import project_root, data_path, prepare_db, prepare_db_ledger
@@ -641,7 +641,7 @@ def test_green_paper_scan_brings_its_items(owner, inbox):
     assert dialog.slip_lines['amount'].tolist() == [Decimal('-7.34'), Decimal('-4.60')]
     assert dialog.slip_lines['trust'].tolist() == [LineTrust.PROVEN, LineTrust.PROVEN]
     assert dialog.ui.SlipDateTime.dateTime() == _local(2026, 8, 14, 18, 42)
-    assert dialog.ui.VerdictLbl.text() == "Reconciled automatically"
+    assert dialog.ui.VerdictLbl.text() == "Proven: the lines add up to the receipt's total"
     assert dialog.ui.TotalsLbl.text() == "Lines: -11.94    Receipt total: -11.94"
     assert dialog.ui.DifferenceLbl.text() == "Difference: 0.00"
 
@@ -663,7 +663,7 @@ def test_green_shared_image_brings_its_items(owner, inbox):
     dialog.loadInboxReceipt()
     assert dialog.slip_lines['name'].tolist() == ["LEITE", "VINHO"]
     assert dialog.slip_lines['trust'].tolist() == [LineTrust.PROVEN, LineTrust.PROVEN]
-    assert dialog.ui.VerdictLbl.text() == "Reconciled automatically"
+    assert dialog.ui.VerdictLbl.text() == "Proven: the lines add up to the receipt's total"
 
 
 def test_receipt_discount_line_comes_with_its_category(owner, inbox):
@@ -681,7 +681,7 @@ def test_scan_without_items_is_one_line_of_the_total(owner, inbox):
     assert dialog.slip_lines['name'].tolist() == ["NIF 503340855"]
     assert dialog.slip_lines['amount'].tolist() == [Decimal('-11.94')]
     assert dialog.slip_lines['trust'].tolist() == ['']
-    assert dialog.ui.VerdictLbl.text() == "Not reconciled, check the lines"
+    assert dialog.ui.VerdictLbl.text() == "Check the lines: they don't add up to the total"
 
 
 def _unreconciled(inbox, codes=(LIDL,), shop="LOJA") -> str:
@@ -696,12 +696,12 @@ def test_amber_paper_scan_brings_its_lines_to_check(owner, inbox):
     _load(dialog)
     assert dialog.slip_lines['amount'].tolist() == [Decimal('-10.00'), Decimal('-1.00')]
     assert dialog.slip_lines['trust'].tolist() == [LineTrust.READ, LineTrust.UNRELIABLE]
-    assert dialog.ui.VerdictLbl.text() == "Not reconciled, check the lines"
+    assert dialog.ui.VerdictLbl.text() == "Check the lines: they don't add up to the total"
     assert dialog.ui.TotalsLbl.text() == "Lines: -11.00    Receipt total: -11.94"
     assert dialog.ui.DifferenceLbl.text() == "Difference: 0.94"
     assert dialog.ui.AddLineBtn.isEnabled() and dialog.ui.DeleteLineBtn.isEnabled()
-    assert "Read confidently" in dialog.model.data(dialog.model.index(0, 0), Qt.ToolTipRole)
-    assert "Unreliable" in dialog.model.data(dialog.model.index(1, 3), Qt.ToolTipRole)
+    assert "Read well" in dialog.model.data(dialog.model.index(0, 0), Qt.ToolTipRole)
+    assert "Check it" in dialog.model.data(dialog.model.index(1, 3), Qt.ToolTipRole)
 
 
 def test_lines_are_fixed_by_hand_until_they_add_up(owner, inbox):
@@ -885,7 +885,7 @@ def test_proven_scan_offers_no_rows(owner, inbox):
     _scan_with_picture(inbox, text=PROVEN)
     dialog = _dialog(owner)
     _load(dialog)
-    assert dialog.ui.VerdictLbl.text() == "Reconciled automatically"
+    assert dialog.ui.VerdictLbl.text() == "Proven: the lines add up to the receipt's total"
     assert dialog.ui.ScanView.has_pages() and dialog.ui.ScanView.offered_rows() == []
 
 
@@ -1034,7 +1034,7 @@ def test_green_items_that_dont_add_up_are_loaded_as_read(owner, inbox):
     dialog = _dialog(owner)
     _load(dialog)
     assert dialog.slip_lines['amount'].tolist() == [Decimal('-1.94')]
-    assert dialog.ui.VerdictLbl.text() == "Not reconciled, check the lines"
+    assert dialog.ui.VerdictLbl.text() == "Check the lines: they don't add up to the total"
     assert dialog.ui.DifferenceLbl.text() == "Difference: 10.00"
 
 
@@ -1091,7 +1091,7 @@ def test_category_is_guessed_by_the_ledger(owner, inbox):
         ["milk", PredefinedCategory.Taxes, JalReceiptMemory.EXACT], ["PARAFUSOS", 0, '']]
 
 
-# Without a code there is no total, no date and no document number: the scan's own time, and no second-import guard
+# Without a code there is no total, no date and no document number: the scan's own time, and what the user tells
 def test_red_scan_without_a_code_brings_its_lines_alone(owner, inbox, monkeypatch):
     path = _unreconciled(inbox, codes=(), shop="MERCADO DA ESQUINA")
     dialog = _dialog(owner)
@@ -1101,15 +1101,41 @@ def test_red_scan_without_a_code_brings_its_lines_alone(owner, inbox, monkeypatc
     _load(dialog)
     assert dialog.ui.SlipShopName.text() == "MERCADO DA ESQUINA"
     assert dialog.ui.SlipDateTime.dateTime() == _local(2026, 8, 14, 18, 42)
-    assert dialog.ui.VerdictLbl.text() == "No usable fiscal code, rescan recommended"
+    assert dialog.ui.VerdictLbl.text() == "Check the lines: there is no usable fiscal code, a rescan is recommended"
     assert dialog.ui.TotalsLbl.text() == "Lines: -11.00" and dialog.ui.DifferenceLbl.text() == ''
     dialog.ui.AccountEdit.selected_id = 1
     dialog.ui.PeerEdit.selected_id = 1
     dialog.slip_lines['category'] = PredefinedCategory.Fees
+    monkeypatch.setattr(QInputDialog, "getText", lambda *args: ('', False))
+    dialog.addOperation()
+    assert _operations() == 0                                 # not confirmed
+    monkeypatch.setattr(QInputDialog, "getText", lambda *args: ('', True))
     dialog.addOperation()
     assert len(asked) == 1                                    # the load was confirmed; there is no total to differ from
     assert _operations() == 1 and not os.path.exists(path)
     assert JalDB._read("SELECT number FROM actions") == ''
+
+
+# The lines give the total that the receipt prints twice: nothing to ask before, and the user confirms the document
+def test_scan_without_a_code_is_proven_by_its_printed_total(owner, inbox, monkeypatch):
+    printed = PROVEN.replace("40 LOJA", "40 LOJA\n40 NIF: 503340855\n40 FATURA N.: FS 001/6017\n40 2026-08-14 17:23")
+    paths = [make_jalr(inbox, f"20260814-18420{i}-0000000{i}.jalr", text=printed) for i in (1, 2)]
+    asked = []
+    monkeypatch.setattr("jal.data_import.receipt_codes.pyzbar", None)
+    monkeypatch.setattr(QInputDialog, "getText", lambda *args: asked.append(args[2:]) or (args[4], True))
+    dialog = _dialog(owner)
+    for path in paths:
+        _load(dialog)
+        assert dialog.slip_lines['trust'].tolist() == [LineTrust.PROVEN, LineTrust.PROVEN]
+        assert "Proven by the printed total" in dialog.ui.VerdictLbl.text()
+        assert dialog.ui.DifferenceLbl.text() == "Difference: 0.00"
+        dialog.ui.AccountEdit.selected_id = dialog.ui.PeerEdit.selected_id = 1
+        dialog.slip_lines['category'] = PredefinedCategory.Fees
+        dialog.addOperation()
+        assert not os.path.exists(path)
+    text, _mode, number = asked[0]
+    assert "Shop: LOJA" in text and "14/08/2026 17:23" in text and number == "503340855:FS 001/6017"
+    assert _operations() == 1                                 # the second scan is of the same document
 
 
 def test_skipped_file_leaves_the_inbox_without_an_operation(owner, inbox):
@@ -1291,18 +1317,48 @@ def test_second_reading_replaces_the_lines_it_proves(owner, inbox, second_readin
     dialog = _dialog(owner)
     assert dialog._ocr.waits(path) and dialog._ocr.waits(other) and len(dialog._ocr._queue) == 2     # not the PDF
     _load(dialog, 2)
-    assert dialog.ui.VerdictLbl.text() == "Not reconciled, check the lines. The scan is being read once more"
+    assert dialog.ui.VerdictLbl.text() == "Check the lines: they don't add up to the total. The scan is being read once more"
     dialog.ui.AccountEdit.selected_id = 1
     dialog.ui.PeerEdit.selected_id = 1
     dialog.ui.NoteEdit.setText("Weekly shopping")
     second_reading(dialog, path, PROVEN)
     assert dialog.slip_lines['name'].tolist() == ["LEITE", "VINHO"]
-    assert dialog.ui.VerdictLbl.text() == "Reconciled automatically"
+    assert dialog.ui.VerdictLbl.text() == "Proven: the lines add up to the receipt's total"
     assert dialog.ui.AccountEdit.selected_id == dialog.ui.PeerEdit.selected_id == 1     # what the user has set stays
     assert dialog.ui.NoteEdit.text() == "Weekly shopping"
     assert not JalrFile.open(path).text_to_read
     dialog.refreshInbox()
     assert not dialog._ocr.waits(path)
+
+
+# Only the lines that the readings disagree on are for the user to check
+def test_second_reading_marks_what_it_disagrees_on(owner, inbox, second_reading):
+    text = "40 LOJA\n40 LEITE | 520 10,00\n40 PAO | 520 {}\n40 QUEIJO | 520 3,00\n40 TOTAL | 520 11,94"
+    path = make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL], text=text.format("1,00"))
+    dialog = _dialog(owner)
+    _load(dialog)
+    assert dialog.slip_lines['trust'].tolist() == [LineTrust.READ] * 3
+    second_reading(dialog, path, text.format("1,06"))
+    assert dialog.slip_lines['amount'].tolist() == [Decimal('-10.00'), Decimal('-1.00'), Decimal('-3.00')]
+    assert dialog.slip_lines['trust'].tolist() == [LineTrust.READ, LineTrust.UNRELIABLE, LineTrust.READ]
+
+
+# A few cents that both readings leave are the till's rounding, if the user says so
+@pytest.mark.parametrize("second, amount, offered", [("1,97", "1,97", True), ("1,96", "1,97", False), ("2,97", "2,97", False)])
+def test_till_rounding_is_offered(owner, inbox, second_reading, second, amount, offered):
+    text = "40 LOJA\n40 LEITE | 520 10,00\n40 PAO | 520 {}\n40 TOTAL | 520 11,94"
+    path = make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL], text=text.format(amount))
+    dialog = _dialog(owner)
+    _load(dialog)
+    assert "add as till rounding" not in dialog.ui.DifferenceLbl.text()       # a single engine may be wrong twice
+    second_reading(dialog, path, text.format(second))
+    assert ("add as till rounding" in dialog.ui.DifferenceLbl.text()) == offered
+    dialog.ui.DifferenceLbl.linkActivated.emit('#')
+    assert dialog.model.rowCount() == (3 if offered else 2)
+    if offered:
+        assert dialog.slip_lines.iloc[2][['name', 'category', 'amount']].tolist() == [
+            "Till rounding", PredefinedCategory.Discounts, Decimal('0.03')]
+        assert dialog.ui.DifferenceLbl.text() == "Difference: 0.00"
 
 
 def test_second_reading_leaves_the_lines_the_user_works_on(owner, inbox, second_reading):
@@ -1315,7 +1371,7 @@ def test_second_reading_leaves_the_lines_the_user_works_on(owner, inbox, second_
     assert "There is a better reading" in dialog.ui.VerdictLbl.text()
     _load(dialog)
     assert dialog.slip_lines['name'].tolist() == ["LEITE", "VINHO"]
-    assert dialog.ui.VerdictLbl.text() == "Reconciled automatically"
+    assert dialog.ui.VerdictLbl.text() == "Proven: the lines add up to the receipt's total"
 
 
 def test_second_reading_that_is_no_better_or_fails(owner, inbox, second_reading):
@@ -1324,20 +1380,20 @@ def test_second_reading_that_is_no_better_or_fails(owner, inbox, second_reading)
     _load(dialog)
     second_reading(dialog, path, "40 LOJA")
     assert dialog.slip_lines['name'].tolist() == ["LEITE", "PAO"]
-    assert dialog.ui.VerdictLbl.text() == "Not reconciled, check the lines"
+    assert dialog.ui.VerdictLbl.text() == "Check the lines: they don't add up to the total"
     path = make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL], text=UNPROVEN)
     dialog.refreshInbox()
     _load(dialog)
     assert dialog._ocr.waits(path)
     second_reading(dialog, path)
-    assert dialog.ui.VerdictLbl.text() == "Not reconciled, check the lines"
+    assert dialog.ui.VerdictLbl.text() == "Check the lines: they don't add up to the total"
     dialog.refreshInbox()
     assert not dialog._ocr.waits(path)                        # it isn't tried again
     path = make_jalr(inbox, "20260814-184300-00000002.jalr", codes=[PHARMACY], text=UNPROVEN)
     dialog.refreshInbox()
     os.remove(path)
     second_reading(dialog, path, PROVEN)                      # a file that has gone meanwhile
-    assert dialog.ui.VerdictLbl.text() == "Not reconciled, check the lines"
+    assert dialog.ui.VerdictLbl.text() == "Check the lines: they don't add up to the total"
 
 
 # A scan that nobody has read yet can be imported once it has a reading

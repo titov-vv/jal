@@ -35,6 +35,7 @@ _BEFORE_DISCOUNT = _words("S/DES", "SEM DESC")     # 'Total s/Desconto' is a sum
 _DISCOUNT = _words("POUPAN", "PROMO", "DESCONTO", "DESC.", "DESC ", "OFERTA", "CUPAO", "CUPÃO", "VALE ")
 _PAYMENT = _words("MULTIBANCO", "MB WAY", "VISA", "MASTERCARD", "MAESTRO", "NUMERARIO", "NUMERÁRIO", "DINHEIRO",
                   "TROCO", "CONTACTLESS", "CARTAO", "CARTÃO", "PAGAMENTO", "TPA ")
+_PAID = _words("DEBITO", "DÉBITO", "COMPRA")       # what a card's slip has beside the amount
 _TAX_HEADER = _words("TAXA", "%IVA", "COD.", "TOTAIS DE IVA", "RESUMO IVA", "INCID")
 _TAX_COLUMN = _words("IVA", "BASE", "LIQUID", "LÍQUID", "VALOR", "TOTAL", "INC.", "INCID", "TRIBUT", "IMPOSTO")
 # What a shop heads the columns of its items with
@@ -61,6 +62,11 @@ def _has(words: list, text: str) -> bool:
 # True if the text words a discount
 def is_discount(text: str) -> bool:
     return _has(_DISCOUNT, folded(text))
+
+
+# True if a row below the items tells of a payment
+def is_payment(row: Row, role: str) -> bool:
+    return role == Role.PAYMENT or role not in Role.BODY + (Role.TOTAL,) and _has(_PAID, folded(row.text))
 
 
 # 'totals' are the rows that print the total of the fiscal code. A row without an amount can't be told from a header

@@ -4667,235 +4667,271 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>ImportReceiptDialog</name>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="325"/>
+        <location filename="../data_import/shop_receipt.py" line="326"/>
         <source>Add</source>
         <translation>Добавить</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="326"/>
+        <location filename="../data_import/shop_receipt.py" line="327"/>
         <source>Clear</source>
         <translation>Очистить</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="371"/>
+        <location filename="../data_import/shop_receipt.py" line="373"/>
         <source>Set the phone receipt inbox folder in Preferences</source>
         <translation>Укажите папку входящих чеков с телефона в Параметрах</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="385"/>
+        <location filename="../data_import/shop_receipt.py" line="387"/>
         <source>Paper scan</source>
         <translation>Скан бумажного чека</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="386"/>
+        <location filename="../data_import/shop_receipt.py" line="388"/>
         <source>Image</source>
         <translation>Изображение</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="387"/>
+        <location filename="../data_import/shop_receipt.py" line="389"/>
         <source>PDF</source>
         <translation>PDF</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="394"/>
+        <location filename="../data_import/shop_receipt.py" line="396"/>
         <source>Portuguese QR</source>
         <translation>Португальский QR-код</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="396"/>
+        <location filename="../data_import/shop_receipt.py" line="398"/>
         <source>Not verified, no fiscal code</source>
         <translation>Не проверен, нет фискального кода</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="398"/>
+        <location filename="../data_import/shop_receipt.py" line="400"/>
         <source>Russian QR</source>
         <translation>Российский QR-код</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="400"/>
+        <location filename="../data_import/shop_receipt.py" line="402"/>
         <source>PDF document</source>
         <translation>PDF-документ</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="402"/>
+        <location filename="../data_import/shop_receipt.py" line="404"/>
         <source>no QR code found</source>
         <translation>QR-код не найден</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="403"/>
+        <location filename="../data_import/shop_receipt.py" line="405"/>
         <source>QR code isn&apos;t recognized</source>
         <translation>QR-код не распознан</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="404"/>
+        <location filename="../data_import/shop_receipt.py" line="406"/>
         <source>document type isn&apos;t a sale or a return</source>
         <translation>тип документа - не продажа и не возврат</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="405"/>
+        <location filename="../data_import/shop_receipt.py" line="407"/>
         <source>document is annulled or not final</source>
         <translation>документ аннулирован или не окончательный</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="406"/>
+        <location filename="../data_import/shop_receipt.py" line="408"/>
         <source>no money moved (signed total 0.00)</source>
         <translation>движения денег нет (итог с учётом знака 0.00)</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="408"/>
+        <location filename="../data_import/shop_receipt.py" line="410"/>
         <source>Unsupported</source>
         <translation>Не поддерживается</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="436"/>
+        <location filename="../data_import/shop_receipt.py" line="438"/>
+        <location filename="../data_import/shop_receipt.py" line="899"/>
         <source>Receipt without a usable fiscal code</source>
         <translation>Чек без пригодного фискального кода</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="437"/>
-        <source>The scan has no fiscal code that could be relied on, so nothing proves its lines. A rescan is recommended. Load it anyway?</source>
-        <translation>В скане нет фискального кода, на который можно положиться, поэтому его позиции ничем не подтверждены. Рекомендуется отсканировать чек заново. Всё равно загрузить?</translation>
+        <location filename="../data_import/shop_receipt.py" line="652"/>
+        <source>Proven: the lines add up to the receipt&apos;s total</source>
+        <translation>Подтверждено: строки сходятся с итогом чека</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="430"/>
-        <location filename="../data_import/shop_receipt.py" line="507"/>
+        <location filename="../data_import/shop_receipt.py" line="653"/>
+        <source>Proven by the printed total, there is no fiscal code: check the shop and the date</source>
+        <translation>Подтверждено напечатанным итогом, фискального кода нет: проверьте магазин и дату</translation>
+    </message>
+    <message>
+        <location filename="../data_import/shop_receipt.py" line="655"/>
+        <source>Check the lines: they don&apos;t add up to the total</source>
+        <translation>Проверьте строки: они не сходятся с итогом</translation>
+    </message>
+    <message>
+        <location filename="../data_import/shop_receipt.py" line="656"/>
+        <source>Check the lines: there is no usable fiscal code, a rescan is recommended</source>
+        <translation>Проверьте строки: пригодного фискального кода нет, рекомендуется пересканировать</translation>
+    </message>
+    <message>
+        <location filename="../data_import/shop_receipt.py" line="703"/>
+        <source>add as till rounding</source>
+        <translation>добавить как округление кассы</translation>
+    </message>
+    <message>
+        <location filename="../data_import/shop_receipt.py" line="900"/>
+        <source>Check what was read off the receipt.</source>
+        <translation>Проверьте, что прочитано с чека.</translation>
+    </message>
+    <message>
+        <location filename="../data_import/shop_receipt.py" line="901"/>
+        <source>Shop</source>
+        <translation>Магазин</translation>
+    </message>
+    <message>
+        <location filename="../data_import/shop_receipt.py" line="901"/>
+        <source>Date</source>
+        <translation>Дата</translation>
+    </message>
+    <message>
+        <location filename="../data_import/shop_receipt.py" line="902"/>
+        <source>Number of the document</source>
+        <translation>Номер документа</translation>
+    </message>
+    <message>
+        <location filename="../data_import/shop_receipt.py" line="432"/>
+        <location filename="../data_import/shop_receipt.py" line="510"/>
         <source>Receipt file can&apos;t be read</source>
         <translation>Невозможно прочитать файл чека</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="421"/>
+        <location filename="../data_import/shop_receipt.py" line="423"/>
         <source>Receipt can&apos;t be imported</source>
         <translation>Невозможно импортировать чек</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="466"/>
+        <location filename="../data_import/shop_receipt.py" line="439"/>
+        <source>The scan has no fiscal code that could be relied on, and its lines don&apos;t add up to a printed total. A rescan is recommended. Load it anyway?</source>
+        <translation>На скане нет фискального кода, на который можно положиться, и строки не сходятся с напечатанным итогом. Рекомендуется пересканировать. Всё равно загрузить?</translation>
+    </message>
+    <message>
+        <location filename="../data_import/shop_receipt.py" line="469"/>
         <source>Receipt file can&apos;t be changed</source>
         <translation>Файл чека не удаётся изменить</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="542"/>
+        <location filename="../data_import/shop_receipt.py" line="544"/>
         <source>Select PDF receipts</source>
         <translation>Выберите PDF файлы чеков</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="543"/>
+        <location filename="../data_import/shop_receipt.py" line="545"/>
         <source>PDF files (*.pdf)</source>
         <translation>Файлы PDF (*.pdf)</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="551"/>
+        <location filename="../data_import/shop_receipt.py" line="553"/>
         <source>File isn&apos;t a readable PDF</source>
         <translation>Файл не является читаемым PDF</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="559"/>
+        <location filename="../data_import/shop_receipt.py" line="561"/>
         <source>PDF receipts not added</source>
         <translation>PDF чеки не добавлены</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="560"/>
+        <location filename="../data_import/shop_receipt.py" line="562"/>
         <source>These files weren&apos;t put into the inbox:</source>
         <translation>Эти файлы не помещены в папку входящих:</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="526"/>
-        <location filename="../data_import/shop_receipt.py" line="596"/>
+        <location filename="../data_import/shop_receipt.py" line="528"/>
+        <location filename="../data_import/shop_receipt.py" line="598"/>
         <source>Receipt wasn&apos;t loaded</source>
         <translation>Чек не загружен</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="520"/>
+        <location filename="../data_import/shop_receipt.py" line="522"/>
         <source>The scan can&apos;t be read a second time</source>
         <translation>Не удалось прочитать скан повторно</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="650"/>
-        <source>Reconciled automatically</source>
-        <translation>Сверен автоматически</translation>
-    </message>
-    <message>
-        <location filename="../data_import/shop_receipt.py" line="651"/>
-        <source>Not reconciled, check the lines</source>
-        <translation>Не сверен, проверьте позиции</translation>
-    </message>
-    <message>
-        <location filename="../data_import/shop_receipt.py" line="652"/>
-        <source>No usable fiscal code, rescan recommended</source>
-        <translation>Нет пригодного фискального кода, рекомендуется отсканировать заново</translation>
-    </message>
-    <message>
-        <location filename="../data_import/shop_receipt.py" line="657"/>
+        <location filename="../data_import/shop_receipt.py" line="662"/>
         <source>There is a better reading of the scan: load the receipt again to use it</source>
         <translation>Есть более точное чтение скана: чтобы взять его, загрузите чек ещё раз</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="660"/>
+        <location filename="../data_import/shop_receipt.py" line="665"/>
         <source>The scan is being read once more</source>
         <translation>Скан читается ещё раз</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="690"/>
+        <location filename="../data_import/shop_receipt.py" line="695"/>
         <source>Lines</source>
         <translation>Позиции</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="695"/>
+        <location filename="../data_import/shop_receipt.py" line="700"/>
         <source>Receipt total</source>
         <translation>Итог чека</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="696"/>
+        <location filename="../data_import/shop_receipt.py" line="701"/>
         <source>Difference</source>
         <translation>Разница</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="805"/>
+        <location filename="../data_import/shop_receipt.py" line="720"/>
+        <source>Till rounding</source>
+        <translation>Округление кассы</translation>
+    </message>
+    <message>
+        <location filename="../data_import/shop_receipt.py" line="830"/>
         <source>Not possible to import receipt: it has no lines</source>
         <translation>Невозможно импортировать чек: в нём нет позиций</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="808"/>
+        <location filename="../data_import/shop_receipt.py" line="833"/>
         <source>Not possible to import receipt: no account set for import</source>
         <translation>Невозможно импортировать чек: не выбран счёт для импорта</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="811"/>
+        <location filename="../data_import/shop_receipt.py" line="836"/>
         <source>Not possible to import receipt: can&apos;t import: no peer set for import</source>
         <translation>Невозможно импортировать чек: не выбран контрагент для импорта</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="814"/>
+        <location filename="../data_import/shop_receipt.py" line="839"/>
         <source>Not possible to import receipt: some categories are not set</source>
         <translation>Невозможно импортировать чек: некоторые категории не выбраны</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="817"/>
+        <location filename="../data_import/shop_receipt.py" line="842"/>
         <source>Not possible to import receipt: some lines have no amount, set it or delete the line</source>
         <translation>Невозможно импортировать чек: у некоторых позиций нет суммы, укажите её или удалите позицию</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="823"/>
+        <location filename="../data_import/shop_receipt.py" line="854"/>
         <source>Not possible to import receipt: it is imported already</source>
         <translation>Невозможно импортировать чек: он уже импортирован</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="830"/>
+        <location filename="../data_import/shop_receipt.py" line="861"/>
         <source>Lines don&apos;t add up</source>
         <translation>Позиции не сходятся с итогом</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="831"/>
+        <location filename="../data_import/shop_receipt.py" line="862"/>
         <source>The lines differ from the receipt&apos;s total by</source>
         <translation>Сумма позиций отличается от итога чека на</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="832"/>
+        <location filename="../data_import/shop_receipt.py" line="863"/>
         <source>Add the operation anyway?</source>
         <translation>Всё равно добавить операцию?</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="578"/>
-        <location filename="../data_import/shop_receipt.py" line="871"/>
+        <location filename="../data_import/shop_receipt.py" line="580"/>
+        <location filename="../data_import/shop_receipt.py" line="912"/>
         <source>Receipt file can&apos;t be moved out of the inbox</source>
         <translation>Невозможно переместить файл чека из папки входящих</translation>
     </message>
@@ -5998,7 +6034,7 @@ do you want to save them?</source>
         <translation>Курс: </translation>
     </message>
     <message>
-        <location filename="../db/operations/income_spending.py" line="156"/>
+        <location filename="../db/operations/income_spending.py" line="167"/>
         <source>Income/Spending transaction has no details: </source>
         <translation>Доход/Расход не имеет детальных записей: </translation>
     </message>
@@ -8191,57 +8227,57 @@ Do you want to move this date back to {}?</source>
 <context>
     <name>PandasLinesModel</name>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="114"/>
+        <location filename="../data_import/shop_receipt.py" line="115"/>
         <source>Remembered from the shop&apos;s earlier receipts, printed as</source>
         <translation>Запомнено по прежним чекам магазина, в чеке напечатано</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="115"/>
+        <location filename="../data_import/shop_receipt.py" line="116"/>
         <source>A guess by a similar item of the shop&apos;s earlier receipts, check it; printed as</source>
         <translation>Предположение по похожей позиции из прежних чеков магазина, проверьте; в чеке напечатано</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="117"/>
+        <location filename="../data_import/shop_receipt.py" line="118"/>
         <source>The category is a guess by similar notes of the ledger, check it; printed as</source>
         <translation>Категория предположена по похожим записям в учёте, проверьте её; напечатано как</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="157"/>
-        <source>Reconciled: the lines add up to the receipt&apos;s total</source>
-        <translation>Сверено: позиции сходятся с итогом чека</translation>
-    </message>
-    <message>
         <location filename="../data_import/shop_receipt.py" line="158"/>
-        <source>Read confidently, but the lines don&apos;t add up to the receipt&apos;s total</source>
-        <translation>Прочитано уверенно, но позиции не сходятся с итогом чека</translation>
+        <source>Proven: the lines add up to the receipt&apos;s total</source>
+        <translation>Подтверждено: строки сходятся с итогом чека</translation>
     </message>
     <message>
         <location filename="../data_import/shop_receipt.py" line="159"/>
-        <source>Unreliable: read poorly or without a fiscal code to check against</source>
-        <translation>Ненадёжно: прочитано плохо или нет фискального кода для сверки</translation>
+        <source>Read well, but the lines don&apos;t add up to the receipt&apos;s total</source>
+        <translation>Прочитано хорошо, но строки не сходятся с итогом чека</translation>
     </message>
     <message>
         <location filename="../data_import/shop_receipt.py" line="160"/>
+        <source>Check it: the readings of the scan disagree here, or it was read poorly</source>
+        <translation>Проверьте: прочтения скана здесь расходятся, или строка прочитана плохо</translation>
+    </message>
+    <message>
+        <location filename="../data_import/shop_receipt.py" line="161"/>
         <source>The amount wasn&apos;t read: set it, or delete the line</source>
         <translation>Сумма не прочитана: укажите её или удалите позицию</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="195"/>
+        <location filename="../data_import/shop_receipt.py" line="196"/>
         <source>Product name</source>
         <translation>Название продукта</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="197"/>
+        <location filename="../data_import/shop_receipt.py" line="198"/>
         <source>Category</source>
         <translation>Категория</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="199"/>
+        <location filename="../data_import/shop_receipt.py" line="200"/>
         <source>Tag</source>
         <translation>Метка</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="201"/>
+        <location filename="../data_import/shop_receipt.py" line="202"/>
         <source>Amount</source>
         <translation>Сумма</translation>
     </message>
@@ -9758,7 +9794,7 @@ Its other record is found by the transaction, but the two accounts are kept in d
     </message>
     <message>
         <location filename="../data_import/receipt_ocr.py" line="14"/>
-        <location filename="../data_import/shop_receipt.py" line="48"/>
+        <location filename="../data_import/shop_receipt.py" line="49"/>
         <location filename="../data_import/statements.py" line="88"/>
         <location filename="../net/chain_fetchers/fetchers.py" line="401"/>
         <source>Import</source>
@@ -9781,12 +9817,12 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation>Второе распознавание сканов чеков</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="49"/>
+        <location filename="../data_import/shop_receipt.py" line="50"/>
         <source>Phone receipt inbox folder</source>
         <translation>Папка входящих чеков с телефона</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="51"/>
+        <location filename="../data_import/shop_receipt.py" line="52"/>
         <source>The folder the phone app&apos;s receipt files arrive in. An imported file is moved into its &apos;done&apos; subfolder.</source>
         <translation>Папка, в которую поступают файлы чеков из приложения на телефоне. Импортированный файл перемещается в её подпапку &apos;done&apos;.</translation>
     </message>
@@ -10303,18 +10339,18 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation>В PDF чека не удалось прочитать дату, использовано время создания файла</translation>
     </message>
     <message>
-        <location filename="../data_import/receipt_api/offline_receipt.py" line="123"/>
+        <location filename="../data_import/receipt_api/offline_receipt.py" line="125"/>
         <source>Receipt voucher can&apos;t be read, add it by hand</source>
         <translation>Не удалось прочитать ваучер в чеке, добавьте его вручную</translation>
     </message>
     <message>
-        <location filename="../data_import/receipt_api/offline_receipt.py" line="137"/>
+        <location filename="../data_import/receipt_api/offline_receipt.py" line="139"/>
         <location filename="../data_import/receipt_pdf.py" line="387"/>
         <source>Receipt items don&apos;t add up, check the lines</source>
         <translation>Позиции чека не сходятся с итогом, проверьте позиции</translation>
     </message>
     <message>
-        <location filename="../data_import/receipt_api/offline_receipt.py" line="219"/>
+        <location filename="../data_import/receipt_api/offline_receipt.py" line="222"/>
         <source>The receipt is priced net of VAT: the VAT was added to its lines</source>
         <translation>Цены в чеке указаны без НДС: НДС добавлен к его позициям</translation>
     </message>

@@ -100,9 +100,22 @@ def read_file(path: str, cache: dict) -> dict:
         return dict(result, state=result['state'] or receipt_route.kind)
     result['number'] = content.number() or result['number']
     result['total'] = str(content.total())
-    result['state'] = {Verdict.RECONCILED: 'proven', Verdict.NO_CODE: 'no code'}.get(content.verdict(), 'check')
+    if receipt_route.kind == Route.PT_QR:
+        result['without_code'] = hidden_code_result(receipt, receipt_route.at_qr)
+    result['state'] = {Verdict.RECONCILED: 'proven', Verdict.PRINTED: 'proven by print',
+                       Verdict.NO_CODE: 'no code'}.get(content.verdict(), 'check')
     result['lines'] = [(x['name'], str(x['amount']), x.get('category', 0)) for x in content.slip_lines()]
     return dict(result, **compare(result)) if (result['number']) else result
+
+
+# What the scan alone says when its fiscal code is hidden: 'right' if the printed figures prove the signed total,
+# 'wrong' if they prove another one, '' if they prove nothing
+def hidden_code_result(receipt, at_qr) -> str:
+    from jal.data_import.receipt_reader import read_scan
+    paper = read_scan(receipt, None)
+    if paper is None or not paper.proven:
+        return ''
+    return 'right' if paper.total == at_qr.total else 'wrong'
 
 
 # What the lines of a receipt have in common with its operation; pairs are made by amount, then by the closest name
@@ -167,7 +180,7 @@ def documents(results: list) -> dict:
     return best
 
 
-def report(docs: dict) -> str:
+def report(docs: dict, results: list) -> str:
     text = []
     for kind in ('camera', 'image', 'pdf'):
         group = [x for x in docs.values() if x.get('kind') == kind]
@@ -176,6 +189,10 @@ def report(docs: dict) -> str:
         states = Counter(x['state'].split(':')[0] for x in group)
         text.append(f"{kind}: {len(group)} documents: " + ", ".join(f"{n} {state}" for state, n in states.most_common()))
         text.append(summary("  in the ledger", [x for x in group if 'booked' in x]))
+    hidden = [x for x in results if 'without_code' in x]
+    right, wrong = ([x for x in hidden if x['without_code'] == y] for y in ('right', 'wrong'))
+    text.append(f"with the code hidden: {len(right)} of {len(hidden)} scans proven by print, {len(wrong)} proven WRONG")
+    text += [f"  {x['file']}" for x in wrong]
     shops = defaultdict(list)
     for x in docs.values():
         if 'booked' in x:
@@ -236,7 +253,7 @@ def main():
         json.dump(cache, file, indent=1)
     with open(os.path.join(args.results, "results.json"), 'w', encoding='utf-8') as file:
         json.dump(docs, file, ensure_ascii=False, indent=1)
-    text = f"{len(results)} files, {len(docs)} documents\n" + report(docs)
+    text = f"{len(results)} files, {len(docs)} documents\n" + report(docs, results)
     if old is not None:
         text += "\n\n" + changes(old, docs)
     with open(os.path.join(args.results, "report.txt"), 'w', encoding='utf-8') as file:

@@ -701,7 +701,7 @@ def test_signed_total_tells_the_column_that_was_paid():
 
 
 def test_nothing_is_decided_without_the_total_or_a_match():
-    paper = read(LIDL)
+    paper = read('\n'.join(LIDL.strip().splitlines()[:5]))
     assert not paper.items.reconciled and not paper.proven and len(paper.items.items) == 3
     paper = read("40 LIDL\n40 TOMATE REDONDO | 520 1,41 | 640 B\n40 Promocao | 500 -0,41 | 640 B\n40 TOTAL A PAGAR | 520 5,79", "5.79")
     assert not paper.items.reconciled and paper.items.reading == ''
@@ -872,7 +872,7 @@ def test_best_of_several_readings():
     assert best_reading([far, near, right], signed) is right
     assert best_reading([empty, far, near], signed) is near
     assert best_reading([near, near], signed) is near
-    assert best_reading([far, right], None) is far
+    assert best_reading([far, near], None) is far and best_reading([far, right], None) is right
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -987,3 +987,37 @@ def test_vat_letter_between_the_quantity_and_the_amount():
                     40 (C) IMP | 200 23,00% | 340 6,01 | 440 1,38 | 540 7,39""", "9.88")
     assert of(paper.items.items, "tax_code") == ["A", "C", ""]
     assert of(paper.items.items, "text")[:2] == ["PEPINO BABY", "SNACK CHOCOLA"]
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("closing, proven", [
+    ("40 TOTAL | 520 5,79\n40 Multibanco | 520 5,79", True),
+    ("40 TOTAL | 520 5,79\n40 COMPRA | 520 5,79€", True),
+    ("40 TOTAL | 520 5,79\n40 TAXA BASE IVA TOTAL\n40 6% | 200 5,46 | 360 0,33 | 520 5,79", True),
+    ("40 TOTAL | 520 5,79", False),                                     # printed once
+    ("40 TOTAL | 520 5,79\n40 DINHEIRO | 520 10,00\n40 TROCO | 520 4,21", False),
+    ("40 TOTAL | 520 5,99\n40 Multibanco | 520 5,99", False),           # not what the items give
+])
+def test_total_that_is_printed_twice_proves_the_items(closing, proven):
+    paper = read("40 LOJA\n40 TOMATE | 520 1,00\n40 LEITE | 520 4,79\n" + closing)
+    assert paper.proven == proven
+    # A slip has the amount alone, which may be anything
+    assert not read("40 LOJA\n40 TOMATE | 520 5,79\n" + closing).proven
+
+
+def test_items_that_two_readings_agree_on():
+    signed, text = Signed(D("9.00")), "40 LOJA\n40 LEITE | 520 {}\n40 PAO | 520 2,00\n40 VINHO | 520 3,00\n40 TOTAL | 520 9,00"
+    first, again, other = [read(text.format(x), "9.00") for x in ("1,00", "1,00", "1,80")]
+    for x, engine in ((first, "phone"), (again, "phone"), (other, "pc")):
+        x.engine = engine
+    best = best_reading([first, again], signed)
+    assert of(best.items.items, "agreed") == [True, True, True] and not best.confirmed      # one engine errs twice
+    best = best_reading([first, again, other], signed)
+    assert best is other and of(best.items.items, "agreed") == [False, True, True] and not best.confirmed
+    again.engine = "pc"
+    assert best_reading([first, again], signed).confirmed
+
+
+def test_row_of_noise_is_no_item():
+    paper = read("40 LOJA\n40 LEITE | 520 1,00\n60 0,00K | 520 0,00\n40 PAO | 520 2,00\n40 TOTAL | 520 3,00", "3.00")
+    assert paper.proven and of(paper.items.items, "amount") == ["1.00", "2.00"]

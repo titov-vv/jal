@@ -134,6 +134,16 @@ def parse_header(lines: list) -> dict:
     return header
 
 
+_NUMBER = re.compile(r'\b(F[RST]|NC)\s+(\w+(?:-\w+)?/\d+)')
+
+
+# The number of a document as its fiscal code would give it, 'NIF:FS 001/123'; '' if it isn't printed
+def printed_number(lines: list) -> str:
+    number = next((f"{match[1]} {match[2]}" for match in map(_NUMBER.search, lines) if match), '')
+    nif = parse_header(lines).get('nif', '')
+    return f"{nif}:{number}" if number and nif else number
+
+
 _CARD = re.compile(r'CART[AÃ][O0]\s*:?\s*[*#Xx]{2,}\s*([0-9lIOo]{4})(?![0-9A-Za-z])', re.I)
 _CARD_DIGITS = str.maketrans('lIOo', '1100')     # OCR reads '1' and '0' as letters
 _CARD_BRAND = re.compile(r'\b(?:Mastercard|Visa|Maestro|American Express|Amex)\s*[-–]\s*(\d{4})\b', re.I)
@@ -222,16 +232,19 @@ def parse_vouchers(lines: list, label: str, total: Optional[Decimal]) -> tuple:
 # How far a line of the import dialog can be trusted; a line without a mark is of the fiscal code or of the user
 class LineTrust:
     PROVEN = "proven"             # the receipt's lines add up to its total
-    READ = "read"                 # read well, but the receipt's lines don't add up
-    UNRELIABLE = "unreliable"     # read poorly, or the receipt has no usable fiscal code
+    READ = "read"                 # the readings of the receipt agree on it, or its only one is a good one
+    UNRELIABLE = "unreliable"     # the readings disagree, or it was read poorly: the one to check
     MISSING = "missing"           # the line was read but its amount wasn't: it is 0 until the user sets it
 
 
 # What the import dialog says about a loaded receipt as a whole
 class Verdict:
-    RECONCILED = "reconciled"
+    RECONCILED = "reconciled"            # the lines give the total of the fiscal code
+    PRINTED = "printed"                  # ... or, without a code, the total that the receipt prints twice
     NOT_RECONCILED = "not_reconciled"
-    NO_CODE = "no_code"
+    NO_CODE = "no_code"                  # there is neither a code nor such a total
+
+    PROVEN = (RECONCILED, PRINTED)
 
 
 @dataclass

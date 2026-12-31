@@ -27,6 +27,15 @@ def test_number_is_stored_and_found(prepare_db_ledger):
     assert IncomeSpending.find_by_number("503340855:FS 0421/000318") == 0
 
 
+def test_number_without_the_tax_number_is_found_on_its_day(prepare_db_ledger):
+    oid = _spending(NUMBER)
+    assert IncomeSpending.find_by_printed_number("FS 0421/000317", d2t(260814) + 3600) == oid
+    assert IncomeSpending.find_by_printed_number("FS 0421/000317", d2t(260815)) == 0     # another shop's may be the same
+    assert IncomeSpending.find_by_printed_number("421/000317", d2t(260814)) == 0
+    _spending()
+    assert IncomeSpending.find_by_printed_number('', d2t(260814)) == 0
+
+
 def test_hand_entered_operations_have_no_number(prepare_db_ledger):
     oid = _spending()
     assert IncomeSpending(oid).number() == ''

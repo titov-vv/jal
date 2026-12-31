@@ -35,6 +35,7 @@ class PaperItem:
     department: str = ''
     rows: tuple = ()              # the rows that it was read from
     confidence: Optional[float] = None
+    agreed: Optional[bool] = None     # True if another reading of the receipt has it too, None if there is no other
 
     @property
     def is_deduction(self) -> bool:
@@ -102,6 +103,7 @@ def make_blocks(paper: Paper, column: Column, codes: TableCodes, below_total: bo
     entries = _entries(paper, column, codes, below_total, main, by_product)
     amount_rows = {x.row.index for x in entries}
     _name_entries(paper, entries, amount_rows, codes)
+    entries = [x for x in entries if x.amount or x.name or x.name_rows]
     for entry in entries:
         entry.quantity_row = _quantity_row(paper, entry, amount_rows)
     used = {row.index for x in entries for row in x.rows}

@@ -9,8 +9,8 @@ from PySide6.QtCore import Qt, Slot, QAbstractTableModel, QCoreApplication, QEve
     QT_TRANSLATE_NOOP
 from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import QAbstractItemView, QApplication, QDialog, QDialogButtonBox, QFileDialog, \
-    QHeaderView, QLineEdit, QMessageBox, QStyle, QTableWidgetItem
-from jal.constants import Setup
+    QHeaderView, QInputDialog, QLineEdit, QMessageBox, QStyle, QTableWidgetItem
+from jal.constants import PredefinedCategory, Setup
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 from jal.widgets.delegates import draw_item_panel, KbSafeItemDelegate, set_grids_metrics
 from jal.db.display_format import ts2dt
@@ -42,6 +42,7 @@ from jal.data_import.receipt_inbox import JalrFile, ReceiptCode, Route, scan_inb
 
 
 RECEIPT_INBOX_SETTING = "ReceiptInboxFolder"
+TILL_ROUNDING = Decimal('0.05')      # the most that a till rounds a total by
 
 SettingsRegistry.register(SettingDescriptor(
     key=RECEIPT_INBOX_SETTING,
@@ -154,9 +155,9 @@ class PandasLinesModel(QAbstractTableModel):
 
     def _trust_text(self, trust: str):
         texts = {
-            LineTrust.PROVEN: self.tr("Reconciled: the lines add up to the receipt's total"),
-            LineTrust.READ: self.tr("Read confidently, but the lines don't add up to the receipt's total"),
-            LineTrust.UNRELIABLE: self.tr("Unreliable: read poorly or without a fiscal code to check against"),
+            LineTrust.PROVEN: self.tr("Proven: the lines add up to the receipt's total"),
+            LineTrust.READ: self.tr("Read well, but the lines don't add up to the receipt's total"),
+            LineTrust.UNRELIABLE: self.tr("Check it: the readings of the scan disagree here, or it was read poorly"),
             LineTrust.MISSING: self.tr("The amount wasn't read: set it, or delete the line")
         }
         return texts.get(trust)
@@ -203,8 +204,8 @@ class PandasLinesModel(QAbstractTableModel):
 
 
 class SlipLinesDelegate(KbSafeItemDelegate):
-    TRUST_MEANING = {LineTrust.PROVEN: Meaning.POSITIVE, LineTrust.READ: Meaning.WARNING,
-                     LineTrust.UNRELIABLE: Meaning.NEGATIVE, LineTrust.MISSING: Meaning.NEGATIVE}
+    TRUST_MEANING = {LineTrust.PROVEN: Meaning.POSITIVE, LineTrust.UNRELIABLE: Meaning.WARNING,
+                     LineTrust.MISSING: Meaning.NEGATIVE}
     MEMORY_MEANING = {JalReceiptMemory.EXACT: Meaning.INFO, JalReceiptMemory.GUESS: Meaning.WARNING,
                       PandasLinesModel.LEDGER: Meaning.WARNING}
     MARK_WIDTH = 4
@@ -338,6 +339,7 @@ class ImportReceiptDialog(QDialog):
         self.ui.AssignCategoryBtn.clicked.connect(self.assignCategory)
         self.ui.AssignTagBtn.clicked.connect(self.assignTag)
         self.ui.ScanView.row_activated.connect(self.addScanRow)
+        self.ui.DifferenceLbl.linkActivated.connect(self.addRounding)
         self.ui.PeerEdit.changed.connect(self._recall_lines)
         self.ui.ScanView.hide()
         self.ui.InboxList.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
@@ -432,10 +434,11 @@ class ImportReceiptDialog(QDialog):
         except ValueError as e:
             self._load_failed(receipt, str(e))
             return
-        if receipt_route.kind == Route.UNVERIFIED:
+        if receipt_route.kind == Route.UNVERIFIED and receipt_api.verdict() not in Verdict.PROVEN:
             if QMessageBox().question(self, self.tr("Receipt without a usable fiscal code"),
-                                      self.tr("The scan has no fiscal code that could be relied on, so nothing proves "
-                                              "its lines. A rescan is recommended. Load it anyway?"),
+                                      self.tr("The scan has no fiscal code that could be relied on, and its lines "
+                                              "don't add up to a printed total. A rescan is recommended. "
+                                              "Load it anyway?"),
                                       QMessageBox.Yes, QMessageBox.No) != QMessageBox.Yes:
                 return
         self._ocr.hurry(receipt.path)
@@ -499,17 +502,16 @@ class ImportReceiptDialog(QDialog):
             self._show_verdict()
 
     def _take_reading(self, receipt: JalrFile, receipt_route: Route):
-        if self.receipt_api.verdict() == Verdict.RECONCILED:
+        if self.receipt_api.verdict() in Verdict.PROVEN:
             return
         try:
             content = read_receipt(receipt, receipt_route)
         except (OSError, ValueError) as e:
             logging.warning(self.tr("Receipt file can't be read") + f": {e}")
             return
-        if self._paper is not None and content.paper().engine == self._paper.engine:
-            return                    # the lines are of the best reading already
         if self.model.edited or self.ui.LinesTableView.state() == QAbstractItemView.EditingState:
-            self._better_reading = True
+            # The lines may be of the best reading already, and only its marks are new then
+            self._better_reading = self._paper is None or content.paper().engine != self._paper.engine
             return
         self.receipt_api, self._paper = content, content.paper()
         self._load_lines()
@@ -647,15 +649,18 @@ class ImportReceiptDialog(QDialog):
     # The banner, the total footer and the line buttons of the loaded receipt, or of none
     def _show_verdict(self):
         verdicts = {
-            Verdict.RECONCILED: (self.tr("Reconciled automatically"), Meaning.POSITIVE),
-            Verdict.NOT_RECONCILED: (self.tr("Not reconciled, check the lines"), Meaning.WARNING),
-            Verdict.NO_CODE: (self.tr("No usable fiscal code, rescan recommended"), Meaning.NEGATIVE)
+            Verdict.RECONCILED: (self.tr("Proven: the lines add up to the receipt's total"), Meaning.POSITIVE),
+            Verdict.PRINTED: (self.tr("Proven by the printed total, there is no fiscal code: check the shop and "
+                                      "the date"), Meaning.POSITIVE),
+            Verdict.NOT_RECONCILED: (self.tr("Check the lines: they don't add up to the total"), Meaning.WARNING),
+            Verdict.NO_CODE: (self.tr("Check the lines: there is no usable fiscal code, a rescan is recommended"),
+                              Meaning.NEGATIVE)
         }
         loaded = self.slip_lines is not None
         text, meaning = verdicts.get(self.receipt_api.verdict() if loaded else '', ('', None))
         if loaded and self._better_reading:
             text += ". " + self.tr("There is a better reading of the scan: load the receipt again to use it")
-        elif loaded and self._inbox_file and self.receipt_api.verdict() != Verdict.RECONCILED \
+        elif loaded and self._inbox_file and self.receipt_api.verdict() not in Verdict.PROVEN \
                 and self._ocr.waits(self._inbox_file):
             text += ". " + self.tr("The scan is being read once more")
         self.ui.VerdictLbl.setText(text)
@@ -693,8 +698,28 @@ class ImportReceiptDialog(QDialog):
             self.ui.DifferenceLbl.setText('')
             return
         self.ui.TotalsLbl.setText(text + "    " + self.tr("Receipt total") + f": {localize_decimal(expected, 2)}")
-        self.ui.DifferenceLbl.setText(self.tr("Difference") + f": {localize_decimal(total - expected, 2)}")
+        difference = self.tr("Difference") + f": {localize_decimal(total - expected, 2)}"
+        if self._till_rounding():
+            difference += ' <a href="#">' + self.tr("add as till rounding") + '</a>'
+        self.ui.DifferenceLbl.setText(difference)
         self._color_label(self.ui.DifferenceLbl, Meaning.NEGATIVE if total != expected else None)
+
+    # What the lines lack to the total if only the till's rounding can explain it: two engines read the same amounts and
+    # it is a few cents. 0 otherwise
+    def _till_rounding(self) -> Decimal:
+        if self._paper is None or not self._paper.confirmed or self._expected_total() is None:
+            return Decimal('0')
+        rest = self._expected_total() - self._lines_total()
+        return rest if abs(rest) <= TILL_ROUNDING else Decimal('0')
+
+    @Slot()
+    def addRounding(self):
+        rest = self._till_rounding()
+        if not rest:
+            return
+        row = self.model.add_line(self.tr("Till rounding"), rest)
+        if (rest > 0) != (self._expected_total() > 0):     # in favour of the buyer
+            self.model.setData(self.model.index(row, PandasLinesModel.CATEGORY), PredefinedCategory.Discounts)
 
     # Lines without a category get what the peer's earlier receipts made of the same items, or a guess by the ledger
     @Slot()
@@ -711,7 +736,7 @@ class ImportReceiptDialog(QDialog):
         pages = self._scan.page_images() if self._scan is not None else []
         self.ui.ScanView.set_pages(pages)
         self._set_scan_pane(self.ui.ScanView.has_pages())
-        if self._paper is not None and self.receipt_api.verdict() != Verdict.RECONCILED:
+        if self._paper is not None and self.receipt_api.verdict() not in Verdict.PROVEN:
             self.ui.ScanView.offer_rows({i: self._row_box(i) for i in self._paper.unread_rows})
 
     # Where the row is on the scan, as ScanView takes it
@@ -818,8 +843,14 @@ class ImportReceiptDialog(QDialog):
                                     "the line"))
             return
 
-        number = self.receipt_api.number() if self.receipt_api is not None else ''
-        if IncomeSpending.find_by_number(number):
+        number, known = self.receipt_api.number() if self.receipt_api is not None else '', 0
+        timestamp = self.ui.SlipDateTime.dateTime().toSecsSinceEpoch()
+        if self.receipt_api is not None and self.receipt_api.verdict() in (Verdict.PRINTED, Verdict.NO_CODE):
+            number, confirmed = self._confirm_document(number)
+            if not confirmed:
+                return
+            known = IncomeSpending.find_by_printed_number(number, timestamp)
+        if known or IncomeSpending.find_by_number(number):
             logging.warning(self.tr("Not possible to import receipt: it is imported already") + f" ({number})")
             self._finish_inbox_file()
             return
@@ -842,7 +873,7 @@ class ImportReceiptDialog(QDialog):
                 "note": row['name']
             })
         operation = {
-            "timestamp": self.ui.SlipDateTime.dateTime().toSecsSinceEpoch(),
+            "timestamp": timestamp,
             "account_id": self.ui.AccountEdit.selected_id,
             "peer_id": self.ui.PeerEdit.selected_id,
             "number": number,
@@ -860,6 +891,16 @@ class ImportReceiptDialog(QDialog):
         self._history = None      # it has the lines just stored now
         self._finish_inbox_file()
         self.clearSlipData()
+
+    # What a fiscal code would tell of the document is for the user to confirm: returns (its number, True if confirmed)
+    def _confirm_document(self, number: str) -> tuple:
+        date = self.ui.SlipDateTime.dateTime().toString(self.ui.SlipDateTime.displayFormat())
+        number, confirmed = QInputDialog.getText(
+            self, self.tr("Receipt without a usable fiscal code"),
+            self.tr("Check what was read off the receipt.") + "\n\n"
+            + self.tr("Shop") + f": {self.ui.SlipShopName.text()}\n" + self.tr("Date") + f": {date}\n"
+            + self.tr("Number of the document") + ":", QLineEdit.Normal, number)
+        return number.strip(), confirmed
 
     # The inbox file of a receipt that is in the ledger now leaves the inbox
     def _finish_inbox_file(self):

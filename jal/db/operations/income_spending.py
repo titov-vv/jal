@@ -133,6 +133,17 @@ class IncomeSpending(LedgerTransaction):
         oid = cls._read("SELECT oid FROM actions WHERE number=:number", [(":number", number)])
         return int(oid) if oid else 0
 
+    # The operation of a document by the number printed on it, which lacks the tax number of the shop, and a time less
+    # than a day away; 0 if there is none
+    @classmethod
+    def find_by_printed_number(cls, number: str, timestamp: int) -> int:
+        if not number:
+            return 0
+        oid = cls._read("SELECT oid FROM actions WHERE substr(number, instr(number, ':') + 1)=:number "
+                        "AND ABS(timestamp - :timestamp) < 86400",
+                        [(":number", number), (":timestamp", timestamp)])
+        return int(oid) if oid else 0
+
     # Every amount the account has in the category, as (timestamp, amount)
     @classmethod
     def category_amounts(cls, account_id: int, category_id: int) -> list:
