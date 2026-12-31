@@ -343,6 +343,11 @@ which can send as often as it wants until you close the window. The phone can on
 read, list or delete anything. The files go straight from the phone to the computer, encrypted, and through no
 service on the internet.
 
+The phone judges a scan by its own quick reading, and JAL then reads the receipt anew and more thoroughly. So a warning
+on the phone doesn't mean that the receipt can't be imported: the state in JAL's list is what counts. What JAL can't
+mend is a photo that misses a part of the receipt. Look at the pages before you throw the paper away, above all at the
+total, at the QR code and at the places where the pages of a long receipt overlap.
+
 This needs the packages `asyncssh` and `segno`, see
 [chapter 12](12-settings-and-maintenance.md#optional-packages). If the phone can't connect:
 

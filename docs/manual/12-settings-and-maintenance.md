@@ -46,9 +46,10 @@ the field above the list searches by code and by name.
 **Import → Blockchain** list. All are ticked at first; untick those you don't use to make the menus
 shorter. Nothing else changes: what you have imported stays, and a tick brings the item back.
 
-*Phone receipt inbox folder* is the folder the phone app's receipt files arrive in; an imported file
-is moved into its `done` subfolder. The button beside the field picks it. It is needed only for
-[shop receipts](09-importing.md#shop-receipts-experimental).
+*Phone receipt inbox folder* is the folder where receipts wait to be imported, those of the phone app and the files
+you add from this computer; an imported one is moved into its `done` subfolder. The button beside the field picks
+the folder. It is needed only for [shop receipts](09-importing.md#shop-receipts-experimental), which can't be
+received or added without it.
 
 *Read receipt scans a second time* — JAL reads the text of a scan too, not only the phone, see
 [Receipts that are files on the computer](09-importing.md#receipts-that-are-files-on-the-computer). It has
