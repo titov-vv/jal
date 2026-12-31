@@ -1,7 +1,6 @@
 import os
 import base64
 import logging
-import zipfile
 import pandas as pd
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
@@ -9,8 +8,8 @@ from typing import Optional
 from PySide6.QtCore import Qt, Slot, QAbstractTableModel, QCoreApplication, QEvent, QModelIndex, QRect, \
     QT_TRANSLATE_NOOP
 from PySide6.QtGui import QPalette
-from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox, QFileDialog, QHeaderView, QLineEdit, QMessageBox, QStyle, \
-    QTableWidgetItem
+from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox, QFileDialog, QHeaderView, QLineEdit, \
+    QMessageBox, QStyle, QTableWidgetItem
 from jal.constants import Setup
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 from jal.widgets.delegates import draw_item_panel, KbSafeItemDelegate, set_grids_metrics
@@ -32,10 +31,11 @@ from jal.models.common_models import AccountListModel, PeerTreeModel, CategoryTr
 from jal.widgets.reference_dialogs import PeerListDialog, CategoryListDialog, TagsListDialog
 from jal.widgets.account_dialog import AccountListDialog
 from jal.ui.ui_receipt_import_dlg import Ui_ImportShopReceiptDlg
-from jal.data_import.receipt_api.offline_receipt import ReceiptOffline, paper_lines, line_of_row
+from jal.data_import.receipt_api.offline_receipt import line_of_row
 from jal.data_import.receipt_api.ru_fns import ReceiptRuFNS
 from jal.data_import.receipt import LineTrust, Verdict, parse_card
-from jal.data_import.receipt_pdf import layout_text, pdf_codes, pdf_receipt
+from jal.data_import.receipt_pdf import pdf_codes
+from jal.data_import.receipt_reader import read_receipt, receipt_text
 from jal.data_import import receipt_codes
 from jal.data_import.receipt_inbox import JalrFile, ReceiptCode, Route, scan_inbox, move_done, route, wrap_pdf
 
@@ -407,44 +407,26 @@ class ImportReceiptDialog(QDialog):
             receipt_route = route(receipt)
             self._inbox[row] = (receipt, receipt_route)
             self.ui.InboxList.item(row, 2).setText(self._route_text(receipt_route))
-        text = receipt.ocr_texts
-        proven = False
-        if receipt_route.kind == Route.PT_QR:
-            receipt_api = ReceiptOffline.from_at_qr(receipt_route.at_qr, receipt.captured_at, text=text,
-                                                    printed_at=receipt.printed_at)
-        elif receipt_route.kind == Route.PT_ITEMS:
-            lines, proven = paper_lines(receipt, receipt_route.at_qr)
-            receipt_api = ReceiptOffline.from_at_qr(receipt_route.at_qr, receipt.captured_at, lines, text,
-                                                    Verdict.RECONCILED if proven else Verdict.NOT_RECONCILED,
-                                                    receipt.printed_at)
-        elif receipt_route.kind == Route.UNVERIFIED:
+        if receipt_route.kind == Route.UNSUPPORTED:
+            self._load_failed(receipt, self.tr("Receipt can't be imported") + ": " + self._route_text(receipt_route))
+            return
+        if receipt_route.kind == Route.UNVERIFIED:
             if QMessageBox().question(self, self.tr("Receipt without a usable fiscal code"),
                                       self.tr("The scan has no fiscal code that could be relied on, so nothing proves "
                                               "its lines. A rescan is recommended. Load it anyway?"),
                                       QMessageBox.Yes, QMessageBox.No) != QMessageBox.Yes:
                 return
-            lines, _ = paper_lines(receipt, None)
-            receipt_api = ReceiptOffline.unverified(receipt, lines)
-        elif receipt_route.kind == Route.FNS:
-            try:
+        try:
+            if receipt_route.kind == Route.FNS:
                 receipt_api = ReceiptRuFNS(qr_text=receipt_route.code)
-            except ValueError as e:
-                self._load_failed(receipt, str(e))
-                return
-        elif receipt_route.kind == Route.PDF:
-            try:
-                data = receipt.pdf_bytes()
-            except (OSError, KeyError, zipfile.BadZipFile) as e:
-                self._load_failed(receipt, self.tr("Receipt file can't be read") + f": {e}")
-                return
-            try:
-                receipt_api = pdf_receipt(data, receipt_route.at_qr, receipt.captured_at)
-            except ValueError as e:
-                self._load_failed(receipt, str(e))
-                return
-            text = layout_text(data)
-        else:
-            self._load_failed(receipt, self.tr("Receipt can't be imported") + ": " + self._route_text(receipt_route))
+            else:
+                receipt_api = read_receipt(receipt, receipt_route)
+            text = receipt_text(receipt)
+        except OSError as e:
+            self._load_failed(receipt, self.tr("Receipt file can't be read") + f": {e}")
+            return
+        except ValueError as e:
+            self._load_failed(receipt, str(e))
             return
         self._select_account_by_card(text, receipt_route.currency or receipt_api.currency())
         self.receipt_api = receipt_api
@@ -452,7 +434,8 @@ class ImportReceiptDialog(QDialog):
         self._scan = receipt if receipt.image_names else None
         self._scan_sign = Decimal('1') if receipt_route.at_qr is not None and receipt_route.at_qr.is_return \
             else Decimal('-1')
-        self._scan_offers = receipt_route.kind in (Route.PT_ITEMS, Route.UNVERIFIED) and not proven
+        self._scan_offers = receipt_route.kind in (Route.PT_ITEMS, Route.UNVERIFIED) \
+            and receipt_api.verdict() != Verdict.RECONCILED
         self.receipt_api.slip_load_ok.connect(self.slip_loaded)
         self.receipt_api.slip_load_failed.connect(self.slip_failed)
         self.downloadSlipJSON()

@@ -259,9 +259,13 @@ class JalrFile:
                 os.remove(unfinished)
             raise
 
+    # Raises OSError if there is no document to read
     def pdf_bytes(self) -> bytes:
-        with zipfile.ZipFile(self._path) as container:
-            return container.read(self.PDF_NAME)
+        try:
+            with zipfile.ZipFile(self._path) as container:
+                return container.read(self.PDF_NAME)
+        except (KeyError, zipfile.BadZipFile) as e:
+            raise OSError(str(e)) from e
 
 
 # ----------------------------------------------------------------------------------------------------------------------
