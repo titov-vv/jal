@@ -59,6 +59,9 @@ setup(
         "Programming Language :: Python :: 3.14"
     ],
     install_requires=get_requirements("requirements.txt"),
+    extras_require={     # what jal works without, see jal/optional_packages.py
+        'receipts': ['pypdf', 'pyzbar', 'rapidocr', 'onnxruntime']
+    },
     entry_points={
         'console_scripts': ['jal=jal.jal:main', ]
     },

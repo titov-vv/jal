@@ -1,10 +1,15 @@
 import numpy as np
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QT_TRANSLATE_NOOP
 from PySide6.QtGui import QImage
+from jal.optional_packages import OptionalPackage, OptionalPackages
 try:
     from pyzbar import pyzbar
 except (ImportError, OSError):   # the package may be there without the zbar library it needs
     pyzbar = None  # no QR code can be read without dependency
+
+OptionalPackages.register(OptionalPackage(
+    "pyzbar", QT_TRANSLATE_NOOP("Preferences", "QR codes of PDF receipts, and codes that the phone has missed"),
+    "pyzbar.pyzbar", library="zbar"))
 
 SCAN_SCALES = (0.5, 0.35, 1.0)     # sizes a page image is searched at: a smaller one closes up streaked print
 NEIGHBOURHOOD = 20                 # pixels around a point that tell whether it is ink or paper

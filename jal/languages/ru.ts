@@ -3986,7 +3986,7 @@ one for ParentCo and second for Subsidiary</source>
 <context>
     <name>FolderSelectorWidget</name>
     <message>
-        <location filename="../widgets/preferences_dialog.py" line="57"/>
+        <location filename="../widgets/preferences_dialog.py" line="59"/>
         <source>Select folder</source>
         <translation>Выберите папку</translation>
     </message>
@@ -4752,139 +4752,139 @@ one for ParentCo and second for Subsidiary</source>
         <translation>Не поддерживается</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="421"/>
+        <location filename="../data_import/shop_receipt.py" line="414"/>
         <source>Receipt without a usable fiscal code</source>
         <translation>Чек без пригодного фискального кода</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="422"/>
+        <location filename="../data_import/shop_receipt.py" line="415"/>
         <source>The scan has no fiscal code that could be relied on, so nothing proves its lines. A rescan is recommended. Load it anyway?</source>
         <translation>В скане нет фискального кода, на который можно положиться, поэтому его позиции ничем не подтверждены. Рекомендуется отсканировать чек заново. Всё равно загрузить?</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="438"/>
+        <location filename="../data_import/shop_receipt.py" line="426"/>
         <source>Receipt file can&apos;t be read</source>
         <translation>Невозможно прочитать файл чека</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="447"/>
+        <location filename="../data_import/shop_receipt.py" line="411"/>
         <source>Receipt can&apos;t be imported</source>
         <translation>Невозможно импортировать чек</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="472"/>
+        <location filename="../data_import/shop_receipt.py" line="455"/>
         <source>Receipt file can&apos;t be changed</source>
         <translation>Файл чека не удаётся изменить</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="495"/>
+        <location filename="../data_import/shop_receipt.py" line="478"/>
         <source>Select PDF receipts</source>
         <translation>Выберите PDF файлы чеков</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="496"/>
+        <location filename="../data_import/shop_receipt.py" line="479"/>
         <source>PDF files (*.pdf)</source>
         <translation>Файлы PDF (*.pdf)</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="504"/>
+        <location filename="../data_import/shop_receipt.py" line="487"/>
         <source>File isn&apos;t a readable PDF</source>
         <translation>Файл не является читаемым PDF</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="512"/>
+        <location filename="../data_import/shop_receipt.py" line="495"/>
         <source>PDF receipts not added</source>
         <translation>PDF чеки не добавлены</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="513"/>
+        <location filename="../data_import/shop_receipt.py" line="496"/>
         <source>These files weren&apos;t put into the inbox:</source>
         <translation>Эти файлы не помещены в папку входящих:</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="479"/>
-        <location filename="../data_import/shop_receipt.py" line="549"/>
+        <location filename="../data_import/shop_receipt.py" line="462"/>
+        <location filename="../data_import/shop_receipt.py" line="532"/>
         <source>Receipt wasn&apos;t loaded</source>
         <translation>Чек не загружен</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="600"/>
+        <location filename="../data_import/shop_receipt.py" line="583"/>
         <source>Reconciled automatically</source>
         <translation>Сверен автоматически</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="601"/>
+        <location filename="../data_import/shop_receipt.py" line="584"/>
         <source>Not reconciled, check the lines</source>
         <translation>Не сверен, проверьте позиции</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="602"/>
+        <location filename="../data_import/shop_receipt.py" line="585"/>
         <source>No usable fiscal code, rescan recommended</source>
         <translation>Нет пригодного фискального кода, рекомендуется отсканировать заново</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="635"/>
+        <location filename="../data_import/shop_receipt.py" line="618"/>
         <source>Lines</source>
         <translation>Позиции</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="640"/>
+        <location filename="../data_import/shop_receipt.py" line="623"/>
         <source>Receipt total</source>
         <translation>Итог чека</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="641"/>
+        <location filename="../data_import/shop_receipt.py" line="624"/>
         <source>Difference</source>
         <translation>Разница</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="749"/>
+        <location filename="../data_import/shop_receipt.py" line="732"/>
         <source>Not possible to import receipt: it has no lines</source>
         <translation>Невозможно импортировать чек: в нём нет позиций</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="752"/>
+        <location filename="../data_import/shop_receipt.py" line="735"/>
         <source>Not possible to import receipt: no account set for import</source>
         <translation>Невозможно импортировать чек: не выбран счёт для импорта</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="755"/>
+        <location filename="../data_import/shop_receipt.py" line="738"/>
         <source>Not possible to import receipt: can&apos;t import: no peer set for import</source>
         <translation>Невозможно импортировать чек: не выбран контрагент для импорта</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="758"/>
+        <location filename="../data_import/shop_receipt.py" line="741"/>
         <source>Not possible to import receipt: some categories are not set</source>
         <translation>Невозможно импортировать чек: некоторые категории не выбраны</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="761"/>
+        <location filename="../data_import/shop_receipt.py" line="744"/>
         <source>Not possible to import receipt: some lines have no amount, set it or delete the line</source>
         <translation>Невозможно импортировать чек: у некоторых позиций нет суммы, укажите её или удалите позицию</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="767"/>
+        <location filename="../data_import/shop_receipt.py" line="750"/>
         <source>Not possible to import receipt: it is imported already</source>
         <translation>Невозможно импортировать чек: он уже импортирован</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="774"/>
+        <location filename="../data_import/shop_receipt.py" line="757"/>
         <source>Lines don&apos;t add up</source>
         <translation>Позиции не сходятся с итогом</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="775"/>
+        <location filename="../data_import/shop_receipt.py" line="758"/>
         <source>The lines differ from the receipt&apos;s total by</source>
         <translation>Сумма позиций отличается от итога чека на</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="776"/>
+        <location filename="../data_import/shop_receipt.py" line="759"/>
         <source>Add the operation anyway?</source>
         <translation>Всё равно добавить операцию?</translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="531"/>
-        <location filename="../data_import/shop_receipt.py" line="815"/>
+        <location filename="../data_import/shop_receipt.py" line="514"/>
+        <location filename="../data_import/shop_receipt.py" line="798"/>
         <source>Receipt file can&apos;t be moved out of the inbox</source>
         <translation>Невозможно переместить файл чека из папки входящих</translation>
     </message>
@@ -8135,6 +8135,49 @@ Do you want to move this date back to {}?</source>
     </message>
 </context>
 <context>
+    <name>PackagesWidget</name>
+    <message>
+        <location filename="../widgets/preferences_dialog.py" line="112"/>
+        <source>installed</source>
+        <translation>установлен</translation>
+    </message>
+    <message>
+        <location filename="../widgets/preferences_dialog.py" line="112"/>
+        <source>not installed</source>
+        <translation>не установлен</translation>
+    </message>
+    <message>
+        <location filename="../widgets/preferences_dialog.py" line="113"/>
+        <source>installed, but the system library &apos;%s&apos; is missing</source>
+        <translation>установлен, но нет системной библиотеки «%s»</translation>
+    </message>
+    <message>
+        <location filename="../widgets/preferences_dialog.py" line="118"/>
+        <source>Package</source>
+        <translation>Пакет</translation>
+    </message>
+    <message>
+        <location filename="../widgets/preferences_dialog.py" line="118"/>
+        <source>What it is for</source>
+        <translation>Для чего нужен</translation>
+    </message>
+    <message>
+        <location filename="../widgets/preferences_dialog.py" line="118"/>
+        <source>State</source>
+        <translation>Состояние</translation>
+    </message>
+    <message>
+        <location filename="../widgets/preferences_dialog.py" line="128"/>
+        <source>Copy</source>
+        <translation>Копировать</translation>
+    </message>
+    <message>
+        <location filename="../widgets/preferences_dialog.py" line="130"/>
+        <source>To install what is missing run this command and start JAL again:</source>
+        <translation>Чтобы установить недостающее, выполните эту команду и перезапустите JAL:</translation>
+    </message>
+</context>
+<context>
     <name>PandasLinesModel</name>
     <message>
         <location filename="../data_import/shop_receipt.py" line="111"/>
@@ -9498,88 +9541,88 @@ Its other record is found by the transaction, but the two accounts are kept in d
 <context>
     <name>Preferences</name>
     <message>
-        <location filename="../db/settings_registry.py" line="157"/>
-        <location filename="../db/settings_registry.py" line="169"/>
-        <location filename="../db/settings_registry.py" line="180"/>
+        <location filename="../db/settings_registry.py" line="163"/>
+        <location filename="../db/settings_registry.py" line="175"/>
+        <location filename="../db/settings_registry.py" line="186"/>
         <source>Interface</source>
         <translation>Интерфейс</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="158"/>
+        <location filename="../db/settings_registry.py" line="164"/>
         <source>Date format</source>
         <translation>Формат даты</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="160"/>
+        <location filename="../db/settings_registry.py" line="166"/>
         <source>EU (dd/mm/yyyy)</source>
         <translation>EU (dd/mm/yyyy)</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="161"/>
+        <location filename="../db/settings_registry.py" line="167"/>
         <source>EU short (dd/mm/yy)</source>
         <translation>Короткий EU (dd/mm/yy)</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="162"/>
+        <location filename="../db/settings_registry.py" line="168"/>
         <source>US (mm/dd/yyyy)</source>
         <translation>US (mm/dd/yyyy)</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="163"/>
+        <location filename="../db/settings_registry.py" line="169"/>
         <source>US short (mm/dd)</source>
         <translation>Короткий US (mm/dd)</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="164"/>
+        <location filename="../db/settings_registry.py" line="170"/>
         <source>ISO (yyyy-mm-dd)</source>
         <translation>ISO (yyyy-mm-dd)</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="165"/>
+        <location filename="../db/settings_registry.py" line="171"/>
         <source>The layout every date in the application is shown in.</source>
         <translation>Формат, в котором приложение отображает дату.</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="170"/>
+        <location filename="../db/settings_registry.py" line="176"/>
         <source>Table row padding</source>
         <translation>Отступы в строках таблиц</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="172"/>
+        <location filename="../db/settings_registry.py" line="178"/>
         <source>None (densest)</source>
         <translation>Нет (максимально плотно)</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="173"/>
+        <location filename="../db/settings_registry.py" line="179"/>
         <source>Normal</source>
         <translation>Обычные</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="174"/>
+        <location filename="../db/settings_registry.py" line="180"/>
         <source>Roomy</source>
         <translation>Просторные</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="175"/>
+        <location filename="../db/settings_registry.py" line="181"/>
         <source>How much air every table and tree row keeps around its text. The row always follows the font; this only sets what is added on top of it.</source>
         <translation>Сколько свободного места строка таблицы или дерева оставляет вокруг текста. Высота строки всегда следует за шрифтом, эта настройка задает только то, что добавляется сверх него.</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="181"/>
+        <location filename="../db/settings_registry.py" line="187"/>
         <source>Align rows by icons</source>
         <translation>Выравнивать строки по иконкам</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="183"/>
+        <location filename="../db/settings_registry.py" line="189"/>
         <source>Keep the place of an icon on the rows that have none, so that the names of a list start at one and the same place. Switch it off to give that space back to the text where few elements carry a picture.</source>
         <translation>Сохранять место под иконку в строках, где ее нет, чтобы названия в списке начинались с одной и той же позиции. Отключите, чтобы вернуть это место тексту там, где картинка есть лишь у немногих элементов.</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="189"/>
-        <location filename="../db/settings_registry.py" line="197"/>
-        <location filename="../db/settings_registry.py" line="205"/>
-        <location filename="../db/settings_registry.py" line="213"/>
-        <location filename="../db/settings_registry.py" line="221"/>
+        <location filename="../db/settings_registry.py" line="195"/>
+        <location filename="../db/settings_registry.py" line="203"/>
+        <location filename="../db/settings_registry.py" line="211"/>
+        <location filename="../db/settings_registry.py" line="219"/>
+        <location filename="../db/settings_registry.py" line="227"/>
         <location filename="../net/chain_fetchers/avalanche.py" line="48"/>
         <location filename="../net/chain_fetchers/bitcoin.py" line="426"/>
         <location filename="../net/chain_fetchers/bitcoin.py" line="433"/>
@@ -9593,52 +9636,52 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation>Блокчейн</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="190"/>
+        <location filename="../db/settings_registry.py" line="196"/>
         <source>TronGrid API key</source>
         <translation>Ключ API TronGrid</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="191"/>
+        <location filename="../db/settings_registry.py" line="197"/>
         <source>Required to fetch Tron (TRX/TRC-20) transactions. A free key allows 15 requests per second and 100000 requests per day; without a key TronGrid rejects almost every request.</source>
         <translation>Требуется для загрузки транзакций Tron (TRX/TRC-20). Бесплатный ключ допускает 15 запросов в секунду и 100000 запросов в день; без ключа TronGrid отклоняет почти все запросы.</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="198"/>
+        <location filename="../db/settings_registry.py" line="204"/>
         <source>Etherscan API key</source>
         <translation>Ключ API Etherscan</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="199"/>
+        <location filename="../db/settings_registry.py" line="205"/>
         <source>Required to fetch Ethereum and Arbitrum (ETH/ERC-20) transactions. Etherscan&apos;s V2 API uses one key for every supported chain; a free key allows 5 requests per second and 100000 requests per day.</source>
         <translation>Требуется для загрузки транзакций Ethereum и Arbitrum (ETH/ERC-20). API V2 Etherscan использует один ключ для всех поддерживаемых блокчейнов; бесплатный ключ допускает 5 запросов в секунду и 100000 запросов в день.</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="206"/>
+        <location filename="../db/settings_registry.py" line="212"/>
         <source>Routescan API key</source>
         <translation>Ключ API Routescan</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="207"/>
+        <location filename="../db/settings_registry.py" line="213"/>
         <source>Required to fetch Avalanche C-chain (AVAX/ERC-20) transactions. Etherscan serves that chain on a paid tier only, so Routescan is used instead; a free key allows 5 requests per second and 100000 requests per day.</source>
         <translation>Требуется для загрузки транзакций Avalanche C-Chain (AVAX/ERC-20). Etherscan обслуживает эту сеть только на платном тарифе, поэтому вместо него используется Routescan; бесплатный ключ допускает 5 запросов в секунду и 100000 запросов в день.</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="214"/>
+        <location filename="../db/settings_registry.py" line="220"/>
         <source>Helius API key</source>
         <translation>Ключ API Helius</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="215"/>
+        <location filename="../db/settings_registry.py" line="221"/>
         <source>Required to fetch Solana (SOL/SPL) transactions. Helius returns transactions already parsed, which a plain Solana node does not; its free plan allows 1000000 credits per month.</source>
         <translation>Требуется для загрузки транзакций Solana (SOL/SPL). Helius возвращает уже разобранные транзакции, чего не делает обычный узел Solana; бесплатный тариф допускает 1000000 кредитов в месяц.</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="222"/>
+        <location filename="../db/settings_registry.py" line="228"/>
         <source>Dust airdrop threshold</source>
         <translation>Порог пылевого airdrop</translation>
     </message>
     <message>
-        <location filename="../db/settings_registry.py" line="223"/>
+        <location filename="../db/settings_registry.py" line="229"/>
         <source>An incoming token transfer that is worth less than this value in account currency, and comes from an address you never dealt with, is treated as an unsolicited airdrop and is not imported.</source>
         <translation>Входящий перевод токена стоимостью меньше этого значения в валюте счёта, поступивший с адреса, с которым ранее не было операций, считается незапрошенным airdrop и не импортируется.</translation>
     </message>
@@ -9703,11 +9746,28 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation>Входящий перевод TRX меньше этой суммы, с адреса, с которым ранее не было операций, записывается как пылевая атака, а не как обычный перевод.</translation>
     </message>
     <message>
+        <location filename="../data_import/receipt_ocr.py" line="13"/>
         <location filename="../data_import/shop_receipt.py" line="47"/>
         <location filename="../data_import/statements.py" line="88"/>
         <location filename="../net/chain_fetchers/fetchers.py" line="401"/>
         <source>Import</source>
         <translation>Импорт</translation>
+    </message>
+    <message>
+        <location filename="../data_import/receipt_ocr.py" line="14"/>
+        <source>Read receipt scans a second time</source>
+        <translation>Распознавать сканы чеков второй раз</translation>
+    </message>
+    <message>
+        <location filename="../data_import/receipt_ocr.py" line="17"/>
+        <source>The text of a scan is read on this computer too, while the receipt window is open, and the reading that adds up is used. It needs the packages &apos;rapidocr&apos; and &apos;onnxruntime&apos;.</source>
+        <translation>Пока открыто окно чеков, текст скана распознаётся ещё и на этом компьютере, и используется тот вариант, в котором сходится сумма. Нужны пакеты «rapidocr» и «onnxruntime».</translation>
+    </message>
+    <message>
+        <location filename="../data_import/receipt_ocr.py" line="20"/>
+        <location filename="../data_import/receipt_ocr.py" line="21"/>
+        <source>Second reading of receipt scans</source>
+        <translation>Второе распознавание сканов чеков</translation>
     </message>
     <message>
         <location filename="../data_import/shop_receipt.py" line="48"/>
@@ -9819,6 +9879,22 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <location filename="../net/chain_fetchers/fetchers.py" line="405"/>
         <source>Only the ticked ones are listed in Import - Blockchain.</source>
         <translation>В меню «Импорт - Блокчейн» есть только отмеченные.</translation>
+    </message>
+    <message>
+        <location filename="../data_import/receipt_codes.py" line="11"/>
+        <source>QR codes of PDF receipts, and codes that the phone has missed</source>
+        <translation>QR-коды чеков в PDF и коды, которые не нашёл телефон</translation>
+    </message>
+    <message>
+        <location filename="../data_import/receipt_pdf.py" line="27"/>
+        <source>PDF receipts, and quotes that are published as a PDF file</source>
+        <translation>Чеки в PDF и котировки, которые публикуются в виде PDF</translation>
+    </message>
+    <message>
+        <location filename="../optional_packages.py" line="61"/>
+        <location filename="../optional_packages.py" line="62"/>
+        <source>Optional packages</source>
+        <translation>Дополнительные пакеты</translation>
     </message>
 </context>
 <context>
@@ -10191,43 +10267,43 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation>JSON тэг &apos;operationType&apos; отсутствует внутри тэга &apos;ticket&apos;</translation>
     </message>
     <message>
-        <location filename="../data_import/receipt_pdf.py" line="43"/>
+        <location filename="../data_import/receipt_pdf.py" line="47"/>
         <source>Package pyzbar not found for QR recognition.</source>
         <translation>Не обнаружен пакет pyzbar, необходимый для распознавания QR кодов.</translation>
     </message>
     <message>
-        <location filename="../data_import/receipt_pdf.py" line="360"/>
+        <location filename="../data_import/receipt_pdf.py" line="364"/>
         <source>Package pypdf not found for PDF parsing.</source>
         <translation>Не обнаружен пакет pypdf, необходимый для чтения PDF файлов.</translation>
     </message>
     <message>
-        <location filename="../data_import/receipt_pdf.py" line="364"/>
+        <location filename="../data_import/receipt_pdf.py" line="368"/>
         <source>Receipt PDF can&apos;t be read</source>
         <translation>Невозможно прочитать PDF чека</translation>
     </message>
     <message>
-        <location filename="../data_import/receipt_pdf.py" line="392"/>
+        <location filename="../data_import/receipt_pdf.py" line="396"/>
         <source>Receipt PDF has no total that could be read</source>
         <translation>В PDF чека не удалось прочитать итоговую сумму</translation>
     </message>
     <message>
-        <location filename="../data_import/receipt_pdf.py" line="400"/>
+        <location filename="../data_import/receipt_pdf.py" line="404"/>
         <source>Receipt PDF has no date that could be read, the capture time is used</source>
         <translation>В PDF чека не удалось прочитать дату, использовано время создания файла</translation>
     </message>
     <message>
-        <location filename="../data_import/receipt_api/offline_receipt.py" line="111"/>
+        <location filename="../data_import/receipt_api/offline_receipt.py" line="118"/>
         <source>Receipt voucher can&apos;t be read, add it by hand</source>
         <translation>Не удалось прочитать ваучер в чеке, добавьте его вручную</translation>
     </message>
     <message>
-        <location filename="../data_import/receipt_api/offline_receipt.py" line="126"/>
-        <location filename="../data_import/receipt_pdf.py" line="382"/>
+        <location filename="../data_import/receipt_api/offline_receipt.py" line="133"/>
+        <location filename="../data_import/receipt_pdf.py" line="386"/>
         <source>Receipt items don&apos;t add up, check the lines</source>
         <translation>Позиции чека не сходятся с итогом, проверьте позиции</translation>
     </message>
     <message>
-        <location filename="../data_import/receipt_api/offline_receipt.py" line="220"/>
+        <location filename="../data_import/receipt_api/offline_receipt.py" line="227"/>
         <source>The receipt is priced net of VAT: the VAT was added to its lines</source>
         <translation>Цены в чеке указаны без НДС: НДС добавлен к его позициям</translation>
     </message>
@@ -10240,6 +10316,14 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <location filename="../data_import/receipt_api/ru_fns.py" line="133"/>
         <source>Receipt was loaded</source>
         <translation>Чек был загружен</translation>
+    </message>
+</context>
+<context>
+    <name>ReceiptOcr</name>
+    <message>
+        <location filename="../data_import/receipt_ocr.py" line="113"/>
+        <source>Second reading of receipts has failed</source>
+        <translation>Второе распознавание чеков не удалось</translation>
     </message>
 </context>
 <context>
@@ -14903,7 +14987,7 @@ Do you want to delete the tag anyway?</source>
 <context>
     <name>TickListWidget</name>
     <message>
-        <location filename="../widgets/preferences_dialog.py" line="73"/>
+        <location filename="../widgets/preferences_dialog.py" line="75"/>
         <source>Search</source>
         <translation>Поиск</translation>
     </message>

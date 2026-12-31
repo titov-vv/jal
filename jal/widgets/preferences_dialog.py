@@ -1,13 +1,15 @@
 import os
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (QDialog, QWidget, QFormLayout, QHBoxLayout, QVBoxLayout, QLabel, QLineEdit, QSpinBox,
-                               QCheckBox, QComboBox, QFileDialog, QHeaderView, QListWidgetItem, QStyle, QToolButton, QTreeWidget,
-                               QTreeWidgetItem)
+                               QCheckBox, QComboBox, QFileDialog, QHeaderView, QListWidgetItem, QPushButton, QStyle,
+                               QToolButton, QTreeWidget, QTreeWidgetItem)
 from jal.ui.ui_preferences_dlg import Ui_PreferencesDlg
 import jal.db.currency   # registers its page
 from jal.models.common_models import AccountListModel
 from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingsRegistry, SettingType
+from jal.optional_packages import OptionalPackage, OptionalPackages
 from jal.widgets.account_dialog import AccountListDialog
 from jal.widgets.helpers import layout_step
 from jal.widgets.icons import JalIcon
@@ -103,6 +105,40 @@ class TickListWidget(QWidget):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# The optional packages with what each is for and whether it is there, and the command that installs the missing ones
+class PackagesWidget(QWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        states = {OptionalPackage.INSTALLED: self.tr("installed"), OptionalPackage.MISSING: self.tr("not installed"),
+                  OptionalPackage.NO_LIBRARY: self.tr("installed, but the system library '%s' is missing")}
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        self.list = QTreeWidget(self)
+        self.list.setRootIsDecorated(False)
+        self.list.setHeaderLabels([self.tr("Package"), self.tr("What it is for"), self.tr("State")])
+        for package in OptionalPackages.all():
+            state = states[package.state()].replace("%s", package.library)
+            QTreeWidgetItem(self.list, [package.name, package.translated_purpose(), state])
+        self.list.header().setSectionResizeMode(QHeaderView.ResizeToContents)
+        layout.addWidget(self.list)
+        command = OptionalPackages.install_command()
+        self.command = QLineEdit(command, self)
+        self.command.setReadOnly(True)
+        self.command.setCursorPosition(0)
+        self.copy = QPushButton(self.tr("Copy"), self)
+        self.copy.clicked.connect(lambda: QGuiApplication.clipboard().setText(self.command.text()))
+        self.hint = QLabel(self.tr("To install what is missing run this command and start JAL again:"), self)
+        self.hint.setWordWrap(True)
+        layout.addWidget(self.hint)
+        row = QHBoxLayout()
+        row.addWidget(self.command)
+        row.addWidget(self.copy)
+        layout.addLayout(row)
+        for widget in (self.hint, self.command, self.copy):
+            widget.setVisible(bool(command))
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 # Modal dialog that shows every setting registered in SettingsRegistry, one page per registered page name.
 # The dialog knows nothing about any particular setting: pages, labels and editors are built from the registered
 # descriptors, so a module that registers a new setting gets it displayed without a change here.
@@ -141,7 +177,7 @@ class PreferencesDialog(QDialog):
                 editor.setToolTip(setting.translated_tooltip())
             self._editors[setting.key] = editor
             self._settings.append(setting)
-            if setting.type == SettingType.TickList:
+            if setting.type in (SettingType.TickList, SettingType.Packages):
                 if len(settings) > 1:     # a list alone on a page is named by the page
                     layout.addRow(QLabel(setting.translated_label(), page))
                 layout.addRow(editor)
@@ -176,6 +212,8 @@ class PreferencesDialog(QDialog):
             editor.setText(value)
         elif setting.type == SettingType.TickList:
             editor = TickListWidget(self, setting.translated_columns(), value)
+        elif setting.type == SettingType.Packages:
+            editor = PackagesWidget(self)
         else:
             editor = QLineEdit(self)
             editor.setText(value)
@@ -199,4 +237,6 @@ class PreferencesDialog(QDialog):
             return editor.selected_id
         if setting.type == SettingType.TickList:
             return editor.ticked()
+        if setting.type == SettingType.Packages:
+            return None
         return editor.text().strip()

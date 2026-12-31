@@ -4,7 +4,7 @@ import logging
 from datetime import datetime, date
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Optional
-from PySide6.QtCore import Qt, QBuffer, QByteArray, QDateTime, QDate, QTime
+from PySide6.QtCore import Qt, QBuffer, QByteArray, QDateTime, QDate, QTime, QT_TRANSLATE_NOOP
 from PySide6.QtGui import QImage, QPainter
 from PySide6.QtPdf import QPdfDocument
 from jal.db.clock import local_zone
@@ -16,11 +16,15 @@ from jal.data_import.receipt_api.offline_receipt import ReceiptOffline, voucher_
 from jal.data_import.receipt_api.pt_at_qr import AtQr
 from jal.data_import.receipt_inbox import ReceiptCode
 from jal.data_import import receipt_codes
+from jal.optional_packages import OptionalPackage, OptionalPackages
 try:
     from pypdf import PdfReader
     from pypdf.errors import PyPdfError
 except ImportError:
     pass  # PDF receipts can't be read without dependency
+
+OptionalPackages.register(OptionalPackage(
+    "pypdf", QT_TRANSLATE_NOOP("Preferences", "PDF receipts, and quotes that are published as a PDF file"), "pypdf"))
 
 MONOSPACE_WIDTH = 0.6     # glyph width of a monospaced font, in units of its size
 QR_RENDER_SCALES = (2, 3, 4, 6)     # pixels per point a page is drawn at, tried in turn until a QR code is read

@@ -23,6 +23,7 @@ class SettingType:
     Account = 5    # id of an account, picked through the same selector every operation form uses
     Folder = 6     # path of a folder, typed or picked in the system dialog
     TickList = 7   # a list to tick the wanted elements in, provided by the 'source' of the descriptor
+    Packages = 8   # nothing to set: shows the optional packages and how to install the missing ones
 
 
 # A row of a TickList setting
@@ -74,6 +75,8 @@ class SettingDescriptor:
     def value(self):
         if self.type == SettingType.TickList:
             return self.source().items()
+        if self.type == SettingType.Packages:
+            return None
         settings = JalSettings()
         if self.type == SettingType.Boolean:
             return settings.getBool(self.key, bool(self.default))
@@ -84,6 +87,8 @@ class SettingDescriptor:
     def set_value(self, value) -> None:
         if self.type == SettingType.TickList:
             self.source().apply(value)
+            return
+        if self.type == SettingType.Packages:
             return
         JalSettings().setValue(self.key, value)
 
@@ -121,6 +126,7 @@ class ModuleChoice:
 # Pages are kept in registration order, which is why the module-level registrations at the bottom of this file
 # define the order of the built-in pages.
 class SettingsRegistry:
+    LAST_PAGE = "Optional packages"     # there is nothing to set on it
     _settings = []
 
     @classmethod
@@ -129,14 +135,14 @@ class SettingsRegistry:
             raise ValueError(f"Setting '{descriptor.key}' is already registered")
         cls._settings.append(descriptor)
 
-    # Names of the pages, in registration order, untranslated
+    # Names of the pages, in registration order but for the last one, untranslated
     @classmethod
     def pages(cls) -> list:
         pages = []
         for setting in cls._settings:
             if setting.page not in pages:
                 pages.append(setting.page)
-        return pages
+        return sorted(pages, key=lambda x: x == cls.LAST_PAGE)
 
     @classmethod
     def settings_of_page(cls, page: str) -> list:
