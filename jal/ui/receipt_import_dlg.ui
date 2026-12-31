@@ -79,16 +79,6 @@
             </attribute>
             <column>
              <property name="text">
-              <string>Captured</string>
-             </property>
-            </column>
-            <column>
-             <property name="text">
-              <string>Source</string>
-             </property>
-            </column>
-            <column>
-             <property name="text">
               <string>Shop</string>
              </property>
             </column>
@@ -110,6 +100,16 @@
             <column>
              <property name="text">
               <string>State</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string>Source</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string>Captured</string>
              </property>
             </column>
            </widget>

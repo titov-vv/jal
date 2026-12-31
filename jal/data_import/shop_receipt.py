@@ -288,7 +288,8 @@ class SlipLinesDelegate(KbSafeItemDelegate):
 class ImportReceiptDialog(QDialog):
     GEOMETRY_KEY = "DlgGeometry_ImportReceipt"
     SCAN_WIDTH_KEY = "DlgScanWidth_ImportReceipt"
-    CAPTURED, SOURCE, SHOP, DATE, TOTAL, LINES, STATE = range(7)      # columns of InboxList
+    SHOP, DATE, TOTAL, LINES, STATE, SOURCE, CAPTURED = range(7)      # columns of InboxList
+    MAX_WIDTH = {SHOP: 180, STATE: 450}     # a long text doesn't push the columns after it out of the window
     STATE_MEANING = {InboxEntry.READY: Meaning.POSITIVE, InboxEntry.PROVEN: Meaning.POSITIVE,
                      InboxEntry.PRINTED: Meaning.POSITIVE, InboxEntry.CHECK: Meaning.WARNING,
                      InboxEntry.NO_CODE: Meaning.WARNING, InboxEntry.SLIP: Meaning.INFO,
@@ -351,7 +352,7 @@ class ImportReceiptDialog(QDialog):
         self.ui.DifferenceLbl.linkActivated.connect(self.addRounding)
         self.ui.PeerEdit.changed.connect(self._recall_lines)
         self.ui.ScanView.hide()
-        for column in range(self.STATE):
+        for column in (self.DATE, self.TOTAL, self.LINES, self.SOURCE, self.CAPTURED):
             self.ui.InboxList.horizontalHeader().setSectionResizeMode(column, QHeaderView.ResizeToContents)
 
         self.refreshInbox()
@@ -398,23 +399,27 @@ class ImportReceiptDialog(QDialog):
             nif = f"NIF {entry.route.at_qr.nif}" if entry.route.at_qr is not None else ''
             shop = peer or (entry.content.shop_name() if entry.content is not None else nif)
             texts = {
-                self.CAPTURED: ts2dt(int(entry.receipt.captured_at.timestamp())),
-                self.SOURCE: self._source_name(entry.receipt.source),
                 self.SHOP: shop,
                 self.DATE: ts2dt(entry.timestamp) if entry.timestamp else '',
                 self.TOTAL: localize_decimal(entry.total, 2) if entry.total is not None else '',
                 self.LINES: str(len(entry.lines)) if entry.lines else '',
-                self.STATE: self._state_text(entry)
+                self.STATE: self._state_text(entry),
+                self.SOURCE: self._source_name(entry.receipt.source),
+                self.CAPTURED: ts2dt(int(entry.receipt.captured_at.timestamp()))
             }
             for column, text in texts.items():
                 item = QTableWidgetItem(text)
                 if column in (self.TOTAL, self.LINES):
                     item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
-                if column == self.STATE:
+                if column in self.MAX_WIDTH:
                     item.setToolTip(text)
-                    if entry.state in self.STATE_MEANING:
-                        item.setForeground(Theme.text(self._state_meaning(entry)))
+                if column == self.STATE and entry.state in self.STATE_MEANING:
+                    item.setForeground(Theme.text(self._state_meaning(entry)))
                 self.ui.InboxList.setItem(row, column, item)
+        for column, limit in self.MAX_WIDTH.items():
+            hint = max(self.ui.InboxList.sizeHintForColumn(column),
+                       self.ui.InboxList.horizontalHeader().sectionSizeHint(column))
+            self.ui.InboxList.setColumnWidth(column, min(hint, limit))
         self._show_ready()
 
     # The receipts that may be added together; the one in the form is added on its own

@@ -358,7 +358,7 @@ def test_inbox_is_listed(owner, inbox):
     dialog = _dialog(owner)
     assert dialog.ui.InboxFolderLbl.text() == str(inbox)
     assert dialog.ui.InboxList.rowCount() == 2
-    assert dialog.ui.InboxList.item(0, 1).text() == "Paper scan"
+    assert dialog.ui.InboxList.item(0, dialog.SOURCE).text() == "Paper scan"
     assert _listed(dialog)[:2] == ("NIF 503340855", "11.94")
     assert _listed(dialog, 1)[2].startswith("Unsupported: no QR code found")
 
@@ -1304,7 +1304,7 @@ def test_pdf_of_the_computer_joins_the_inbox(owner, inbox, tmp_path, monkeypatch
     _read_inbox(dialog)
     assert len(shown) == 1 and f"{broken}: File isn't a readable PDF, JPG or PNG" in shown[0] and str(source) not in shown[0]
     assert dialog.ui.InboxList.rowCount() == 2 and dialog.ui.InboxList.currentRow() == 0
-    assert dialog.ui.InboxList.item(0, 1).text() == "PDF"
+    assert dialog.ui.InboxList.item(0, dialog.SOURCE).text() == "PDF"
     assert _listed(dialog)[2].startswith("Proven")
     assert source.exists()
     dialog.loadInboxReceipt()
