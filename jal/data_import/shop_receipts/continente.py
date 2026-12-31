@@ -8,7 +8,7 @@ JAL_RECEIPT_CLASS = "ReceiptContinente"
 # of its own; an indented POUPANCA is already in its price and ACUMULA EM CARTAO is a loyalty credit, only 'Desconto'
 # below SUBTOTAL is money off
 class ReceiptContinente(ShopReceipt):
-    NIFS = ("502011475", "517309505")     # Continente, Note!
+    NIFS = ("502011475", "501591109", "517309505")     # Continente of two companies, Note!
     name = "Continente"
     discounts_netted = False
     DepartmentPattern = r'^(?P<dept>[^\s(].*?):\s*$'

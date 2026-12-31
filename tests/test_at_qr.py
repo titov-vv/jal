@@ -43,7 +43,7 @@ def test_malformed_codes_are_refused():
     assert AtQr.parse("") is None
     assert AtQr.parse("https://example.com/receipt?id=1") is None
     assert AtQr.parse(LIDL[:LIDL.index("*N:")]) is None                    # truncated: mandatory N, O, Q, R missing
-    assert AtQr.parse(LIDL.replace("A:503340855", "A:PT503340855")) is None  # NIF with a country prefix
+    assert AtQr.parse(LIDL.replace("A:503340855", "A:ES503340855")) is None  # NIF with a country prefix
     assert AtQr.parse(LIDL.replace("O:11.94", "O:11,94")) is None            # decimal comma
     assert AtQr.parse(LIDL.replace("O:11.94", "O:11.9")) is None             # always two decimals
     assert AtQr.parse(LIDL.replace("F:20260814", "F:20261314")) is None      # no such date

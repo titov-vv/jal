@@ -27,6 +27,7 @@ class AtQr:
             fields[key] = value
         if not all(x in fields for x in cls.MANDATORY):
             return None
+        fields['A'] = fields['A'].removeprefix("PT")     # some tills print the country before the number
         if not re.fullmatch(r"\d{9}", fields['A']) or not cls._money.match(fields['N']) \
                 or not cls._money.match(fields['O']):
             return None

@@ -5,10 +5,11 @@ import zipfile
 import pandas as pd
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
+from typing import Optional
 from PySide6.QtCore import Qt, Slot, QAbstractTableModel, QCoreApplication, QEvent, QModelIndex, QRect, \
     QT_TRANSLATE_NOOP
 from PySide6.QtGui import QPalette
-from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFileDialog, QHeaderView, QLineEdit, QMessageBox, QStyle, \
+from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox, QFileDialog, QHeaderView, QLineEdit, QMessageBox, QStyle, \
     QTableWidgetItem
 from jal.constants import Setup
 from jal.widgets.reference_selector import ReferenceSelectorWidget
@@ -18,7 +19,7 @@ from jal.widgets.helpers import set_date_formats, restore_columns, save_columns
 from jal.widgets.theme import Theme, Meaning
 from jal.db.helpers import localize_decimal
 from jal.db.peer import JalPeer
-from jal.db.receipt_memory import JalReceiptMemory
+from jal.db.receipt_memory import JalLedgerHistory, JalReceiptMemory
 from jal.db.account import JalAccount
 from jal.db.asset import JalAsset
 from jal.db.clock import local_zone
@@ -35,7 +36,8 @@ from jal.data_import.receipt_api.offline_receipt import ReceiptOffline, paper_li
 from jal.data_import.receipt_api.ru_fns import ReceiptRuFNS
 from jal.data_import.receipt import LineTrust, Verdict, parse_card
 from jal.data_import.receipt_pdf import layout_text, pdf_codes, pdf_receipt
-from jal.data_import.receipt_inbox import JalrFile, Route, scan_inbox, move_done, route, wrap_pdf
+from jal.data_import import receipt_codes
+from jal.data_import.receipt_inbox import JalrFile, ReceiptCode, Route, scan_inbox, move_done, route, wrap_pdf
 
 
 RECEIPT_INBOX_SETTING = "ReceiptInboxFolder"
@@ -53,9 +55,10 @@ SettingsRegistry.register(SettingDescriptor(
 class PandasLinesModel(QAbstractTableModel):
     COLUMNS = ['name', 'category', 'tag', 'amount']     # of the view; the data has HIDDEN_COLUMNS after them
     # LineTrust, the rows of the scan the line was read from, the name the line was loaded with and how the line
-    # was recalled from the shop's earlier receipts (JalReceiptMemory.EXACT or GUESS)
+    # was recalled: from the shop's earlier receipts (JalReceiptMemory.EXACT or GUESS) or from the ledger (LEDGER)
     HIDDEN_COLUMNS = ['trust', 'source', 'printed', 'memory']
     NAME, CATEGORY, TAG, AMOUNT, TRUST, SOURCE, PRINTED, MEMORY = range(8)
+    LEDGER = "ledger"
 
     # 'expected_total' is what the lines should add up to, None if nothing tells it
     def __init__(self, data, parent=None, expected_total=None):
@@ -99,7 +102,7 @@ class PandasLinesModel(QAbstractTableModel):
     def trust(self, row: int) -> str:
         return self._data.iloc[row, self.TRUST]
 
-    # How the line was recalled: JalReceiptMemory.EXACT, GUESS or '' for a line that wasn't
+    # How the line was recalled: JalReceiptMemory.EXACT, GUESS, LEDGER or '' for a line that wasn't
     def memory(self, row: int) -> str:
         return self._data.iat[row, self.MEMORY]
 
@@ -107,23 +110,31 @@ class PandasLinesModel(QAbstractTableModel):
         texts = {
             JalReceiptMemory.EXACT: self.tr("Remembered from the shop's earlier receipts, printed as"),
             JalReceiptMemory.GUESS: self.tr("A guess by a similar item of the shop's earlier receipts, check it; "
-                                            "printed as")
+                                            "printed as"),
+            self.LEDGER: self.tr("The category is a guess by similar notes of the ledger, check it; printed as")
         }
         text = texts.get(self.memory(row))
         return f"{text} '{self._data.iat[row, self.PRINTED]}'" if text else None
 
-    # Gives the lines without a category what the shop's earlier receipts made of the same printed items
-    def recall(self, memory: JalReceiptMemory):
+    # Gives the lines without a category what the shop's earlier receipts made of the same printed items ('memory',
+    # None without a shop), or else the category that similar notes of the whole ledger have
+    def recall(self, memory: Optional[JalReceiptMemory], history: JalLedgerHistory):
         for row in range(self.rowCount()):
-            if self._data.iat[row, self.CATEGORY] or not self._data.iat[row, self.PRINTED]:
+            guessed = self.memory(row) == self.LEDGER
+            printed = self._data.iat[row, self.PRINTED]
+            if (self._data.iat[row, self.CATEGORY] and not guessed) or not printed:
                 continue
-            item, how = memory.find(self._data.iat[row, self.PRINTED])
-            if item is None:
+            item, how = memory.find(printed) if memory is not None else (None, '')
+            if item is not None:
+                if item['name']:
+                    self._data.iat[row, self.NAME] = item['name']
+                self._data.iat[row, self.CATEGORY] = int(item['category_id'])
+                self._data.iat[row, self.TAG] = int(item['tag_id']) if item['tag_id'] else None
+            elif not guessed and (category := history.category(printed)):
+                self._data.iat[row, self.CATEGORY] = category
+                how = self.LEDGER
+            else:
                 continue
-            if item['name']:
-                self._data.iat[row, self.NAME] = item['name']
-            self._data.iat[row, self.CATEGORY] = int(item['category_id'])
-            self._data.iat[row, self.TAG] = int(item['tag_id']) if item['tag_id'] else None
             self._data.iat[row, self.MEMORY] = how
             self.dataChanged.emit(self.index(row, 0), self.index(row, self.AMOUNT))
 
@@ -188,7 +199,8 @@ class PandasLinesModel(QAbstractTableModel):
 class SlipLinesDelegate(KbSafeItemDelegate):
     TRUST_MEANING = {LineTrust.PROVEN: Meaning.POSITIVE, LineTrust.READ: Meaning.WARNING,
                      LineTrust.UNRELIABLE: Meaning.NEGATIVE, LineTrust.MISSING: Meaning.NEGATIVE}
-    MEMORY_MEANING = {JalReceiptMemory.EXACT: Meaning.INFO, JalReceiptMemory.GUESS: Meaning.WARNING}
+    MEMORY_MEANING = {JalReceiptMemory.EXACT: Meaning.INFO, JalReceiptMemory.GUESS: Meaning.WARNING,
+                      PandasLinesModel.LEDGER: Meaning.WARNING}
     MARK_WIDTH = 4
 
     def __init__(self, parent=None):
@@ -289,6 +301,7 @@ class ImportReceiptDialog(QDialog):
         self._tags_dialog = None      # built on the first click of AssignTagBtn
         self._inbox = []              # (JalrFile, Route) per row of InboxList
         self._inbox_file = ''         # path of the inbox file the loaded receipt came from
+        self._history = None          # JalLedgerHistory, read once a receipt needs it
         self._scan = None             # JalrFile of the loaded receipt if it has page images
         self._scan_sign = Decimal('-1')     # of a line added from the scan: spent, or money back for a credit note
         self._scan_offers = False     # the rows of the scan's body that are no line are offered for adding
@@ -370,10 +383,7 @@ class ImportReceiptDialog(QDialog):
             qr = receipt_route.at_qr
             return self.tr("Portuguese QR and items") + f": NIF {qr.nif}, {localize_decimal(qr.total)}"
         if receipt_route.kind == Route.UNVERIFIED:
-            if receipt_route.at_qr is None:
-                return self.tr("Not verified, no fiscal code")
-            qr = receipt_route.at_qr
-            return self.tr("Not verified, Portuguese QR") + f": NIF {qr.nif}, {localize_decimal(qr.total)}"
+            return self.tr("Not verified, no fiscal code")
         if receipt_route.kind == Route.FNS:
             return self.tr("Russian QR")
         if receipt_route.kind == Route.PDF:
@@ -393,6 +403,10 @@ class ImportReceiptDialog(QDialog):
         if row < 0 or row >= len(self._inbox):
             return
         receipt, receipt_route = self._inbox[row]
+        if self._search_codes(receipt, receipt_route):
+            receipt_route = route(receipt)
+            self._inbox[row] = (receipt, receipt_route)
+            self.ui.InboxList.item(row, 2).setText(self._route_text(receipt_route))
         text = receipt.ocr_texts
         proven = False
         if receipt_route.kind == Route.PT_QR:
@@ -409,12 +423,8 @@ class ImportReceiptDialog(QDialog):
                                               "its lines. A rescan is recommended. Load it anyway?"),
                                       QMessageBox.Yes, QMessageBox.No) != QMessageBox.Yes:
                 return
-            lines, _ = paper_lines(receipt, receipt_route.at_qr)
-            if receipt_route.at_qr is None:
-                receipt_api = ReceiptOffline.unverified(receipt, lines)
-            else:
-                receipt_api = ReceiptOffline.from_at_qr(receipt_route.at_qr, receipt.captured_at, lines, text,
-                                                        Verdict.NO_CODE, receipt.printed_at)
+            lines, _ = paper_lines(receipt, None)
+            receipt_api = ReceiptOffline.unverified(receipt, lines)
         elif receipt_route.kind == Route.FNS:
             try:
                 receipt_api = ReceiptRuFNS(qr_text=receipt_route.code)
@@ -446,6 +456,23 @@ class ImportReceiptDialog(QDialog):
         self.receipt_api.slip_load_ok.connect(self.slip_loaded)
         self.receipt_api.slip_load_failed.connect(self.slip_failed)
         self.downloadSlipJSON()
+
+    # Looks for a fiscal code in the page images of a scan that came without one, once per file. True if it has any now
+    def _search_codes(self, receipt: JalrFile, receipt_route: Route) -> bool:
+        without_code = receipt_route.kind == Route.UNVERIFIED \
+            or receipt_route.reason in (Route.NO_CODE, Route.UNKNOWN_CODE)
+        if not without_code or not receipt.codes_to_search or receipt_codes.pyzbar is None:
+            return False
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            codes = [ReceiptCode("QR_CODE", raw, page)
+                     for page, raw in receipt_codes.image_codes(receipt.page_images())]
+            receipt.store_codes(codes)
+        except OSError as e:
+            logging.warning(self.tr("Receipt file can't be changed") + f": {e}")
+        finally:
+            QApplication.restoreOverrideCursor()
+        return bool(codes)
 
     # A receipt loaded before stays on the form: nothing of the failed file replaced it
     def _load_failed(self, receipt: JalrFile, reason: str):
@@ -614,11 +641,15 @@ class ImportReceiptDialog(QDialog):
         self.ui.DifferenceLbl.setText(self.tr("Difference") + f": {localize_decimal(total - expected, 2)}")
         self._color_label(self.ui.DifferenceLbl, Meaning.NEGATIVE if total != expected else None)
 
-    # Lines without a category get what the peer's earlier receipts made of the same items
+    # Lines without a category get what the peer's earlier receipts made of the same items, or a guess by the ledger
     @Slot()
     def _recall_lines(self):
-        if self.model is not None and self.slip_lines is not None and self.ui.PeerEdit.selected_id:
-            self.model.recall(JalReceiptMemory(self.ui.PeerEdit.selected_id))
+        if self.model is None or self.slip_lines is None:
+            return
+        if self._history is None:
+            self._history = JalLedgerHistory()
+        peer_id = self.ui.PeerEdit.selected_id
+        self.model.recall(JalReceiptMemory(peer_id) if peer_id else None, self._history)
 
     # The page images of the loaded receipt beside its lines, with the body rows that are no line offered for adding
     def _show_scan(self):
@@ -770,6 +801,7 @@ class ImportReceiptDialog(QDialog):
             if row['printed']:
                 memory.remember(row['printed'], row['name'] if row['name'] != row['printed'] else '',
                                 int(row['category']), row['tag'] or None)
+        self._history = None      # it has the lines just stored now
         self._finish_inbox_file()
         self.clearSlipData()
 

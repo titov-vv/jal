@@ -1,12 +1,14 @@
 import sqlparse
 
-from tests.fixtures import project_root, data_path, prepare_db
-from jal.constants import PredefinedCategory
+from tests.fixtures import project_root, data_path, prepare_db, prepare_db_ledger
+from jal.constants import PredefinedAccountType, PredefinedCategory
 from jal.db.db import JalDB
 from jal.db.peer import JalPeer
 from jal.db.category import JalCategory
 from jal.db.tag import JalTag
-from jal.db.receipt_memory import JalReceiptMemory, item_key
+from jal.db.account import JalAccountCreator
+from jal.db.operations import LedgerTransaction
+from jal.db.receipt_memory import JalLedgerHistory, JalReceiptMemory, item_key
 
 FEES, TAXES = PredefinedCategory.Fees, PredefinedCategory.Taxes
 
@@ -58,6 +60,23 @@ def test_memory_follows_a_replaced_peer_category_and_tag(prepare_db):
     new_tag = JalDB._exec("INSERT INTO tags (pid, tag) VALUES (0, 'New tag')", commit=True).lastInsertId()
     JalTag(1).replace_with(new_tag)
     assert [x[3:] for x in _rows()] == [[FEES, new_tag], [FEES, new_tag]]
+
+
+def test_category_by_the_notes_of_the_ledger(prepare_db_ledger):
+    def spend(timestamp, note, category, amount="-1.00"):
+        LedgerTransaction.create_new(LedgerTransaction.IncomeSpending, {
+            "timestamp": timestamp, "account_id": 1, "peer_id": 1,
+            "lines": [{"category_id": category, "amount": amount, "note": note}]})
+    JalAccountCreator(currency_id=1, number='', name='Cash', account_type=PredefinedAccountType.Cash).commit()
+    spend(1, "Leite UHT meio gordo", TAXES)
+    spend(2, "LEITE UHT MEIO GORDO", FEES)                   # the last use of the same note counts
+    spend(3, "Bilhete de comboio", TAXES)
+    spend(4, "Venda de garagem", TAXES, amount="5.00")       # money in tells nothing of a purchase
+    history = JalLedgerHistory()
+    assert history.category("leite uht meio-gordo (2 x 0.89)") == FEES
+    assert history.category("LEITE MEI0 GORDO UHT") == FEES
+    assert history.category("BILHETE COMBOIO") == TAXES
+    assert history.category("PARAFUSOS") == history.category("VENDA DE GARAGEM") == history.category("-") == 0
 
 
 # A schema-87 database has no table; the delta creates the same one jal_init.sql does

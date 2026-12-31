@@ -1,6 +1,6 @@
 import re
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Optional
 from jal.constants import PredefinedCategory
@@ -12,6 +12,58 @@ AMOUNT = r'[\d.]*\d,\d\d'     # Portuguese amount as printed: '1.234,56'
 
 def pt_decimal(text: str) -> Decimal:
     return Decimal(text.replace('.', '').replace(',', '.'))
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+PRINTED_DAYS = 90     # how long before its scan a receipt without a fiscal code may have been printed
+_PRINTED_DATE = re.compile(r'(?<!\d)(\d{1,4})\s*([./-])\s*(\d{1,2})\s*\2\s*(\d{2,4})(?!\d)')
+_PRINTED_TIME = re.compile(r'(?<![\d:])(\d{1,2})\s*:\s*(\d{2})(?:\s*:\s*(\d{2}))?(?![\d:])')
+
+
+# (date, time) printed in the rows of a receipt; the time is None if none follows the date on its row, the most
+# precise reading wins. The date is 'day' where the fiscal code tells it, else the one closest before 'captured'.
+# Returns None if there is no such date
+def printed_moment(rows: list, day: Optional[date] = None, captured: Optional[date] = None) -> Optional[tuple]:
+    best, best_precision = None, 0
+    for row in rows:
+        for match in _PRINTED_DATE.finditer(row):
+            days = _dates(match[1], match[3], match[4])
+            if day is not None:
+                days = [x for x in days if x == day]
+            elif captured is not None:
+                days = [x for x in days if 0 <= (captured - x).days <= PRINTED_DAYS]
+            if not days:
+                continue
+            moment, precision = _time_after(row[match.end():])
+            if best is None or precision > best_precision:
+                best, best_precision = (max(days), moment), precision
+    return best
+
+
+# Every date that the three numbers may be, with the year first or last
+def _dates(first: str, month: str, last: str) -> list:
+    readings = []
+    if len(first) != 3 and len(last) == 2:
+        readings.append((first, last))
+    if len(first) <= 2 and len(last) != 3:
+        readings.append((last, first))
+    dates = []
+    for year, day in readings:
+        if len(year) == 1:
+            continue
+        try:
+            dates.append(date(int(year) + (2000 if len(year) == 2 else 0), int(month), int(day)))
+        except ValueError:
+            continue
+    return dates
+
+
+# (first time in the text, its precision: 2 with seconds, 1 without them); (None, 0) if there is no time
+def _time_after(text: str) -> tuple:
+    match = _PRINTED_TIME.search(text)
+    if match is None or int(match[1]) > 23 or int(match[2]) > 59 or int(match[3] or 0) > 59:
+        return None, 0
+    return time(int(match[1]), int(match[2]), int(match[3] or 0)), 1 if match[3] is None else 2
 
 
 # ----------------------------------------------------------------------------------------------------------------------

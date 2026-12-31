@@ -1,13 +1,14 @@
 import json
 import os
 import zipfile
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 
 import pytest
 
 from decimal import Decimal
 from jal.data_import.receipt_inbox import JalrFile, PaperItem, ReceiptCode, scan_inbox, move_done, route, Route, \
     is_fns_qr, wrap_pdf
+from jal.data_import.receipt import printed_moment
 from tests.test_at_qr import LIDL
 
 # Fabricated zero-value working document ('DC'), shaped like a fleet-card fuel delivery note
@@ -257,14 +258,15 @@ def test_route_items_of_a_paper_scan_or_an_image(tmp_path):
     assert route(jalr).reason == Route.DOCUMENT_STATUS
 
 
-# A RED scan has no fiscal code to rely on: it is imported on confirmation only, a file with nothing read isn't at all
-def test_route_red_scan_is_unverified(tmp_path):
+# A scan without a fiscal code is imported on confirmation only, a file with nothing read isn't at all; the phone's
+# verdict on a code that jal can parse makes no difference
+def test_route_scan_without_a_code_is_unverified(tmp_path):
     items = [("item", "BANANA", "11.94")]
-    jalr = JalrFile.open(make_jalr(tmp_path, "a.jalr", codes=[LIDL], extra=paper_scan(items, "red")))
-    result = route(jalr)
-    assert result.kind == Route.UNVERIFIED and result.at_qr.total == Decimal('11.94') and result.currency == "EUR"
+    for name, code in (("a.jalr", LIDL), ("h.jalr", LIDL.replace("A:", "A:PT"))):
+        result = route(JalrFile.open(make_jalr(tmp_path, name, codes=[code], extra=paper_scan(items, "red"))))
+        assert result.kind == Route.PT_ITEMS and result.at_qr.number == "503340855:FS 0421/000317"
     jalr = JalrFile.open(make_jalr(tmp_path, "b.jalr", codes=[LIDL], extra=paper_scan([], "red")))
-    assert route(jalr).kind == Route.UNVERIFIED and route(jalr).at_qr is not None
+    assert route(jalr).kind == Route.PT_QR
     for name, codes in (("c.jalr", []), ("d.jalr", ["7123529"])):
         result = route(JalrFile.open(make_jalr(tmp_path, name, codes=codes, extra=paper_scan(items, "red"))))
         assert result.kind == Route.UNVERIFIED and result.at_qr is None and result.currency == ''
@@ -275,6 +277,34 @@ def test_route_red_scan_is_unverified(tmp_path):
     jalr = JalrFile.open(make_jalr(tmp_path, "f.jalr", codes=[LIDL.replace("E:N", "E:A")],
                                    extra=paper_scan(items, "red")))
     assert route(jalr).reason == Route.DOCUMENT_STATUS
+
+
+# Codes jal has found are kept in the container beside the phone's part, which stays as it was
+def test_codes_found_by_jal_are_kept_in_the_file(tmp_path):
+    path = make_jalr(tmp_path, "a.jalr", codes=["7123529"], extra=paper_scan([("item", "BANANA", "11.94")], "red"))
+    with zipfile.ZipFile(path) as container:
+        before = {x: container.read(x) for x in container.namelist()}
+    jalr = JalrFile.open(path)
+    assert jalr.codes_to_search and route(jalr).kind == Route.UNVERIFIED
+    jalr.store_codes([ReceiptCode("QR_CODE", LIDL, 1)])
+    for jalr in (jalr, JalrFile.open(path)):
+        assert not jalr.codes_to_search and [x.raw for x in jalr.codes] == ["7123529", LIDL]
+        assert route(jalr).kind == Route.PT_ITEMS
+    with zipfile.ZipFile(path) as container:
+        assert {x: container.read(x) for x in before} == before and set(container.namelist()) - set(before) == {"jal/codes.json"}
+    assert os.listdir(tmp_path) == ["a.jalr"]
+
+
+@pytest.mark.parametrize("rows, day, captured, expected", [
+    (["26-09- 23 17:23:58"], None, date(2026, 9, 26), (date(2026, 9, 23), time(17, 23, 58))),     # not 26 Sep 2023
+    (["Data: 23/09/2026", "Hora 10:00"], None, date(2026, 9, 26), (date(2026, 9, 23), None)),
+    (["2.49 EUR expiram a 31/12/2026"], None, date(2026, 9, 26), None),                             # not printed yet
+    (["13/11/2026 16: 25", "26-11-13 16: 25: 09 Per088"], date(2026, 11, 13), None, (date(2026, 11, 13), time(16, 25, 9))),
+    (["13/11/2026 16:25"], date(2026, 11, 14), None, None),
+    (["Seg-Dom: 08:00 - 21:00", "31/02/2026"], None, date(2026, 9, 26), None),
+])
+def test_printed_moment(rows, day, captured, expected):
+    assert printed_moment(rows, day, captured) == expected
 
 
 def test_wrapped_pdf_is_read_back_like_a_phone_file(tmp_path):

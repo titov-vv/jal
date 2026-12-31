@@ -5,7 +5,8 @@ from datetime import datetime, date, timedelta, timezone
 from decimal import Decimal
 
 import pytest
-from PySide6.QtCore import QDateTime, QDate, QTime
+from PySide6.QtCore import QBuffer, QDateTime, QDate, QTime
+from PySide6.QtGui import QImage, qRgb
 
 from tests.fixtures import project_root, data_path, prepare_db
 from tests.test_at_qr import LIDL
@@ -14,6 +15,7 @@ from jal.constants import PredefinedCategory
 from jal.db.clock import local_zone
 from jal.data_import.receipt import LineTrust, Verdict, parse_vat_table, parse_total, parse_card, parse_vouchers, \
     shop_profile
+from jal.data_import.receipt_codes import image_codes
 from jal.data_import.receipt_pdf import layout_text, pdf_codes, pdf_receipt, GenericReceipt, GenericTill, \
     generic_receipt, parse_date, money
 from jal.data_import.receipt_inbox import ReceiptCode
@@ -691,8 +693,26 @@ def test_pdf_codes_of_a_file_that_is_not_a_pdf(prepare_db):
     assert pdf_codes(b"not a pdf") == ([], 0)
 
 
+# A code under a shadow that a phone's reader gave up on
+def test_code_of_a_shaded_page_image(prepare_db):
+    pytest.importorskip("pyzbar.pyzbar", exc_type=ImportError)
+    side, cell = 33, 12
+    image = QImage(cell * (side + 8), cell * (side + 8), QImage.Format_Grayscale8)
+    for y in range(image.height()):
+        for x in range(image.width()):
+            row, column = y // cell - 4, x // cell - 4
+            ink = 0 <= row < side and 0 <= column < side and int(FNS_QR_ROWS[row], 16) >> (side - 1 - column) & 1
+            shade = 60 + 170 * x // image.width()
+            image.setPixel(x, y, qRgb(*[shade - 40 if ink else shade] * 3))
+    buffer = QBuffer()
+    buffer.open(QBuffer.WriteOnly)
+    image.save(buffer, "PNG")
+    data = bytes(buffer.data())
+    assert image_codes([(1, data), (2, b"not an image")]) == [(1, FNS)]
+
+
 def test_pdf_codes_without_pyzbar_are_none(prepare_db, monkeypatch):
-    monkeypatch.setattr("jal.data_import.receipt_pdf.pyzbar", None)
+    monkeypatch.setattr("jal.data_import.receipt_codes.pyzbar", None)
     assert pdf_codes(make_pdf(lidl_receipt(), graphics=qr_graphics(FNS_QR_ROWS))) == ([], 1)
 
 

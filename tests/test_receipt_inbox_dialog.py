@@ -21,7 +21,7 @@ from jal.db.peer import JalPeer
 from jal.db.receipt_memory import JalReceiptMemory
 from jal.db.clock import local_zone
 from jal.db.settings import JalSettings
-from jal.db.operations import IncomeSpending
+from jal.db.operations import IncomeSpending, LedgerTransaction
 from jal.data_import.receipt_api.pt_at_qr import AtQr
 from jal.data_import.receipt import LineTrust, Verdict
 from jal.data_import.receipt_inbox import JalrFile
@@ -331,13 +331,14 @@ def test_shop_profile_leaves_out_item_discounts_already_in_the_price(prepare_db,
         [Decimal('-5.00'), Decimal('0.22'), Decimal('1.00'), Decimal('0.10')]          # Lidl nets its discounts
 
 
-# Nothing proves a RED scan, however well it was read; one without a fiscal code is a purchase
-def test_red_scan_lines_are_unreliable(prepare_db, tmp_path):
+# Nothing proves a scan without a fiscal code, however well it was read, and it is a purchase; a RED scan with one is
+# checked against its total like any other
+def test_scan_without_a_code_has_unreliable_lines(prepare_db, tmp_path):
     items = [_read_item("item", "LEITE", "12.94", 0.95), _read_item("discount", "Promo", "1.00", 0.95)]
-    for qr in (PHARMACY, None):
+    for qr, trust in ((PHARMACY, LineTrust.READ), (None, LineTrust.UNRELIABLE)):
         lines, proven = _as_read(tmp_path, qr, items, status="red")
         assert not proven and [x['amount'] for x in lines] == [Decimal('-12.94'), Decimal('1.00')]
-        assert {x['trust'] for x in lines} == {LineTrust.UNRELIABLE}
+        assert {x['trust'] for x in lines} == {trust}
 
 
 # An AMBER scan priced net of VAT: its lines give the QR's base, so the VAT is added and they give what was paid.
@@ -355,12 +356,10 @@ def test_unproven_lines_net_of_vat_get_it_added(prepare_db, tmp_path):
     assert sum(x['amount'] for x in lines) == Decimal('-19.25')
 
 
-# Lines that are neither the QR's base nor its total, and those of a scan nothing proves, stay as read
+# Lines that are neither the QR's base nor its total stay as read
 def test_unproven_lines_that_are_not_the_base_get_no_vat(prepare_db, tmp_path):
     items = [_read_item("item", f"ITEM{i}", amount, 0.9) for i, amount in enumerate(NET_AMOUNTS[:-1])]
     assert sum(_amounts(_as_read(tmp_path, NET_QR, items))) == Decimal('-15.52')
-    items = [_read_item("item", f"ITEM{i}", amount, 0.9) for i, amount in enumerate(NET_AMOUNTS)]
-    assert sum(_amounts(_as_read(tmp_path, NET_QR, items, status="red"))) == Decimal('-18.16')
 
 
 # A document of several VAT buckets needs the VAT table and each line's row in it
@@ -1137,20 +1136,70 @@ def test_green_items_that_dont_add_up_are_loaded_as_read(owner, inbox):
     assert dialog.ui.DifferenceLbl.text() == "Difference: 10.00"
 
 
-# A RED scan is loaded only after the user confirms it; its code, if jal can parse it, still gives the total to check
-def test_red_scan_is_loaded_on_confirmation_only(owner, inbox, monkeypatch):
+# A RED scan whose code jal can parse (its VAT parts may not add up) is checked against the code's total, unasked
+def test_red_scan_with_a_code_is_checked_against_its_total(owner, inbox):
     _unreconciled(inbox, status="red")
     dialog = _dialog(owner)
-    assert dialog.ui.InboxList.item(0, 2).text() == "Not verified, Portuguese QR: NIF 503340855, 11.94"
-    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.No)
-    _load(dialog)
-    assert dialog.slip_lines is None and dialog.ui.VerdictLbl.text() == ''
-    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.Yes)
+    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR and items: NIF 503340855, 11.94"
     _load(dialog)
     assert dialog.slip_lines['amount'].tolist() == [Decimal('-10.00'), Decimal('-1.00')]
-    assert dialog.slip_lines['trust'].tolist() == [LineTrust.UNRELIABLE, LineTrust.UNRELIABLE]
-    assert dialog.ui.VerdictLbl.text() == "No usable fiscal code, rescan recommended"
+    assert dialog.ui.VerdictLbl.text() == "Not reconciled, check the lines"
     assert dialog.ui.DifferenceLbl.text() == "Difference: 0.94"
+
+
+# The page images of a scan without a code are searched for it when it is loaded, once per file
+def test_code_missed_by_the_phone_is_found_on_load(owner, inbox, monkeypatch):
+    path = _unreconciled(inbox, status="red", codes=())
+    searched, asked = [], []
+    monkeypatch.setattr("jal.data_import.receipt_codes.pyzbar", True)
+    monkeypatch.setattr("jal.data_import.receipt_codes.image_codes", lambda pages: searched.append(pages) or [(1, LIDL)])
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: asked.append(1) or QMessageBox.No)
+    dialog = _dialog(owner)
+    assert dialog.ui.InboxList.item(0, 2).text() == "Not verified, no fiscal code"
+    _load(dialog)
+    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR and items: NIF 503340855, 11.94"
+    assert dialog.receipt_api.number() == NUMBER and not asked
+    dialog.refreshInbox()                                     # the file keeps what was found
+    assert dialog.ui.InboxList.item(0, 2).text() == "Portuguese QR and items: NIF 503340855, 11.94"
+    path = _unreconciled(inbox, status="red", codes=())      # ... and that nothing was
+    monkeypatch.setattr("jal.data_import.receipt_codes.image_codes", lambda pages: searched.append(pages) or [])
+    dialog.refreshInbox()
+    _load(dialog)
+    dialog.refreshInbox()
+    _load(dialog)
+    assert len(searched) == 2 and len(asked) == 2 and not JalrFile.open(path).codes_to_search
+
+
+# A slip without a code is dated by what it prints
+def test_scan_without_a_code_takes_its_printed_time(owner, inbox, monkeypatch):
+    rows = [{"page": 1, "text": x} for x in ("PARQUE", "26-08-12 17:23:58", "COMPRA 2,70")]
+    make_jalr(inbox, "20260814-184200-00000001.jalr",
+              extra=dict(paper_scan([("item", "COMPRA", "2.70")], "red"), ocr={"lines": rows}))
+    monkeypatch.setattr("jal.data_import.receipt_codes.pyzbar", None)
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.Yes)
+    dialog = _dialog(owner)
+    _load(dialog)
+    assert dialog.ui.SlipDateTime.dateTime() == _local(2026, 8, 12, 17, 23).addSecs(58)
+
+
+# A line no receipt of the shop had takes the category of the ledger's similar notes, as a guess that gives way to
+# what the shop's receipts remember
+def test_category_is_guessed_by_the_ledger(owner, inbox):
+    LedgerTransaction.create_new(LedgerTransaction.IncomeSpending, {
+        "timestamp": 1785542400, "account_id": 1, "peer_id": 1, "lines": [
+            {"category_id": PredefinedCategory.Fees, "amount": "-1.00", "note": "Leite meio gordo 1L"}]})
+    JalReceiptMemory(1).remember("LEITE MEIO GORDO", "milk", PredefinedCategory.Taxes, None)
+    _visit(inbox, "20260814-184200-00000001.jalr", "000317",
+           [("item", "LEITE MEIO GORDO", "1.41"), ("item", "PARAFUSOS", "10.53")])
+    dialog = _dialog(owner)
+    _load(dialog)
+    assert dialog.slip_lines[['name', 'category', 'memory']].values.tolist() == [
+        ["LEITE MEIO GORDO", PredefinedCategory.Fees, "ledger"], ["PARAFUSOS", 0, '']]
+    assert "guess by similar notes" in dialog.model.data(dialog.model.index(0, 1), Qt.ToolTipRole)
+    dialog.ui.PeerEdit.selected_id = 1
+    dialog.ui.PeerEdit.changed.emit()
+    assert dialog.slip_lines[['name', 'category', 'memory']].values.tolist() == [
+        ["milk", PredefinedCategory.Taxes, JalReceiptMemory.EXACT], ["PARAFUSOS", 0, '']]
 
 
 # Without a code there is no total, no date and no document number: the scan's own time, and no second-import guard

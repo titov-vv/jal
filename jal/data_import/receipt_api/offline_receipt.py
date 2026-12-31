@@ -8,7 +8,7 @@ from jal.data_import.receipt_api.receipt_api import ReceiptAPI
 from jal.data_import.receipt_api.pt_at_qr import AtQr
 from jal.data_import.receipt_inbox import JalrFile, PaperItem
 from jal.data_import.receipt import ReceiptItem, LineTrust, Verdict, shop_profile, line_name, vat_problems, \
-    discount_line, parse_vouchers
+    discount_line, parse_vouchers, printed_moment
 from jal.db.clock import local_zone
 
 OCR_CONFIDENCE_THRESHOLD = Decimal('0.5')     # provisional: the phone's own 'ocr_confidence' bar
@@ -44,8 +44,11 @@ class ReceiptOffline(ReceiptAPI):
         shop = f"NIF {at_qr.nif}"
         amount = at_qr.total if at_qr.is_return else -at_qr.total
         day = at_qr.date
+        printed = printed_moment(text or [], day)
         if printed_at is not None and printed_at.date() == day:
             moment = printed_at.time()
+        elif printed is not None and printed[1] is not None:
+            moment = printed[1]
         elif captured_at.date() == day:
             moment = captured_at.time()
         else:
@@ -56,11 +59,14 @@ class ReceiptOffline(ReceiptAPI):
         lines = (lines or [{'name': shop, 'amount': amount}]) + vouchers
         return cls(shop, date_time, lines, at_qr.number, amount + sum(x['amount'] for x in vouchers), verdict)
 
-    # A scan without a fiscal code: only what the phone read, at the time of the scan; nothing to check the lines
-    # against and no document number to tell a second import by
+    # A scan without a fiscal code: only what the phone read, at the time printed on it or else of the scan; nothing
+    # to check the lines against and no document number to tell a second import by
     @classmethod
     def unverified(cls, receipt: JalrFile, lines: list) -> 'ReceiptOffline':
         moment = receipt.captured_at
+        printed = printed_moment(receipt.ocr_texts, captured=moment.date())
+        if printed is not None and (printed[1] is not None or printed[0] != moment.date()):
+            moment = datetime.combine(printed[0], printed[1] or time(0, 0))
         date_time = QDateTime(QDate(moment.year, moment.month, moment.day),
                               QTime(moment.hour, moment.minute, moment.second), local_zone())
         return cls(receipt.shop_name, date_time, lines, verdict=Verdict.NO_CODE)
@@ -119,7 +125,7 @@ def paper_lines(receipt: JalrFile, at_qr: Optional[AtQr]) -> tuple:
             return lines, True
         logging.warning(ReceiptAPI.tr("Receipt items don't add up, check the lines")
                         + f" ({receipt.name}): " + "; ".join(problems))
-    reliable = at_qr is not None and receipt.validation_status != JalrFile.RED
+    reliable = at_qr is not None
     items = read_items(receipt.paper_items, at_qr.nif if at_qr is not None else '')
     lines = lines_as_read(items, sign, reliable)
     if reliable:

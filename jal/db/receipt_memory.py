@@ -1,4 +1,5 @@
 import re
+from collections import Counter
 from difflib import SequenceMatcher
 from typing import Optional
 from jal.db.db import JalDB
@@ -57,3 +58,51 @@ class JalReceiptMemory(JalDB):
                    [(":peer_id", self._peer_id), (":printed", printed), (":name", name),
                     (":category_id", category_id), (":tag_id", tag_id or None)], commit=True)
         self._items[key] = {'printed': printed, 'name': name, 'category_id': category_id, 'tag_id': tag_id or None}
+
+
+#-----------------------------------------------------------------------------------------------------------------------
+# What category the lines of the whole ledger have by their notes, for an item that no earlier receipt of its shop had
+class JalLedgerHistory(JalDB):
+    SIMILARITY = 0.35     # share of three-letter pieces that a note must have in common with an item to tell of it
+    NEAREST = 5           # notes that vote for the category, the more alike the heavier
+    COMMON = 3000         # a piece found in more notes than this tells nothing
+
+    def __init__(self):
+        super().__init__()
+        self._categories = {}     # item_key() of a note -> category its last line has
+        self._pieces = {}         # item_key() of a note -> its pieces
+        self._notes = {}          # piece -> keys of the notes that have it
+        query = self._exec("SELECT d.note, d.category_id FROM action_details d JOIN actions a ON a.oid=d.pid "
+                           "WHERE d.note IS NOT NULL AND d.amount LIKE '-%' ORDER BY a.timestamp, a.oid, d.id")
+        while query.next():
+            note, category_id = self._read_record(query)
+            if key := item_key(note):
+                self._categories[key] = category_id
+        for key in self._categories:
+            self._pieces[key] = self._split(key)
+            for piece in self._pieces[key]:
+                self._notes.setdefault(piece, []).append(key)
+
+    @staticmethod
+    def _split(key: str) -> set:
+        framed = f"^{key}$"
+        return {framed[i:i + 3] for i in range(len(framed) - 2)}
+
+    # Category of a printed text by the same note or the most similar ones, 0 if none is similar enough
+    def category(self, printed: str) -> int:
+        key = item_key(printed)
+        if not key:
+            return 0
+        if key in self._categories:
+            return self._categories[key]
+        pieces, common = self._split(key), Counter()
+        for piece in pieces:
+            notes = self._notes.get(piece, [])
+            if len(notes) < self.COMMON:
+                common.update(notes)
+        alike = [(count / len(pieces | self._pieces[note]), note) for note, count in common.items()]
+        votes = Counter()
+        for similarity, note in sorted(alike, reverse=True)[:self.NEAREST]:
+            if similarity >= self.SIMILARITY:
+                votes[self._categories[note]] += similarity ** 2
+        return votes.most_common(1)[0][0] if votes else 0

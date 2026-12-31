@@ -2,6 +2,7 @@ import os
 import re
 import json
 import uuid
+import shutil
 import logging
 import zipfile
 from dataclasses import dataclass
@@ -54,7 +55,8 @@ def _money(value) -> Optional[Decimal]:
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# A '.jalr' container written by the ReceiptScan app: a zip of 'receipt.json' plus page images or 'original.pdf'
+# A '.jalr' container written by the ReceiptScan app: a zip of 'receipt.json' plus page images or 'original.pdf'.
+# What jal itself reads off the images is added as members of its own under 'jal/', the app's part is never changed.
 class JalrFile:
     EXTENSION = ".jalr"
     SCHEMA = "jal.receipt"
@@ -63,18 +65,22 @@ class JalrFile:
     IMAGE_IMPORT = "image_import"
     PDF_IMPORT = "pdf_import"
     PDF_NAME = "original.pdf"
+    JAL_CODES = "jal/codes.json"     # codes jal has found in the page images; an empty list if it found none
     GREEN = "green"
     RED = "red"
     NO_VALUE = "no_value"
     UNCHECKED = "unchecked"
     _PRINTED_AT = re.compile(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?')
 
-    def __init__(self, path: str, data: dict):
+    # 'jal_codes' is the content of JAL_CODES, None if jal hasn't searched the images
+    def __init__(self, path: str, data: dict, jal_codes: Optional[list] = None):
         self._path = path
         self._data = data
         self._kind = data['source']['kind']
         self._captured_at = self._timestamp(data['captured_at'])
-        self._codes = [ReceiptCode(x.get('format', ''), x['raw'], x.get('page', 0)) for x in data['codes']]
+        self._codes = [ReceiptCode(x.get('format', ''), x['raw'], x.get('page', 0))
+                       for x in data['codes'] + (jal_codes or [])]
+        self._codes_searched = jal_codes is not None
         self._paper_items, self._tax_table = self._read_paper(path, data.get('paper') or {})
         self._shop_name = (data.get('paper') or {}).get('shop_name') or ''
 
@@ -104,6 +110,8 @@ class JalrFile:
         try:
             with zipfile.ZipFile(path) as container:
                 data = json.loads(container.read("receipt.json"), parse_float=Decimal)
+                searched = cls.JAL_CODES in container.namelist()
+                jal_codes = json.loads(container.read(cls.JAL_CODES)) if searched else None
         except (OSError, KeyError, ValueError, zipfile.BadZipFile) as e:
             logging.debug(f"Receipt file skipped, {path}: {e}")
             return None
@@ -115,7 +123,7 @@ class JalrFile:
             if data['source']['kind'] not in (cls.PAPER_SCAN, cls.IMAGE_IMPORT, cls.PDF_IMPORT):
                 logging.warning(f"Receipt file has unknown source '{data['source']['kind']}': {path}")
                 return None
-            return cls(path, data)
+            return cls(path, data, jal_codes)
         except (AttributeError, KeyError, TypeError, ValueError) as e:
             logging.warning(f"Receipt file is malformed, {path}: {e!r}")
             return None
@@ -227,6 +235,25 @@ class JalrFile:
         except ValueError:
             return None
 
+    # True if the page images may hold a fiscal code that neither the phone nor jal has looked for hard enough
+    @property
+    def codes_to_search(self) -> bool:
+        return not self._codes_searched and bool(self.image_names)
+
+    # Keeps the codes that jal has found in the page images, so they are searched once only
+    def store_codes(self, codes: list):
+        self._codes = self._codes + codes
+        self._codes_searched = True
+        self._add_member(self.JAL_CODES, [{"format": x.format, "raw": x.raw, "page": x.page} for x in codes])
+
+    # Adds a member of jal's own to the container, which is replaced as a whole: it is never left half-written
+    def _add_member(self, name: str, content):
+        unfinished = self._path + ".part"
+        shutil.copy(self._path, unfinished)
+        with zipfile.ZipFile(unfinished, 'a', zipfile.ZIP_DEFLATED) as container:
+            container.writestr(name, json.dumps(content, ensure_ascii=False))
+        os.replace(unfinished, self._path)
+
     def pdf_bytes(self) -> bytes:
         with zipfile.ZipFile(self._path) as container:
             return container.read(self.PDF_NAME)
@@ -288,7 +315,7 @@ class Route:
     PDF = "pdf"                  # the document itself is parsed by a shop profile
     PT_QR = "pt_qr"              # only the Portuguese QR is readable: date, shop and total
     PT_ITEMS = "pt_items"        # Portuguese QR plus the items the phone read
-    UNVERIFIED = "unverified"    # a RED scan: no fiscal code that could be relied on, imported on confirmation only
+    UNVERIFIED = "unverified"    # a scan with items but no fiscal code, imported on confirmation only
     UNSUPPORTED = "unsupported"
     NO_CODE = "no_code"                   # reasons for UNSUPPORTED
     UNKNOWN_CODE = "unknown_code"
@@ -330,6 +357,4 @@ def route(receipt: JalrFile) -> Route:
         return Route(Route.UNSUPPORTED, reason=Route.DOCUMENT_TYPE, at_qr=at_qr)
     if at_qr.status != AtQr.NORMAL:
         return Route(Route.UNSUPPORTED, reason=Route.DOCUMENT_STATUS, at_qr=at_qr)
-    if receipt.validation_status == JalrFile.RED:     # a code the phone found unusable, e.g. not self-consistent
-        return Route(Route.UNVERIFIED, at_qr=at_qr)
     return Route(Route.PT_ITEMS if has_items else Route.PT_QR, at_qr=at_qr)

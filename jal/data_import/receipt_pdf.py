@@ -15,15 +15,12 @@ from jal.data_import.receipt_api.receipt_api import ReceiptAPI
 from jal.data_import.receipt_api.offline_receipt import ReceiptOffline, voucher_lines, with_vat
 from jal.data_import.receipt_api.pt_at_qr import AtQr
 from jal.data_import.receipt_inbox import ReceiptCode
+from jal.data_import import receipt_codes
 try:
     from pypdf import PdfReader
     from pypdf.errors import PyPdfError
 except ImportError:
     pass  # PDF receipts can't be read without dependency
-try:
-    from pyzbar import pyzbar
-except (ImportError, OSError):   # the package may be there without the zbar library it needs
-    pyzbar = None  # QR codes of a PDF can't be read without dependency
 
 MONOSPACE_WIDTH = 0.6     # glyph width of a monospaced font, in units of its size
 QR_RENDER_SCALES = (2, 3, 4, 6)     # pixels per point a page is drawn at, tried in turn until a QR code is read
@@ -42,7 +39,7 @@ def pdf_codes(data: bytes) -> tuple:
     pages = document.pageCount()
     if not pages:
         return [], 0
-    if pyzbar is None:
+    if receipt_codes.pyzbar is None:
         logging.warning(ReceiptAPI.tr("Package pyzbar not found for QR recognition."))
         return [], pages
     codes = []
@@ -54,9 +51,7 @@ def pdf_codes(data: bytes) -> tuple:
             painter = QPainter(image)
             painter.drawImage(0, 0, document.render(page, size))
             painter.end()
-            pixels = (bytes(image.constBits()), image.bytesPerLine(), image.height())     # rows are padded
-            found = [x.data.decode('utf-8', errors='replace')
-                     for x in pyzbar.decode(pixels, symbols=[pyzbar.ZBarSymbol.QRCODE])]
+            found = receipt_codes.decode_qr(bytes(image.constBits()), image.bytesPerLine(), image.height())
             if found:
                 codes += [ReceiptCode("QR_CODE", x, page + 1) for x in found if x not in [c.raw for c in codes]]
                 break
