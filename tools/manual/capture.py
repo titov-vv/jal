@@ -5,7 +5,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from demo_env import prepare_environment, assert_demo_database, MANUAL_DIR, DOCS_DIR, REPO_DIR
+from demo_env import prepare_environment, assert_demo_database, DEMO_DIR, MANUAL_DIR, DOCS_DIR, REPO_DIR
+from demo_receipts import make_inbox
 
 # NB: the environment is prepared in main() and not here, so that importing this module (capture_first_run.py
 # does) can't silently re-point the configuration at another database.
@@ -542,14 +543,6 @@ def capture_dialogs(window):
     save(rebuild, "dlg_rebuild")
     rebuild.close()
 
-    from jal.data_import.shop_receipt import ImportReceiptDialog
-    receipt = ImportReceiptDialog(window)
-    receipt.resize(900, 520)
-    receipt.show()
-    QApplication.processEvents()
-    save(receipt, "dlg_receipt")
-    receipt.close()
-
     from jal.widgets.csv_export_dialog import CsvExportDialog
     from PySide6.QtWidgets import QDialogButtonBox
     export = CsvExportDialog(window)
@@ -601,6 +594,53 @@ def capture_readme(window, operations):
     assets.close()
 
 
+# The inbox with invented receipts. What they need of the ledger is added here, so it goes after the other pictures.
+def capture_receipts(window):
+    from jal.constants import AccountData
+    from jal.data_import import receipt_codes
+    from jal.data_import.receipt_ocr import SECOND_READING_SETTING
+    from jal.data_import.receipt_ready_dlg import ReadyReceiptsDialog
+    from jal.data_import.shop_receipt import ImportReceiptDialog, RECEIPT_INBOX_SETTING
+    from jal.db.account import JalAccount
+    from jal.db.db import JalDB
+    from jal.db.peer import JalPeer
+    from jal.db.receipt_memory import JalReceiptMemory
+    from jal.db.settings import JalSettings
+    folder = os.path.join(DEMO_DIR, "receipts")
+    make_inbox(folder)
+    receipt_codes.pyzbar = None
+    JalSettings().setValue(SECOND_READING_SETTING, False)
+    JalSettings().setValue(RECEIPT_INBOX_SETTING, folder)
+    JalDB._exec("INSERT INTO account_data (account_id, datatype, value) VALUES (3, :type, '3092')",
+                [(":type", AccountData.CardDigits)], commit=True)
+    JalAccount.db_cache.update_data(JalAccount._load_account_data, (3,))
+    groceries = JalDB._read("SELECT id FROM categories WHERE name='Groceries'")
+    for nif, name, items in [("123456789", "Mercado do Largo", ["PAO DE CENTEIO", "QUEIJO CURADO", "AZEITE 750ML",
+                                                                "VINHO TINTO"]),
+                             ("987654321", "Padaria Central", ["CROISSANT", "CAFE EXPRESSO"])]:
+        peer = JalPeer(data={'name': name}, search=True, create=True)
+        peer.add_or_update_mapped_name(f"NIF {nif}")
+        for item in items:
+            JalReceiptMemory(peer.id()).remember(item, '', groceries, None)
+    receipt = ImportReceiptDialog(window)
+    receipt.resize(1240, 660)
+    receipt.show()
+    while receipt._queue.work():
+        pass
+    ready = ReadyReceiptsDialog(receipt._ready_entries(), receipt)
+    ready.resize(760, 220)
+    ready.show()
+    QApplication.processEvents()
+    save(ready, "dlg_receipt_ready")
+    ready.reject()
+    receipt.ui.InboxList.setCurrentCell(0, 0)
+    receipt.loadInboxReceipt()
+    receipt.ui.InboxFolderLbl.setText("/home/user/receipts")     # an invented folder
+    QApplication.processEvents()
+    save(receipt, "dlg_receipt")
+    receipt.close()
+
+
 def main():
     prepare_environment()
     app = QApplication.instance() or QApplication([])
@@ -642,6 +682,7 @@ def main():
     capture_dialogs(window)
     capture_readme(window, operations)
     capture_folded_accruals(operations)
+    capture_receipts(window)
     window.close()
 
 

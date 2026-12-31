@@ -243,51 +243,101 @@ per item bought:
 
 ![The receipt import dialog](img/dlg_receipt.png)
 
-> **The phone app is not publicly available yet.** Paper receipts and images reach JAL only as
-> files written by its companion Android app, *ReceiptScan*. Until that app is published, the PDF
-> receipts a shop sends are what this dialog can import — see **Add PDF…** below. Typing a
-> receipt's codes in by hand, scanning a QR code with the computer's camera and the *Lidl Plus* and
-> *Pingo Doce* logins of earlier versions are gone.
+> **The phone app is not publicly available yet.** Paper receipts reach JAL best as files written by
+> its companion Android app, *ReceiptScan*. Until that app is published, the receipts you have as files
+> are what this dialog can import — see [below](#receipts-that-are-files-on-the-computer).
 
 Receipts arrive from the phone app into the inbox folder set in
-[*Preferences*](12-settings-and-maintenance.md#import). A PDF receipt that is on the computer
-already needs no phone: **Add PDF…** takes the files you choose and puts them into the same inbox
-folder, which therefore has to be set. Your own files stay where they are. Reading PDF receipts
-needs the `pypdf` package, and reading the QR code of one — which a Russian receipt cannot be
-imported without — needs `pyzbar`; neither is installed with JAL.
+[*Preferences*](12-settings-and-maintenance.md#import).
 
-The list shows each file with the time it was captured, what it is (*Paper scan*, *Image* or
-*PDF*) and how it will be imported; a file that cannot be imported says why. Select one and press
-**Load**:
+### The inbox
 
-* a Portuguese receipt is checked against its fiscal QR code, and its lines come from the scan or
-  from the shop's PDF;
+The list is read in the background and tells, for every file, the shop, the date and the total of the
+receipt, the number of its lines and its state:
+
+| State | What it means |
+|---|---|
+| *Ready to be added* | The lines are proven, and the account, the shop and every category are known. |
+| *Proven* | The lines add up to the receipt's total; what you still have to set is named. |
+| *Proven by the printed total* | The same, but the receipt has no fiscal code that could be read: check its shop, date and number. |
+| *Check the lines* | The lines don't add up to the total, so at least one of them was misread. |
+| *Card slip* | A card terminal's slip: one line of what was paid, as the items aren't printed on it. |
+| *Cash withdrawal* | A cash machine's slip. It isn't imported; JAL only tells whether the ledger has a transfer of that amount. |
+| *Repeats the receipt captured at…* | Another photo of a receipt that is in the list. |
+| *The same day and total as…* | It may be another photo, or the card slip, of the receipt named. |
+| *In the ledger already* | You have added this receipt before. |
+| *Unsupported* | It can't be imported, with the reason. |
+
+**The ledger has the same amount** beside a state warns that an operation of this amount is within four
+hours of the receipt, on any account. The payment may be in the ledger already, for example from its
+card slip or typed by hand, and JAL asks before it adds it once more.
+
+### One receipt
+
+Select a receipt and press **Load**:
+
+* a Portuguese receipt is checked against its fiscal QR code, and its lines come from the scan or from
+  the shop's PDF;
 * a Russian receipt is fetched from the tax service (FNS) by its QR code.
 
-A banner above the lines tells how far they can be trusted — *Reconciled automatically*, *Not
-reconciled, check the lines* or *No usable fiscal code, rescan recommended* — each line carries a
-mark of its own, and the footer compares the sum of the lines with the receipt's total. Lines can
-be edited, added and deleted; **Assign Category** and **Assign Tag** fill the lines that have none
-yet. A discount off the whole receipt becomes a line of its own in the *Discounts* category.
+The text above the lines tells how far they can be trusted. *Proven* means that they add up to the
+total to the cent, and that nothing else printed on the receipt contradicts them. Otherwise check the
+lines: those marked in yellow were read differently by two readings of the scan, or poorly. The footer
+compares the sum of the lines with the receipt's total. Lines can be edited, added and deleted; **Assign
+Category** and **Assign Tag** fill the lines that have none yet. A discount off the whole receipt
+becomes a line of its own in the *Discounts* category.
 
 A paper scan or an image is shown beside its lines: selecting a line marks the rows it was read from, and
-**Ctrl** with the mouse wheel zooms in. Where the lines are not reconciled, the rows of the receipt
-that were read as no item are outlined, and a double click on one adds it as a line. A line whose
-amount could not be read shows **?**: editing its amount offers what makes the lines add up to the
-receipt's total, and the receipt is not added while such a line is left. A receipt that prints its
-prices without VAT gets the VAT added to its lines, so they add up to what was paid.
+**Ctrl** with the mouse wheel zooms in. Where the lines are not proven, the rows of the receipt that were
+read as no item are outlined, and a double click on one adds it as a line. A line whose amount could not
+be read shows **?**: editing its amount offers what makes the lines add up to the receipt's total, and
+the receipt is not added while such a line is left. When only a few cents are missing, *add as till
+rounding* beside the difference makes a line of them. A receipt that prints its prices without VAT gets
+the VAT added to its lines, so they add up to what was paid.
 
-JAL remembers, per peer, what you made of each printed item: its name if you changed it, its
-category and its tag. The next receipt of that shop comes with these filled in. A remembered
-category is shown in colour, a different one where the printed text only resembles a remembered
-item and the line is a guess to check; the tooltip shows the text as printed. Changing a line makes
-it yours, and what you add is what is remembered next time.
+JAL remembers, per peer, what you made of each printed item: its name if you changed it, its category
+and its tag. The next receipt of that shop comes with these filled in. For an item that is new to the
+shop, JAL looks for a similar note in the whole ledger, and leaves the category empty when it finds
+nothing close enough. A category that is known is shown in one colour, a guess to check in another; the
+tooltip tells where it comes from and shows the text as printed. Changing a line makes it yours, and
+what you add is what is remembered next time.
 
-Choose the account and the peer and press **Add**. The account is chosen for you when the receipt
-names a card whose last four digits are recorded in an account's details (*Card (last 4 digits)*).
-The imported file moves into the inbox's `done` subfolder, as does one you dismiss with **Skip**.
-The operation keeps the receipt's fiscal number in its **#** field, and a receipt whose number is
-in the ledger already is refused, so nothing is imported twice.
+Choose the account and the peer and press **Add**. The account is chosen for you when the receipt names a
+card whose last four digits are recorded in an account's details (*Card (last 4 digits)*). A receipt
+without a fiscal code asks you to confirm its shop, date and number first. The imported file moves into
+the inbox's `done` subfolder, as does one you dismiss with **Skip**. The operation keeps the receipt's
+fiscal number in its **#** field, and a receipt whose number is in the ledger already is refused, so
+nothing is imported twice.
+
+### All that are ready
+
+**Add all ready…** adds the *Ready* receipts together. It lists them first, and nothing is added
+until you press **Add**; untick those you would rather look at.
+
+![The receipts that are ready](img/dlg_receipt_ready.png)
+
+A category guessed by a similar note doesn't make a receipt ready. It has to be one that the receipt
+itself gives, that you gave the same item of this shop before, or that the ledger has for exactly the
+same note. So there are few ready receipts at first, and more of them as JAL learns your shops. The
+receipt that is open in the form is added on its own.
+
+### Receipts that are files on the computer
+
+**Add files…** puts PDF, JPG and PNG files into the same inbox folder, which therefore has to be set;
+files can also be dropped onto the window. Your own files stay where they are. Every file is taken as one
+receipt, so a long receipt photographed in parts needs the phone app.
+
+* A **PDF** that a shop has sent is read from its text, which is exact. This needs the `pypdf` package,
+  and the QR code of a PDF — which a Russian receipt cannot be imported without — needs `pyzbar`.
+* An **image** is read by JAL itself, which takes a few seconds and needs the `rapidocr` and
+  `onnxruntime` packages. Without them the image stays in the list, which says what is missing.
+
+None of these packages is installed with JAL. **Settings → Preferences → Optional packages** shows which
+you have and how to install the rest, see [chapter 12](12-settings-and-maintenance.md#optional-packages).
+
+With `rapidocr` and `onnxruntime`, JAL also reads the phone's scans a second time while this window is open,
+unless they are proven already. Two readings make different mistakes: the one that adds up is used, and if
+none does, only the lines where they disagree are marked. Everything is read on your computer.
 
 This feature is not needed for anything else in JAL.
 

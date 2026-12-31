@@ -6,7 +6,7 @@
 
 ![The Settings menu](img/menu_settings.png)
 
-**Settings → Preferences** — a small dialog with five pages:
+**Settings → Preferences** — a small dialog with six pages:
 
 ![Preferences](img/dlg_preferences.png)
 
@@ -50,12 +50,28 @@ shorter. Nothing else changes: what you have imported stays, and a tick brings t
 is moved into its `done` subfolder. The button beside the field picks it. It is needed only for
 [shop receipts](09-importing.md#shop-receipts-experimental).
 
+*Read receipt scans a second time* — JAL reads the text of a scan too, not only the phone, see
+[Receipts that are files on the computer](09-importing.md#receipts-that-are-files-on-the-computer). It has
+an effect only with the packages `rapidocr` and `onnxruntime` installed.
+
 ### Backup
 
 *Folder for automatic backups* — where JAL saves a backup when you close it, see [Backups](#backups).
 Press the button beside the field to pick it, or type the path. Empty means the `backup` folder beside
 the database. A picked folder on the same disk as the database is written as a relative path. Such a path, like `../backups`, is counted
 from the folder of the database, so it works on Linux, Windows and macOS alike.
+
+### Optional packages
+
+Some features need Python packages that aren't installed with JAL, as most people don't need them. The page
+lists each with what it is for and whether it is installed. For a missing one it gives the command that
+installs it into the Python that JAL runs in: copy the command, run it in a terminal and start JAL again.
+
+| Package | What it is for |
+|---|---|
+| `pypdf` | PDF receipts, and quotes that are published as a PDF file |
+| `pyzbar` | QR codes of PDF receipts, and codes that the phone has missed; on Linux and macOS it also needs the *zbar* library of the system |
+| `rapidocr`, `onnxruntime` | The text of receipt images, and the second reading of receipt scans |
 
 Changes take effect when you press **OK**; **Cancel** discards them.
 
