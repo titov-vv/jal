@@ -134,6 +134,16 @@ class IncomeSpending(LedgerTransaction):
         oid = cls._read("SELECT oid FROM actions WHERE number=:number", [(":number", number)])
         return int(oid) if oid else 0
 
+    # The note of the last operation of the seller whose document has the 'number', '' if there is none. Numbers of one
+    # seller begin with the same tax number, or till in Russia: 'NIF:FS 001/123'
+    @classmethod
+    def last_note_of_seller(cls, number: str) -> str:
+        seller, colon, _ = number.partition(':')
+        if not seller or not colon:
+            return ''
+        return cls._read("SELECT note FROM actions WHERE substr(number, 1, length(:seller))=:seller "
+                         "ORDER BY timestamp DESC, oid DESC LIMIT 1", [(":seller", seller + colon)]) or ''
+
     # The operation of a document by the number printed on it, which lacks the tax number of the shop, and a time less
     # than a day away; 0 if there is none
     @classmethod

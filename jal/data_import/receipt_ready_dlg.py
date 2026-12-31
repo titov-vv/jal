@@ -17,9 +17,9 @@ class ReadyReceiptsDialog(QDialog):
         super().__init__(parent)
         self._entries = entries
         self.setWindowTitle(self.tr("Add receipts"))
-        self.table = QTableWidget(len(entries), 6, self)
-        self.table.setHorizontalHeaderLabels([self.tr("Date"), self.tr("Shop"), self.tr("Account"), self.tr("Total"),
-                                              self.tr("Lines"), self.tr("Categories")])
+        self.table = QTableWidget(len(entries), 7, self)
+        self.table.setHorizontalHeaderLabels([self.tr("Date"), self.tr("Shop"), self.tr("Note"), self.tr("Account"),
+                                              self.tr("Total"), self.tr("Lines"), self.tr("Categories")])
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.verticalHeader().hide()
@@ -31,15 +31,16 @@ class ReadyReceiptsDialog(QDialog):
                 spent[x['category']] += x['amount']
             categories = ", ".join(f"{JalCategory(category).name()} {localize_decimal(-amount, 2)}"
                                    for category, amount in sorted(spent.items(), key=lambda x: x[1]))
-            texts = [ts2dt(entry.timestamp), JalPeer(entry.peer_id).name(), JalAccount(entry.account_id).name(),
-                     localize_decimal(-entry.content.total(), 2), str(len(entry.lines)), categories]
+            texts = [ts2dt(entry.timestamp), JalPeer(entry.peer_id).name(), entry.note,
+                     JalAccount(entry.account_id).name(), localize_decimal(-entry.content.total(), 2),
+                     str(len(entry.lines)), categories]
             for column, text in enumerate(texts):
                 item = QTableWidgetItem(text)
                 item.setToolTip(text)
                 if column == 0:
                     item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
                     item.setCheckState(Qt.Checked)
-                if column in (3, 4):
+                if column in (4, 5):
                     item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
                 self.table.setItem(row, column, item)
         self.buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel, self)

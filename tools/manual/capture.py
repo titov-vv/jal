@@ -596,15 +596,16 @@ def capture_readme(window, operations):
 
 # The inbox with invented receipts. What they need of the ledger is added here, so it goes after the other pictures.
 def capture_receipts(window):
+    from decimal import Decimal
     from jal.constants import AccountData
     from jal.data_import import receipt_codes
     from jal.data_import.receipt_ocr import SECOND_READING_SETTING
+    from jal.data_import.receipt_queue import store_receipt
     from jal.data_import.receipt_ready_dlg import ReadyReceiptsDialog
     from jal.data_import.shop_receipt import ImportReceiptDialog, RECEIPT_INBOX_SETTING
     from jal.db.account import JalAccount
     from jal.db.db import JalDB
     from jal.db.peer import JalPeer
-    from jal.db.receipt_memory import JalReceiptMemory
     from jal.db.settings import JalSettings
     folder = os.path.join(DEMO_DIR, "receipts")
     make_inbox(folder)
@@ -615,13 +616,12 @@ def capture_receipts(window):
                 [(":type", AccountData.CardDigits)], commit=True)
     JalAccount.db_cache.update_data(JalAccount._load_account_data, (3,))
     groceries = JalDB._read("SELECT id FROM categories WHERE name='Groceries'")
-    for nif, name, items in [("123456789", "Mercado do Largo", ["PAO DE CENTEIO", "QUEIJO CURADO", "AZEITE 750ML",
-                                                                "VINHO TINTO"]),
-                             ("987654321", "Padaria Central", ["CROISSANT", "CAFE EXPRESSO"])]:
+    for nif, name, note, items in [("123456789", "Mercado do Largo", "Weekly shopping",
+                                    ["PAO DE CENTEIO", "QUEIJO CURADO", "AZEITE 750ML", "VINHO TINTO"]),
+                                   ("987654321", "Padaria Central", "Breakfast", ["CROISSANT", "CAFE EXPRESSO"])]:
         peer = JalPeer(data={'name': name}, search=True, create=True)
-        peer.add_or_update_mapped_name(f"NIF {nif}")
-        for item in items:
-            JalReceiptMemory(peer.id()).remember(item, '', groceries, None)
+        store_receipt([{'name': x, 'amount': Decimal('-3'), 'category': groceries, 'tag': None, 'printed': x}
+                       for x in items], to_ts("2026-08-21"), 3, peer.id(), f"NIF {nif}", f"{nif}:FS 1/1", note)
     receipt = ImportReceiptDialog(window)
     receipt.resize(1240, 660)
     receipt.show()

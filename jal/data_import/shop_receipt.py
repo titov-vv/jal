@@ -351,6 +351,7 @@ class ImportReceiptDialog(QDialog):
         self.ui.ScanView.row_activated.connect(self.addScanRow)
         self.ui.DifferenceLbl.linkActivated.connect(self.addRounding)
         self.ui.PeerEdit.changed.connect(self._recall_lines)
+        self.ui.NoteEdit.textEdited.connect(self._own_note)
         self.ui.ScanView.hide()
         for column in (self.DATE, self.TOTAL, self.LINES, self.SOURCE, self.CAPTURED):
             self.ui.InboxList.horizontalHeader().setSectionResizeMode(column, QHeaderView.ResizeToContents)
@@ -741,8 +742,22 @@ class ImportReceiptDialog(QDialog):
         peer_id = JalPeer.get_id_by_mapped_name(self.ui.SlipShopName.text())
         self.ui.PeerEdit.selected_id = peer_id if peer_id is not None else 0   # the last receipt's peer isn't reused
         self.ui.SlipDateTime.setDateTime(self.receipt_api.datetime())
-        self.ui.NoteEdit.clear()     # the last receipt's note isn't reused
+        self._suggest_note(IncomeSpending.last_note_of_seller(self.receipt_api.number()))
         self._load_lines()
+
+    # Offers the note that the seller's last receipt has, coloured until the user changes it
+    def _suggest_note(self, note: str):
+        self.ui.NoteEdit.setText(note)
+        palette = QPalette()
+        if note:
+            palette.setColor(QPalette.Text, Theme.text(Meaning.INFO))
+        self.ui.NoteEdit.setPalette(palette)
+        self.ui.NoteEdit.setToolTip(self.tr("The note of the last receipt of this shop") if note else '')
+
+    @Slot()
+    def _own_note(self):
+        self.ui.NoteEdit.setPalette(QPalette())
+        self.ui.NoteEdit.setToolTip('')
 
     def _load_lines(self):
         self.slip_lines = pd.DataFrame(self.receipt_api.slip_lines())
@@ -1079,7 +1094,7 @@ class ImportReceiptDialog(QDialog):
         self._better_reading = False
         self.ui.ScanView.clear()
         self._set_scan_pane(False)
-        self.ui.NoteEdit.clear()
+        self._suggest_note('')
         save_columns(self, Setup.COLUMNS_STATE_PREFIX)
         self.ui.LinesTableView.setModel(None)
         self._show_verdict()

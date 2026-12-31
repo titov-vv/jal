@@ -305,8 +305,13 @@ what you add is what is remembered next time.
 Choose the account and the peer and press **Add**. JAL remembers the peer you chose for the shop: if it was
 the wrong one, choose another on the next receipt and that one is remembered instead. A receipt that
 doesn't tell its shop leaves the peer to you every time. The account is chosen for you when the receipt
-names a card whose last four digits are recorded in an account's details (*Card (last 4 digits)*). A receipt
-without a fiscal code asks you to confirm its shop, date and number first. The imported file moves into
+names a card whose last four digits are recorded in an account's details (*Card (last 4 digits)*).
+
+Each line gets the text of its item as its note. The *Note* of the operation as a whole is yours: JAL offers the
+one that the last receipt of the same shop has, coloured until you change it. Clear it, and nothing is offered next
+time. The shop is told by the tax number in the receipt's number, so a receipt without one gets no offer.
+
+A receipt without a fiscal code asks you to confirm its shop, date and number first. The imported file moves into
 the inbox's `done` subfolder, as does one you dismiss with **Skip**. The operation keeps the receipt's
 fiscal number in its **#** field, and a receipt whose number is in the ledger already is refused, so
 nothing is imported twice.
@@ -314,7 +319,7 @@ nothing is imported twice.
 ### All that are ready
 
 **Add all ready…** adds the *Ready* receipts together. It lists them first, and nothing is added
-until you press **Add**; untick those you would rather look at.
+until you press **Add**; untick those you would rather look at. The note that each would get is in the list too.
 
 ![The receipts that are ready](img/dlg_receipt_ready.png)
 

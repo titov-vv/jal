@@ -4675,381 +4675,386 @@ one for ParentCo and second for Subsidiary</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="385"/>
+        <location filename="../data_import/shop_receipt.py" line="386"/>
         <source>Set the phone receipt inbox folder in Preferences</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="436"/>
+        <location filename="../data_import/shop_receipt.py" line="437"/>
         <source>Paper scan</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="437"/>
+        <location filename="../data_import/shop_receipt.py" line="438"/>
         <source>Image</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="438"/>
+        <location filename="../data_import/shop_receipt.py" line="439"/>
         <source>PDF</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="505"/>
+        <location filename="../data_import/shop_receipt.py" line="506"/>
         <source>no QR code found</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="506"/>
+        <location filename="../data_import/shop_receipt.py" line="507"/>
         <source>QR code isn&apos;t recognized</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="507"/>
+        <location filename="../data_import/shop_receipt.py" line="508"/>
         <source>document type isn&apos;t a sale or a return</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="508"/>
+        <location filename="../data_import/shop_receipt.py" line="509"/>
         <source>document is annulled or not final</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="509"/>
+        <location filename="../data_import/shop_receipt.py" line="510"/>
         <source>no money moved (signed total 0.00)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="511"/>
+        <location filename="../data_import/shop_receipt.py" line="512"/>
         <source>Unsupported</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="545"/>
-        <location filename="../data_import/shop_receipt.py" line="1056"/>
+        <location filename="../data_import/shop_receipt.py" line="546"/>
+        <location filename="../data_import/shop_receipt.py" line="1071"/>
         <source>Receipt without a usable fiscal code</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="791"/>
+        <location filename="../data_import/shop_receipt.py" line="806"/>
         <source>Proven: the lines add up to the receipt&apos;s total</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="792"/>
+        <location filename="../data_import/shop_receipt.py" line="807"/>
         <source>Proven by the printed total, there is no fiscal code: check the shop and the date</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="794"/>
+        <location filename="../data_import/shop_receipt.py" line="809"/>
         <source>Check the lines: they don&apos;t add up to the total</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="795"/>
+        <location filename="../data_import/shop_receipt.py" line="810"/>
         <source>Check the lines: there is no usable fiscal code, a rescan is recommended</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="859"/>
+        <location filename="../data_import/shop_receipt.py" line="874"/>
         <source>add as till rounding</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="1048"/>
+        <location filename="../data_import/shop_receipt.py" line="1063"/>
         <source>Receipts added</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="1057"/>
+        <location filename="../data_import/shop_receipt.py" line="1072"/>
         <source>Check what was read off the receipt.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="1058"/>
+        <location filename="../data_import/shop_receipt.py" line="1073"/>
         <source>Shop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="1058"/>
+        <location filename="../data_import/shop_receipt.py" line="1073"/>
         <source>Date</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="1059"/>
+        <location filename="../data_import/shop_receipt.py" line="1074"/>
         <source>Number of the document</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="535"/>
-        <location filename="../data_import/shop_receipt.py" line="638"/>
+        <location filename="../data_import/shop_receipt.py" line="536"/>
+        <location filename="../data_import/shop_receipt.py" line="639"/>
         <source>Receipt file can&apos;t be read</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="526"/>
+        <location filename="../data_import/shop_receipt.py" line="527"/>
         <source>Receipt can&apos;t be imported</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="546"/>
+        <location filename="../data_import/shop_receipt.py" line="547"/>
         <source>The scan has no fiscal code that could be relied on, and its lines don&apos;t add up to a printed total. A rescan is recommended. Load it anyway?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="595"/>
+        <location filename="../data_import/shop_receipt.py" line="596"/>
         <source>Receipt file can&apos;t be changed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="701"/>
+        <location filename="../data_import/shop_receipt.py" line="702"/>
         <source>These files weren&apos;t put into the inbox:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="657"/>
-        <location filename="../data_import/shop_receipt.py" line="737"/>
+        <location filename="../data_import/shop_receipt.py" line="658"/>
+        <location filename="../data_import/shop_receipt.py" line="738"/>
         <source>Receipt wasn&apos;t loaded</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="650"/>
+        <location filename="../data_import/shop_receipt.py" line="651"/>
         <source>The scan can&apos;t be read a second time</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="807"/>
+        <location filename="../data_import/shop_receipt.py" line="822"/>
         <source>There is a better reading of the scan: load the receipt again to use it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="480"/>
-        <location filename="../data_import/shop_receipt.py" line="810"/>
+        <location filename="../data_import/shop_receipt.py" line="481"/>
+        <location filename="../data_import/shop_receipt.py" line="825"/>
         <source>The scan is being read once more</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="432"/>
+        <location filename="../data_import/shop_receipt.py" line="433"/>
         <source>Add all r&amp;eady...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="456"/>
+        <location filename="../data_import/shop_receipt.py" line="457"/>
         <source>Is being read</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="457"/>
+        <location filename="../data_import/shop_receipt.py" line="458"/>
         <source>Ready to be added</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="458"/>
+        <location filename="../data_import/shop_receipt.py" line="459"/>
         <source>Proven</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="459"/>
+        <location filename="../data_import/shop_receipt.py" line="460"/>
         <source>Proven by the printed total, there is no fiscal code</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="460"/>
+        <location filename="../data_import/shop_receipt.py" line="461"/>
         <source>Check the lines</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="461"/>
+        <location filename="../data_import/shop_receipt.py" line="462"/>
         <source>Check the lines, there is no fiscal code</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="462"/>
+        <location filename="../data_import/shop_receipt.py" line="463"/>
         <source>Russian receipt, its lines are downloaded</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="463"/>
+        <location filename="../data_import/shop_receipt.py" line="464"/>
         <source>Card slip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="464"/>
+        <location filename="../data_import/shop_receipt.py" line="465"/>
         <source>Cash withdrawal, the ledger has its transfer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="465"/>
+        <location filename="../data_import/shop_receipt.py" line="466"/>
         <source>Cash withdrawal, the ledger has no transfer of this amount at that time</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="466"/>
+        <location filename="../data_import/shop_receipt.py" line="467"/>
         <source>In the ledger already</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="470"/>
+        <location filename="../data_import/shop_receipt.py" line="471"/>
         <source>Repeats the receipt captured at</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="471"/>
+        <location filename="../data_import/shop_receipt.py" line="472"/>
         <source>The same day and total as in the receipt captured at</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="482"/>
+        <location filename="../data_import/shop_receipt.py" line="483"/>
         <source>shop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="483"/>
+        <location filename="../data_import/shop_receipt.py" line="484"/>
         <source>account</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="484"/>
+        <location filename="../data_import/shop_receipt.py" line="485"/>
         <source>categories</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="485"/>
+        <location filename="../data_import/shop_receipt.py" line="486"/>
         <source>to be set</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="487"/>
-        <location filename="../data_import/shop_receipt.py" line="804"/>
-        <location filename="../data_import/shop_receipt.py" line="1012"/>
+        <location filename="../data_import/shop_receipt.py" line="488"/>
+        <location filename="../data_import/shop_receipt.py" line="819"/>
+        <location filename="../data_import/shop_receipt.py" line="1027"/>
         <source>The ledger has the same amount</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="495"/>
+        <location filename="../data_import/shop_receipt.py" line="496"/>
         <source>The text of the image is being read</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="497"/>
+        <location filename="../data_import/shop_receipt.py" line="498"/>
         <source>The text of the image can&apos;t be read without the packages &apos;rapidocr&apos; and &apos;onnxruntime&apos;, see Optional packages in Preferences</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="500"/>
+        <location filename="../data_import/shop_receipt.py" line="501"/>
         <source>The text of the image isn&apos;t read as this is turned off in Preferences</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="501"/>
+        <location filename="../data_import/shop_receipt.py" line="502"/>
         <source>No text could be read on the image</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="541"/>
+        <location filename="../data_import/shop_receipt.py" line="542"/>
         <source>It is a slip of a cash machine, which isn&apos;t imported: add a transfer to your cash account if the ledger doesn&apos;t have it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="666"/>
+        <location filename="../data_import/shop_receipt.py" line="667"/>
         <source>Select receipts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="667"/>
+        <location filename="../data_import/shop_receipt.py" line="668"/>
         <source>Receipts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="700"/>
+        <location filename="../data_import/shop_receipt.py" line="701"/>
         <source>Files not added</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="797"/>
+        <location filename="../data_import/shop_receipt.py" line="755"/>
+        <source>The note of the last receipt of this shop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../data_import/shop_receipt.py" line="812"/>
         <source>Card slip: one line of what was paid, the items aren&apos;t known</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="802"/>
+        <location filename="../data_import/shop_receipt.py" line="817"/>
         <source>This receipt is in the ledger already</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="851"/>
+        <location filename="../data_import/shop_receipt.py" line="866"/>
         <source>Lines</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="856"/>
+        <location filename="../data_import/shop_receipt.py" line="871"/>
         <source>Receipt total</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="857"/>
+        <location filename="../data_import/shop_receipt.py" line="872"/>
         <source>Difference</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="876"/>
+        <location filename="../data_import/shop_receipt.py" line="891"/>
         <source>Till rounding</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="984"/>
+        <location filename="../data_import/shop_receipt.py" line="999"/>
         <source>Not possible to import receipt: it has no lines</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="987"/>
+        <location filename="../data_import/shop_receipt.py" line="1002"/>
         <source>Not possible to import receipt: no account set for import</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="990"/>
+        <location filename="../data_import/shop_receipt.py" line="1005"/>
         <source>Not possible to import receipt: can&apos;t import: no peer set for import</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="993"/>
+        <location filename="../data_import/shop_receipt.py" line="1008"/>
         <source>Not possible to import receipt: some categories are not set</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="996"/>
+        <location filename="../data_import/shop_receipt.py" line="1011"/>
         <source>Not possible to import receipt: some lines have no amount, set it or delete the line</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="1006"/>
+        <location filename="../data_import/shop_receipt.py" line="1021"/>
         <source>Not possible to import receipt: it is imported already</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="1011"/>
+        <location filename="../data_import/shop_receipt.py" line="1026"/>
         <source>The payment may be in the ledger already</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="1020"/>
+        <location filename="../data_import/shop_receipt.py" line="1035"/>
         <source>Lines don&apos;t add up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="1021"/>
+        <location filename="../data_import/shop_receipt.py" line="1036"/>
         <source>The lines differ from the receipt&apos;s total by</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="1013"/>
-        <location filename="../data_import/shop_receipt.py" line="1022"/>
+        <location filename="../data_import/shop_receipt.py" line="1028"/>
+        <location filename="../data_import/shop_receipt.py" line="1037"/>
         <source>Add the operation anyway?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/shop_receipt.py" line="719"/>
-        <location filename="../data_import/shop_receipt.py" line="1046"/>
-        <location filename="../data_import/shop_receipt.py" line="1069"/>
+        <location filename="../data_import/shop_receipt.py" line="720"/>
+        <location filename="../data_import/shop_receipt.py" line="1061"/>
+        <location filename="../data_import/shop_receipt.py" line="1084"/>
         <source>Receipt file can&apos;t be moved out of the inbox</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6179,7 +6184,7 @@ do you want to save them?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../db/operations/income_spending.py" line="182"/>
+        <location filename="../db/operations/income_spending.py" line="192"/>
         <source>Income/Spending transaction has no details: </source>
         <translation type="unfinished"></translation>
     </message>
@@ -10300,6 +10305,11 @@ Its other record is found by the transaction, but the two accounts are kept in d
     </message>
     <message>
         <location filename="../data_import/receipt_ready_dlg.py" line="21"/>
+        <source>Note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../data_import/receipt_ready_dlg.py" line="22"/>
         <source>Total</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10314,12 +10324,12 @@ Its other record is found by the transaction, but the two accounts are kept in d
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/receipt_ready_dlg.py" line="46"/>
+        <location filename="../data_import/receipt_ready_dlg.py" line="47"/>
         <source>Add</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../data_import/receipt_ready_dlg.py" line="49"/>
+        <location filename="../data_import/receipt_ready_dlg.py" line="50"/>
         <source>These receipts are proven by their fiscal codes, and their accounts, shops and categories are known. The checked ones are added to the ledger:</source>
         <translation type="unfinished"></translation>
     </message>

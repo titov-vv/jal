@@ -16,12 +16,14 @@ from tests.test_receipt_inbox_dialog import inbox, owner, _card_account, _dialog
 from jal.constants import PredefinedCategory
 from jal.data_import.receipt import Verdict
 from jal.db.db import JalDB
+from jal.db.operations import IncomeSpending
 from jal.db.peer import JalPeer
 from jal.db.receipt_memory import JalLedgerHistory, JalReceiptMemory, recall_item
 from jal.data_import import receipt_codes
 from jal.data_import.receipt_codes import CodeSearch
 from jal.data_import.receipt_queue import InboxEntry, ReceiptQueue, store_receipt
 from jal.data_import.receipt_ready_dlg import ReadyReceiptsDialog
+from jal.widgets.theme import Theme, Meaning
 
 CARD = "\n40 CARTAO: ****1234"
 SHOP = "NIF 503340855"
@@ -56,6 +58,11 @@ def _know_all() -> tuple:
     memory.remember("LEITE", "Milk", PredefinedCategory.Fees, None)
     memory.remember("VINHO", '', PredefinedCategory.Taxes, None)
     return account_id, 1
+
+
+def _store(number: str, note: str, timestamp: int = 1786000000):
+    line = {'name': "Item", 'amount': Decimal('-1'), 'category': PredefinedCategory.Fees, 'tag': None, 'printed': ''}
+    store_receipt([line], timestamp, 1, 1, SHOP, number, note)
 
 
 @pytest.fixture
@@ -269,7 +276,7 @@ def test_ready_receipts_are_added_together(owner, inbox, accepted):
     dialog.addReadyReceipts()
     assert len(accepted) == 1 and len(accepted[0]) == 1
     row = accepted[0][0]
-    assert row[1] == JalPeer(peer_id).name() and row[3:5] == ["11.94", "2"] and "7.34" in row[5] and "4.60" in row[5]
+    assert row[1] == JalPeer(peer_id).name() and row[2] == '' and row[4:6] == ["11.94", "2"] and "7.34" in row[6] and "4.60" in row[6]
     assert _operations() == 1
     assert JalDB._read("SELECT number, account_id, peer_id FROM actions") == [NUMBER, account_id, peer_id]
     assert JalDB._read_to_list("SELECT note, amount FROM action_details", cast=[str, Decimal]) \
@@ -277,6 +284,44 @@ def test_ready_receipts_are_added_together(owner, inbox, accepted):
     assert not os.path.exists(ready) and os.path.exists(other)
     _read_inbox(dialog)
     assert dialog.ui.InboxList.rowCount() == 1 and not dialog.ui.InboxAddReadyBtn.isEnabled()
+
+
+def test_ready_receipt_shows_and_gets_the_note_of_the_last_one(owner, inbox, accepted):
+    account_id, peer_id = _know_all()
+    _store("503340855:FS 1/1", "Weekly shopping")
+    make_jalr(inbox, "20260814-180000-00000001.jalr", codes=[LIDL], text=PROVEN + CARD)
+    _dialog(owner).addReadyReceipts()
+    assert accepted[0][0][2] == "Weekly shopping"
+    assert JalDB._read("SELECT note FROM actions WHERE number=:number", [(":number", NUMBER)]) == "Weekly shopping"
+
+
+def test_note_of_the_sellers_last_operation(prepare_db_ledger):
+    day = 86400
+    _store("503340855:FS 1/2", "Second", 2 * day)
+    _store("503340855:FS 1/1", "First", day)
+    _store("50334085:FS 1/3", "Another seller", 3 * day)
+    _store("FS 1/4", "No tax number", 4 * day)
+    assert IncomeSpending.last_note_of_seller("503340855:FS 9/9") == "Second"
+    assert [IncomeSpending.last_note_of_seller(x) for x in ("509103774:FS 1/1", "FS 1/5", ":FS 1/1", '')] == [''] * 4
+    _store("503340855:FS 1/5", '', 5 * day)             # the user left it out, so it isn't offered again
+    assert IncomeSpending.last_note_of_seller("503340855:FS 9/9") == ''
+
+
+def test_offered_note_is_coloured_until_it_is_changed(owner, inbox):
+    _know_all()
+    _store("503340855:FS 1/1", "Weekly shopping")
+    make_jalr(inbox, "20260814-180000-00000001.jalr", codes=[LIDL], text=PROVEN + CARD)
+    make_jalr(inbox, "20260814-180000-00000002.jalr", codes=[PHARMACY], text=PROVEN + CARD)
+    dialog = _dialog(owner)
+    note, plain = dialog.ui.NoteEdit, dialog.ui.PeerEdit.palette().text().color()
+    offered = Theme.text(Meaning.INFO)
+    _load(dialog)
+    assert note.text() == "Weekly shopping" and note.toolTip() and note.palette().text().color() == offered != plain
+    QTest.keyClicks(note, "!")
+    assert note.text() == "Weekly shopping!" and not note.toolTip() and note.palette().text().color() == plain
+    dialog.ui.InboxList.setCurrentCell(1, 0)
+    dialog.loadInboxReceipt()
+    assert note.text() == '' and note.palette().text().color() == plain       # of a shop that has no receipts yet
 
 
 # Nothing is stored without the click, and a receipt that was unchecked stays in the inbox

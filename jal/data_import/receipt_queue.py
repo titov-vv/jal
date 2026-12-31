@@ -91,6 +91,7 @@ class InboxEntry:
         self.imported = False
         self.similar = 0                               # the operation of the ledger that may be of the same payment
         self.account_id = self.peer_id = 0
+        self.note = ''                                 # what the seller's last receipt has
         self.lines = []                                # as store_receipt() takes them
         self.unknown = 0                               # lines whose category is a guess at most
         self.card = None
@@ -136,6 +137,7 @@ class InboxEntry:
     def judge(self, history: JalLedgerHistory):
         self.is_judged, self.imported, self.lines, self.unknown = True, False, [], 0
         self.account_id = self.peer_id = self.similar = 0
+        self.note = IncomeSpending.last_note_of_seller(self.number)
         if self.content is None:
             return
         self.imported = is_imported(self.number, self.timestamp, not self.is_coded)
@@ -245,7 +247,8 @@ class InboxEntry:
         return self.is_proven, self.content.verdict() == Verdict.PRINTED, self.is_coded, not self.is_slip
 
     def store(self):
-        store_receipt(self.lines, self.timestamp, self.account_id, self.peer_id, self.content.shop_name(), self.number)
+        store_receipt(self.lines, self.timestamp, self.account_id, self.peer_id, self.content.shop_name(), self.number,
+                      self.note)
         move_done(self.receipt.path)
 
 
