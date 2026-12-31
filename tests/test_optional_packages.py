@@ -9,6 +9,7 @@ from PySide6.QtGui import QGuiApplication
 from tests.fixtures import project_root, data_path, prepare_db
 import jal.data_import.receipt_ocr
 import jal.data_import.receipt_pdf
+import jal.data_import.receipt_receive_dlg
 from jal.optional_packages import OptionalPackage, OptionalPackages
 from jal.widgets.preferences_dialog import PackagesWidget, PreferencesDialog
 
@@ -59,4 +60,5 @@ def test_packages_are_shown_in_preferences(prepare_db, packages, monkeypatch):
 
 # Every package that a module of jal does without is on the list
 def test_packages_of_receipts_are_registered():
-    assert {x.name for x in OptionalPackages.all()} >= {"pypdf", "pyzbar", "rapidocr", "onnxruntime"}
+    assert {x.name for x in OptionalPackages.all()} >= {"pypdf", "pyzbar", "rapidocr", "onnxruntime", "asyncssh",
+                                                          "segno"}

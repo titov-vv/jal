@@ -72,6 +72,7 @@ installs it into the Python that JAL runs in: copy the command, run it in a term
 | `pypdf` | PDF receipts, and quotes that are published as a PDF file |
 | `pyzbar` | QR codes of PDF receipts, and codes that the phone has missed; on Linux and macOS it also needs the *zbar* library of the system |
 | `rapidocr`, `onnxruntime` | The text of receipt images, and the second reading of receipt scans |
+| `asyncssh`, `segno` | [Receipts that the phone app sends](09-importing.md#receipts-from-the-phone) straight to JAL |
 
 Changes take effect when you press **OK**; **Cancel** discards them.
 

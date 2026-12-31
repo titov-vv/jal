@@ -598,7 +598,7 @@ def capture_readme(window, operations):
 def capture_receipts(window):
     from decimal import Decimal
     from jal.constants import AccountData
-    from jal.data_import import receipt_codes
+    from jal.data_import import receipt_codes, receipt_receive_dlg as receive_dlg
     from jal.data_import.receipt_ocr import SECOND_READING_SETTING
     from jal.data_import.receipt_queue import store_receipt
     from jal.data_import.receipt_ready_dlg import ReadyReceiptsDialog
@@ -638,6 +638,11 @@ def capture_receipts(window):
     receipt.ui.InboxFolderLbl.setText("/home/user/receipts")     # an invented folder
     QApplication.processEvents()
     save(receipt, "dlg_receipt")
+    receive_dlg.local_addresses = lambda: ["192.168.1.10"]       # an invented computer and an invented key
+    receive_dlg.link_text = lambda addresses, *_: f"receiptscan:1:{addresses[0]}:48022:{'demo' * 10}key:demo-demo-demo"
+    receipt.receiveFromPhone()
+    QApplication.processEvents()
+    save(receipt._receiver, "dlg_receipt_phone")
     receipt.close()
 
 

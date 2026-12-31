@@ -46,10 +46,12 @@ class OptionalPackages:
     def all(cls) -> list:
         return sorted(cls._packages, key=lambda x: x.name)
 
-    # The command that installs what is missing for the Python that JAL runs with, '' if nothing is
+    # The command that installs what is missing for the Python that JAL runs with, '' if nothing is. 'packages' are
+    # the OptionalPackage to look at, all if None
     @classmethod
-    def install_command(cls) -> str:
-        missing = [x.name for x in cls.all() if x.state() == OptionalPackage.MISSING]
+    def install_command(cls, packages: list = None) -> str:
+        packages = cls.all() if packages is None else packages
+        missing = [x.name for x in packages if x.state() == OptionalPackage.MISSING]
         if not missing:
             return ''
         python = f'"{sys.executable}"' if ' ' in sys.executable else sys.executable

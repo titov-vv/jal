@@ -37,6 +37,7 @@ from jal.data_import.receipt_files import FILE_TYPES, add_file
 from jal.data_import.receipt_queue import InboxEntry, ReceiptQueue, account_by_card, is_imported, similar_operation, \
     store_receipt
 from jal.data_import.receipt_ready_dlg import ReadyReceiptsDialog
+from jal.data_import.receipt_receive_dlg import ReceiveFromPhoneDialog, packages_to_install
 from jal.data_import import receipt_codes
 from jal.data_import.receipt_inbox import JalrFile, ReceiptCode, Route, move_done
 
@@ -324,6 +325,7 @@ class ImportReceiptDialog(QDialog):
         self._scan_borrowed = 0       # of the scan pane's width, what was taken from the form as the screen had no room
         self._better_reading = False  # another reading of the scan gives better lines than those the user works on
         self._unreadable = set()      # paths of the receipts whose second reading has failed
+        self._receiver = None         # ReceiveFromPhoneDialog while it is open
         self._ocr = ReceiptOcr(self)
         self._ocr.read.connect(self._second_reading)
         self._ocr.failed.connect(self._no_second_reading)
@@ -341,6 +343,7 @@ class ImportReceiptDialog(QDialog):
         self.ui.InboxRefreshBtn.clicked.connect(self.refreshInbox)
         self.ui.InboxSkipBtn.clicked.connect(self.skipInboxReceipt)
         self.ui.InboxAddFilesBtn.clicked.connect(self.selectFiles)
+        self.ui.InboxReceiveBtn.clicked.connect(self.receiveFromPhone)
         self.setAcceptDrops(True)
         self.ui.InboxAddReadyBtn.clicked.connect(self.addReadyReceipts)
         self.ui.InboxList.itemDoubleClicked.connect(self.loadInboxReceipt)
@@ -364,6 +367,8 @@ class ImportReceiptDialog(QDialog):
 
     # Every exit (Close, window X, Esc) ends here; closeEvent() alone misses Esc
     def done(self, result):
+        if self._receiver is not None:
+            self._receiver.close()
         self._queue.stop()
         self._code_search.stop()
         self._ocr.stop()
@@ -387,6 +392,7 @@ class ImportReceiptDialog(QDialog):
         self.ui.InboxLoadBtn.setEnabled(bool(self._queue.entries))
         self.ui.InboxSkipBtn.setEnabled(bool(self._queue.entries))
         self.ui.InboxAddFilesBtn.setEnabled(os.path.isdir(folder))
+        self.ui.InboxReceiveBtn.setEnabled(os.path.isdir(folder))
         self._read_scans()
         self._search_scans()
         self._show_inbox()
@@ -704,6 +710,33 @@ class ImportReceiptDialog(QDialog):
         row = self._queue.find(added)
         if row >= 0:
             self.ui.InboxList.setCurrentCell(row, 0)
+
+    # The phone app sends its receipts straight into the inbox while the window with the code is open
+    @Slot()
+    def receiveFromPhone(self):
+        if self._receiver is not None:
+            self._receiver.activateWindow()
+            return
+        command = packages_to_install()
+        if command:
+            QMessageBox().information(self, self.tr("Receive from phone"),
+                                      self.tr("Install the optional packages that this needs, and start JAL again:")
+                                      + "\n\n" + command, QMessageBox.Ok)
+            return
+        try:
+            self._receiver = ReceiveFromPhoneDialog(JalSettings().getStr(RECEIPT_INBOX_SETTING), self)
+        except (ImportError, OSError) as e:
+            QMessageBox().warning(self, self.tr("Receive from phone"),
+                                  self.tr("JAL can't receive receipts:") + f" {e}", QMessageBox.Ok)
+            return
+        self._receiver.received.connect(self.refreshInbox)
+        self._receiver.finished.connect(self._receiver_closed)
+        self._receiver.show()
+
+    @Slot()
+    def _receiver_closed(self):
+        self._receiver.deleteLater()
+        self._receiver = None
 
     # A file that isn't to be imported leaves the inbox without an operation
     @Slot()

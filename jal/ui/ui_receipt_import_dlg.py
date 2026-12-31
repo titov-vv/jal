@@ -81,7 +81,7 @@ class Ui_ImportShopReceiptDlg(object):
         self.InboxList.verticalHeader().setVisible(False)
         self.InboxList.verticalHeader().setMinimumSectionSize(20)
 
-        self.gridLayout_3.addWidget(self.InboxList, 0, 0, 6, 1)
+        self.gridLayout_3.addWidget(self.InboxList, 0, 0, 7, 1)
 
         self.InboxLoadBtn = QPushButton(self.InboxGroup)
         self.InboxLoadBtn.setObjectName(u"InboxLoadBtn")
@@ -103,14 +103,19 @@ class Ui_ImportShopReceiptDlg(object):
 
         self.gridLayout_3.addWidget(self.InboxAddFilesBtn, 3, 1, 1, 1)
 
+        self.InboxReceiveBtn = QPushButton(self.InboxGroup)
+        self.InboxReceiveBtn.setObjectName(u"InboxReceiveBtn")
+
+        self.gridLayout_3.addWidget(self.InboxReceiveBtn, 4, 1, 1, 1)
+
         self.InboxAddReadyBtn = QPushButton(self.InboxGroup)
         self.InboxAddReadyBtn.setObjectName(u"InboxAddReadyBtn")
 
-        self.gridLayout_3.addWidget(self.InboxAddReadyBtn, 4, 1, 1, 1)
+        self.gridLayout_3.addWidget(self.InboxAddReadyBtn, 5, 1, 1, 1)
 
         self.inboxButtonsSpacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
 
-        self.gridLayout_3.addItem(self.inboxButtonsSpacer, 5, 1, 1, 1)
+        self.gridLayout_3.addItem(self.inboxButtonsSpacer, 6, 1, 1, 1)
 
         self.InboxFolderLbl = QLabel(self.InboxGroup)
         self.InboxFolderLbl.setObjectName(u"InboxFolderLbl")
@@ -120,7 +125,7 @@ class Ui_ImportShopReceiptDlg(object):
         sizePolicy2.setHeightForWidth(self.InboxFolderLbl.sizePolicy().hasHeightForWidth())
         self.InboxFolderLbl.setSizePolicy(sizePolicy2)
 
-        self.gridLayout_3.addWidget(self.InboxFolderLbl, 6, 0, 1, 2)
+        self.gridLayout_3.addWidget(self.InboxFolderLbl, 7, 0, 1, 2)
 
 
         self.FormLayout.addWidget(self.InboxGroup)
@@ -279,7 +284,8 @@ class Ui_ImportShopReceiptDlg(object):
         QWidget.setTabOrder(self.InboxLoadBtn, self.InboxRefreshBtn)
         QWidget.setTabOrder(self.InboxRefreshBtn, self.InboxSkipBtn)
         QWidget.setTabOrder(self.InboxSkipBtn, self.InboxAddFilesBtn)
-        QWidget.setTabOrder(self.InboxAddFilesBtn, self.InboxAddReadyBtn)
+        QWidget.setTabOrder(self.InboxAddFilesBtn, self.InboxReceiveBtn)
+        QWidget.setTabOrder(self.InboxReceiveBtn, self.InboxAddReadyBtn)
         QWidget.setTabOrder(self.InboxAddReadyBtn, self.SlipDateTime)
         QWidget.setTabOrder(self.SlipDateTime, self.PeerEdit)
         QWidget.setTabOrder(self.PeerEdit, self.SlipShopName)
@@ -325,6 +331,10 @@ class Ui_ImportShopReceiptDlg(object):
         self.InboxAddFilesBtn.setToolTip(QCoreApplication.translate("ImportShopReceiptDlg", u"Put receipts of this computer, PDF, JPG or PNG files, into the inbox. Files can be dropped onto the window too", None))
 #endif // QT_CONFIG(tooltip)
         self.InboxAddFilesBtn.setText(QCoreApplication.translate("ImportShopReceiptDlg", u"A&dd files...", None))
+#if QT_CONFIG(tooltip)
+        self.InboxReceiveBtn.setToolTip(QCoreApplication.translate("ImportShopReceiptDlg", u"Show a code for the phone app to connect by, and receive its receipts straight from it", None))
+#endif // QT_CONFIG(tooltip)
+        self.InboxReceiveBtn.setText(QCoreApplication.translate("ImportShopReceiptDlg", u"&Receive from phone...", None))
 #if QT_CONFIG(tooltip)
         self.InboxAddReadyBtn.setToolTip(QCoreApplication.translate("ImportShopReceiptDlg", u"List the receipts that need nothing from you, and add them to the ledger together", None))
 #endif // QT_CONFIG(tooltip)

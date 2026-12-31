@@ -247,8 +247,8 @@ per item bought:
 > its companion Android app, *ReceiptScan*. Until that app is published, the receipts you have as files
 > are what this dialog can import — see [below](#receipts-that-are-files-on-the-computer).
 
-Receipts arrive from the phone app into the inbox folder set in
-[*Preferences*](12-settings-and-maintenance.md#import).
+Receipts wait for you in the inbox folder set in [*Preferences*](12-settings-and-maintenance.md#import). The phone
+app puts them there, see [below](#receipts-from-the-phone).
 
 ### The inbox
 
@@ -327,6 +327,32 @@ A category guessed by a similar note doesn't make a receipt ready. It has to be 
 itself gives, that you gave the same item of this shop before, or that the ledger has for exactly the
 same note. So there are few ready receipts at first, and more of them as JAL learns your shops. The
 receipt that is open in the form is added on its own.
+
+### Receipts from the phone
+
+**Receive from phone…** shows a QR code, and JAL takes receipts from the phone while this small window is open:
+
+![The code for the phone app](img/dlg_receipt_phone.png)
+
+1. Press **Receive from phone…** in JAL.
+2. Press **Send to JAL** in the phone app and point the camera at the code.
+3. The receipts appear in the list, and the window counts them. Close it when you are done.
+
+A receipt is deleted from the phone only after JAL has got it. The code is new every time and works for one phone,
+which can send as often as it wants until you close the window. The phone can only leave receipts in the inbox: it can't
+read, list or delete anything. The files go straight from the phone to the computer, encrypted, and through no
+service on the internet.
+
+This needs the packages `asyncssh` and `segno`, see
+[chapter 12](12-settings-and-maintenance.md#optional-packages). If the phone can't connect:
+
+* Both have to be in the same network. Networks for guests often keep their devices apart, and so may a VPN.
+* The firewall of the computer has to let JAL through. Windows asks about it the first time: allow Python in private
+  networks. If you pressed *Cancel* there, allow it in *Windows Security → Firewall & network protection → Allow an app
+  through firewall*. On Linux with a firewall, open the TCP port that the window names, 48022 unless it is taken.
+
+The phone app can also upload to an SSH server that you run yourself, with the inbox folder as the place its files
+arrive in. JAL needn't be open then.
 
 ### Receipts that are files on the computer
 

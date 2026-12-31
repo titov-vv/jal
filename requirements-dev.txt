@@ -4,3 +4,5 @@ pytest
 # Optional packages of jal that its tests use (pyzbar also needs the zbar system library)
 pypdf
 pyzbar
+asyncssh
+segno
