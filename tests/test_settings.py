@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import pytest
 
-from PySide6.QtWidgets import QFileDialog, QWidget
+from PySide6.QtWidgets import QApplication, QFileDialog, QWidget
 
 from tests.fixtures import project_root, data_path, prepare_db
 import jal.data_import.statements        # these two register their lists in Preferences
@@ -13,11 +13,11 @@ import jal.net.chain_fetchers.fetchers
 from jal.db.backup_restore import JalBackup
 from jal.widgets.rebuild_dialog import RebuildDialog
 from jal.db.settings import JalSettings
-from jal.db.settings_registry import SettingsRegistry, SettingDescriptor, SettingType
+from jal.db.settings_registry import SettingsRegistry, SettingDescriptor, SettingType, TickItem
 from jal.data_import.shop_receipt import RECEIPT_INBOX_SETTING
 from jal.data_import.token_filter import TokenFilter
 from jal.widgets.helpers import forget_columns
-from jal.widgets.preferences_dialog import PreferencesDialog, near_database_path
+from jal.widgets.preferences_dialog import PreferencesDialog, TickListWidget, near_database_path
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -95,6 +95,19 @@ def test_preferences_dialog_roundtrip(prepare_db):
     assert JalSettings().getStr('ApiKey_TronGrid') == '1234567890'
 
 
+# A long text of the last column is cut instead of making the list wider than its window
+def test_tick_list_fits_its_window(prepare_db):
+    parent = QWidget()
+    parent.resize(400, 200)
+    widget = TickListWidget(parent, ["Code", "Used by"], [TickItem('EUR', ("EUR", "accounts: 4, " * 20), True, False)])
+    widget.resize(400, 200)
+    parent.show()
+    QApplication.processEvents()
+    assert widget.list.columnWidth(0) >= widget.list.sizeHintForColumn(0)
+    assert widget.list.horizontalScrollBar().maximum() == 0
+    parent.deleteLater()
+
+
 # The size and the widths are kept by 'Cancel' too, and every list has widths of its own
 def test_preferences_dialog_keeps_its_layout(prepare_db):
     forget_columns()
@@ -103,8 +116,8 @@ def test_preferences_dialog_keeps_its_layout(prepare_db):
     dialog.show()
     lists = {key: x.list for key, x in dialog._editors.items() if hasattr(x, 'list')}
     assert len(lists) == 4
-    for tree in lists.values():                           # all texts are seen at first
-        assert all(tree.columnWidth(x) >= tree.sizeHintForColumn(x) for x in range(tree.columnCount()))
+    for tree in lists.values():                           # the texts are seen at first
+        assert all(tree.columnWidth(x) >= tree.sizeHintForColumn(x) for x in range(tree.columnCount() - 1))
     dialog.resize(720, 510)
     widths = {key: 130 + 10 * i for i, key in enumerate(lists)}
     for key, tree in lists.items():

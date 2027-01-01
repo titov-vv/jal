@@ -63,9 +63,9 @@ class FolderSelectorWidget(QWidget):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Makes the columns as wide as their texts, the user may drag them from there
+# Makes the columns as wide as their texts, the user may drag them from there. The last one takes the room that is left
 def _fit_columns(tree: QTreeWidget):
-    for column in range(tree.columnCount()):
+    for column in range(tree.columnCount() - 1):
         tree.resizeColumnToContents(column)
 
 
