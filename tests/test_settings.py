@@ -8,12 +8,15 @@ import pytest
 from PySide6.QtWidgets import QFileDialog, QWidget
 
 from tests.fixtures import project_root, data_path, prepare_db
+import jal.data_import.statements        # these two register their lists in Preferences
+import jal.net.chain_fetchers.fetchers
 from jal.db.backup_restore import JalBackup
 from jal.widgets.rebuild_dialog import RebuildDialog
 from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingsRegistry, SettingDescriptor, SettingType
 from jal.data_import.shop_receipt import RECEIPT_INBOX_SETTING
 from jal.data_import.token_filter import TokenFilter
+from jal.widgets.helpers import forget_columns
 from jal.widgets.preferences_dialog import PreferencesDialog, near_database_path
 
 
@@ -90,6 +93,32 @@ def test_preferences_dialog_roundtrip(prepare_db):
     cancelled._editors['ApiKey_TronGrid'].setText('DISCARDED')
     cancelled.reject()
     assert JalSettings().getStr('ApiKey_TronGrid') == '1234567890'
+
+
+# The size and the widths are kept by 'Cancel' too, and every list has widths of its own
+def test_preferences_dialog_keeps_its_layout(prepare_db):
+    forget_columns()
+    parent = QWidget()
+    dialog = PreferencesDialog(parent)
+    dialog.show()
+    lists = {key: x.list for key, x in dialog._editors.items() if hasattr(x, 'list')}
+    assert len(lists) == 4
+    for tree in lists.values():                           # all texts are seen at first
+        assert all(tree.columnWidth(x) >= tree.sizeHintForColumn(x) for x in range(tree.columnCount()))
+    dialog.resize(720, 510)
+    widths = {key: 130 + 10 * i for i, key in enumerate(lists)}
+    for key, tree in lists.items():
+        tree.setColumnWidth(0, widths[key])
+    dialog.reject()
+    forget_columns()                                      # they have to come back from the database
+
+    reopened = PreferencesDialog(parent)
+    reopened.show()
+    assert (reopened.width(), reopened.height()) == (720, 510)
+    assert {key: reopened._editors[key].list.columnWidth(0) for key in lists} == widths
+    reopened.accept()
+    forget_columns()
+    parent.deleteLater()
 
 
 def test_folder_setting(prepare_db, tmp_path, monkeypatch):

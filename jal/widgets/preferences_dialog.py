@@ -2,7 +2,7 @@ import os
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (QDialog, QWidget, QFormLayout, QHBoxLayout, QVBoxLayout, QLabel, QLineEdit, QSpinBox,
-                               QCheckBox, QComboBox, QFileDialog, QHeaderView, QListWidgetItem, QPushButton, QStyle,
+                               QCheckBox, QComboBox, QFileDialog, QListWidgetItem, QPushButton, QStyle,
                                QToolButton, QTreeWidget, QTreeWidgetItem)
 from jal.ui.ui_preferences_dlg import Ui_PreferencesDlg
 import jal.db.currency   # registers its page
@@ -11,7 +11,7 @@ from jal.db.settings import JalSettings
 from jal.db.settings_registry import SettingsRegistry, SettingType
 from jal.optional_packages import OptionalPackage, OptionalPackages
 from jal.widgets.account_dialog import AccountListDialog
-from jal.widgets.helpers import layout_step
+from jal.widgets.helpers import layout_step, restore_dialog_layout, save_dialog_layout
 from jal.widgets.icons import JalIcon
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 
@@ -63,6 +63,13 @@ class FolderSelectorWidget(QWidget):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# Makes the columns as wide as their texts, the user may drag them from there
+def _fit_columns(tree: QTreeWidget):
+    for column in range(tree.columnCount()):
+        tree.resizeColumnToContents(column)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 # A list of TickItem with a field to search in it. A locked row shows its tick and doesn't let it be changed.
 class TickListWidget(QWidget):
     SEARCH_FROM = 20    # a shorter list is seen without a search
@@ -89,7 +96,7 @@ class TickListWidget(QWidget):
                 row.setFlags(row.flags() & ~Qt.ItemIsUserCheckable)
             row.setCheckState(0, Qt.Checked if item.ticked else Qt.Unchecked)
             row.setToolTip(len(columns) - 1, item.texts[-1])
-        self.list.header().setSectionResizeMode(QHeaderView.ResizeToContents)
+        _fit_columns(self.list)
         self.setFocusProxy(self.search if len(items) >= self.SEARCH_FROM else self.list)
 
     def _rows(self) -> list:
@@ -119,7 +126,7 @@ class PackagesWidget(QWidget):
         for package in OptionalPackages.all():
             state = states[package.state()].replace("%s", package.library)
             QTreeWidgetItem(self.list, [package.name, package.translated_purpose(), state])
-        self.list.header().setSectionResizeMode(QHeaderView.ResizeToContents)
+        _fit_columns(self.list)
         layout.addWidget(self.list)
         command = OptionalPackages.install_command()
         self.command = QLineEdit(command, self)
@@ -159,6 +166,7 @@ class PreferencesDialog(QDialog):
         self.ui.PagesList.currentRowChanged.connect(self.ui.PagesStack.setCurrentIndex)
         if self.ui.PagesList.count():
             self.ui.PagesList.setCurrentRow(0)
+        restore_dialog_layout(self, type(self).__name__)
 
     # The page list is exactly as wide as its widest page name.
     # The scroll bar's own width is added because the list is likely to need one.
@@ -178,6 +186,7 @@ class PreferencesDialog(QDialog):
             self._editors[setting.key] = editor
             self._settings.append(setting)
             if setting.type in (SettingType.TickList, SettingType.Packages):
+                editor.list.setObjectName(setting.key)     # its column widths are stored under this name
                 if len(settings) > 1:     # a list alone on a page is named by the page
                     layout.addRow(QLabel(setting.translated_label(), page))
                 layout.addRow(editor)
@@ -224,6 +233,10 @@ class PreferencesDialog(QDialog):
         for setting in self._settings:
             setting.set_value(self._editor_value(setting))
         super().accept()
+
+    def done(self, result) -> None:
+        save_dialog_layout(self, type(self).__name__)
+        super().done(result)
 
     def _editor_value(self, setting):
         editor = self._editors[setting.key]
