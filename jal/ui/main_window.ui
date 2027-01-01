@@ -148,11 +148,11 @@
    </widget>
    <addaction name="menuLedger"/>
    <addaction name="menu_Data"/>
+   <addaction name="menuReview"/>
+   <addaction name="menuReports"/>
+   <addaction name="menuTax"/>
    <addaction name="menuImport"/>
    <addaction name="menuExport"/>
-   <addaction name="menuReports"/>
-   <addaction name="menuReview"/>
-   <addaction name="menuTax"/>
    <addaction name="menuSettings"/>
    <addaction name="menuHelp"/>
   </widget>
