@@ -13,7 +13,7 @@ from jal.constants import PredefinedCategory, Setup
 from jal.widgets.reference_selector import ReferenceSelectorWidget
 from jal.widgets.delegates import draw_item_panel, KbSafeItemDelegate, set_grids_metrics
 from jal.db.display_format import ts2dt
-from jal.widgets.helpers import set_date_formats, restore_columns, save_columns
+from jal.widgets.helpers import set_date_formats, columns_stored, restore_columns, save_columns
 from jal.widgets.theme import Theme, Meaning
 from jal.db.helpers import localize_decimal
 from jal.db.operations import IncomeSpending
@@ -356,6 +356,11 @@ class ImportReceiptDialog(QDialog):
         self.ui.PeerEdit.changed.connect(self._recall_lines)
         self.ui.NoteEdit.textEdited.connect(self._own_note)
         self.ui.ScanView.hide()
+        # Shop and State fit their texts until the user sets a width of them
+        self._fits_inbox = not columns_stored(self.ui.InboxList, Setup.COLUMNS_STATE_PREFIX)
+        if not self._fits_inbox:
+            restore_columns(self.ui.InboxList, Setup.COLUMNS_STATE_PREFIX)
+        self.ui.InboxList.horizontalHeader().sectionResized.connect(self._inbox_column_resized)
         for column in (self.DATE, self.TOTAL, self.LINES, self.SOURCE, self.CAPTURED):
             self.ui.InboxList.horizontalHeader().setSectionResizeMode(column, QHeaderView.ResizeToContents)
 
@@ -375,8 +380,12 @@ class ImportReceiptDialog(QDialog):
         self._set_scan_pane(False)      # the stored geometry is that of the form alone
         JalSettings().setValue(self.GEOMETRY_KEY, base64.encodebytes(self.saveGeometry().data()).decode('utf-8'))
         JalSettings().setValue(self.SCAN_WIDTH_KEY, self._scan_width)
-        save_columns(self, Setup.COLUMNS_STATE_PREFIX)
+        self._save_columns()
         super().done(result)
+
+    # Widths that the list has chosen itself aren't stored, or the next window would take them for the user's
+    def _save_columns(self):
+        save_columns(self, Setup.COLUMNS_STATE_PREFIX, skip=[self.ui.InboxList] if self._fits_inbox else [])
 
     # -----------------------------------------------------------------------------------------------
     # Lists the receipt files that the phone app has delivered into the inbox folder
@@ -423,11 +432,22 @@ class ImportReceiptDialog(QDialog):
                 if column == self.STATE and entry.state in self.STATE_MEANING:
                     item.setForeground(Theme.text(self._state_meaning(entry)))
                 self.ui.InboxList.setItem(row, column, item)
+        if self._fits_inbox:
+            self._fit_inbox_columns()
+        self._show_ready()
+
+    def _fit_inbox_columns(self):
         for column, limit in self.MAX_WIDTH.items():
             hint = max(self.ui.InboxList.sizeHintForColumn(column),
                        self.ui.InboxList.horizontalHeader().sectionSizeHint(column))
             self.ui.InboxList.setColumnWidth(column, min(hint, limit))
-        self._show_ready()
+        self._fits_inbox = True       # setColumnWidth() is reported as a resize too
+
+    # The other columns always fit their texts, so their resizes aren't the user's
+    @Slot(int, int, int)
+    def _inbox_column_resized(self, column: int, _old_size: int, _new_size: int):
+        if column in self.MAX_WIDTH:
+            self._fits_inbox = False
 
     # The receipts that may be added together; the one in the form is added on its own
     def _ready_entries(self) -> list:
@@ -1128,6 +1148,6 @@ class ImportReceiptDialog(QDialog):
         self.ui.ScanView.clear()
         self._set_scan_pane(False)
         self._suggest_note('')
-        save_columns(self, Setup.COLUMNS_STATE_PREFIX)
+        self._save_columns()
         self.ui.LinesTableView.setModel(None)
         self._show_verdict()

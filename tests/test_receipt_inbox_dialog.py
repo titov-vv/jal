@@ -34,6 +34,7 @@ from jal.data_import.receipts.reader import read_paper
 from jal.data_import.receipts.rows import Fragment
 from jal.data_import.receipt_api.ru_fns import ReceiptRuFNS
 from jal.data_import.shop_receipt import ImportReceiptDialog, RECEIPT_INBOX_SETTING
+from jal.widgets.helpers import forget_columns
 from jal.widgets.reference_dialogs import CategoryListDialog, TagsListDialog
 from jal.widgets.receipt_scan_view import ReceiptScanView
 
@@ -1172,6 +1173,60 @@ def test_skipped_file_leaves_the_inbox_without_an_operation(owner, inbox):
     assert not os.path.exists(second)
     assert dialog.ui.InboxList.rowCount() == 0 and not dialog.ui.InboxSkipBtn.isEnabled()
     assert _operations() == before
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Widths of the two columns that the user can drag, the others always fit their texts
+def _widths(dialog) -> tuple:
+    return tuple(dialog.ui.InboxList.columnWidth(x) for x in (dialog.SHOP, dialog.STATE))
+
+
+# Column layouts are kept between windows, and no other test should get those set here
+@pytest.fixture
+def no_layouts():
+    forget_columns()
+    yield
+    forget_columns()
+
+
+def test_width_set_by_the_user_outlives_a_reload(owner, inbox, no_layouts):
+    make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL])
+    make_jalr(inbox, "20260814-184300-00000002.jalr", source="image")
+    dialog = _dialog(owner)
+    dialog.show()
+    dialog.ui.InboxList.setColumnWidth(dialog.SHOP, 260)
+    dialog.ui.InboxList.setColumnWidth(dialog.STATE, 333)
+    dialog.refreshInbox()
+    assert _widths(dialog) == (260, 333)
+    _load_and_add(dialog)
+    assert dialog.ui.InboxList.rowCount() == 1 and _widths(dialog) == (260, 333)
+    dialog.close()
+    forget_columns()                                      # they have to come back from the database
+    reopened = _dialog(owner)
+    reopened.show()
+    assert _widths(reopened) == (260, 333)
+    reopened.refreshInbox()
+    assert _widths(reopened) == (260, 333)
+
+
+def test_columns_fit_their_texts_until_the_user_sets_a_width(owner, inbox, no_layouts):
+    dialog = _dialog(owner)
+    dialog.show()
+    empty = _widths(dialog)
+    dialog.resize(dialog.width() + 200, dialog.height())  # not a width of a column
+    make_jalr(inbox, "20260814-184200-00000001.jalr", codes=[LIDL])
+    make_jalr(inbox, "20260814-184300-00000002.jalr", source="image")
+    dialog.refreshInbox()
+    _read_inbox(dialog)
+    filled = _widths(dialog)
+    assert filled[0] > empty[0] and filled[1] > empty[1]
+    _load_and_add(dialog)
+    dialog.skipInboxReceipt()
+    assert dialog.ui.InboxList.rowCount() == 0 and _widths(dialog) == empty
+    dialog.close()
+    make_jalr(inbox, "20260814-184400-00000003.jalr", source="image")
+    reopened = _dialog(owner)                             # widths of the empty list aren't kept
+    assert _widths(reopened)[1] == filled[1]
 
 
 # ----------------------------------------------------------------------------------------------------------------------

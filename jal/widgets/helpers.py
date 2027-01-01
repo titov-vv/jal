@@ -205,10 +205,10 @@ def _restore_header(header, state):
         header.hideSection(column)
 
 
-# Stores the column layout of every named table/tree inside the given widget (a window as a rule)
-def save_columns(widget, prefix: str):
+# Stores the column layout of every named table/tree inside the given widget (a window as a rule), leaves out 'skip'
+def save_columns(widget, prefix: str, skip: list = ()):
     for view in widget.findChildren(QAbstractItemView):
-        if not view.objectName():
+        if not view.objectName() or view in skip:
             continue
         if isinstance(view.window(), QDialog) and view.window() is not widget.window():
             continue    # a dialog this window merely owns stores its own columns, under its own key
