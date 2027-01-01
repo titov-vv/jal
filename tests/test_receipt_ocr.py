@@ -7,12 +7,13 @@ import sys
 import zipfile
 
 import pytest
-from PySide6.QtCore import QBuffer, QEventLoop, QTimer, Qt
+from PySide6.QtCore import QBuffer, QEventLoop, QProcess, QTimer, Qt
 from PySide6.QtGui import QColor, QFont, QImage, QPainter
 
 from tests.fixtures import project_root, data_path, prepare_db
 from jal.db.settings import JalSettings
 from jal.optional_packages import OptionalPackage
+from jal.data_import import receipt_ocr
 from jal.data_import.receipt_ocr import ReceiptOcr, SECOND_READING_SETTING
 from jal.data_import.receipt_ocr_worker import fragment
 
@@ -90,6 +91,17 @@ def test_process_that_cant_start(ocr, monkeypatch):
     monkeypatch.setattr(sys, "executable", "/nonexistent/python")
     ocr.add("a", [])
     _wait(ocr, 1)
+    assert "can't be started" in ocr.answers[0][1] and not ocr.is_busy()
+
+
+# Windows reports it from within start(), other systems later
+def test_process_that_fails_at_once(ocr, monkeypatch):
+    class FailsAtOnce(QProcess):
+        def start(self, *args):
+            self.errorOccurred.emit(QProcess.FailedToStart)
+
+    monkeypatch.setattr(receipt_ocr, "QProcess", FailsAtOnce)
+    ocr.add("a", [])
     assert "can't be started" in ocr.answers[0][1] and not ocr.is_busy()
 
 

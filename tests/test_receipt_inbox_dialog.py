@@ -1304,7 +1304,7 @@ def test_window_size_and_line_columns_are_kept(owner, inbox):
     make_jalr(inbox, "20260814-184300-00000002.jalr", codes=[PHARMACY])
     dialog = _dialog(owner)
     dialog.show()
-    dialog.resize(700, 600)
+    dialog.resize(700, 700)               # the fonts of macOS need more than 600
     dialog.ui.InboxList.setCurrentCell(0, 0)
     dialog.loadInboxReceipt()
     dialog.ui.LinesTableView.setColumnWidth(1, 250)
@@ -1312,7 +1312,7 @@ def test_window_size_and_line_columns_are_kept(owner, inbox):
     dialog.reject()                            # Esc: no close event, and the lines table is empty by now
     dialog = _dialog(owner)
     dialog.show()
-    assert (dialog.width(), dialog.height()) == (700, 600)
+    assert (dialog.width(), dialog.height()) == (700, 700)
     dialog.ui.InboxList.setCurrentCell(0, 0)
     dialog.loadInboxReceipt()
     header = dialog.ui.LinesTableView.horizontalHeader()

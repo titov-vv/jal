@@ -80,13 +80,14 @@ class ReceiptOcr(QObject):
 
     def _start(self):
         self._closing = False
-        self._process = QProcess(self)
+        process = self._process = QProcess(self)
         self._process.setProcessChannelMode(QProcess.ForwardedErrorChannel)
         self._process.readyReadStandardOutput.connect(self._on_answer)
         self._process.finished.connect(self._on_finished)
         self._process.errorOccurred.connect(self._on_error)
         self._process.start(sys.executable, ["-P", self.WORKER])     # the folder of the script isn't searched for modules
-        self._ask()
+        if self._process is process:      # Windows reports a failed start at once, and _on_error() has dropped it then
+            self._ask()
 
     def _ask(self):
         self._process.write((json.dumps(self._queue[0]) + "\n").encode('utf-8'))
